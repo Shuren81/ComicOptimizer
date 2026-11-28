@@ -2,8 +2,8 @@
 
 ## [3.13.0] — 2026-11-28
 
-- **Nuovo: Converti e sistema ▸** in *Info e rinomina*, con la casella *in WebP*: per ogni fumetto una conversione sola (CBZ o WebP) con le info e il nome scelti, poi lo spostamento nella libreria; i fumetti sistemati escono dalla lista di lavoro. Un CBZ già a posto (senza WebP) si sposta e basta.
-- **Cambiato:** salvando le info di file non CBZ (CBR, PDF, cartelle) la finestra non si chiude più e non parte la conversione: le info restano in attesa di *Converti e sistema*, e intanto si può rinominare. Chiudendo senza convertire il programma lo chiede.
+- **Nuovo: Salva dati e Converti ▸** in *Info e rinomina*, con l'interruttore *In WebP* (verde quando è acceso): salva le info non ancora salvate, poi per ogni fumetto una conversione sola (CBZ o WebP) con le info e il nome scelti, poi lo spostamento nella libreria; i fumetti sistemati escono dalla lista di lavoro. Un CBZ già a posto (senza WebP) si sposta e basta.
+- **Cambiato:** salvando le info di file non CBZ (CBR, PDF, cartelle) la finestra non si chiude più e non parte la conversione: le info restano in attesa di *Salva dati e Converti*, e intanto si può rinominare. Chiudendo senza convertire il programma lo chiede.
 - **Corretto:** trascinando cartelle dentro l'albero della Libreria per spostarle, si apriva *Info e rinomina* come per dei file nuovi. Ora solo i file trascinati da fuori dal programma vengono importati.
 
 ## [3.12.7] — 2026-11-28

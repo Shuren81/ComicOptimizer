@@ -222,7 +222,7 @@ def test_vista(app, lib):
     assert win.btn_move.isVisibleTo(win)
     win.show_view(v)
     assert win.views.currentWidget() is v and c in win.cards, "← LIBRERIA non svuota la lista"
-    # «Converti e sistema»: un CBZ già a posto esce subito dalla lista, senza conversione
+    # «Salva dati e Converti»: un CBZ già a posto esce subito dalla lista, senza conversione
     win.sistema([c], {}, False)
     assert c not in win.cards and win.current_worker is None and not win._fuori_dopo
     # a fine lavoro i fumetti riusciti escono dalla lista (gli altri restano)

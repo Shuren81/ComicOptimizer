@@ -230,7 +230,7 @@ def test_finestra(app, work, md):
 
 
 def test_altri_formati(app, work, md):
-    """Un file che non è un CBZ non si tocca: le info aspettano «Converti e sistema», la finestra resta aperta."""
+    """Un file che non è un CBZ non si tocca: le info aspettano «Salva dati e Converti», la finestra resta aperta."""
     rar = os.path.join(work, "finto.cbr")
     with open(rar, "wb") as f:
         f.write(b"Rar!\x1a\x07\x00altro")
@@ -243,7 +243,7 @@ def test_altri_formati(app, work, md):
     info = md.info_per_conversione(d.conversioni[rar])
     assert info["titolo"] == "Serie Rar" and info["autore"] == "Autore" and info["manga"] is False
     assert open(rar, "rb").read().startswith(b"Rar!") and not d.pending and d.result() == 0
-    assert d.caselle["Series"].text() == "Serie Rar" and "Converti e sistema" in d.stato.text()
+    assert d.caselle["Series"].text() == "Serie Rar" and "Salva dati e Converti" in d.stato.text()
 
     # rinomina prima della conversione: le info seguono il file, il contenuto resta quello
     d.schema.setEditText("<Series>")
@@ -251,25 +251,34 @@ def test_altri_formati(app, work, md):
     nuovo = os.path.join(work, "Serie Rar.cbr")
     assert list(d.conversioni) == [nuovo] and open(nuovo, "rb").read().startswith(b"Rar!")
 
-    # chiudere senza convertire lo chiede (le info andrebbero perse); «Converti e sistema» chiude e basta
+    # chiudere senza convertire lo chiede (le info andrebbero perse); «Salva dati e Converti» chiude e basta
     rispondi(app, si=False)
     d.reject()
     assert d.result() == 0 and not d.da_sistemare
     d.chk_webp.setChecked(True)
+    assert d.chk_webp.text() == "✔ In WebP"
     d.converti()
     assert d.da_sistemare and d.converti_webp and d.result() == 1
     QSettings(*md.SETTINGS).remove("metadati/webp")
 
-    # con modifiche non salvate «Converti e sistema» non parte
+    assert md.MetadataDialog([nuovo]).chk_webp.text() == "✘ Non in WebP", "spento di serie"
+
+    # con modifiche non salvate «Salva dati e Converti» prima salva, poi converte
     d = md.MetadataDialog([nuovo])
-    scrivi(d, "Writer", "Non salvato")
+    scrivi(d, "Writer", "Salvato al volo")
+    d.converti()
+    assert attendi(app, lambda: d.da_sistemare) and d.result() == 1
+    assert d.conversioni[nuovo]["Writer"] == "Salvato al volo" and not d.pending
+    # lingua sbagliata: il salvataggio non parte e neppure la conversione
+    d = md.MetadataDialog([nuovo])
+    scrivi(d, "LanguageISO", "Klingon")
     avvisi = []
-    vero, md.QMessageBox.information = md.QMessageBox.information, staticmethod(lambda *a: avvisi.append(a[2]))
+    vero, md.QMessageBox.warning = md.QMessageBox.warning, staticmethod(lambda *a: avvisi.append(a[1]))
     try:
         d.converti()
     finally:
-        md.QMessageBox.information = vero
-    assert avvisi and not d.da_sistemare and d.result() == 0
+        md.QMessageBox.warning = vero
+    assert avvisi and not d.da_sistemare and not d._converti_dopo and d.result() == 0
     d.pending.clear()
     d.toccati.clear()
     d.reject()
