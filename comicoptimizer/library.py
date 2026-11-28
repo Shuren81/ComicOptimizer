@@ -534,9 +534,10 @@ class LibraryView(QWidget):
             self.win.refresh_grid()                   # larghezza della finestra sulle nuove miniature
 
     def eventFilter(self, obj, ev):
-        # file trascinati da fuori sull'albero: nella lista di lavoro, non spostati nella libreria
+        # file trascinati da fuori dal programma sull'albero: nella lista di lavoro, non spostati nella libreria;
+        # quelli trascinati dentro il programma (cartelle dell'albero, fumetti della griglia) li sposta Qt
         if ev.type() in (QEvent.Type.DragEnter, QEvent.Type.DragMove, QEvent.Type.Drop) \
-                and ev.source() is not self.list and ev.mimeData().hasUrls():
+                and ev.source() is None and ev.mimeData().hasUrls():
             ev.acceptProposedAction()
             if ev.type() == QEvent.Type.Drop:
                 self.win.import_paths([u.toLocalFile() for u in ev.mimeData().urls()])

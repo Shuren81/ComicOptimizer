@@ -56,7 +56,7 @@ from .ricerca import (
     titolo_da_nome,
 )
 from .style import set_variant
-from .utils import cbz_target, get_natural_sort_key, split_name
+from .utils import get_natural_sort_key, split_name
 from .workers import ThumbWorker
 
 from .config import SETTINGS, opzione  # noqa: E402  (SETTINGS qui la importano gli altri moduli)
@@ -636,7 +636,8 @@ class MetadataDialog(QDialog):
     Info e nome dei fumetti, una finestra sola. I valori modificati restano in `pending`, file per
     file, finché non si salva. Con più file selezionati i campi vuoti e diversi non si toccano.
     on_rename(coppie) rinomina sul disco e restituisce le coppie riuscite.
-    Dopo la chiusura, `conversioni` = {percorso: (info, CBZ)} dei file da convertire per scrivere le info.
+    I file non CBZ salvati vanno in `conversioni` = {percorso: valori}: le info si scrivono convertendoli.
+    «Converti e sistema ▸» chiude con `da_sistemare` = True (e `converti_webp`): il resto lo fa MainWindow.
     """
 
     def __init__(self, paths, parent=None, on_rename=None, chiudi="Chiudi"):
@@ -649,6 +650,8 @@ class MetadataDialog(QDialog):
         self.disco = {}
         self.pending = {}
         self.conversioni = {}
+        self.da_sistemare = False
+        self.converti_webp = False
         self.copertine_nuove = {}    # percorso → byte della copertina presa dalla ricerca online
         self.toccati = set()         # campi cambiati da te nella selezione corrente
         self.automatici = set()      # riempiti dal programma: contano solo quando salvi
@@ -851,6 +854,18 @@ class MetadataDialog(QDialog):
         riga = QHBoxLayout()
         riga.addWidget(self.b_rinomina, 3)
         riga.addWidget(self.b_chiudi, 1)
+        v.addLayout(riga)
+        self.chk_webp = QCheckBox("in WebP")
+        self.chk_webp.setChecked(_settings().value("metadati/webp", False, type=bool))
+        self.b_converti = QPushButton("Converti e sistema ▸")
+        set_variant(self.b_converti, "accent")
+        self.b_converti.setAutoDefault(False)
+        self.b_converti.setToolTip("Una conversione sola per fumetto: CBZ (o WebP) con le info e il nome scelti, "
+                                   "poi nella libreria; i fumetti sistemati escono dalla lista di lavoro")
+        self.b_converti.clicked.connect(self.converti)
+        riga = QHBoxLayout()
+        riga.addWidget(self.chk_webp)
+        riga.addWidget(self.b_converti, 1)
         v.addLayout(riga)
         l.addWidget(gruppo)
 
@@ -1171,7 +1186,7 @@ class MetadataDialog(QDialog):
             if file_status(p) in (1, 3):
                 cbz[p] = differenze
             else:
-                conversioni[p] = (info_per_conversione(completi), cbz_target(p))
+                conversioni[p] = completi
         for p in self.copertine_nuove:
             cbz.setdefault(p, {})
         if self.copertine_nuove:
@@ -1194,31 +1209,7 @@ class MetadataDialog(QDialog):
             return
         totale = len(cbz) + len(conversioni)
         campi = "Campi coinvolti: " + ", ".join(sorted(coinvolti, key=lambda c: CAMPI.index(c) if c in CAMPI else len(CAMPI)))
-        if conversioni:
-            # le info si scrivono solo in un CBZ: si converte (e la finestra si chiude) o si rinuncia
-            P = QMessageBox.StandardButton
-            box = QMessageBox(QMessageBox.Icon.Question, "Salva metadati",
-                              f"{len(conversioni)} file non sono CBZ (CBR, PDF, cartelle…): le info si possono "
-                              "scrivere solo convertendoli in CBZ (gli originali vanno nel cestino). La "
-                              "conversione parte subito e questa finestra si chiude."
-                              + (f"\n\nGli altri {len(cbz)} CBZ si salvano comunque." if cbz else "")
-                              + f"\n\n{campi}", P.Yes | P.No | P.Cancel, self)
-            box.button(P.Yes).setText("Converti in CBZ e salva")
-            box.button(P.No).setText("Non salvarli (perdi le modifiche)")
-            box.button(P.Cancel).setText("Annulla")
-            scelta = box.exec()
-            if scelta == P.No:
-                for p in conversioni:
-                    self.pending.pop(p, None)
-                conversioni = {}
-                self.toccati.clear()
-                if not cbz:
-                    self._carica()
-                    self.stato.setText("Modifiche dei file non CBZ scartate.")
-                    return
-            elif scelta != P.Yes:
-                return
-        elif totale > 1 and QMessageBox.question(
+        if totale > 1 and QMessageBox.question(
                 self, "Salva metadati", f"Scrivere le modifiche su {totale} file?\n\n{campi}"
         ) != QMessageBox.StandardButton.Yes:
             return
@@ -1255,13 +1246,13 @@ class MetadataDialog(QDialog):
                 f"{os.path.basename(p)}: {e}" for p, e in problemi.items()))
         self.stato.setText(f"Salvati {len(cbz) - len(problemi)} file.")
         if conversioni:
-            self.conversioni = conversioni
-            for p in conversioni:
+            # un file non CBZ prende le info solo convertendolo: si scrivono con «Converti e sistema ▸»
+            for p, completi in conversioni.items():
+                self.conversioni[p] = completi
+                self.disco[p] = completi              # nella finestra si vedono come salvate
                 self.pending.pop(p, None)
-            self.toccati.clear()
-            self.automatici.clear()
-            self.accept()
-            return
+            self.stato.setText(self.stato.text() + f" Le info di {len(conversioni)} file non CBZ si "
+                               "scrivono con «Converti e sistema ▸».")
         self._carica()
 
     # --- rinomina ---
@@ -1326,6 +1317,8 @@ class MetadataDialog(QDialog):
                 self.pending[nuovo] = self.pending.pop(vecchio)
             if vecchio in self.disco:
                 self.disco[nuovo] = self.disco.pop(vecchio)
+            if vecchio in self.conversioni:
+                self.conversioni[nuovo] = self.conversioni.pop(vecchio)
         self.selezione = [dict(fatti).get(p, p) for p in self.selezione]
         self.stato.setText(f"Rinominati {len(fatti)} file.")
         if errori:
@@ -1338,13 +1331,28 @@ class MetadataDialog(QDialog):
         if self.salvataggio_in_corso:
             return
         self._conserva()
-        da_salvare = set(self.pending) | set(self.copertine_nuove)
+        da_salvare = set(self.pending) | set(self.copertine_nuove) | set(self.conversioni)
         if da_salvare and QMessageBox.question(
                 self, "Info e rinomina",
                 f"Ci sono modifiche non salvate su {len(da_salvare)} file.\nChiudere comunque?"
+                + ("\n\nLe info dei file non CBZ si scrivono solo con «Converti e sistema ▸»."
+                   if self.conversioni else "")
         ) != QMessageBox.StandardButton.Yes:
             return
         super().reject()
+
+    def converti(self):
+        if self.salvataggio_in_corso:
+            return
+        self._conserva()
+        if self.pending or self.copertine_nuove:
+            QMessageBox.information(self, "Converti e sistema",
+                                    "Ci sono modifiche non salvate: premi prima «Salva metadati».")
+            return
+        self.converti_webp = self.chk_webp.isChecked()
+        _settings().setValue("metadati/webp", self.converti_webp)
+        self.da_sistemare = True
+        self.accept()
 
     def _prossimo_file(self, campo):
         righe = [self.lista.row(i) for i in self.lista.selectedItems()]

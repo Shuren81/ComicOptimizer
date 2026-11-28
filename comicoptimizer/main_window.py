@@ -42,7 +42,7 @@ from .cbz import file_status
 from .config import APP_VERSION, CARD_H, CARD_MARGIN, CARD_SPACING, CARD_W, COLS_DEFAULT, COLS_MAX, IS_MAC, IS_WIN
 from . import aggiorna, history
 from .dialogs import HistoryDialog, LogWindow, MergeDialog, StopDialog
-from .metadata_dialog import ConfermaRinomina, MetadataDialog, in_background
+from .metadata_dialog import ConfermaRinomina, MetadataDialog, in_background, info_per_conversione
 from .editor import AdvancedEditor
 from .library import LibraryView, cartelle_vuote, librerie
 from .logsetup import LOG_PATH, _qt_log_handler, log
@@ -216,6 +216,7 @@ class MainWindow(QMainWindow):
         self._thumbs_running = 0
         self._grid_cols      = 0       # colonne attuali della griglia
         self._job_outputs    = []      # CBZ prodotti dal lavoro in corso
+        self._fuori_dopo     = False   # lavoro di «Converti e sistema»: alla fine i fumetti escono dalla lista
         self._log_window = LogWindow(self)
         self.init_ui()
         self.check_deps()
@@ -942,6 +943,10 @@ class MainWindow(QMainWindow):
         if self._closing:
             return
         outputs, self._job_outputs = self._job_outputs, []
+        if self._fuori_dopo:                          # «Converti e sistema»: quelli riusciti escono dalla lista
+            self._fuori_dopo = False
+            for p in outputs:
+                self.rem(p)
         self.library.auto_move(outputs)
         self.reset_ui()
         self._refresh_undo()                          # file convertiti: quei nomi non ci sono più
@@ -1373,11 +1378,23 @@ class MainWindow(QMainWindow):
         if self._closing:                             # chiusa insieme al programma: niente conversioni
             return
         self._refresh_undo()
-        jobs = dlg.conversioni
-        if jobs:
-            log.info(f"Info: {len(jobs)} fumetti da convertire")
-            self.process_paths(list(jobs), False, lambda p: {
-                'info': jobs[p][0], 'dest': jobs[p][1], 'info_job': True})   # riepilogo: "salvati con le info"
+        if dlg.da_sistemare:
+            self.sistema(dlg.paths, dlg.conversioni, dlg.converti_webp)
+
+    def sistema(self, paths, info, webp):
+        """«Converti e sistema»: una conversione sola per fumetto (CBZ o WebP, con le info dei file non CBZ
+        e il nome già scelto), poi nella libreria e fuori dalla lista. Un CBZ già a posto si sposta e basta."""
+        paths = [p for p in paths if os.path.exists(p)]
+        lavoro = [p for p in paths if webp or p in info or file_status(p) not in (1, 3)]
+        pronti = [p for p in paths if p not in lavoro]
+        for p in pronti:
+            self.rem(p)
+        self.library.auto_move(pronti)
+        if lavoro:
+            log.info(f"Converti e sistema: {len(lavoro)} fumetti, {len(info)} con le info, webp={webp}")
+            self._fuori_dopo = True
+            self.process_paths(lavoro, webp, lambda p: {'info': info_per_conversione(info[p]), 'info_job': True}
+                               if p in info else {})
 
     def undo_rename(self):
         """Rimette i nomi di prima ai fumetti dell'ultima rinomina (mai sovrascrivendo)."""

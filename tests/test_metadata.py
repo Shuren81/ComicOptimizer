@@ -230,29 +230,49 @@ def test_finestra(app, work, md):
 
 
 def test_altri_formati(app, work, md):
-    """Un file che non è un CBZ non si tocca: va alla conversione con le info."""
+    """Un file che non è un CBZ non si tocca: le info aspettano «Converti e sistema», la finestra resta aperta."""
     rar = os.path.join(work, "finto.cbr")
     with open(rar, "wb") as f:
         f.write(b"Rar!\x1a\x07\x00altro")
-    d = md.MetadataDialog([rar])
+    d = md.MetadataDialog([rar], on_rename=lambda piano: [(o, n) for o, n in piano if not os.rename(o, n)])
     assert not d.pending
     scrivi(d, "Series", "Serie Rar")
     scrivi(d, "Writer", "Autore")
-    rispondi(app)
     d.salva()
     assert attendi(app, lambda: d.conversioni)
-    info, destinazione = d.conversioni[rar]
-    assert destinazione == os.path.join(work, "finto.cbz")
+    info = md.info_per_conversione(d.conversioni[rar])
     assert info["titolo"] == "Serie Rar" and info["autore"] == "Autore" and info["manga"] is False
-    assert open(rar, "rb").read().startswith(b"Rar!")
+    assert open(rar, "rb").read().startswith(b"Rar!") and not d.pending and d.result() == 0
+    assert d.caselle["Series"].text() == "Serie Rar" and "Converti e sistema" in d.stato.text()
 
-    # "Non salvarli": le modifiche del file non CBZ si scartano e la finestra resta aperta
-    d = md.MetadataDialog([rar])
-    scrivi(d, "Series", "Da scartare")
+    # rinomina prima della conversione: le info seguono il file, il contenuto resta quello
+    d.schema.setEditText("<Series>")
+    d.rinomina()
+    nuovo = os.path.join(work, "Serie Rar.cbr")
+    assert list(d.conversioni) == [nuovo] and open(nuovo, "rb").read().startswith(b"Rar!")
+
+    # chiudere senza convertire lo chiede (le info andrebbero perse); «Converti e sistema» chiude e basta
     rispondi(app, si=False)
-    d.salva()
-    assert not d.conversioni and not d.pending and d.caselle["Series"].text() != "Da scartare"
-    assert "scartate" in d.stato.text()
+    d.reject()
+    assert d.result() == 0 and not d.da_sistemare
+    d.chk_webp.setChecked(True)
+    d.converti()
+    assert d.da_sistemare and d.converti_webp and d.result() == 1
+    QSettings(*md.SETTINGS).remove("metadati/webp")
+
+    # con modifiche non salvate «Converti e sistema» non parte
+    d = md.MetadataDialog([nuovo])
+    scrivi(d, "Writer", "Non salvato")
+    avvisi = []
+    vero, md.QMessageBox.information = md.QMessageBox.information, staticmethod(lambda *a: avvisi.append(a[2]))
+    try:
+        d.converti()
+    finally:
+        md.QMessageBox.information = vero
+    assert avvisi and not d.da_sistemare and d.result() == 0
+    d.pending.clear()
+    d.toccati.clear()
+    d.reject()
 
 
 def test_cartella(app, work, md):
@@ -421,20 +441,23 @@ def test_catena_e_cronologia(app, work, md):
         scrivi(self, "Penciller", "Disegnatore")
         self.caselle["Summary"].setPlainText("Trama lunga")
         self.manga.click()
-        rispondi(app)
         self.salva()
         assert attendi(app, lambda: self.conversioni)
-        self.accept()
+        self.schema.setEditText("<Series>")           # rinominata prima della conversione
+        self.rinomina()
+        self.converti()
         return 1
 
     md.MetadataDialog.exec = agisci
     w.rename_cards([cartella])
-    assert len(lavori) == 1 and lavori[0]["info_job"]
+    rinominata = os.path.join(work, "Serie Cartella")
+    assert [t["src"] for t in lavori] == [rinominata] and lavori[0]["info_job"] and w._fuori_dopo
     uscite = []
     pw = workers.ProcessingWorker(lavori, to_webp=False)
     pw.job_done.connect(uscite.append)
     pw.run()
-    finale = os.path.join(work, "Una cartella.cbz")
+    cartella = rinominata
+    finale = os.path.join(work, "Serie Cartella.cbz")
     r = xml(finale)
     assert r.findtext("Series") == "Serie Cartella" and r.findtext("Penciller") == "Disegnatore"
     assert r.findtext("Summary") == "Trama lunga" and r.findtext("Manga") == "YesAndRightToLeft"

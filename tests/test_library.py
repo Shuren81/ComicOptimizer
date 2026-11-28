@@ -113,6 +113,13 @@ def test_vista(app, lib):
     v.eventFilter(v.tree.viewport(), ev)
     win.import_paths = vero_import
     assert importati == [[c]] and os.path.exists(c), importati
+    from PyQt6.QtCore import QEvent
+
+    class Interno:                                     # cartella trascinata dentro l'albero: la sposta Qt
+        type = staticmethod(lambda: QEvent.Type.Drop)
+        source = staticmethod(lambda: v.tree)
+        mimeData = staticmethod(lambda: md)
+    assert v.eventFilter(v.tree.viewport(), Interno()) is False and importati == [[c]], "non è un file nuovo"
 
     # SELEZIONA TUTTO / DESELEZIONA, e AZIONI: con N selezionati "AZIONI (N)", senza selezione tutti i mostrati
     azioni, tutti = v.pulsanti["AZIONI"], v.pulsanti["SELEZIONA TUTTO"]
@@ -215,6 +222,24 @@ def test_vista(app, lib):
     assert win.btn_move.isVisibleTo(win)
     win.show_view(v)
     assert win.views.currentWidget() is v and c in win.cards, "← LIBRERIA non svuota la lista"
+    # «Converti e sistema»: un CBZ già a posto esce subito dalla lista, senza conversione
+    win.sistema([c], {}, False)
+    assert c not in win.cards and win.current_worker is None and not win._fuori_dopo
+    # a fine lavoro i fumetti riusciti escono dalla lista (gli altri restano)
+    from PyQt6.QtWidgets import QMessageBox
+    win.import_files([(c, 1)])
+    assert c in win.cards
+    win.chk_notify.setChecked(False)
+    win._fuori_dopo, win._job_outputs = True, [c]
+    riepilogo = {'mode': 'repair', 'total': 1, 'done': 1, 'skipped': 0, 'errors': [], 'pages_kept': 0,
+                 'recuperati': [], 'size_before': 0, 'size_after': 0, 'page_size': None, 'aborted': False,
+                 'start': 0, 'elapsed': 0}
+    vero_box, QMessageBox.exec = QMessageBox.exec, lambda self: 0
+    try:
+        win._on_job_done(riepilogo)
+    finally:
+        QMessageBox.exec = vero_box
+    assert c not in win.cards and not win._fuori_dopo
     win.clear_all()
     assert win.views.currentWidget() is v
 
