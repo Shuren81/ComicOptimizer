@@ -1,5 +1,9 @@
 # Changelog
 
+## [3.12.7] — 2026-11-28
+
+- **Corretto:** nella Ricerca online, se la serie era già scritta nelle info, la casella di ricerca conteneva solo la serie («Green Arrow»): il numero e l'anno del nome del file si perdevano e ComicVine non trovava l'albo preciso. Ora la ricerca parte da «Green Arrow 18 (2025)». Se nelle info c'è un numero diverso, vale quello.
+
 ## [3.12.6] — 2026-11-24
 
 - **Corretto:** il programma poteva chiudersi di colpo a fine lavoro (per esempio dopo aver tolto una pagina) o dopo gli spostamenti, mentre la Libreria si ricontrollava: la pulizia della memoria di Python partiva nel thread della Libreria e distruggeva lì pezzi dell'interfaccia. Ora la fa solo l'interfaccia.

@@ -49,6 +49,7 @@ from .ricerca import (
     FONTE_PREDEFINITA,
     FONTI_RICERCA,
     ErroreRicerca,
+    numero_e_anno,
     ordina_per_parole,
     passa_filtro,
     richiesta_bytes,
@@ -227,6 +228,10 @@ class SearchDialog(QDialog):
         self.nome_file = nome_file
         self.serie = valori.get("Series", "")
         self.numero = valori.get("Number", "")
+        dal_nome = numero_e_anno(nome_file.replace("_", " "))
+        if self.serie and dal_nome and senza_zeri(self.numero) in ("", dal_nome[1]):
+            # «Series» già scritta: numero e anno dal nome del file, così ComicVine cerca l'albo preciso
+            self.numero = f"{dal_nome[1]} ({dal_nome[2]})"
         self.serie_iniziale = self.serie or " ".join(
             nome_file.replace("#", " ").replace("_", " ").replace("-", " ").replace(".", " ").split())
         self.testo_file = senza_zeri(" ".join((nome_file, self.serie, self.numero, valori.get("Title", ""))))

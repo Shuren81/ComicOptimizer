@@ -343,6 +343,11 @@ def test_ricerca(app, work, md):
     assert md.senza_zeri("Batman 0 - 007 #00") == "Batman 0 - 7 #0"
     assert md.SearchDialog("Green Lantern 040 (2026) (digital) (Pyrate-DCP)", {}, d).query.text() \
         .startswith("Green Lantern 40 (2026)")
+    # «Series» già scritta: numero e anno vengono comunque dal nome del file (prima restava «Green Arrow»)
+    nome = "Green Arrow 018 (2025) (Digital) (Pyrate-DCP)"
+    for numero, attesa in (("", "Green Arrow 18 (2025)"), ("018", "Green Arrow 18 (2025)"), ("5", "Green Arrow 5")):
+        q = md.SearchDialog(nome, {"Series": "Green Arrow", "Number": numero}, d).query.text()
+        assert q == attesa, (numero, q)
 
     # più fumetti selezionati: uno alla volta. Applica → il prossimo, Salta lo lascia, Chiudi smette
     fs = [cbz(os.path.join(work, f"seq {i}.cbz"), "<ComicInfo></ComicInfo>") for i in (1, 2, 3)]
