@@ -1124,26 +1124,66 @@ class MainWindow(QMainWindow):
         # sullo stesso file temporaneo (visto: «Errno 2 … AppImage.nuova» dopo l'aggiornamento riuscito)
         self.upd_btn.setEnabled(False)
         self.upd_btn.setText("Scarico…")
-        attesa = QProgressDialog(f"Scarico {asset['name']}…", None, 0, 0, self)
+        totale = max(asset.get("size") or 0, 1)
+        stato = {"fatti": 0}                          # lo aggiorna il download, lo legge il timer qui sotto
+        attesa = QProgressDialog(f"Scarico {asset['name']}…", "Annulla", 0, 1000, self)
         attesa.setWindowTitle("Aggiorna app")
         attesa.setWindowModality(Qt.WindowModality.WindowModal)
+        attesa.setMinimumDuration(0)
+        attesa.setAutoClose(False)
+        attesa.setAutoReset(False)
+        attesa.canceled.connect(lambda: stato.update(annulla=True))
+        avanzamento = QTimer(attesa)
+
+        def avanza():
+            fatti = stato["fatti"]
+            attesa.setValue(fatti * 1000 // totale)
+            attesa.setLabelText(f"Scarico {asset['name']}…\n{fmt_size(fatti)} di {fmt_size(totale)} "
+                                f"({fatti * 100 // totale}%)")
+        avanzamento.timeout.connect(avanza)
+        avanzamento.start(250)
         attesa.show()
 
         def fine(nuova, errore):
+            avanzamento.stop()
             attesa.close()
             self.upd_btn.setEnabled(True)
             self.upd_btn.setText("Aggiorna app")
+            if isinstance(errore, aggiorna.Annullato):
+                log.info("Aggiornamento annullato durante il download")
+                QMessageBox.information(self, "Aggiorna app", "Aggiornamento annullato: la versione attuale "
+                                        "non è stata toccata.")
+                return
             if errore:
                 log.error(f"Aggiornamento non riuscito: {errore}")
                 QMessageBox.warning(self, "Aggiorna app", f"Aggiornamento non riuscito:\n{errore}\n\n"
                                     "La versione attuale non è stata toccata.")
                 return
+            # scaricata e verificata, ma la versione in uso è ancora al suo posto: si può ancora tornare indietro
+            box = QMessageBox(QMessageBox.Icon.Question, "Aggiorna app", f"Scaricata la versione {tag}.", parent=self)
+            riavvia = box.addButton("Aggiorna e riavvia", QMessageBox.ButtonRole.AcceptRole)
+            dopo = box.addButton("Aggiorna, riavvio dopo", QMessageBox.ButtonRole.ActionRole)
+            box.addButton("Annulla aggiornamento", QMessageBox.ButtonRole.RejectRole)   # anche Esc e la X
+            box.exec()
+            scelto = box.clickedButton()
+            if scelto not in (riavvia, dopo):
+                os.remove(nuova)
+                log.info("Aggiornamento annullato dopo il download")
+                QMessageBox.information(self, "Aggiorna app", "Aggiornamento annullato: il file scaricato è "
+                                        "stato tolto, la versione attuale non è stata toccata.")
+                return
+            try:
+                nuova = aggiorna.installa_appimage(nuova, appimage)
+            except OSError as e:
+                log.error(f"Aggiornamento non installato: {e}")
+                QMessageBox.warning(self, "Aggiorna app", f"Aggiornamento non installato:\n{e}")
+                return
             log.info(f"AppImage aggiornata a {tag}")
-            if QMessageBox.question(self, "Aggiorna app", f"Aggiornato a {tag}. Riavvio ora?") == QMessageBox.StandardButton.Yes:
+            if scelto is riavvia:
                 subprocess.Popen([nuova], start_new_session=True)
                 self.close()
 
-        in_background(self, lambda: aggiorna.sostituisci_appimage(asset, appimage), fine)
+        in_background(self, lambda: aggiorna.scarica_appimage(asset, appimage, stato), fine)
 
     def show_credits(self):
         msg = ("<b>Creatore, Designer e Beta Tester (mio malgrado):</b> Michele Shuren Bancheri<br><br>"

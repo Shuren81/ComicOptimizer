@@ -1,5 +1,10 @@
 # Changelog
 
+## [3.13.3] — 2026-11-29
+
+- **Nuovo:** *Aggiorna app* mostra quanto è stato scaricato (MB e percentuale) e ha il pulsante **Annulla**, che ferma il download e toglie il file a metà.
+- **Nuovo:** a download finito si sceglie: **Aggiorna e riavvia**, **Aggiorna, riavvio dopo** oppure **Annulla aggiornamento**, che toglie il file scaricato e lascia la versione in uso com'era. La versione in uso si sostituisce solo dopo la scelta.
+
 ## [3.13.2] — 2026-11-29
 
 - **Corretto:** *Aggiorna app* restava premibile durante il download della nuova AppImage: premuto di nuovo partiva un secondo download sullo stesso file, e alla fine compariva «Aggiornamento non riuscito: … .AppImage.nuova» anche se l'aggiornamento era riuscito. Ora il pulsante resta spento («Scarico…») finché il download non finisce.
