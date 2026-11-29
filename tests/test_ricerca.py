@@ -109,6 +109,22 @@ class TestComicsBox(unittest.TestCase):
             self.assertEqual(richiesta.call_count, 2)
 
 
+class TestComicsBoxLink(unittest.TestCase):
+    def test_link_incollato(self):
+        """Link di una scheda copiato dal browser: si apre solo quella, senza ricerca."""
+        chiesti = []
+        pagina = "<html><title>L'UOMO RAGNO # 831 - Un nuovo giorno (Panini Comics) :: ComicsBox</title></html>"
+        with mock.patch.object(ricerca, "cb_scarica", side_effect=lambda url: chiesti.append(url) or pagina):
+            for link in ("https://www.comicsbox.it/albo/UR_SM_831", "comicsbox.it/albo/UR_SM_831#trama"):
+                chiesti.clear()
+                risultati = ricerca.cb_cerca("", link)
+                self.assertEqual(chiesti, ["https://www.comicsbox.it/albo/UR_SM_831"])
+                self.assertEqual(len(risultati), 1)
+                self.assertEqual(risultati[0]["grezzo"]["url"], "https://www.comicsbox.it/albo/UR_SM_831")
+                self.assertEqual(risultati[0]["campi"]["Number"], "831")
+                self.assertEqual(risultati[0]["campi"]["Publisher"], "Panini Comics")
+
+
 class TestComicsBoxRiprova(unittest.TestCase):
     """Il sito cerca solo serie e numero: senza risultati si riprova con meno parole."""
 

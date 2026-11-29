@@ -10,6 +10,8 @@ Sviluppato con passione da **Michele** *"Shuren"* **Bancheri**, ComicOptimizer n
 
 **v3.13: un giro solo per i file nuovi.** Trascini i fumetti, in *Info e rinomina* scrivi le info e rinomini (anche CBR, PDF e cartelle: le loro info aspettano la conversione), poi **Salva dati e Converti ▸** (con l'interruttore *In WebP*, verde quando è acceso) fa tutto insieme: una conversione sola per fumetto con info e nome scelti, lo spostamento nella libreria, e i fumetti sistemati escono dalla lista di lavoro.
 
+**v3.13.4: link di ComicsBox.** Nella Ricerca online con ComicsBox puoi incollare nella casella di ricerca il link di una scheda trovata nel browser: *Cerca* apre direttamente quella, pronta per *Applica*.
+
 **v3.11: prima le info, poi il lavoro.** I fumetti trascinati nella finestra aprono subito *Info e rinomina* (servono per spostarli nella libreria dopo la conversione); *Avanti ▸ Lista di lavoro* porta alla conversione. La ricerca online funziona anche con più fumetti selezionati, uno alla volta (*Applica* passa al successivo, *Salta* lo lascia), e ignora gli zeri davanti al numero ("Green Lantern 040" cerca il 40).
 
 **v3.10: controllo rapido.** Il controllo della libreria non legge più ogni pagina: verifica che i file siano interi, trova doppioni e fumetti da convertire e annota chi ha il ComicInfo.xml (nuovo filtro *Senza info*). Minuti invece di ore. Il *Controllo completo* (in Opzioni) legge ogni pagina, un file alla volta sui dischi meccanici.

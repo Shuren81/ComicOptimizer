@@ -2,6 +2,7 @@
 
 ## [3.13.4] — 2026-11-29
 
+- **Nuovo:** nella Ricerca online con ComicsBox si può **incollare il link di una scheda** (copiato dal browser, es. `comicsbox.it/albo/…`) nella casella di ricerca: *Cerca* apre direttamente quella scheda, con autori, anno, editore, trama e copertina, pronta per *Applica*.
 - **Corretto:** *Salva dati e Converti* con *In WebP* acceso riconvertiva anche i fumetti già in WebP (lavoro lungo per pochi MB risparmiati). Ora, come *Converti WebP* nella lista di lavoro, quelli già convertiti vanno direttamente nella libreria.
 
 ## [3.13.3] — 2026-11-29

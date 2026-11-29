@@ -563,9 +563,20 @@ def cb_ordina(risultati, query):
     return sorted(risultati, key=ordine)
 
 
+def cb_da_link(url):
+    """Link di una scheda copiato dal browser: solo quella scheda (i dati completi li legge cb_dettagli)."""
+    url = CB_SITO + re.sub(r"^(https?://)?(www\.)?comicsbox\.it/", "", url).split("#")[0]
+    titolo = BeautifulSoup(cb_scarica(url), "html.parser").title
+    etichetta = titolo.get_text(strip=True).split(" :: ")[0] if titolo else url
+    return [{"etichetta": etichetta, "copertina": None, "campi": cb_analizza_etichetta(etichetta),
+             "note": [f"Scheda ComicsBox: {url}"], "grezzo": {"url": url}}]
+
+
 def cb_cerca(_chiave, query):
     if BeautifulSoup is None:
         raise ErroreRicerca("Libreria 'beautifulsoup4' non installata. Esegui: pip install beautifulsoup4")
+    if re.match(r"(https?://)?(www\.)?comicsbox\.it/\S", query.strip()):
+        return cb_da_link(query.strip())
     # il sito cerca solo nome della serie e numero: "Absolute Batman 1 Un nuovo inizio" non trova niente,
     # "Absolute Batman 1" sì. Senza risultati si riprova tagliando dopo il numero, poi con la sola serie
     numero = re.match(r"^(.*?\d+)\b", query)
@@ -825,7 +836,7 @@ FONTI_RICERCA = {
         "ComicsBox": {
                 "chiave_config": None,
                 "etichetta_chiave": "Chiave (non serve):",
-                "aiuto": "Fumetti pubblicati in Italia: comicsbox.it",
+                "aiuto": "Fumetti pubblicati in Italia: comicsbox.it (puoi anche incollare il link di una scheda)",
                 "url_aiuto": CB_SITO,
                 "cerca": cb_cerca,
                 "dettagli": cb_dettagli,
