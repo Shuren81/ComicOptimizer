@@ -44,8 +44,34 @@ def test_sostituzione(work):
     assert sorted(os.listdir(work)) == [asset["name"], "scaricata"], "la vecchia è stata tolta"
 
 
+def test_un_download_alla_volta():
+    """Durante il download «Aggiorna app» resta spento: premuto di nuovo partiva un secondo download."""
+    os.environ.setdefault("QT_QPA_PLATFORM", "offscreen")
+    from PyQt6.QtWidgets import QApplication, QMessageBox
+    app = QApplication.instance() or QApplication([])
+    from comicoptimizer import main_window as mw
+    w = mw.MainWindow()
+    lavori, risposte = [], [QMessageBox.StandardButton.Yes, QMessageBox.StandardButton.No]
+    vero_bg, vera_domanda = mw.in_background, QMessageBox.question
+    mw.in_background = lambda padre, lavoro, al_termine: lavori.append(al_termine)
+    QMessageBox.question = staticmethod(lambda *a: risposte.pop(0))
+    os.environ["APPIMAGE"] = "/tmp/ComicOptimizer-vecchia.AppImage"
+    try:
+        w._update_checked({"tag_name": "v999.0.0", "assets": [{"name": "ComicOptimizer-v999.AppImage"}]}, None)
+        assert len(lavori) == 1 and not w.upd_btn.isEnabled() and w.upd_btn.text() == "Scarico…"
+        lavori[0]("/tmp/nuova.AppImage", None)      # download finito; «Riavvio ora?» → No
+        assert w.upd_btn.isEnabled() and w.upd_btn.text() == "Aggiorna app"
+    finally:
+        mw.in_background, QMessageBox.question = vero_bg, vera_domanda
+        del os.environ["APPIMAGE"]
+        w._closing = True
+        w.close()
+    app.processEvents()
+
+
 if __name__ == "__main__":
     test_versioni()
+    test_un_download_alla_volta()
     with tempfile.TemporaryDirectory() as w:
         test_sostituzione(w)
     print("OK")

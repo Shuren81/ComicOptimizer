@@ -1,5 +1,9 @@
 # Changelog
 
+## [3.13.2] — 2026-11-29
+
+- **Corretto:** *Aggiorna app* restava premibile durante il download della nuova AppImage: premuto di nuovo partiva un secondo download sullo stesso file, e alla fine compariva «Aggiornamento non riuscito: … .AppImage.nuova» anche se l'aggiornamento era riuscito. Ora il pulsante resta spento («Scarico…») finché il download non finisce.
+
 ## [3.13.1] — 2026-11-29
 
 - **Corretto:** a fine *Salva dati e Converti* le schede dei fumetti tolti dalla lista di lavoro potevano restare aperte come piccole finestre separate (anche su un altro monitor).

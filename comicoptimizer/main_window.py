@@ -1120,6 +1120,10 @@ class MainWindow(QMainWindow):
         if QMessageBox.question(self, "Aggiorna app", f"È disponibile la versione {tag}.\n"
                                 f"Scarico e sostituisco ora l'AppImage?\n{appimage}") != QMessageBox.StandardButton.Yes:
             return
+        # spento fino alla fine: premuto di nuovo durante il download partiva un secondo download
+        # sullo stesso file temporaneo (visto: «Errno 2 … AppImage.nuova» dopo l'aggiornamento riuscito)
+        self.upd_btn.setEnabled(False)
+        self.upd_btn.setText("Scarico…")
         attesa = QProgressDialog(f"Scarico {asset['name']}…", None, 0, 0, self)
         attesa.setWindowTitle("Aggiorna app")
         attesa.setWindowModality(Qt.WindowModality.WindowModal)
@@ -1127,6 +1131,8 @@ class MainWindow(QMainWindow):
 
         def fine(nuova, errore):
             attesa.close()
+            self.upd_btn.setEnabled(True)
+            self.upd_btn.setText("Aggiorna app")
             if errore:
                 log.error(f"Aggiornamento non riuscito: {errore}")
                 QMessageBox.warning(self, "Aggiorna app", f"Aggiornamento non riuscito:\n{errore}\n\n"
