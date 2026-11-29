@@ -187,6 +187,43 @@ def test_raccolta_nel_thread_principale(app):
         gc.enable()
 
 
+def test_chiusura_senza_crash(work):
+    """Il programma vero: due importazioni (Info e rinomina aperta e chiusa due volte), poi la X.
+    Col GC spento in chiusura restavano oggetti Qt, e Python li eliminava a Qt già spento: segfault."""
+    import io
+    import subprocess
+    import zipfile
+    from PIL import Image
+    fumetti = []
+    for n in (1, 2):
+        fumetti.append(os.path.join(work, f"chiusura {n}.cbz"))
+        with zipfile.ZipFile(fumetti[-1], "w") as z:
+            b = io.BytesIO()
+            Image.new("RGB", (60, 90), "red").save(b, "PNG")
+            z.writestr("01.png", b.getvalue())
+    script = os.path.join(work, "chiusura.py")
+    with open(script, "w") as f:
+        f.write(f"""import sys
+sys.path.insert(0, {os.path.dirname(os.path.dirname(os.path.abspath(__file__)))!r})
+from PyQt6.QtCore import QTimer
+from comicoptimizer import app as A, metadata_dialog as md
+md.MetadataDialog.exec = lambda self: (QTimer.singleShot(300, self.reject), md.QDialog.exec(self))[1]
+vero = A.MainWindow.show
+def show(self):
+    vero(self)
+    QTimer.singleShot(500, lambda: self.import_paths([{fumetti[0]!r}]))
+    QTimer.singleShot(2500, lambda: self.import_paths([{fumetti[1]!r}]))
+    QTimer.singleShot(5000, lambda: (self.clear_all(), self.close()))
+A.MainWindow.show = show
+sys.argv = ["ComicOptimizer"]
+A.main()
+""")
+    env = dict(os.environ, QT_QPA_PLATFORM="offscreen", XDG_CONFIG_HOME=os.path.join(work, "cfg"),
+               XDG_CACHE_HOME=os.path.join(work, "cache"), XDG_STATE_HOME=os.path.join(work, "state"))
+    r = subprocess.run([sys.executable, script], env=env, cwd=work, capture_output=True, timeout=90)
+    assert r.returncode == 0, f"chiusura con codice {r.returncode} (-11 = segfault)"
+
+
 if __name__ == "__main__":
     app = QApplication([])
     with tempfile.TemporaryDirectory() as work:
@@ -199,4 +236,5 @@ if __name__ == "__main__":
         test_popup_evidenziati(app)
         test_log_dettagliato(app)
         test_raccolta_nel_thread_principale(app)
+        test_chiusura_senza_crash(work)
     print("TUTTO OK")

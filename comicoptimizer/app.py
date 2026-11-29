@@ -150,7 +150,11 @@ def main():
     try:
         win = MainWindow()
         win.show()
-        sys.exit(app.exec())
+        codice = app.exec()
+        # col GC spento restano oggetti Qt da eliminare: se ci pensa Python in chiusura, Qt è già spento
+        # e il programma va in crash (segfault in sip dopo «ComicOptimizer chiuso»). Si eliminano ora.
+        gc.collect()
+        sys.exit(codice)
     except Exception as e:
         log.critical(f"Errore critico: {e}", exc_info=True)
         if sys.stdout:
