@@ -1144,8 +1144,10 @@ class MetadataDialog(QDialog):
                 self.lista.setCurrentRow(self.paths.index(percorso))   # solo lui: campi e copertina sono i suoi
             finestra = SearchDialog(split_name(percorso)[0], {c: self._leggi(c) for c in CAMPI_TESTO}, self,
                                     f"{n} di {len(coda)}" if len(coda) > 1 else "")
-            if n > 1:
-                QTimer.singleShot(0, finestra.cerca)  # dal secondo in poi la ricerca parte da sola
+            # dal secondo in poi la ricerca parte da sola, ma non se ci sono già i risultati trovati prima
+            # (ComicsBox li tiene in memoria: rifarla chiede di nuovo le pagine al sito, che limita le richieste)
+            if n > 1 and not finestra.risultati:
+                QTimer.singleShot(0, finestra.cerca)
             if not finestra.exec():
                 break                                 # Chiudi
             if finestra.copertina_scelta:

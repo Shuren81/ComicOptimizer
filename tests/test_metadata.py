@@ -403,6 +403,25 @@ def test_ricerca(app, work, md):
     d.reject()
     assert md.MetadataDialog(fs[:1], chiudi="Avanti ▸ Lista di lavoro").b_chiudi.text() == "Avanti ▸ Lista di lavoro"
 
+    # dal secondo fumetto la ricerca parte da sola, ma non se la fonte ha già i risultati in memoria (ComicsBox)
+    cercate = []
+    md.SearchDialog.cerca, md.SearchDialog.exec = lambda self: cercate.append(self), lambda self: 1
+    d = md.MetadataDialog(fs[:2])
+    d.apri_ricerca()
+    app.processEvents()
+    assert len(cercate) == 1, "senza memoria il secondo cerca da solo"
+    md.FONTI_RICERCA["Finta"]["memoria"] = {"u": {"etichetta": "SEQ 2", "copertina": None, "campi": {"Series": "SEQ"},
+                                                  "note": [], "grezzo": {"url": "u"}, "dettagli_stato": "ok"}}
+    cercate.clear()
+    d.apri_ricerca()
+    app.processEvents()
+    assert not cercate, "risultati già trovati: niente ricerca da capo"
+    del md.FONTI_RICERCA["Finta"]["memoria"]
+    md.SearchDialog.cerca = lambda self: None
+    d.pending.clear()
+    d.toccati.clear()
+    d.reject()
+
     # "Prendi anche la copertina": salvando diventa la prima pagina del CBZ
     s3 = md.SearchDialog("ricerca", {}, d)
     assert not s3.prendi_copertina.isChecked(), "spenta di serie"

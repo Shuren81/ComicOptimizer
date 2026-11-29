@@ -1,5 +1,9 @@
 # Changelog
 
+## [3.13.1] — 2026-11-29
+
+- **Corretto:** nella Ricerca online su più fumetti con ComicsBox, *Applica ai campi e vai al prossimo* rifaceva la ricerca da capo invece di usare i risultati già trovati (e il sito, che limita le richieste, faceva aspettare). Ora dal secondo fumetto si vedono subito i risultati già trovati, i più simili in cima; *Cerca* resta per quando il fumetto non c'è.
+
 ## [3.13.0] — 2026-11-28
 
 - **Nuovo: Salva dati e Converti ▸** in *Info e rinomina*, con l'interruttore *In WebP* (verde quando è acceso): salva le info non ancora salvate, poi per ogni fumetto una conversione sola (CBZ o WebP) con le info e il nome scelti, poi lo spostamento nella libreria; i fumetti sistemati escono dalla lista di lavoro. Un CBZ già a posto (senza WebP) si sposta e basta.
