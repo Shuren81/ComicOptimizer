@@ -196,6 +196,10 @@ def test_vista(app, lib):
     assert v.b_lavoro.isVisibleTo(v) and v.b_lavoro.text() == "LAVORO (1) ▸"
     win.import_paths([c])                              # reimportato: già nella lista, ma Info e rinomina si riapre
     assert attendi(app, lambda: info_aperta == [[c], [c]]), info_aperta
+    win.import_paths([b])                              # importato dopo, da solo: Info e rinomina con tutta la lista
+    assert attendi(app, lambda: len(info_aperta) == 3), info_aperta
+    assert info_aperta[-1] == [c, b], info_aperta
+    win.rem(b)
     win.show_view(v)
     v.b_lavoro.click()
     assert win.views.currentWidget() is win.work_tab

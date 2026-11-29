@@ -1362,8 +1362,8 @@ class MainWindow(QMainWindow):
             self.rename_cards(sel)
 
     def info_dopo_import(self, nuovi):
-        """Fumetti appena importati: prima info e nome (servono a spostarli nella libreria dopo la
-        conversione), poi "Avanti" porta alla lista di lavoro."""
+        """Dopo un'importazione: info e nome di tutta la lista di lavoro (servono a spostarli nella libreria
+        dopo la conversione), poi "Avanti" porta alla lista di lavoro."""
         if nuovi:
             self.rename_cards(nuovi, chiudi="Avanti ▸ Lista di lavoro")
 
@@ -1779,8 +1779,10 @@ class MainWindow(QMainWindow):
         iw = ImportWorker(urls)
         iw.progress.connect(lambda v, t: self.set_working(True, f"Importazione: {v}/{t}", v, t))
         iw.finished.connect(lambda p, s: (self._discard_thread(iw), self._show_skipped(s), self.import_files(p),
-                                          # anche quelli già nella lista: reimportarli riapre Info e rinomina
-                                          self.info_dopo_import([q for q, _n in p if q in self.cards])))
+                                          # tutta la lista, non solo gli ultimi: file trascinati uno alla volta
+                                          # finiscono nello stesso giro di «Salva dati e Converti»
+                                          self.info_dopo_import(list(self.cards) if any(q in self.cards for q, _n in p)
+                                                                else [])))
         self._watch_stop(iw)
         iw.start()
         self._add_thread(iw)

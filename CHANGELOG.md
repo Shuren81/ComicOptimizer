@@ -3,6 +3,7 @@
 ## [3.13.1] — 2026-11-29
 
 - **Corretto:** nella Ricerca online su più fumetti con ComicsBox, *Applica ai campi e vai al prossimo* rifaceva la ricerca da capo invece di usare i risultati già trovati (e il sito, che limita le richieste, faceva aspettare). Ora dal secondo fumetto si vedono subito i risultati già trovati, i più simili in cima; *Cerca* resta per quando il fumetto non c'è.
+- **Cambiato:** dopo ogni importazione *Info e rinomina* si apre con **tutta la lista di lavoro**, non solo con gli ultimi file trascinati: fumetti importati uno alla volta finiscono nello stesso giro di *Salva dati e Converti*.
 
 ## [3.13.0] — 2026-11-28
 
