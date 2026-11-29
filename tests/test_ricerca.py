@@ -124,6 +124,20 @@ class TestComicsBoxLink(unittest.TestCase):
                 self.assertEqual(risultati[0]["campi"]["Number"], "831")
                 self.assertEqual(risultati[0]["campi"]["Publisher"], "Panini Comics")
 
+    def test_link_di_serie(self):
+        """Link di una serie: tutti i suoi albi, e la finestra mette in cima quello col numero del file."""
+        serie = ("<html><title>DARK UNIVERSE (Panini Comics) :: ComicsBox</title>"
+                 '<a href="/albo/DARKUNI_R_001">DARK UNIVERSE # 1</a><a href="/albo/DARKUNI_R_002">DARK UNIVERSE # 2</a>'
+                 '<a href="/albo/ALTRO_001">ALTRO # 1</a></html>')
+        with mock.patch.object(ricerca, "cb_scarica", return_value=serie):
+            risultati = ricerca.cb_cerca("", "https://www.comicsbox.it/serie/DARKUNI_R")
+        url = [r["grezzo"]["url"] for r in risultati]
+        self.assertIn("https://www.comicsbox.it/albo/DARKUNI_R_002", url)
+        self.assertNotIn("https://www.comicsbox.it/albo/ALTRO_001", url)
+        primo = ricerca.ordina_per_parole(risultati, "Dark Universe 2 (2024)")[0]
+        self.assertEqual(primo["grezzo"]["url"], "https://www.comicsbox.it/albo/DARKUNI_R_002")
+        self.assertEqual(primo["campi"]["Publisher"], "Panini Comics")
+
 
 class TestComicsBoxRiprova(unittest.TestCase):
     """Il sito cerca solo serie e numero: senza risultati si riprova con meno parole."""

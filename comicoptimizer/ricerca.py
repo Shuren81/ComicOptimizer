@@ -564,12 +564,15 @@ def cb_ordina(risultati, query):
 
 
 def cb_da_link(url):
-    """Link di una scheda copiato dal browser: solo quella scheda (i dati completi li legge cb_dettagli)."""
+    """Link di una scheda copiato dal browser: solo quella scheda, o la serie con i suoi albi
+    (i dati completi li legge cb_dettagli)."""
     url = CB_SITO + re.sub(r"^(https?://)?(www\.)?comicsbox\.it/", "", url).split("#")[0]
     titolo = BeautifulSoup(cb_scarica(url), "html.parser").title
     etichetta = titolo.get_text(strip=True).split(" :: ")[0] if titolo else url
-    return [{"etichetta": etichetta, "copertina": None, "campi": cb_analizza_etichetta(etichetta),
-             "note": [f"Scheda ComicsBox: {url}"], "grezzo": {"url": url}}]
+    risultati = [{"etichetta": etichetta, "copertina": None, "campi": cb_analizza_etichetta(etichetta),
+                  "note": [f"Scheda ComicsBox: {url}"], "grezzo": {"url": url}}]
+    # link di una serie: anche tutti i suoi albi; la finestra mette in cima quello col numero del file
+    return cb_con_albi(risultati, "") if "/serie/" in url else risultati
 
 
 def cb_cerca(_chiave, query):
@@ -836,7 +839,7 @@ FONTI_RICERCA = {
         "ComicsBox": {
                 "chiave_config": None,
                 "etichetta_chiave": "Chiave (non serve):",
-                "aiuto": "Fumetti pubblicati in Italia: comicsbox.it (puoi anche incollare il link di una scheda)",
+                "aiuto": "Fumetti pubblicati in Italia: comicsbox.it (puoi anche incollare il link di un albo o di una serie)",
                 "url_aiuto": CB_SITO,
                 "cerca": cb_cerca,
                 "dettagli": cb_dettagli,

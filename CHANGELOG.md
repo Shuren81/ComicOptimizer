@@ -1,5 +1,9 @@
 # Changelog
 
+## [3.13.5] — 2026-11-29
+
+- **Nuovo:** ComicsBox, incollando il **link di una serie** (es. `comicsbox.it/serie/DARKUNI_R`) *Cerca* trova anche tutti i suoi albi, con in cima quello col numero del file. Restano in memoria: con più fumetti della stessa serie, *Applica* passa al successivo e lo trova già in cima, senza nuove ricerche.
+
 ## [3.13.4] — 2026-11-29
 
 - **Nuovo:** nella Ricerca online con ComicsBox si può **incollare il link di una scheda** (copiato dal browser, es. `comicsbox.it/albo/…`) nella casella di ricerca: *Cerca* apre direttamente quella scheda, con autori, anno, editore, trama e copertina, pronta per *Applica*.
