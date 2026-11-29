@@ -229,6 +229,15 @@ def test_vista(app, lib):
     # «Salva dati e Converti»: un CBZ già a posto esce subito dalla lista, senza conversione
     win.sistema([c], {}, False)
     assert c not in win.cards and win.current_worker is None and not win._fuori_dopo
+    # con WebP acceso, un fumetto già in WebP non si riconverte: esce dalla lista e basta
+    gia_webp = os.path.join(lib, "Robin", "Robin 02.cbz")
+    shutil.copy(c, gia_webp)
+    with zipfile.ZipFile(gia_webp, "a") as z:
+        z.comment = b"ComicOptimizer 3.13.3 webp"
+    win.import_files([(gia_webp, 1)])
+    win.sistema([gia_webp], {}, True)
+    assert gia_webp not in win.cards and win.current_worker is None and not win._fuori_dopo
+    os.remove(gia_webp)
     # a fine lavoro i fumetti riusciti escono dalla lista (gli altri restano)
     from PyQt6.QtWidgets import QMessageBox
     win.show()                                         # solo con la finestra visibile Qt rimostra le card

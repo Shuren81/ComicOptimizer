@@ -1429,9 +1429,12 @@ class MainWindow(QMainWindow):
 
     def sistema(self, paths, info, webp):
         """«Salva dati e Converti»: una conversione sola per fumetto (CBZ o WebP, con le info dei file non CBZ
-        e il nome già scelto), poi nella libreria e fuori dalla lista. Un CBZ già a posto si sposta e basta."""
+        e il nome già scelto), poi nella libreria e fuori dalla lista. Un CBZ già a posto (o già in WebP) si
+        sposta e basta."""
         paths = [p for p in paths if os.path.exists(p)]
-        lavoro = [p for p in paths if webp or p in info or file_status(p) not in (1, 3)]
+        stati = {p: file_status(p) for p in paths}
+        # come «Converti WebP» senza selezione: un fumetto già in WebP (3) non si ricomprime
+        lavoro = [p for p in paths if p in info or stati[p] not in (1, 3) or (webp and stati[p] != 3)]
         pronti = [p for p in paths if p not in lavoro]
         for p in pronti:
             self.rem(p)

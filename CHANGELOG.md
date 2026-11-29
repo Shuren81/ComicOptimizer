@@ -1,5 +1,9 @@
 # Changelog
 
+## [3.13.4] — 2026-11-29
+
+- **Corretto:** *Salva dati e Converti* con *In WebP* acceso riconvertiva anche i fumetti già in WebP (lavoro lungo per pochi MB risparmiati). Ora, come *Converti WebP* nella lista di lavoro, quelli già convertiti vanno direttamente nella libreria.
+
 ## [3.13.3] — 2026-11-29
 
 - **Nuovo:** *Aggiorna app* mostra quanto è stato scaricato (MB e percentuale) e ha il pulsante **Annulla**, che ferma il download e toglie il file a metà.
