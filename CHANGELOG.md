@@ -1,6 +1,6 @@
 # Changelog
 
-## [3.13.5] — 2026-11-29
+## [3.13.5] — 2026-11-30
 
 - **Nuovo:** ComicsBox, incollando il **link di una serie** (es. `comicsbox.it/serie/DARKUNI_R`) *Cerca* trova anche tutti i suoi albi, con in cima quello col numero del file. Restano in memoria: con più fumetti della stessa serie, *Applica* passa al successivo e lo trova già in cima, senza nuove ricerche.
 - **Corretto:** fra gli albi della stessa serie, in cima non andava sempre quello del fumetto: con un nome pieno di numeri («Dark_Universe_03_…_2_Lion_2013_07_…_1_0») vinceva il #1. Ora conta il numero del fumetto (il campo *Number*, se no il primo numero del nome).
