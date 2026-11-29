@@ -1701,7 +1701,7 @@ class MainWindow(QMainWindow):
 
     def clear_all(self):
         for p in list(self.cards.keys()):
-            self.cards[p].deleteLater()
+            self._via(self.cards[p])
         self.cards.clear()
         self.refresh_grid()
         self.reset_ui()
@@ -1742,8 +1742,15 @@ class MainWindow(QMainWindow):
 
     def rem(self, p):
         if p in self.cards:
-            self.cards.pop(p).deleteLater()
+            self._via(self.cards.pop(p))
             self.refresh_grid()
+
+    @staticmethod
+    def _via(card):
+        # hide() esplicito: la griglia rimette le card con un «mostra» che Qt esegue dopo; su una card
+        # già tolta (senza genitore) la aprirebbe come finestra a sé (viste a fine «Salva dati e Converti»)
+        card.hide()
+        card.deleteLater()
 
     def set_drop_style(self, a):
         """Mentre si trascinano file sulla finestra: scritta ciano e bordo tratteggiato."""

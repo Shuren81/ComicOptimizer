@@ -231,10 +231,12 @@ def test_vista(app, lib):
     assert c not in win.cards and win.current_worker is None and not win._fuori_dopo
     # a fine lavoro i fumetti riusciti escono dalla lista (gli altri restano)
     from PyQt6.QtWidgets import QMessageBox
-    win.import_files([(c, 1)])
-    assert c in win.cards
+    win.show()                                         # solo con la finestra visibile Qt rimostra le card
+    win.import_files([(c, 1), (b, 1)])
+    assert c in win.cards and b in win.cards
+    app.processEvents()
     win.chk_notify.setChecked(False)
-    win._fuori_dopo, win._job_outputs = True, [c]
+    win._fuori_dopo, win._job_outputs = True, [c, b]
     riepilogo = {'mode': 'repair', 'total': 1, 'done': 1, 'skipped': 0, 'errors': [], 'pages_kept': 0,
                  'recuperati': [], 'size_before': 0, 'size_after': 0, 'page_size': None, 'aborted': False,
                  'start': 0, 'elapsed': 0}
@@ -243,7 +245,12 @@ def test_vista(app, lib):
         win._on_job_done(riepilogo)
     finally:
         QMessageBox.exec = vero_box
-    assert c not in win.cards and not win._fuori_dopo
+    assert c not in win.cards and b not in win.cards and not win._fuori_dopo
+    app.processEvents()
+    from comicoptimizer.card import ComicCard
+    sole = [w for w in app.topLevelWidgets() if isinstance(w, ComicCard) and w.isVisible()]
+    assert not sole, "le card tolte non diventano finestre a sé"
+    win.hide()
     win.clear_all()
     assert win.views.currentWidget() is v
 
