@@ -377,6 +377,10 @@ def test_ricerca(app, work, md):
     for numero, attesa in (("", "Green Arrow 18 (2025)"), ("018", "Green Arrow 18 (2025)"), ("5", "Green Arrow 5")):
         q = md.SearchDialog(nome, {"Series": "Green Arrow", "Number": numero}, d).query.text()
         assert q == attesa, (numero, q)
+    # il numero del fumetto, per mettere in cima il suo albo fra quelli della serie
+    nome = "Dark_Universe_03_Mondo_putrido_2_Lion_2013_07_c2c_DCP_Italia_1_0"
+    assert md.SearchDialog(nome, {}, d).numero_file == "3"
+    assert md.SearchDialog(nome, {"Number": "04"}, d).numero_file == "4", "il campo vince sul nome"
 
     # più fumetti selezionati: uno alla volta. Applica → il prossimo, Salta lo lascia, Chiudi smette
     fs = [cbz(os.path.join(work, f"seq {i}.cbz"), "<ComicInfo></ComicInfo>") for i in (1, 2, 3)]

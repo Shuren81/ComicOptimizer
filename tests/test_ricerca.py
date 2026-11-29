@@ -137,6 +137,10 @@ class TestComicsBoxLink(unittest.TestCase):
         primo = ricerca.ordina_per_parole(risultati, "Dark Universe 2 (2024)")[0]
         self.assertEqual(primo["grezzo"]["url"], "https://www.comicsbox.it/albo/DARKUNI_R_002")
         self.assertEqual(primo["campi"]["Publisher"], "Panini Comics")
+        # nome con tanti numeri (2, 2013, 7, 1): in cima il numero del fumetto, non il primo trovato
+        nome = "Dark Universe 2 Mondo putrido Lion 2013 7 c2c DCP Italia 1 0"
+        self.assertEqual(ricerca.ordina_per_parole(risultati, nome)[0]["campi"].get("Number"), "1")  # prima
+        self.assertEqual(ricerca.ordina_per_parole(risultati, nome, "2")[0]["campi"].get("Number"), "2")
 
 
 class TestComicsBoxRiprova(unittest.TestCase):

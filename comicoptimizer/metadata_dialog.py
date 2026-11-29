@@ -234,6 +234,9 @@ class SearchDialog(QDialog):
             self.numero = f"{dal_nome[1]} ({dal_nome[2]})"
         self.serie_iniziale = self.serie or " ".join(
             nome_file.replace("#", " ").replace("_", " ").replace("-", " ").replace(".", " ").split())
+        # il numero del fumetto (dal campo, se no il primo del nome): fra gli albi della stessa serie va in cima
+        primo = re.search(r"\d+", nome_file)
+        self.numero_file = pulisci_numero(valori.get("Number", "")) or (str(int(primo.group())) if primo else "")
         self.testo_file = senza_zeri(" ".join((nome_file, self.serie, self.numero, valori.get("Title", ""))))
         self.risultati, self.visibili = [], []
         self.copertine = {}
@@ -366,7 +369,7 @@ class SearchDialog(QDialog):
             for r in f["memoria"].values():
                 if r.get("dettagli_stato") != "ok":
                     r["dettagli_stato"] = None        # scheda rimasta a metà: si riprova
-            self.risultati.extend(ordina_per_parole(f["memoria"].values(), self.testo_file))
+            self.risultati.extend(ordina_per_parole(f["memoria"].values(), self.testo_file, self.numero_file))
             self._filtra()
             self._primo()
             self.stato.setText(f"{len(self.risultati)} risultati già trovati, i più simili in cima. "
@@ -535,7 +538,7 @@ class SearchDialog(QDialog):
             # prima chi ha più parole in comune con la ricerca; a parità resta l'ordine della fonte
             if f.get("memoria") is not None:
                 esito = ordina_per_parole(
-                    [f["memoria"].setdefault(r["grezzo"]["url"], r) for r in esito], self.testo_file)
+                    [f["memoria"].setdefault(r["grezzo"]["url"], r) for r in esito], self.testo_file, self.numero_file)
             else:
                 esito = ordina_per_parole(esito, query)
             self.risultati.extend(esito)

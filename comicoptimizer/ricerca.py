@@ -129,15 +129,15 @@ def passa_filtro(filtro, etichetta):
     return all(parola in testo for parola in parole(filtro))
 
 
-def ordina_per_parole(risultati, testo):
-    """Prima chi ha più parole del nome in comune con la ricerca, poi più numeri: cercando
-    "Absolute Superman 25", "Absolute Superman #24" viene prima di "Absolute Batman #25"."""
+def ordina_per_parole(risultati, testo, numero=""):
+    """Prima chi ha più parole del nome in comune con la ricerca, poi il `numero` del fumetto, poi più numeri:
+    cercando "Absolute Superman 25", "Absolute Superman #24" viene prima di "Absolute Batman #25"."""
     cercate = set(parole(testo))
 
     def chiave(r):
         comuni = cercate & set(parole(r["etichetta"]))
         numeri = sum(p.isdigit() for p in comuni)
-        return -(len(comuni) - numeri), -numeri
+        return -(len(comuni) - numeri), bool(numero) and r["campi"].get("Number") != numero, -numeri
     return sorted(risultati, key=chiave)
 
 
