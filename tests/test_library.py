@@ -115,11 +115,40 @@ def test_vista(app, lib):
     assert importati == [[c]] and os.path.exists(c), importati
     from PyQt6.QtCore import QEvent
 
-    class Interno:                                     # cartella trascinata dentro l'albero: la sposta Qt
+    class Interno:                                     # trascinato dentro il programma: si sposta, non si importa
         type = staticmethod(lambda: QEvent.Type.Drop)
         source = staticmethod(lambda: v.tree)
         mimeData = staticmethod(lambda: md)
-    assert v.eventFilter(v.tree.viewport(), Interno()) is False and importati == [[c]], "non è un file nuovo"
+        position = staticmethod(lambda: QPointF(5, 5))
+        setDropAction = accept = staticmethod(lambda *a: None)
+    spostati = []
+    vero_sposta, v.sposta_in = v.sposta_in, lambda paths, d: spostati.append(paths)
+    assert v.eventFilter(v.tree.viewport(), Interno()) is True
+    assert attendi(app, lambda: spostati == [[c]]) and importati == [[c]], "non è un file nuovo"
+    v.sposta_in = vero_sposta
+    assert v.list.dragEnabled(), "i fumetti della griglia si trascinano (setMovement(Static) lo spegneva)"
+
+    # spostamento vero: un fumetto e una cartella in un'altra cartella, con conferma e annullabile
+    from PyQt6.QtWidgets import QDialog
+    from comicoptimizer import history, metadata_dialog
+    vera_conferma = metadata_dialog.ConfermaRinomina.exec
+    metadata_dialog.ConfermaRinomina.exec = lambda self: QDialog.DialogCode.Accepted
+    from PyQt6.QtWidgets import QMessageBox as _Box
+    vero_info, _Box.information = _Box.information, staticmethod(lambda *a, **k: None)
+    dest, cartella = os.path.join(lib, "Destinazione"), os.path.join(lib, "Da spostare")
+    os.makedirs(dest)
+    os.makedirs(cartella)
+    fumetto = shutil.copy(c, os.path.join(lib, "Sciolto.cbz"))
+    v.sposta_in([fumetto, cartella, dest], dest)        # dest dentro sé stessa: resta dov'è
+    assert os.path.exists(os.path.join(dest, "Sciolto.cbz")) and os.path.isdir(os.path.join(dest, "Da spostare"))
+    assert not os.path.exists(fumetto) and not os.path.exists(cartella) and os.path.isdir(dest)
+    v.sposta_in([os.path.join(dest, "Da spostare")], os.path.join(dest, "Da spostare"))   # in sé stessa: niente
+    win.undo_batch(history.batches()[0])
+    assert os.path.exists(fumetto) and os.path.isdir(cartella), "si annulla dalla Cronologia"
+    metadata_dialog.ConfermaRinomina.exec, _Box.information = vera_conferma, vero_info
+    assert not os.path.exists(dest), "rimasta vuota dopo l'annullamento: nel cestino, come negli altri spostamenti"
+    shutil.rmtree(cartella)
+    os.remove(fumetto)
 
     # SELEZIONA TUTTO / DESELEZIONA, e AZIONI: con N selezionati "AZIONI (N)", senza selezione tutti i mostrati
     azioni, tutti = v.pulsanti["AZIONI"], v.pulsanti["SELEZIONA TUTTO"]

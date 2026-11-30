@@ -469,6 +469,7 @@ class LibraryView(QWidget):
         self.list.setSelectionMode(QAbstractItemView.SelectionMode.ExtendedSelection)
         self.list.setDragDropMode(QAbstractItemView.DragDropMode.DragOnly)
         self.list.setMovement(QListView.Movement.Static)
+        self.list.setDragEnabled(True)                # setMovement(Static) lo spegne: i fumetti si trascinano sull'albero
         self.list.itemDoubleClicked.connect(lambda _i: self.open_pages())
         self.list.itemSelectionChanged.connect(self._selezione_cambiata)
         self.list.setContextMenuPolicy(Qt.ContextMenuPolicy.CustomContextMenu)
@@ -535,14 +536,35 @@ class LibraryView(QWidget):
 
     def eventFilter(self, obj, ev):
         # file trascinati da fuori dal programma sull'albero: nella lista di lavoro, non spostati nella libreria;
-        # quelli trascinati dentro il programma (cartelle dell'albero, fumetti della griglia) li sposta Qt
-        if ev.type() in (QEvent.Type.DragEnter, QEvent.Type.DragMove, QEvent.Type.Drop) \
-                and ev.source() is None and ev.mimeData().hasUrls():
-            ev.acceptProposedAction()
+        # quelli trascinati dentro il programma (cartelle dell'albero, fumetti della griglia) si spostano lì
+        if ev.type() in (QEvent.Type.DragEnter, QEvent.Type.DragMove, QEvent.Type.Drop) and ev.mimeData().hasUrls():
+            ev.setDropAction(Qt.DropAction.MoveAction if ev.source() else ev.proposedAction())
+            ev.accept()
             if ev.type() == QEvent.Type.Drop:
-                self.win.import_paths([u.toLocalFile() for u in ev.mimeData().urls()])
+                paths = [u.toLocalFile() for u in ev.mimeData().urls()]
+                if ev.source() is None:
+                    self.win.import_paths(paths)
+                else:
+                    QTimer.singleShot(0, lambda d=self.model.filePath(self.tree.indexAt(ev.position().toPoint())):
+                                      self.sposta_in(paths, d))   # fuori dal drop: la conferma è una finestra
             return True
         return False
+
+    def sposta_in(self, paths, dest):
+        """Fumetti o cartelle trascinati su una cartella dell'albero: spostati lì, con conferma e Cronologia.
+        Mai sovrascrivendo; nella cartella in cui sono già, o una cartella dentro sé stessa, restano dove sono."""
+        if not dest or not os.path.isdir(dest) or not self.win._free():
+            return
+        chiave = lambda p: os.path.normcase(os.path.abspath(p))
+        piano = [(p, os.path.join(dest, os.path.basename(p))) for p in paths
+                 if chiave(os.path.dirname(p)) != chiave(dest) and not in_libreria(dest, p) and chiave(p) != chiave(dest)]
+        if piano and ConfermaRinomina(piano, self, "Sposta", f"Spostare {len(piano)} elementi in "
+                                      f"«{os.path.basename(dest)}»?", "Sposta").exec():
+            self.win._do_renames(piano, history.new_batch())
+            self.win._refresh_undo()
+            if self.folder and not os.path.isdir(self.folder):
+                self.show_folder(self.root)
+            self.refresh()
 
     def set_root(self, folder):
         self.root = folder
