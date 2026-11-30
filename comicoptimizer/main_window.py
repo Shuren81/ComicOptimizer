@@ -1243,7 +1243,7 @@ class MainWindow(QMainWindow):
     def on_file_done(self, o, n, s):
         status_names = {0:"DA SISTEMARE", 1:"OK", 2:"RIPARATO", 3:"CONVERTITO", 4:"SALTATO", 5:"DANNEGGIATO"}
         label = status_names.get(s, str(s))
-        if o == n:
+        if o == n and s not in (2, 3):              # stesso nome ma riparato/convertito: è completato
             log.info(f"File saltato: '{os.path.basename(o)}' → {label}")
         else:
             log.info(f"File completato: '{os.path.basename(o)}' → '{os.path.basename(n)}' [{label}]")

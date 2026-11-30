@@ -3,6 +3,7 @@
 ## [3.13.6] — 2026-11-30
 
 - **Corretto:** *Cestina doppioni* poteva provare a cestinare due volte lo stesso file, con l'errore «non spostato nel cestino» anche se era già nel cestino. Succedeva quando un doppione era a sua volta la copia da tenere di un altro doppione (es. `Nome_1.cbz` doppione di `Nome.cbz`, e `Nome (Digital).cbz` doppione di `Nome_1.cbz`): nel filtro *Doppioni* compariva in due gruppi. Ora compare una volta sola.
+- **Corretto:** il log scriveva «File saltato: X → CONVERTITO» per i fumetti convertiti che tenevano lo stesso nome. Ora scrive «File completato».
 
 ## [3.13.5] — 2026-11-30
 
