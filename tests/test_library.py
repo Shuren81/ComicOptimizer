@@ -372,6 +372,13 @@ def test_controllo(app, lib):
     voce.trigger()
     QMessageBox.question, win.trash_files = vera_domanda, vero_cestino
     assert cestinati == [b], cestinati
+    # catena: d è doppione di b, che è doppione di a. b compare una volta sola (si cestinava due volte)
+    d = shutil.copy(a, os.path.join(os.path.dirname(a), "Batman 01 (Digital).cbz"))
+    v.results, v.dupe_of = {**res, d: 4}, {b: a, d: b}
+    v.refresh(force=True)
+    assert sorted(v.paths) == sorted([a, b, d]), v.paths
+    os.remove(d)
+    v.results, v.dupe_of = res, {b: a}
     v.cerca.setText("(1)")
     v.refresh(force=True)
     assert v.paths == [a, b], "la ricerca tiene tutto il gruppo"

@@ -592,7 +592,8 @@ class LibraryView(QWidget):
                 gruppi = {k: ([k] if k not in v and os.path.exists(k) else []) + v
                           for k, v in sorted(gruppi.items(), key=lambda kv: get_natural_sort_key(kv[0]))
                           if not parole or any(trovato(p) for p in [k] + v)}   # tutto il gruppo se uno combacia
-                paths = [p for v in gruppi.values() for p in v]
+                # un doppione può essere anche quello da tenere di un altro: una volta sola, se no si cestina due volte
+                paths = list(dict.fromkeys(p for v in gruppi.values() for p in v))
         elif parole and self.folder == self.root and self.root:   # dalla radice: tutta la libreria
             noti = [p for p in self.results if in_libreria(p, self.root)]
             paths = sorted(noti or list_comics(self.root, True), key=get_natural_sort_key)

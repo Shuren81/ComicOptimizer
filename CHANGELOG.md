@@ -1,5 +1,9 @@
 # Changelog
 
+## [3.13.6] — 2026-11-30
+
+- **Corretto:** *Cestina doppioni* poteva provare a cestinare due volte lo stesso file, con l'errore «non spostato nel cestino» anche se era già nel cestino. Succedeva quando un doppione era a sua volta la copia da tenere di un altro doppione (es. `Nome_1.cbz` doppione di `Nome.cbz`, e `Nome (Digital).cbz` doppione di `Nome_1.cbz`): nel filtro *Doppioni* compariva in due gruppi. Ora compare una volta sola.
+
 ## [3.13.5] — 2026-11-30
 
 - **Nuovo:** ComicsBox, incollando il **link di una serie** (es. `comicsbox.it/serie/DARKUNI_R`) *Cerca* trova anche tutti i suoi albi, con in cima quello col numero del file. Restano in memoria: con più fumetti della stessa serie, *Applica* passa al successivo e lo trova già in cima, senza nuove ricerche.
