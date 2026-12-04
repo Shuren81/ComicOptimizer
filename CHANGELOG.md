@@ -1,5 +1,12 @@
 # Changelog
 
+## [3.13.7] — 2026-12-04
+
+- **Corretto:** spostando una **cartella su un altro disco**, se la cancellazione della cartella di partenza si fermava a metà (un file aperto in un altro programma, una sottocartella senza permessi), il programma toglieva anche la copia nuova: i fumetti già cancellati dalla partenza erano persi per sempre. Ora la copia intera resta, insieme a quello che è rimasto nella partenza.
+- **Migliorato:** una sola regola per riconoscere il formato vero di un file (ZIP, RAR, 7z, PDF), usata da elenco delle pagine, controlli, estrazione e miniature: prima era ripetuta in sette punti.
+- **Migliorato:** importando file CB7/7z, l'indice dell'archivio si legge una volta sola invece di due.
+- **Corretto (Windows):** un fumetto già nella libreria con il percorso scritto con maiuscole diverse non viene più considerato fuori dalla libreria.
+
 ## [3.13.6] — 2026-11-30
 
 - **Corretto:** nella Libreria si può di nuovo **spostare trascinando sull'albero delle cartelle**: i fumetti della griglia (non si potevano trascinare) e le cartelle dell'albero (il trascinamento non spostava niente). Prima chiede conferma, si annulla dalla Cronologia, anche verso un altro disco, e non sovrascrive mai. I file trascinati da fuori dal programma, come prima, vanno nella lista di lavoro.

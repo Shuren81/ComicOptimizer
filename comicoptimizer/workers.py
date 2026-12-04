@@ -21,6 +21,7 @@ from .archives import (
     check_quick,
     detect_real_format,
     extract_archive,
+    formato_effettivo,
     get_archive_file_list,
     get_archive_signature,
     has_comicinfo,
@@ -715,10 +716,9 @@ class ThumbWorker(QThread):
                 log.warning(f"ThumbWorker lettura '{imgs[0]}': {e}")
             return
         with tempfile.TemporaryDirectory() as tmp:
-            real_fmt = detect_real_format(self.path)
-            lower    = self.path.lower()
+            fmt = formato_effettivo(self.path)
 
-            if lower.endswith('.pdf') or real_fmt == 'pdf':
+            if fmt == 'pdf':
                 try:
                     doc   = fitz.open(self.path)
                     page  = doc.load_page(0)
@@ -729,7 +729,7 @@ class ThumbWorker(QThread):
                 except Exception as e:
                     log.warning(f"ThumbWorker PDF error '{self.path}': {e}")
                     return
-            elif real_fmt == 'zip' or (real_fmt is None and lower.endswith(('.cbz', '.zip'))):
+            elif fmt == 'zip':
                 # ZIP reale: estrazione nativa Python
                 try:
                     first = imgs[0]
@@ -737,14 +737,13 @@ class ThumbWorker(QThread):
                         z.extract(first, tmp)
                 except zipfile.BadZipFile:
                     log.warning(f"ThumbWorker: '{os.path.basename(self.path)}' non è un ZIP "
-                                f"(real={real_fmt}), provo unrar/7z")
-                    real_fmt = 'rar'   # forza il ramo RAR
+                                "provo unrar/7z")
+                    fmt = 'rar'   # forza il ramo RAR
                 except Exception as e:
                     log.warning(f"ThumbWorker ZIP error '{self.path}': {e}")
                     return
 
-            if real_fmt in ('rar', '7z') or \
-               (real_fmt is None and not lower.endswith(('.cbz', '.zip', '.pdf'))):
+            if fmt in ('rar', '7z'):
                 # RAR/CBR o formato sconosciuto: unrar e poi 7z e
                 first     = imgs[0]
                 extracted = False

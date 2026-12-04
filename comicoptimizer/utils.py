@@ -27,7 +27,7 @@ def _is_network_path(path):
         return True                                   # nel dubbio non si cestina: il file resta
 
 
-# --- TRASH HELPER (cross-platform) FIX #2 ---
+# --- CESTINO (cross-platform) ---
 def _trash_file_cross_platform(path):
     """
     Sposta il file nel cestino in modo cross-platform.

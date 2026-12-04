@@ -710,6 +710,36 @@ def test_sposta(app, work):
     _shutil.move = vero_move
     assert occupato == [True] and not win._busy(), occupato
 
+    # fra due dischi: se cancellare la cartella di partenza si ferma a metà, la copia nuova resta
+    QMessageBox.warning = lambda *a, **k: None
+    serie, copia = os.path.join(work, "Serie"), os.path.join(lib, "Serie")
+    os.makedirs(serie)
+    for n in ("a.cbz", "b.cbz"):
+        open(os.path.join(serie, n), "w").write("x")
+
+    def rotto(da, a):
+        _shutil.copytree(da, a)
+        os.remove(os.path.join(da, "a.cbz"))          # metà originale già cancellata
+        raise PermissionError("b.cbz in uso")
+    _shutil.move = rotto
+    win._do_renames([(serie, copia)])
+    _shutil.move = vero_move
+    assert sorted(os.listdir(copia)) == ["a.cbz", "b.cbz"], "la copia intera non va cancellata"
+    _shutil.rmtree(serie)
+    _shutil.rmtree(copia)
+
+    # un file: copia a metà (disco pieno) tolta, l'originale resta
+    def pieno(da, a):
+        open(a, "w").write("mez")
+        raise OSError("disco pieno")
+    _shutil.move = pieno
+    da_spostare = os.path.join(work, "giro.cbz")
+    vero_move(spostato, da_spostare)
+    win._do_renames([(da_spostare, spostato)])
+    _shutil.move = vero_move
+    assert os.path.exists(da_spostare) and not os.path.exists(spostato)
+    vero_move(da_spostare, spostato)
+
     # AZIONI → Sistema tutti in libreria: tutti i fumetti della lista, nelle cartelle dello schema
     win.cards[spostato].selected = False
     from PyQt6.QtWidgets import QMenu

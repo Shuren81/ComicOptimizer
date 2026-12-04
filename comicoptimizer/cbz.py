@@ -4,7 +4,7 @@ import os
 import xml.etree.ElementTree as ET
 import zipfile
 
-from .archives import detect_real_format
+from .archives import formato_effettivo
 from .comicinfo import CARATTERI_VIETATI_XML, normalizza_lingua, ordina_campi, pulisci_numero
 from .epub import epub_meta
 from .config import APP_VERSION
@@ -142,9 +142,7 @@ def file_status(path):
     """
     if os.path.isdir(path) or path.lower().endswith('.epub'):
         return 0                                      # un EPUB è uno ZIP, ma non un CBZ
-    real = detect_real_format(path)
-    ext = os.path.splitext(path)[1].lower()
-    if real == 'zip' or (real is None and ext in ('.cbz', '.zip')):
+    if formato_effettivo(path) == 'zip':
         try:
             return cbz_status(path)
         except Exception as e:

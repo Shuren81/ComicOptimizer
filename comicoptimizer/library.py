@@ -309,7 +309,7 @@ def salva_info(cartella, **valori):
 
 
 def in_libreria(p, root):
-    return os.path.abspath(p).startswith(os.path.join(os.path.abspath(root), ""))
+    return _chiave(os.path.abspath(p)).startswith(os.path.join(_chiave(os.path.abspath(root)), ""))
 
 
 class _Cartelle(QFileSystemModel):

@@ -69,7 +69,20 @@ def test_cb7(work, trash):
     # pagine in sottocartelle, in ordine naturale
     assert get_archive_file_list(ok) == ["Cap 2/2.png", "Cap 2/10.png", "Cap 10/1.png"]
     assert file_status(renamed) == 0                                           # da sistemare, non "CBZ ok"
+    from comicoptimizer import archives
+    assert archives.formato_effettivo(renamed) == "7z" and archives.formato_effettivo(ok) == "7z"
+    sconosciuto = os.path.join(work, "Vuoto.cbz")
+    open(sconosciuto, "wb").close()
+    assert archives.formato_effettivo(sconosciuto) == "zip"                  # niente firma: dall'estensione
+    os.rename(sconosciuto, sconosciuto[:-4] + ".cbr")
+    assert archives.formato_effettivo(sconosciuto[:-4] + ".cbr") == "rar"
+    os.remove(sconosciuto[:-4] + ".cbr")
+    chiamate, vero = [], archives.run_tool
+    archives.run_tool = lambda cmd, **kw: (chiamate.append(cmd[:2]), vero(cmd, **kw))[1]
+    archives._LISTE_7Z.clear()
     good, skipped = import_paths([ok, locked, locked2, renamed])
+    archives.run_tool = vero
+    assert chiamate.count(["7z", "l"]) == 4, chiamate                          # uno per file, non due
     assert set(good) == {ok, renamed} and good[ok] == 3
     assert skipped == {locked: "protetto da password", locked2: "protetto da password"}, skipped
     # convertiti in CBZ, pagine nell'ordine giusto

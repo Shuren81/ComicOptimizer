@@ -9,7 +9,6 @@ from .logsetup import log
 from .pdf import HAS_PDF, extract_pdf_pages, fitz
 from .utils import get_natural_sort_key, is_page_file, list_folder_pages, run_tool
 
-# FIX #6: parsing 7z con formato stabile (-slt) invece di offset fisso line[53:]
 # --- RILEVAMENTO FORMATO REALE (magic bytes) ---
 
 # Firme dei formati archivio (primi byte del file)
@@ -39,12 +38,45 @@ def detect_real_format(path):
         log.debug(f"detect_real_format: impossibile leggere '{path}': {e}")
     return None
 
+def formato_effettivo(path):
+    """Come si legge un file: 'pdf', 'zip', '7z' o 'rar'. Dai primi byte; se non si riconoscono,
+    dall'estensione (un formato sconosciuto si prova con unrar e poi 7z). Una regola sola per
+    elenco, controlli, estrazione e miniature."""
+    real = detect_real_format(path)
+    ext = os.path.splitext(path)[1].lower()
+    if ext == '.pdf' or real == 'pdf':
+        return 'pdf'
+    return real or ('zip' if ext in ('.cbz', '.zip') else 'rar')
+
+
 def _format_mismatch_log(path, declared_ext, real_fmt):
     """Logga un avviso quando estensione e formato reale non coincidono."""
     log.warning(
         f"Estensione/formato non coincidono: '{os.path.basename(path)}' "
         f"ha estensione '{declared_ext}' ma è un file {real_fmt.upper()}"
     )
+
+_LISTE_7Z = {}   # (percorso, dimensione, data) → «7z l»: all'importazione elenco e controllo password ne fanno uno
+
+
+def _cifrato(res):
+    out = res.stdout + res.stderr
+    return "Cannot open encrypted archive" in out or "Encrypted = +" in out
+
+
+def _lista_7z(path):
+    st = os.stat(path)
+    chiave = (path, st.st_size, st.st_mtime_ns)
+    res = _LISTE_7Z.get(chiave)
+    if res is None:
+        res = run_tool(['7z', 'l', '-ba', '-slt', path], capture_output=True, text=True, timeout=30,
+                       encoding='utf-8', errors='replace')
+        if res.returncode == 0 or _cifrato(res):      # mai un 7z fermato a metà (Stop)
+            if len(_LISTE_7Z) >= 64:                  # basta per un'importazione in parallelo
+                _LISTE_7Z.clear()
+            _LISTE_7Z[chiave] = res
+    return res
+
 
 def _parse_7z_entries(path):
     """
@@ -53,11 +85,7 @@ def _parse_7z_entries(path):
     """
     entries = []
     try:
-        res = run_tool(
-            ['7z', 'l', '-ba', '-slt', path],
-            capture_output=True, text=True, timeout=30,
-            encoding='utf-8', errors='replace'
-        )
+        res = _lista_7z(path)
         if res.returncode != 0:
             return entries
         name, size = None, 0
@@ -82,12 +110,10 @@ def _parse_7z_entries(path):
 def archive_problem(path):
     """Perché un archivio non si può usare, se si capisce: "protetto da password" o None."""
     try:
-        res = run_tool(['7z', 'l', '-ba', '-slt', path], capture_output=True, text=True, timeout=30,
-                       encoding='utf-8', errors='replace')
+        res = _lista_7z(path)
     except Exception:
         return None
-    out = res.stdout + res.stderr
-    if "Cannot open encrypted archive" in out or "Encrypted = +" in out:
+    if _cifrato(res):
         return "protetto da password"
     return None
 
@@ -102,12 +128,11 @@ def get_archive_signature(path):
     """
     if os.path.isdir(path):
         return None
-    real_fmt = detect_real_format(path)
-    ext = os.path.splitext(path)[1].lower()
-    if ext == '.pdf' or real_fmt == 'pdf':
+    fmt = formato_effettivo(path)
+    if fmt == 'pdf':
         return None
     sizes = []
-    if real_fmt == 'zip' or (real_fmt is None and ext in ('.cbz', '.zip')):
+    if fmt == 'zip':
         try:
             with zipfile.ZipFile(path, 'r') as z:
                 sizes = [i.file_size for i in z.infolist() if is_page_file(i.filename)]
@@ -129,11 +154,10 @@ def get_archive_file_list(path):
         return list_folder_pages(path)
     if path.lower().endswith('.epub'):
         return epub_pages(path)                       # nell'ordine di lettura (spine), non dei nomi
-    real_fmt     = detect_real_format(path)
-    declared_ext = os.path.splitext(path)[1].lower()
+    effective_fmt = formato_effettivo(path)
 
     # PDF
-    if declared_ext == '.pdf' or real_fmt == 'pdf':
+    if effective_fmt == 'pdf':
         if not HAS_PDF:
             return []
         try:
@@ -145,9 +169,6 @@ def get_archive_file_list(path):
             log.warning(f"Errore apertura PDF '{path}': {e}")
             return []
 
-    # Formato effettivo: usa il reale se disponibile, altrimenti l'estensione
-    effective_fmt = real_fmt or ('zip' if declared_ext in ('.cbz', '.zip') else 'rar')
-
     if effective_fmt == 'zip':
         # ZIP: listing nativo Python
         try:
@@ -158,7 +179,7 @@ def get_archive_file_list(path):
         except zipfile.BadZipFile:
             # Potrebbe essere un RAR con estensione sbagliata
             log.warning(f"get_archive_file_list: '{os.path.basename(path)}' non è un ZIP, "
-                        f"provo unrar/7z (real_fmt={real_fmt})")
+                        "provo unrar/7z")
             # Ricade nel ramo RAR sotto
             effective_fmt = 'rar'
         except OSError as e:                          # senza permesso di lettura, disco staccato…
@@ -187,11 +208,10 @@ def check_quick(path):
     del file (trova i download troncati e i file che non sono archivi, non una pagina rovinata)."""
     if os.path.isdir(path):
         return True
-    real_fmt = detect_real_format(path)
-    ext = os.path.splitext(path)[1].lower()
-    if ext == '.pdf' or real_fmt == 'pdf':
+    fmt = formato_effettivo(path)
+    if fmt == 'pdf':
         return HAS_PDF
-    if real_fmt == 'zip' or (real_fmt is None and ext in ('.cbz', '.zip')):
+    if fmt == 'zip':
         try:
             size = os.path.getsize(path)
             with zipfile.ZipFile(path) as z:
@@ -219,12 +239,11 @@ def check_integrity(path):
     """
     if os.path.isdir(path):
         return True   # cartella di immagini: non c'è un archivio da verificare
+    effective_fmt = formato_effettivo(path)
+    if effective_fmt == 'pdf':
+        return HAS_PDF
     real_fmt = detect_real_format(path)
     declared_ext = os.path.splitext(path)[1].lower()
-
-    # PDF: verifica presenza di PyMuPDF indipendentemente dall'estensione
-    if declared_ext == '.pdf' or real_fmt == 'pdf':
-        return HAS_PDF
 
     # Avvisa se l'estensione non corrisponde al contenuto reale
     if real_fmt:
@@ -233,9 +252,6 @@ def check_integrity(path):
         if (declared_is_zip and real_fmt == 'rar') or \
            (declared_is_rar and real_fmt == 'zip'):
             _format_mismatch_log(path, declared_ext, real_fmt)
-
-    # Sceglie il tool in base al formato REALE, non all'estensione
-    effective_fmt = real_fmt or ('zip' if declared_ext in ('.cbz', '.zip') else 'rar')
 
     if effective_fmt == 'zip':
         try:
@@ -358,9 +374,10 @@ def extract_archive(path, dest, progress_cb=None, recupera=False):
     formato REALE del file. Per i PDF estrae/renderizza le pagine.
     `recupera`: se l'archivio è rovinato, estrae le pagine che si leggono (Ripara).
     """
+    fmt = formato_effettivo(path)
     real_fmt = detect_real_format(path)
     ext = os.path.splitext(path)[1].lower()
-    if ext == '.pdf' or real_fmt == 'pdf':
+    if fmt == 'pdf':
         if not HAS_PDF:
             log.error("  PDF: PyMuPDF non disponibile")
             return False
@@ -370,7 +387,7 @@ def extract_archive(path, dest, progress_cb=None, recupera=False):
     if real_fmt and real_fmt != ext.lstrip('.') and not (real_fmt == 'zip' and ext == '.cbz') \
             and not (real_fmt == 'rar' and ext == '.cbr'):
         _format_mismatch_log(path, ext, real_fmt)
-    if real_fmt == 'zip' or (real_fmt is None and ext in ('.cbz', '.zip')):
+    if fmt == 'zip':
         try:
             with zipfile.ZipFile(path, 'r') as z:
                 z.extractall(dest)
