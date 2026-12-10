@@ -180,6 +180,15 @@ def banner_and_empty_grid(work):
     assert "github.com/Shuren81/ComicOptimizer" in testi and "GPL" in testi
     assert {"PayPal", "☕ Ko-fi", "❤ GitHub Sponsors"} <= {x.text() for x in b.findChildren(QPushButton)}
     assert b.mostra.isChecked() and config.opzione("avvio/benvenuto", True)
+    assert b.mostra.isHidden(), "le prime 5 aperture senza la casella"
+    b.close()
+    for _ in range(3):
+        Benvenuto().close()
+    b = Benvenuto()
+    assert b.mostra.isHidden(), "quinta apertura: ancora senza"
+    b.close()
+    b = Benvenuto()
+    assert not b.mostra.isHidden(), "dalla sesta c'è «Mostra all'avvio»"
     b.mostra.setChecked(False)
     assert not config.opzione("avvio/benvenuto", True)
     b.close()

@@ -327,6 +327,8 @@ DONAZIONI = (("❤ GitHub Sponsors", "https://github.com/sponsors/Shuren81"),
 class Benvenuto(QDialog):
     """All'avvio (si spegne con «Mostra all'avvio») e dal pulsante Info: cos'è, GitHub, licenza, donazioni.
     Non modale: il programma si usa anche con la finestra aperta."""
+    APERTURE_SENZA_CASELLA = 5
+
     def __init__(self, parent=None):
         super().__init__(parent)
         self.setAttribute(Qt.WidgetAttribute.WA_DeleteOnClose)
@@ -357,8 +359,13 @@ class Benvenuto(QDialog):
             riga.addWidget(b)
         riga.addStretch(1)
         self.mostra = QCheckBox("Mostra all'avvio")
-        self.mostra.setChecked(QSettings(*config.SETTINGS).value("avvio/benvenuto", True, type=bool))
+        impostazioni = QSettings(*config.SETTINGS)
+        self.mostra.setChecked(impostazioni.value("avvio/benvenuto", True, type=bool))
         self.mostra.toggled.connect(lambda on: QSettings(*config.SETTINGS).setValue("avvio/benvenuto", on))
+        # la casella per spegnerlo compare solo dalla sesta apertura: le prime cinque si vede sempre
+        aperture = impostazioni.value("avvio/aperture", 0, type=int) + 1
+        impostazioni.setValue("avvio/aperture", aperture)
+        self.mostra.setVisible(aperture > self.APERTURE_SENZA_CASELLA)
         riga.addWidget(self.mostra)
         inizia = QPushButton("Inizia")
         set_variant(inizia, "success")
