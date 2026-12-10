@@ -41,7 +41,7 @@ from .card import ComicCard
 from .cbz import file_status
 from .config import APP_VERSION, CARD_H, CARD_MARGIN, CARD_SPACING, CARD_W, COLS_DEFAULT, COLS_MAX, IS_MAC, IS_WIN
 from . import aggiorna, history
-from .dialogs import HistoryDialog, LogWindow, MergeDialog, StopDialog
+from .dialogs import Benvenuto, HistoryDialog, LogWindow, MergeDialog, StopDialog
 from .metadata_dialog import ConfermaRinomina, MetadataDialog, in_background, info_per_conversione
 from .editor import AdvancedEditor
 from .library import LibraryView, cartelle_vuote, librerie
@@ -772,6 +772,10 @@ class MainWindow(QMainWindow):
         set_variant(self.n_btn, "link")
         self.n_btn.setCursor(Qt.CursorShape.PointingHandCursor)
         self.n_btn.clicked.connect(self.show_news)
+        self.i_btn = QPushButton("Info e donazioni")
+        set_variant(self.i_btn, "link")
+        self.i_btn.setCursor(Qt.CursorShape.PointingHandCursor)
+        self.i_btn.clicked.connect(self.show_benvenuto)
         self.c_btn = QPushButton("Credits")
         set_variant(self.c_btn, "link")
         self.c_btn.setCursor(Qt.CursorShape.PointingHandCursor)
@@ -802,6 +806,8 @@ class MainWindow(QMainWindow):
         )
 
         footer.addWidget(self.n_btn)
+        footer.addStretch()
+        footer.addWidget(self.i_btn)
         footer.addStretch()
         footer.addWidget(self.c_btn)
         footer.addStretch()
@@ -1184,6 +1190,9 @@ class MainWindow(QMainWindow):
                 self.close()
 
         in_background(self, lambda: aggiorna.scarica_appimage(asset, appimage, stato), fine)
+
+    def show_benvenuto(self):
+        Benvenuto(self).show()
 
     def show_credits(self):
         msg = ("<b>Creatore, Designer e Beta Tester (mio malgrado):</b> Michele Shuren Bancheri<br><br>"

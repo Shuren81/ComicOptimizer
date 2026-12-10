@@ -150,6 +150,8 @@ def main():
     try:
         win = MainWindow()
         win.show()
+        if opzione("avvio/benvenuto", True):
+            QTimer.singleShot(400, win.show_benvenuto)    # dopo che la finestra è comparsa
         codice = app.exec()
         # col GC spento restano oggetti Qt da eliminare: se ci pensa Python in chiusura, Qt è già spento
         # e il programma va in crash (segfault in sip dopo «ComicOptimizer chiuso»). Si eliminano ora.

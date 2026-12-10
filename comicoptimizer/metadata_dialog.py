@@ -23,6 +23,7 @@ from PyQt6.QtWidgets import (
     QListWidget,
     QListWidgetItem,
     QMessageBox,
+    QProgressBar,
     QPushButton,
     QScrollArea,
     QSpinBox,
@@ -49,6 +50,7 @@ from .ricerca import (
     FONTE_PREDEFINITA,
     FONTI_RICERCA,
     ErroreRicerca,
+    cb_pagine_serie,
     numero_e_anno,
     ordina_per_parole,
     passa_filtro,
@@ -290,6 +292,17 @@ class SearchDialog(QDialog):
         self.stato.setWordWrap(True)
         self.stato.setStyleSheet("color: #00e5ff; font-weight: bold;")
         sinistra.addWidget(self.stato)
+        # link di una serie lunga su ComicsBox: si vede che lavora (pagina 3 di 16), poi sparisce da solo
+        self.banner_serie = QLabel()
+        self.banner_serie.setWordWrap(True)
+        self.banner_serie.setStyleSheet("background: #3a2a00; color: #ffd54f; border: 1px solid #ffb300;"
+                                        " border-radius: 6px; padding: 6px;")
+        self.barra_serie = QProgressBar()
+        self.barra_serie.setTextVisible(False)
+        self.barra_serie.setFixedHeight(8)
+        for w in (self.banner_serie, self.barra_serie):
+            w.hide()
+            sinistra.addWidget(w)
         sinistra.addWidget(QLabel("Filtra i risultati:"))
         self.filtro = QLineEdit()
         sinistra.addWidget(self.filtro)
@@ -362,6 +375,7 @@ class SearchDialog(QDialog):
             self.query.setText(senza_zeri(f["query_iniziale"](self.serie_iniziale, self.numero)))
         self.id_ricerca += 1                          # una ricerca ancora in corso non conta più
         self.timer.stop()
+        self._nascondi_banner_serie()
         self.b_cerca.setEnabled(True)
         self._svuota()
         self.stato.setText("")
@@ -499,6 +513,21 @@ class SearchDialog(QDialog):
         trascorso = int(time.monotonic() - self.inizio)
         lento = " (il server è lento, attendi...)" if trascorso > 20 else ""
         self.stato.setText(f"Ricerca su {self.nome_ricerca} in corso... {trascorso}s{lento}")
+        totale, fatte = cb_pagine_serie.get("totale", 0), cb_pagine_serie.get("fatte", 0)
+        if totale > 1 and self.nome_ricerca == "ComicsBox":
+            puntini = "." * (trascorso % 3 + 1)
+            self.banner_serie.setText(
+                f"📚 Serie lunga: circa {totale * 50} albi su {totale} pagine di ComicsBox. Leggo la pagina "
+                f"{min(fatte + 1, totale)} di {totale}{puntini}\nCi vuole un po' perché il sito accetta poche "
+                "richieste alla volta, non perché è lento. La prossima volta sarà subito pronta.")
+            self.barra_serie.setRange(0, totale)
+            self.barra_serie.setValue(fatte)
+            self.banner_serie.show()
+            self.barra_serie.show()
+
+    def _nascondi_banner_serie(self):
+        self.banner_serie.hide()
+        self.barra_serie.hide()
 
     def cerca(self):
         if not self.b_cerca.isEnabled():
@@ -515,6 +544,7 @@ class SearchDialog(QDialog):
             return
         _settings().setValue("ricerca/fonte", nome)
         self._svuota()
+        cb_pagine_serie.clear()
         self.id_ricerca += 1
         mio_id = self.id_ricerca
         self.inizio, self.nome_ricerca = time.monotonic(), nome
@@ -526,6 +556,7 @@ class SearchDialog(QDialog):
             if mio_id != self.id_ricerca:
                 return                                # nel frattempo hai cambiato fonte
             self.timer.stop()
+            self._nascondi_banner_serie()
             self.b_cerca.setEnabled(True)
             self.stato.setText("")
             if errore:

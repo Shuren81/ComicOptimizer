@@ -171,6 +171,19 @@ def banner_and_empty_grid(work):
     w._closing = True
     w.close()
 
+    # Info e donazioni: immagine, link, donazioni; «Mostra all'avvio» si ricorda
+    from comicoptimizer.dialogs import Benvenuto
+    from PyQt6.QtWidgets import QLabel, QPushButton
+    b = Benvenuto()
+    testi = " ".join(x.text() for x in b.findChildren(QLabel))
+    assert any(not x.pixmap().isNull() for x in b.findChildren(QLabel)), "manca comicoptimizer_avvio.png"
+    assert "github.com/Shuren81/ComicOptimizer" in testi and "GPL" in testi
+    assert {"PayPal", "☕ Ko-fi", "❤ GitHub Sponsors"} <= {x.text() for x in b.findChildren(QPushButton)}
+    assert b.mostra.isChecked() and config.opzione("avvio/benvenuto", True)
+    b.mostra.setChecked(False)
+    assert not config.opzione("avvio/benvenuto", True)
+    b.close()
+
 
 if __name__ == "__main__":
     app = QApplication([])

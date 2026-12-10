@@ -351,6 +351,18 @@ def test_ricerca(app, work, md):
     s.applica()
     assert s.scelti["Series"] == "ROBIN" and s.scelti["Writer"] == "Morrison"
 
+    # link di una serie lunga su ComicsBox: il riquadro con le pagine lette, solo se le pagine sono più di una
+    s.inizio, s.nome_ricerca = time.monotonic(), "ComicsBox"
+    md.cb_pagine_serie.update(fatte=2, totale=16)
+    s._aggiorna_timer()
+    assert not s.banner_serie.isHidden() and "pagina 3 di 16" in s.banner_serie.text(), s.banner_serie.text()
+    assert s.barra_serie.value() == 2 and s.barra_serie.maximum() == 16
+    s._nascondi_banner_serie()
+    md.cb_pagine_serie.update(fatte=1, totale=1)
+    s._aggiorna_timer()
+    assert s.banner_serie.isHidden(), "serie corta: niente riquadro"
+    md.cb_pagine_serie.clear()
+
     # Errore della fonte: messaggio chiaro e Cerca di nuovo attivo
     def rotta(_k, _q):
         raise md.ErroreRicerca("sito giù")

@@ -2,10 +2,12 @@
 
 import os
 
-from PyQt6.QtCore import Qt
+from PyQt6.QtCore import QSettings, Qt, QUrl
+from PyQt6.QtGui import QDesktopServices, QPixmap
 from PyQt6.QtWidgets import (
     QAbstractItemView,
     QApplication,
+    QCheckBox,
     QDialog,
     QFileDialog,
     QHeaderView,
@@ -21,6 +23,7 @@ from PyQt6.QtWidgets import (
     QVBoxLayout,
 )
 
+from . import config
 from .logsetup import _qt_log_handler, log
 from .style import set_variant
 from . import history
@@ -313,3 +316,52 @@ class NoWheelSpinBox(QSpinBox):
 
     def wheelEvent(self, e):
         e.ignore()
+
+
+GITHUB = "https://github.com/Shuren81/ComicOptimizer"
+DONAZIONI = (("❤ GitHub Sponsors", "https://github.com/sponsors/Shuren81"),
+             ("PayPal", "https://www.paypal.com/paypalme/michelebancheri"),
+             ("☕ Ko-fi", "https://ko-fi.com/shuren81"))
+
+
+class Benvenuto(QDialog):
+    """All'avvio (si spegne con «Mostra all'avvio») e dal pulsante Info: cos'è, GitHub, licenza, donazioni.
+    Non modale: il programma si usa anche con la finestra aperta."""
+    def __init__(self, parent=None):
+        super().__init__(parent)
+        self.setAttribute(Qt.WidgetAttribute.WA_DeleteOnClose)
+        self.setWindowTitle("Benvenuto in ComicOptimizer")
+        layout = QVBoxLayout(self)
+        immagine = QPixmap(os.path.join(config.RES_DIR, "comicoptimizer_avvio.png"))
+        if not immagine.isNull():
+            schermo = (parent.screen() if parent else QApplication.primaryScreen()).availableGeometry()
+            figura = QLabel()
+            figura.setPixmap(immagine.scaledToWidth(min(720, schermo.width() - 80),
+                                                    Qt.TransformationMode.SmoothTransformation))
+            layout.addWidget(figura)
+        testo = QLabel(
+            f"<b>ComicOptimizer {config.APP_VERSION}</b>: gratis e open source, lavora tutto sul tuo computer.<br>"
+            f"Codice sorgente, novità e segnalazioni: <a href='{GITHUB}'>github.com/Shuren81/ComicOptimizer</a><br>"
+            "Licenza <a href='https://www.gnu.org/licenses/gpl-3.0.html'>GNU GPL versione 3</a>: puoi usarlo, "
+            "studiarlo, modificarlo e ridistribuirlo, con la stessa licenza. È offerto così com'è, senza garanzie."
+            "<br><br>Se ti è utile, puoi sostenerlo con una donazione: aiuta a tenerlo vivo e aggiornato. Grazie!")
+        testo.setWordWrap(True)
+        testo.setOpenExternalLinks(True)
+        layout.addWidget(testo)
+        riga = QHBoxLayout()
+        for nome, url in DONAZIONI:
+            b = QPushButton(nome)
+            b.setAutoDefault(False)
+            b.setCursor(Qt.CursorShape.PointingHandCursor)
+            b.clicked.connect(lambda _c, u=url: QDesktopServices.openUrl(QUrl(u)))
+            riga.addWidget(b)
+        riga.addStretch(1)
+        self.mostra = QCheckBox("Mostra all'avvio")
+        self.mostra.setChecked(QSettings(*config.SETTINGS).value("avvio/benvenuto", True, type=bool))
+        self.mostra.toggled.connect(lambda on: QSettings(*config.SETTINGS).setValue("avvio/benvenuto", on))
+        riga.addWidget(self.mostra)
+        inizia = QPushButton("Inizia")
+        set_variant(inizia, "success")
+        inizia.clicked.connect(self.accept)
+        riga.addWidget(inizia)
+        layout.addLayout(riga)

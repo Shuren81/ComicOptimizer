@@ -23,6 +23,7 @@ rm -rf build dist AppDir
     --add-data "comicoptimizer.png:." \
     --add-data "comicoptimizer_banner.png:." \
     --add-data "comicoptimizer_drop.png:." \
+    --add-data "comicoptimizer_avvio.png:." \
     --collect-submodules send2trash \
     --collect-data certifi \
     --exclude-module tkinter

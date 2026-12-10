@@ -1,6 +1,6 @@
 ![ComicOptimizer](comicoptimizer_banner.png)
 
-### 📚 ComicOptimizer v3.13.8
+### 📚 ComicOptimizer v3.13.9
 
 La soluzione definitiva per la gestione, riparazione e ottimizzazione della tua libreria di fumetti digitali.
 
@@ -215,5 +215,13 @@ Questo progetto è stato scritto con l'aiuto dell'intelligenza artificiale, e no
 * **Claude** (Anthropic) ha scritto, riscritto e testato buona parte del codice dalla 2.6 in poi: correzioni, conversione WebP su più core, PDF più veloci, nuova interfaccia, versioni per Windows e Linux e la divisione in moduli. Ha anche cancellato senza lamentarsi una funzione intera, quando abbiamo cambiato idea.
 
 Le idee, le decisioni e i collaudi sono di Michele: l'IA scrive il codice e ogni tanto da qualche suggerimento.
+
+### ☕ Sostieni il progetto
+
+ComicOptimizer è gratis. Se ti è utile puoi sostenerlo con [GitHub Sponsors](https://github.com/sponsors/Shuren81), [PayPal](https://www.paypal.com/paypalme/michelebancheri) o [Ko-fi](https://ko-fi.com/shuren81).
+
+### 📜 Licenza
+
+[GNU GPL versione 3](LICENSE): puoi usare, studiare, modificare e ridistribuire ComicOptimizer, con la stessa licenza. È offerto così com'è, senza garanzie.
 
 ***Creato con ❤️ per i collezionisti di fumetti.***

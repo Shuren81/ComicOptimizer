@@ -472,6 +472,7 @@ CB_INTESTAZIONI = {
 cb_blocco = threading.Lock()
 cb_pagine = {}
 cb_memoria = {}  # tutti i risultati trovati finché il programma è aperto, per riusarli sui file dopo
+cb_pagine_serie = {}  # link di una serie: {"fatte", "totale"} pagine di albi lette, lo mostra la finestra di ricerca
 
 
 CB_CACHE = os.path.join(os.path.dirname(os.path.abspath(LOG_PATH)), "comicsbox.sqlite")
@@ -567,6 +568,7 @@ def cb_da_link(url):
     """Link di una scheda copiato dal browser: solo quella scheda, o la serie con i suoi albi
     (i dati completi li legge cb_dettagli)."""
     url = CB_SITO + re.sub(r"^(https?://)?(www\.)?comicsbox\.it/", "", url).split("#")[0]
+    cb_pagine_serie.clear()
     titolo = BeautifulSoup(cb_scarica(url), "html.parser").title
     etichetta = titolo.get_text(strip=True).split(" :: ")[0] if titolo else url
     risultati = [{"etichetta": etichetta, "copertina": None, "campi": cb_analizza_etichetta(etichetta),
@@ -629,7 +631,7 @@ def cb_con_albi(risultati, query, nome="", tutte_le_pagine=False):
     for serie in serie_trovate[:2]:
         codice = serie["grezzo"]["url"].rstrip("/").rsplit("/", 1)[-1]
         indirizzi = [serie["grezzo"]["url"]]
-        for indirizzo in indirizzi:                   # si allunga leggendo la prima pagina
+        for fatte, indirizzo in enumerate(indirizzi):   # si allunga leggendo la prima pagina
             try:
                 pagina = cb_scarica(indirizzo)
             except ErroreRicerca as e:                # troppe richieste: intanto i risultati già trovati
@@ -640,6 +642,8 @@ def cb_con_albi(risultati, query, nome="", tutte_le_pagine=False):
                 ultima = max(map(int, re.findall(rf"serie\.php\?serie={re.escape(codice)}&(?:amp;)?limite=(\d+)",
                                                  pagina)), default=0)
                 indirizzi += [f"{CB_SITO}serie.php?serie={codice}&limite={n}" for n in range(50, ultima + 1, 50)]
+            if tutte_le_pagine:
+                cb_pagine_serie.update(fatte=fatte + 1, totale=len(indirizzi))
             for albo in cb_analizza_pagina(pagina, query, solo=f"/albo/{codice}_"):
                 if albo["grezzo"]["url"] not in visti:
                     visti.add(albo["grezzo"]["url"])

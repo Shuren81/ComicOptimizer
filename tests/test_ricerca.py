@@ -155,6 +155,7 @@ class TestComicsBoxLink(unittest.TestCase):
             risultati = ricerca.cb_cerca("", "https://www.comicsbox.it/serie/MVNWCOL_P")
         numeri = sorted(r["campi"].get("Number") for r in risultati if "/albo/" in r["grezzo"]["url"])
         self.assertEqual(numeri, ["1", "101", "51"])
+        self.assertEqual(ricerca.cb_pagine_serie, {"fatte": 3, "totale": 3})   # per il riquadro della finestra
         # una ricerca normale legge solo la prima pagina della serie (limite di richieste del sito)
         chiesti = []
         with mock.patch.object(ricerca, "cb_scarica", side_effect=lambda url: chiesti.append(url) or

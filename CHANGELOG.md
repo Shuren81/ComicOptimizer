@@ -1,5 +1,11 @@
 # Changelog
 
+## [3.13.9] — 2026-12-10
+
+- **Nuovo:** all'avvio una finestra di **benvenuto** con cos'è ComicOptimizer, il link a GitHub, la licenza e i pulsanti per una donazione (GitHub Sponsors, PayPal, Ko-fi). Non blocca il programma; si spegne con *Mostra all'avvio* e si riapre dal pulsante **Info e donazioni** in fondo alla finestra.
+- **Nuovo:** ComicsBox, incollando il link di una **serie lunga** (più di 50 albi) compare un riquadro che dice quante pagine ha la serie e quale sta leggendo, con una barra che avanza: l'attesa dipende dal sito, che accetta poche richieste alla volta. Sparisce da solo a fine lettura.
+- **Licenza:** ComicOptimizer è ora distribuito con la **GNU GPL versione 3** (file `LICENSE`).
+
 ## [3.13.8] — 2026-12-10
 
 - **Corretto:** ComicsBox, incollando il **link di una serie con più di 50 albi** (es. `comicsbox.it/serie/MVNWCOL_P`) si trovavano solo gli albi della prima pagina. Ora si leggono anche le pagine successive del sito (`limite=50`, `100`…), fino all'ultima. La prima volta, con serie molto lunghe, può volerci qualche secondo in più: ComicsBox non accetta tante richieste ravvicinate. Poi le pagine restano in memoria per due settimane.
