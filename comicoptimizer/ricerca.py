@@ -572,7 +572,7 @@ def cb_da_link(url):
     risultati = [{"etichetta": etichetta, "copertina": None, "campi": cb_analizza_etichetta(etichetta),
                   "note": [f"Scheda ComicsBox: {url}"], "grezzo": {"url": url}}]
     # link di una serie: anche tutti i suoi albi; la finestra mette in cima quello col numero del file
-    return cb_con_albi(risultati, "") if "/serie/" in url else risultati
+    return cb_con_albi(risultati, "", tutte_le_pagine=True) if "/serie/" in url else risultati
 
 
 def cb_cerca(_chiave, query):
@@ -619,24 +619,35 @@ def cb_albo_diretto(serie, nome):
     return None
 
 
-def cb_con_albi(risultati, query, nome=""):
-    """Il sito trova soprattutto le serie: delle prime due si aggiungono tutti gli albi (Absolute Batman #1, #2…).
-    Solo due pagine in più, per non far scattare il limite di richieste di ComicsBox."""
+def cb_con_albi(risultati, query, nome="", tutte_le_pagine=False):
+    """Il sito trova soprattutto le serie: delle prime due si aggiungono gli albi della prima pagina
+    (Absolute Batman #1, #2…): solo due pagine in più, per non far scattare il limite di richieste di ComicsBox.
+    `tutte_le_pagine` (link di una serie incollato): anche le pagine dopo, 50 albi l'una."""
     serie_trovate = [r for r in risultati if "/serie/" in r["grezzo"]["url"]]
     diretto = cb_albo_diretto(serie_trovate, nome) if serie_trovate else None
     visti = {r["grezzo"]["url"] for r in risultati + ([diretto] if diretto else [])}
     for serie in serie_trovate[:2]:
         codice = serie["grezzo"]["url"].rstrip("/").rsplit("/", 1)[-1]
-        try:
-            pagina = cb_scarica(serie["grezzo"]["url"])
-        except ErroreRicerca as e:                    # troppe richieste: intanto i risultati già trovati
-            log.warning(f"ComicsBox: albi di '{serie['etichetta']}' non letti: {e}")
-            break
-        for albo in cb_analizza_pagina(pagina, query, solo=f"/albo/{codice}_"):
-            if albo["grezzo"]["url"] not in visti:
-                visti.add(albo["grezzo"]["url"])
-                albo["campi"].setdefault("Publisher", serie["campi"].get("Publisher", ""))
-                risultati.append(albo)
+        indirizzi = [serie["grezzo"]["url"]]
+        for indirizzo in indirizzi:                   # si allunga leggendo la prima pagina
+            try:
+                pagina = cb_scarica(indirizzo)
+            except ErroreRicerca as e:                # troppe richieste: intanto i risultati già trovati
+                log.warning(f"ComicsBox: albi di '{serie['etichetta']}' non letti: {e}")
+                break
+            if tutte_le_pagine and indirizzo is indirizzi[0]:
+                # la prima pagina ha i link alle altre, fino a «Last»: serie.php?serie=CODICE&limite=750
+                ultima = max(map(int, re.findall(rf"serie\.php\?serie={re.escape(codice)}&(?:amp;)?limite=(\d+)",
+                                                 pagina)), default=0)
+                indirizzi += [f"{CB_SITO}serie.php?serie={codice}&limite={n}" for n in range(50, ultima + 1, 50)]
+            for albo in cb_analizza_pagina(pagina, query, solo=f"/albo/{codice}_"):
+                if albo["grezzo"]["url"] not in visti:
+                    visti.add(albo["grezzo"]["url"])
+                    albo["campi"].setdefault("Publisher", serie["campi"].get("Publisher", ""))
+                    risultati.append(albo)
+        else:
+            continue
+        break                                         # pagina non letta: niente altre richieste
     if not diretto:
         return cb_ordina(risultati, query)
     return [diretto] + cb_ordina([r for r in risultati if r["grezzo"]["url"] != diretto["grezzo"]["url"]], query)

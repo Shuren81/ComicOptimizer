@@ -143,6 +143,26 @@ class TestComicsBoxLink(unittest.TestCase):
         self.assertEqual(ricerca.ordina_per_parole(risultati, nome, "2")[0]["campi"].get("Number"), "2")
 
 
+    def test_link_di_serie_su_piu_pagine(self):
+        """Serie con più di 50 albi: si leggono anche le pagine dopo la prima (limite=50, 100…)."""
+        pagine = {"https://www.comicsbox.it/serie/MVNWCOL_P":
+                  '<a href="/albo/MVNWCOL_P_001">MARVEL # 1</a>'
+                  "<a href='/serie.php?serie=MVNWCOL_P&limite=50'>2</a>"
+                  "<a href='/serie.php?serie=MVNWCOL_P&limite=100'>Last</a>",
+                  "https://www.comicsbox.it/serie.php?serie=MVNWCOL_P&limite=50": '<a href="/albo/MVNWCOL_P_051">MARVEL # 51</a>',
+                  "https://www.comicsbox.it/serie.php?serie=MVNWCOL_P&limite=100": '<a href="/albo/MVNWCOL_P_101">MARVEL # 101</a>'}
+        with mock.patch.object(ricerca, "cb_scarica", side_effect=lambda url: pagine[url]):
+            risultati = ricerca.cb_cerca("", "https://www.comicsbox.it/serie/MVNWCOL_P")
+        numeri = sorted(r["campi"].get("Number") for r in risultati if "/albo/" in r["grezzo"]["url"])
+        self.assertEqual(numeri, ["1", "101", "51"])
+        # una ricerca normale legge solo la prima pagina della serie (limite di richieste del sito)
+        chiesti = []
+        with mock.patch.object(ricerca, "cb_scarica", side_effect=lambda url: chiesti.append(url) or
+                               ('<a href="/serie/MVNWCOL_P">MARVEL</a>' if "search.php" in url else pagine.get(url, ""))):
+            ricerca.cb_cerca("", "Marvel")
+        self.assertFalse([u for u in chiesti if "limite=" in u], chiesti)
+
+
 class TestComicsBoxRiprova(unittest.TestCase):
     """Il sito cerca solo serie e numero: senza risultati si riprova con meno parole."""
 

@@ -1,5 +1,9 @@
 # Changelog
 
+## [3.13.8] — 2026-12-10
+
+- **Corretto:** ComicsBox, incollando il **link di una serie con più di 50 albi** (es. `comicsbox.it/serie/MVNWCOL_P`) si trovavano solo gli albi della prima pagina. Ora si leggono anche le pagine successive del sito (`limite=50`, `100`…), fino all'ultima. La prima volta, con serie molto lunghe, può volerci qualche secondo in più: ComicsBox non accetta tante richieste ravvicinate. Poi le pagine restano in memoria per due settimane.
+
 ## [3.13.7] — 2026-12-04
 
 - **Corretto:** spostando una **cartella su un altro disco**, se la cancellazione della cartella di partenza si fermava a metà (un file aperto in un altro programma, una sottocartella senza permessi), il programma toglieva anche la copia nuova: i fumetti già cancellati dalla partenza erano persi per sempre. Ora la copia intera resta, insieme a quello che è rimasto nella partenza.
