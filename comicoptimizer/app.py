@@ -2,6 +2,7 @@
 
 import faulthandler
 import gc
+import logging
 import os
 import platform
 import sys
@@ -170,7 +171,14 @@ def main():
         # col GC spento restano oggetti Qt da eliminare: se ci pensa Python in chiusura, Qt è già spento
         # e il programma va in crash (segfault in sip dopo «ComicOptimizer chiuso»). Si eliminano ora.
         gc.collect()
-        sys.exit(codice)
+        # poi si esce senza la pulizia di Python: lì sip ripassava oggetti Qt già distrutti e il programma
+        # crashava dopo «ComicOptimizer chiuso» (release_QApplication; quasi sempre con «Mantieni log»).
+        # Prima si chiudono log e uscite: è quello che la pulizia avrebbe ancora da fare.
+        logging.shutdown()
+        for f in (sys.stdout, sys.stderr):
+            if f:
+                f.flush()
+        os._exit(codice)
     except Exception as e:
         log.critical(f"Errore critico: {e}", exc_info=True)
         if sys.stdout:

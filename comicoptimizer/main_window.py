@@ -206,7 +206,6 @@ class MainWindow(QMainWindow):
         self._active_threads = set()
         self.current_worker  = None
         self.skip_trash_confirm = False
-        self.keep_log        = False   # default: cancella il log alla chiusura
         self._closing        = False
         self._tray           = None    # icona di sistema, creata alla prima notifica
         self._loose_last     = set()   # cartelle con le immagini sciolte dopo le sottocartelle
@@ -804,7 +803,7 @@ class MainWindow(QMainWindow):
         self.log_btn.clicked.connect(self._toggle_log)
 
         self.chk_keep_log = QCheckBox(tr("Mantieni log"))
-        self.chk_keep_log.setChecked(False)
+        self.chk_keep_log.setChecked(True)          # dopo un crash il log serve ancora, anche da mandare
         self.chk_keep_log.setToolTip(
             tr("Se spuntato, il file di log viene conservato alla chiusura:\n{percorso}\n"
                "Se non spuntato, viene eliminato automaticamente.", percorso=LOG_PATH)

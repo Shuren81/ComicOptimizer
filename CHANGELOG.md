@@ -7,11 +7,15 @@ From 3.14 every entry is in English and in Italian. · Dalla 3.14 ogni voce è i
 - **New:** ComicOptimizer is now also in **English**. At the first start, before anything else, a window asks for the language (the system's one is suggested); later you change it in *Options → Language*, and the program offers to restart. The log stays in Italian.
 - **New:** at startup the program checks that **7-Zip, unrar and the Python libraries** it needs are installed. If something is missing it offers to install it (on Linux with apt, dnf or pacman, asking for the password; the libraries with pip), otherwise it explains how and opens the 7-Zip site.
 - **New:** after the first error of a session the program offers to **send the log to the developer** (to a Telegram bot: you don't need Telegram). You can add a note and see exactly what is sent; your home folder becomes `~`. It also works from the log window (*Send to the developer*) and can be turned off in *Options → Log*. Only in the builds that include the bot.
+- **Changed:** *Keep log* is now on by default: after a crash the log is still there (and can be sent). It stays at most 8 MB.
+- **Fixed:** a crash when closing the program, after the log line «ComicOptimizer chiuso» (rare before, frequent with *Keep log* on). Nothing was lost, but the system recorded a crash.
 - **Docs:** README in English (`README.md`) and in Italian (`README.it.md`); the Windows zip has `README-WINDOWS.txt` next to `LEGGIMI-WINDOWS.txt`.
 
 - **Nuovo:** ComicOptimizer è anche in **inglese**. Al primo avvio, prima di tutto, una finestra chiede la lingua (propone quella del sistema); poi si cambia in *Opzioni → Lingua*, e il programma propone di riavviarsi. Il log resta in italiano.
 - **Nuovo:** all'avvio il programma controlla che ci siano **7-Zip, unrar e le librerie Python** che servono. Se manca qualcosa propone di installarlo (su Linux con apt, dnf o pacman, chiedendo la password; le librerie con pip), altrimenti spiega come fare e apre il sito di 7-Zip.
 - **Nuovo:** al primo errore di una sessione il programma propone di **mandare il log allo sviluppatore** (a un bot Telegram: non serve avere Telegram). Puoi aggiungere una nota e vedere esattamente cosa parte; la tua cartella personale diventa `~`. Si invia anche dalla finestra del log (*Invia allo sviluppatore*) e si spegne in *Opzioni → Log*. Solo nelle build che hanno il bot.
+- **Cambiato:** *Mantieni log* ora è acceso di partenza: dopo un crash il log c'è ancora (e si può mandare). Resta al massimo di 8 MB.
+- **Corretto:** un crash alla chiusura del programma, dopo la riga «ComicOptimizer chiuso» del log (raro prima, frequente con *Mantieni log* acceso). Non si perdeva niente, ma il sistema registrava un crash.
 - **Documenti:** README in inglese (`README.md`) e in italiano (`README.it.md`); nello zip per Windows c'è `README-WINDOWS.txt` accanto a `LEGGIMI-WINDOWS.txt`.
 
 ## [3.13.9] — 2026-12-10

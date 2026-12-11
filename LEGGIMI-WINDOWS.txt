@@ -12,7 +12,7 @@ progetto gratuito). Clicca "Ulteriori informazioni" → "Esegui comunque".
 - 7-Zip è già incluso: non serve installare nulla.
 - Gli originali sostituiti finiscono nel Cestino: svuotalo per liberare spazio.
 - Il log si trova in: %LOCALAPPDATA%\ComicOptimizer\comicoptimizer.log
-  (spunta "Mantieni log" in basso per conservarlo alla chiusura).
+  (si conserva alla chiusura: togli "Mantieni log" in basso per cancellarlo).
 
 Stai facendo da tester? Prova prima su una COPIA di qualche fumetto e,
 se qualcosa non va, manda il file di log a Shuren.

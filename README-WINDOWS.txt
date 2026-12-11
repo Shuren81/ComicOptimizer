@@ -12,7 +12,7 @@ project). Click "More info" → "Run anyway".
 - 7-Zip is already included: nothing else to install.
 - Replaced originals go to the Recycle Bin: empty it to free up space.
 - The log is in: %LOCALAPPDATA%\ComicOptimizer\comicoptimizer.log
-  (tick "Keep log" at the bottom to keep it on exit).
+  (it is kept on exit: untick "Keep log" at the bottom to delete it).
 
 Testing it? Try it first on a COPY of a few comics and, if something
 goes wrong, send the log file to Shuren.
