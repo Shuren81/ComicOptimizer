@@ -10,6 +10,7 @@ from .epub import epub_meta
 from .config import APP_VERSION
 from .logsetup import log
 from .utils import is_page_file
+from .lingua import tr
 
 # --- COMICINFO / STATO CBZ ---
 
@@ -154,7 +155,7 @@ def verify_cbz(path, expected_pages):
     with zipfile.ZipFile(path, 'r') as z:
         bad = z.testzip()
         if bad:
-            raise RuntimeError(f"archivio creato corrotto ('{bad}')")
+            raise RuntimeError(tr("archivio creato corrotto ('{nome}')", nome=bad))
         n = sum(1 for name in z.namelist() if is_page_file(name))
     if n != expected_pages:
-        raise RuntimeError(f"il nuovo archivio ha {n} pagine invece di {expected_pages}")
+        raise RuntimeError(tr("il nuovo archivio ha {n} pagine invece di {attese}", n=n, attese=expected_pages))

@@ -6,6 +6,7 @@ from PyQt6.QtCore import Qt, pyqtSignal
 from PyQt6.QtWidgets import QFrame, QHBoxLayout, QLabel, QPushButton, QVBoxLayout
 
 from .style import set_variant
+from .lingua import tr
 
 # --- UI ---
 
@@ -64,7 +65,7 @@ class ComicCard(QFrame):
 
         btns = QHBoxLayout()
         btns.setSpacing(2)
-        self.btn_e = QPushButton("Edita")
+        self.btn_e = QPushButton(tr("Edita"))
         self.btn_e.clicked.connect(lambda: self.edit_requested.emit(self.file_path))
         self.btn_r = QPushButton("Fix")
         set_variant(self.btn_r, "primary")
@@ -83,7 +84,7 @@ class ComicCard(QFrame):
 
     def set_pages(self, c):
         self.page_count = c
-        self.page_badge.setText(f"{c} PAGINE")
+        self.page_badge.setText(tr("{n} PAGINE", n=c))
 
     def update_style(self):
         b, bg = ("2px solid #00e5ff", "#3a3a3a") if self.selected else ("1px solid #444", "#2a2a2a")
@@ -95,7 +96,7 @@ class ComicCard(QFrame):
     def set_status(self, code):
         self.status_code = code
         txt, bg, fg = _STATUS_MAP.get(code, ("...", "#555", "white"))
-        self.status.setText(txt)
+        self.status.setText(tr(txt))
         self.status.setStyleSheet(
             f"background: {bg}; color: {fg}; font-weight: bold; padding: 4px; "
             "border-top-left-radius: 13px; border-top-right-radius: 13px;"

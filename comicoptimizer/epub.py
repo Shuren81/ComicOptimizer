@@ -7,6 +7,7 @@ import xml.etree.ElementTree as ET
 import zipfile
 
 from .utils import is_page_file
+from .lingua import tr
 
 _NS = {"c": "urn:oasis:names:tc:opendocument:xmlns:container",
        "opf": "http://www.idpf.org/2007/opf",
@@ -61,17 +62,17 @@ def epub_problem(path):
         with zipfile.ZipFile(path) as z:
             names = set(z.namelist())
             if "META-INF/rights.xml" in names:
-                return "EPUB protetto (DRM)"
+                return tr("EPUB protetto (DRM)")
             if "META-INF/encryption.xml" in names:
                 enc = z.read("META-INF/encryption.xml").decode("utf-8", "replace")
                 # i font "offuscati" sono normali; cifrare pagine o immagini è DRM
                 uris = re.findall(r'URI\s*=\s*["\']([^"\']+)', enc)
                 if any(not u.lower().endswith(_FONT_EXTS) for u in uris):
-                    return "EPUB protetto (DRM)"
+                    return tr("EPUB protetto (DRM)")
     except Exception:
-        return "EPUB illeggibile"
+        return tr("EPUB illeggibile")
     if not epub_pages(path):
-        return "EPUB di solo testo (nessuna pagina a immagine)"
+        return tr("EPUB di solo testo (nessuna pagina a immagine)")
     return None
 
 

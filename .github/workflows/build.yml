@@ -56,8 +56,8 @@ jobs:
       - name: Pacchetto zip
         shell: pwsh
         run: |
-          Copy-Item README.md, CHANGELOG.md dist\ComicOptimizer\
-          Copy-Item LEGGIMI-WINDOWS.txt dist\ComicOptimizer\
+          Copy-Item README.md, README.it.md, CHANGELOG.md dist\ComicOptimizer\
+          Copy-Item LEGGIMI-WINDOWS.txt, README-WINDOWS.txt dist\ComicOptimizer\
           $name = "ComicOptimizer-${{ github.ref_name }}-windows.zip"
           Compress-Archive -Path dist\ComicOptimizer -DestinationPath $name
           "ZIP_NAME=$name" >> $env:GITHUB_ENV

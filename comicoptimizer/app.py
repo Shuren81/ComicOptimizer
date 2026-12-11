@@ -17,6 +17,9 @@ from .logsetup import LOG_PATH, log
 from .main_window import MainWindow
 from .style import STYLESHEET, EvidenziaFinestre
 from .utils import cleanup_stale_temp
+from . import lingua
+from .dialogs import ScegliLingua
+from .lingua import tr
 
 
 _showing_error = False
@@ -36,9 +39,9 @@ def _on_unexpected_error(etype, value, tb):
         return
     _showing_error = True
     try:
-        QMessageBox.critical(QApplication.activeWindow(), "ComicOptimizer — errore",
-                             f"Errore non previsto: il comando è stato interrotto.\n\n{etype.__name__}: {value}"
-                             f"\n\nDettagli nel log:\n{LOG_PATH}")
+        QMessageBox.critical(QApplication.activeWindow(), tr("ComicOptimizer — errore"),
+                             tr("Errore non previsto: il comando è stato interrotto.\n\n{tipo}: {valore}"
+                                "\n\nDettagli nel log:\n{log}", tipo=etype.__name__, valore=value, log=LOG_PATH))
     finally:
         _showing_error = False
 
@@ -147,11 +150,22 @@ def main():
     dark_palette.setColor(QPalette.ColorRole.HighlightedText, Qt.GlobalColor.black)
     app.setPalette(dark_palette)
 
+    if not lingua.carica():                           # primo avvio: prima di tutto la lingua
+        scegli = ScegliLingua(lingua.lingua_di_sistema())
+        scegli.exec()
+        lingua.salva(scegli.scelta)
+        lingua.imposta(scegli.scelta)
+        log.info(f"Lingua scelta: {scegli.scelta}")
+
     try:
         win = MainWindow()
         win.show()
-        if opzione("avvio/benvenuto", True):
-            QTimer.singleShot(400, win.show_benvenuto)    # dopo che la finestra è comparsa
+
+        def dopo_la_finestra():                       # poi i programmi mancanti, poi il benvenuto
+            win.check_deps()
+            if opzione("avvio/benvenuto", True):
+                win.show_benvenuto()
+        QTimer.singleShot(400, dopo_la_finestra)
         codice = app.exec()
         # col GC spento restano oggetti Qt da eliminare: se ci pensa Python in chiusura, Qt è già spento
         # e il programma va in crash (segfault in sip dopo «ComicOptimizer chiuso»). Si eliminano ora.
@@ -161,5 +175,5 @@ def main():
         log.critical(f"Errore critico: {e}", exc_info=True)
         if sys.stdout:
             print(f"Errore critico: {e}")
-        QMessageBox.critical(None, "ComicOptimizer — errore critico",
-                             f"{e}\n\nDettagli nel log:\n{LOG_PATH}")
+        QMessageBox.critical(None, tr("ComicOptimizer — errore critico"),
+                             tr("{e}\n\nDettagli nel log:\n{log}", e=e, log=LOG_PATH))

@@ -1,5 +1,17 @@
 # Changelog
 
+From 3.14 every entry is in English and in Italian. · Dalla 3.14 ogni voce è in inglese e in italiano.
+
+## [3.14.0] — 2026-12-11
+
+- **New:** ComicOptimizer is now also in **English**. At the first start, before anything else, a window asks for the language (the system's one is suggested); later you change it in *Options → Language*, and the program offers to restart. The log stays in Italian.
+- **New:** at startup the program checks that **7-Zip, unrar and the Python libraries** it needs are installed. If something is missing it offers to install it (on Linux with apt, dnf or pacman, asking for the password; the libraries with pip), otherwise it explains how and opens the 7-Zip site.
+- **Docs:** README in English (`README.md`) and in Italian (`README.it.md`); the Windows zip has `README-WINDOWS.txt` next to `LEGGIMI-WINDOWS.txt`.
+
+- **Nuovo:** ComicOptimizer è anche in **inglese**. Al primo avvio, prima di tutto, una finestra chiede la lingua (propone quella del sistema); poi si cambia in *Opzioni → Lingua*, e il programma propone di riavviarsi. Il log resta in italiano.
+- **Nuovo:** all'avvio il programma controlla che ci siano **7-Zip, unrar e le librerie Python** che servono. Se manca qualcosa propone di installarlo (su Linux con apt, dnf o pacman, chiedendo la password; le librerie con pip), altrimenti spiega come fare e apre il sito di 7-Zip.
+- **Documenti:** README in inglese (`README.md`) e in italiano (`README.it.md`); nello zip per Windows c'è `README-WINDOWS.txt` accanto a `LEGGIMI-WINDOWS.txt`.
+
 ## [3.13.9] — 2026-12-10
 
 - **Nuovo:** all'avvio una finestra di **benvenuto** con cos'è ComicOptimizer, il link a GitHub, la licenza e i pulsanti per una donazione (GitHub Sponsors, PayPal, Ko-fi). Non blocca il programma e si riapre dal pulsante **Info e donazioni** in fondo alla finestra. Dalla sesta volta che si apre compare la casella *Mostra all'avvio* per spegnerlo.

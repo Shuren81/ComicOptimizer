@@ -12,6 +12,7 @@ import time
 
 from .config import IS_MAC, IS_WIN, RES_DIR, TMP_PREFIX
 from .logsetup import log
+from .lingua import tr
 
 
 def _is_network_path(path):
@@ -346,7 +347,7 @@ def fmt_size(n):
     n = float(n)
     for unit in ("B", "KB", "MB", "GB"):
         if abs(n) < 1024 or unit == "GB":
-            return f"{n:.0f} {unit}" if unit in ("B", "KB") else f"{n:.1f} {unit}".replace(".", ",")
+            return f"{n:.0f} {unit}" if unit in ("B", "KB") else f"{n:.1f} {unit}".replace(".", tr(","))
         n /= 1024
 
 def fmt_duration(sec):
@@ -363,6 +364,15 @@ def fmt_duration(sec):
 
 _ARCHIVE_EXTS = ('.cbz', '.cbr', '.zip', '.rar', '.pdf', '.cb7', '.7z', '.epub')
 
+
+
+def comando_riavvio():
+    """Il comando che riapre il programma: l'AppImage, l'eseguibile (Windows, Mac) o main.py dai sorgenti."""
+    if os.environ.get("APPIMAGE"):
+        return [os.environ["APPIMAGE"]]
+    if getattr(sys, "frozen", False):
+        return [sys.executable]
+    return [sys.executable] + sys.argv
 
 
 # --- DIPENDENZE MANCANTI (Opzioni → Installa mancanti) ---

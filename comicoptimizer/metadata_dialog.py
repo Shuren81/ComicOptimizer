@@ -62,6 +62,7 @@ from .utils import get_natural_sort_key, split_name
 from .workers import ThumbWorker
 
 from .config import SETTINGS, opzione  # noqa: E402  (SETTINGS qui la importano gli altri moduli)
+from .lingua import tr
 SCHEMA_PREDEFINITO = "<Series> - <Number> - <Title>"
 SCHEMI_MAX = 10
 MANGA_SI = "YesAndRightToLeft"                 # i manga si leggono da destra a sinistra
@@ -222,7 +223,8 @@ class SearchDialog(QDialog):
 
     def __init__(self, nome_file, valori, parent=None, posizione=""):
         super().__init__(parent)
-        self.setWindowTitle(f"Ricerca online — {posizione}: {nome_file}" if posizione else "Ricerca online")
+        self.setWindowTitle(tr("Ricerca online — {posizione}: {nome}", posizione=posizione, nome=nome_file) if posizione
+                            else tr("Ricerca online"))
         self.saltato = False
         fit_dialog_to_screen(self, 980, 720, min_w=640, min_h=460)
         self.scelti = None
@@ -258,7 +260,7 @@ class SearchDialog(QDialog):
         self.combo_fonte.addItems(FONTI_RICERCA)
         fonte = _settings().value("ricerca/fonte", FONTE_PREDEFINITA)
         self.combo_fonte.setCurrentText(fonte if fonte in FONTI_RICERCA else FONTE_PREDEFINITA)
-        griglia.addWidget(QLabel("Fonte:"), 0, 0)
+        griglia.addWidget(QLabel(tr("Fonte:")), 0, 0)
         # le chiavi stanno nelle Opzioni (scheda Ricerca online): qui solo se c'è (✔) o manca (✘)
         self.icona_chiave = QLabel()
         self.icona_chiave.setStyleSheet("font-size: 16px; font-weight: bold;")
@@ -266,23 +268,23 @@ class SearchDialog(QDialog):
         riga_fonte.addWidget(self.icona_chiave)
         riga_fonte.addWidget(self.combo_fonte, 1)
         griglia.addLayout(riga_fonte, 0, 1)
-        self.b_chiave = QPushButton("Inserisci la chiave…")
+        self.b_chiave = QPushButton(tr("Inserisci la chiave…"))
         set_variant(self.b_chiave, "danger")
         self.b_chiave.setAutoDefault(False)
         self.b_chiave.clicked.connect(self._apri_opzioni)
         griglia.addWidget(self.b_chiave, 0, 2)
         self.aiuto = QLabel()
         self.aiuto.setTextFormat(Qt.TextFormat.PlainText)
-        self.b_aiuto = QPushButton("Apri il sito")
+        self.b_aiuto = QPushButton(tr("Apri il sito"))
         self.b_aiuto.setProperty("sz", "small")
         self.b_aiuto.setAutoDefault(False)
         self.b_aiuto.clicked.connect(lambda: QDesktopServices.openUrl(QUrl(self.fonte()["url_aiuto"])))
         griglia.addWidget(self.aiuto, 2, 1)
         griglia.addWidget(self.b_aiuto, 2, 2)
         self.query = QLineEdit()
-        self.b_cerca = QPushButton("Cerca")
+        self.b_cerca = QPushButton(tr("Cerca"))
         self.b_cerca.setAutoDefault(False)
-        griglia.addWidget(QLabel("Cerca serie o albo:"), 3, 0)
+        griglia.addWidget(QLabel(tr("Cerca serie o albo:")), 3, 0)
         griglia.addWidget(self.query, 3, 1)
         griglia.addWidget(self.b_cerca, 3, 2)
         griglia.setColumnStretch(1, 1)
@@ -303,39 +305,39 @@ class SearchDialog(QDialog):
         for w in (self.banner_serie, self.barra_serie):
             w.hide()
             sinistra.addWidget(w)
-        sinistra.addWidget(QLabel("Filtra i risultati:"))
+        sinistra.addWidget(QLabel(tr("Filtra i risultati:")))
         self.filtro = QLineEdit()
         sinistra.addWidget(self.filtro)
         self.lista = QListWidget()
         sinistra.addWidget(self.lista, 1)
-        self.b_applica = QPushButton("Applica ai campi" + (" e vai al prossimo" if posizione else ""))
+        self.b_applica = QPushButton(tr("Applica ai campi e vai al prossimo") if posizione else tr("Applica ai campi"))
         set_variant(self.b_applica, "success")
         self.b_applica.setAutoDefault(False)
         riga = QHBoxLayout()
         riga.addWidget(self.b_applica, 1)
         if posizione:
-            b_salta = QPushButton("Salta ▸")
-            b_salta.setToolTip("Passa al fumetto successivo senza cambiare questo")
+            b_salta = QPushButton(tr("Salta ▸"))
+            b_salta.setToolTip(tr("Passa al fumetto successivo senza cambiare questo"))
             b_salta.setAutoDefault(False)
             b_salta.clicked.connect(self._salta)
             riga.addWidget(b_salta)
-        b_chiudi = QPushButton("Chiudi")
+        b_chiudi = QPushButton(tr("Chiudi"))
         set_variant(b_chiudi, "muted")
-        b_chiudi.setToolTip("Chiude la ricerca senza importare niente")
+        b_chiudi.setToolTip(tr("Chiude la ricerca senza importare niente"))
         b_chiudi.setAutoDefault(False)
         b_chiudi.clicked.connect(self.reject)
         riga.addWidget(b_chiudi)
         sinistra.addLayout(riga)
-        self.prendi_copertina = QCheckBox("Prendi anche la copertina (diventa la prima pagina)")
-        self.prendi_copertina.setToolTip("Solo per i CBZ. La copertina del fumetto resta, come seconda pagina:\n"
-                                         "se non la vuoi, la togli da Pagine.")
+        self.prendi_copertina = QCheckBox(tr("Prendi anche la copertina (diventa la prima pagina)"))
+        self.prendi_copertina.setToolTip(tr("Solo per i CBZ. La copertina del fumetto resta, come seconda pagina:\n"
+                                            "se non la vuoi, la togli da Pagine."))
         sinistra.addWidget(self.prendi_copertina)
 
-        self.copertina = QLabel("Nessuna copertina")
+        self.copertina = QLabel(tr("Nessuna copertina"))
         self.copertina.setFixedSize(180, 230)
         self.copertina.setAlignment(Qt.AlignmentFlag.AlignCenter)
         destra.addWidget(self.copertina, 0, Qt.AlignmentFlag.AlignHCenter)
-        destra.addWidget(QLabel("Campi da importare:"))
+        destra.addWidget(QLabel(tr("Campi da importare:")))
         self.anteprima = QTextEdit()
         self.anteprima.setReadOnly(True)
         self.anteprima.setAcceptRichText(False)
@@ -367,7 +369,7 @@ class SearchDialog(QDialog):
 
     def _prepara_fonte(self):
         f = self.fonte()
-        self.aiuto.setText(f["aiuto"])
+        self.aiuto.setText(tr(f["aiuto"]))
         self._stato_chiave()
         if f.get("memoria") is not None and not self.serie:
             self.query.setText(senza_zeri(titolo_da_nome(self.nome_file)))
@@ -386,8 +388,8 @@ class SearchDialog(QDialog):
             self.risultati.extend(ordina_per_parole(f["memoria"].values(), self.testo_file, self.numero_file))
             self._filtra()
             self._primo()
-            self.stato.setText(f"{len(self.risultati)} risultati già trovati, i più simili in cima. "
-                               "Se manca, premi Cerca.")
+            self.stato.setText(tr("{n} risultati già trovati, i più simili in cima. Se manca, premi Cerca.",
+                                  n=len(self.risultati)))
 
     def _chiave(self):
         f = self.fonte()
@@ -399,10 +401,10 @@ class SearchDialog(QDialog):
         self.icona_chiave.setText("✔" if pronta else "✘")
         self.icona_chiave.setStyleSheet("font-size: 16px; font-weight: bold; color: %s;"
                                         % ("#4caf50" if pronta else "#f44336"))
-        self.icona_chiave.setToolTip("Chiave inserita nelle Opzioni" if f["chiave_config"] and pronta
-                                     else "Questa fonte non chiede una chiave" if pronta
-                                     else f"Manca la chiave ({f['etichetta_chiave'].rstrip(':')}): "
-                                          "si inserisce nelle Opzioni")
+        self.icona_chiave.setToolTip(tr("Chiave inserita nelle Opzioni") if f["chiave_config"] and pronta
+                                     else tr("Questa fonte non chiede una chiave") if pronta
+                                     else tr("Manca la chiave ({nome}): si inserisce nelle Opzioni",
+                                             nome=tr(f['etichetta_chiave']).rstrip(':')))
         self.b_chiave.setVisible(not pronta)
 
     def _apri_opzioni(self):
@@ -442,9 +444,9 @@ class SearchDialog(QDialog):
         righe = [f"{c}: {r['campi'][c]}" for c in ORDINE_ANTEPRIMA if r["campi"].get(c)]
         righe += r.get("note") or []
         if r.get("dettagli_stato") == "in corso":
-            righe.append("\n(carico autori, trama e altri dettagli...)")
+            righe.append("\n" + tr("(carico autori, trama e altri dettagli...)"))
         elif r.get("dettagli_stato") == "errore":
-            righe.append(f"\n(dettagli non disponibili: {r.get('dettagli_errore', '')})")
+            righe.append("\n" + tr("(dettagli non disponibili: {errore})", errore=r.get('dettagli_errore', '')))
         if r["campi"].get("Summary"):
             righe.append(f"\nSummary:\n{r['campi']['Summary']}")
         return "\n".join(righe)
@@ -482,7 +484,7 @@ class SearchDialog(QDialog):
 
     def _scrivi_copertina(self, testo):
         self.copertina.setPixmap(QPixmap())
-        self.copertina.setText(testo)
+        self.copertina.setText(tr(testo))
 
     def _mostra_copertina(self, url):
         self.copertina_corrente = url
@@ -511,15 +513,16 @@ class SearchDialog(QDialog):
 
     def _aggiorna_timer(self):
         trascorso = int(time.monotonic() - self.inizio)
-        lento = " (il server è lento, attendi...)" if trascorso > 20 else ""
-        self.stato.setText(f"Ricerca su {self.nome_ricerca} in corso... {trascorso}s{lento}")
+        lento = tr(" (il server è lento, attendi...)") if trascorso > 20 else ""
+        self.stato.setText(tr("Ricerca su {fonte} in corso... {s}s", fonte=self.nome_ricerca, s=trascorso) + lento)
         totale, fatte = cb_pagine_serie.get("totale", 0), cb_pagine_serie.get("fatte", 0)
         if totale > 1 and self.nome_ricerca == "ComicsBox":
             puntini = "." * (trascorso % 3 + 1)
-            self.banner_serie.setText(
-                f"📚 Serie lunga: circa {totale * 50} albi su {totale} pagine di ComicsBox. Leggo la pagina "
-                f"{min(fatte + 1, totale)} di {totale}{puntini}\nCi vuole un po' perché il sito accetta poche "
-                "richieste alla volta, non perché è lento. La prossima volta sarà subito pronta.")
+            self.banner_serie.setText(tr(
+                "📚 Serie lunga: circa {albi} albi su {pagine} pagine di ComicsBox. Leggo la pagina {pagina} di "
+                "{pagine}{puntini}\nCi vuole un po' perché il sito accetta poche richieste alla volta, non perché "
+                "è lento. La prossima volta sarà subito pronta.",
+                albi=totale * 50, pagine=totale, pagina=min(fatte + 1, totale), puntini=puntini))
             self.barra_serie.setRange(0, totale)
             self.barra_serie.setValue(fatte)
             self.banner_serie.show()
@@ -540,7 +543,7 @@ class SearchDialog(QDialog):
             if not chiave:
                 return
         if not query:
-            QMessageBox.warning(self, "Ricerca", "Inserisci un termine di ricerca.")
+            QMessageBox.warning(self, tr("Ricerca"), tr("Inserisci un termine di ricerca."))
             return
         _settings().setValue("ricerca/fonte", nome)
         self._svuota()
@@ -560,11 +563,11 @@ class SearchDialog(QDialog):
             self.b_cerca.setEnabled(True)
             self.stato.setText("")
             if errore:
-                testo = str(errore) if isinstance(errore, ErroreRicerca) else f"Errore imprevisto: {errore}"
-                QMessageBox.warning(self, f"Errore {nome}", testo)
+                testo = str(errore) if isinstance(errore, ErroreRicerca) else tr("Errore imprevisto: {e}", e=errore)
+                QMessageBox.warning(self, tr("Errore {fonte}", fonte=nome), testo)
                 return
             if not esito:
-                QMessageBox.information(self, "Risultati", f"Nessun risultato su {nome} per questa ricerca.")
+                QMessageBox.information(self, tr("Risultati"), tr("Nessun risultato su {fonte} per questa ricerca.", fonte=nome))
                 return
             # prima chi ha più parole in comune con la ricerca; a parità resta l'ordine della fonte
             if f.get("memoria") is not None:
@@ -581,19 +584,19 @@ class SearchDialog(QDialog):
     def applica(self):
         r = self._selezionato()
         if r is None:
-            QMessageBox.information(self, "Ricerca", "Seleziona un elemento dalla lista.")
+            QMessageBox.information(self, tr("Ricerca"), tr("Seleziona un elemento dalla lista."))
             return
         if r.get("dettagli_stato") == "in corso":
-            QMessageBox.information(self, "Ricerca", "Sto ancora caricando i dettagli: attendi un istante e riprova.")
+            QMessageBox.information(self, tr("Ricerca"), tr("Sto ancora caricando i dettagli: attendi un istante e riprova."))
             return
         if self.prendi_copertina.isChecked():
             url = r.get("copertina")
             if url and url in self.in_download:
-                QMessageBox.information(self, "Ricerca", "Sto ancora scaricando la copertina: attendi un istante.")
+                QMessageBox.information(self, tr("Ricerca"), tr("Sto ancora scaricando la copertina: attendi un istante."))
                 return
             self.copertina_scelta = self.copertine.get(url) if url else None
             if not self.copertina_scelta and QMessageBox.question(
-                    self, "Ricerca", "Questo risultato non ha una copertina. Applicare solo le info?"
+                    self, tr("Ricerca"), tr("Questo risultato non ha una copertina. Applicare solo le info?")
             ) != QMessageBox.StandardButton.Yes:
                 return
         self.scelti = {}
@@ -613,13 +616,13 @@ class ConfermaRinomina(QDialog):
     def __init__(self, piano, parent=None, finestra="Conferma rinomina", domanda=None, azione="Rinomina",
                  scegli=False):
         super().__init__(parent)
-        self.setWindowTitle(finestra)
+        self.setWindowTitle(tr(finestra))
         fit_dialog_to_screen(self, 760, min(240 + 58 * len(piano), 620), min_w=460, min_h=240)
         l = QVBoxLayout(self)
-        titolo = QLabel(domanda or f"Rinominare {len(piano)} file?")
+        titolo = QLabel(domanda or tr("Rinominare {n} file?", n=len(piano)))
         titolo.setStyleSheet("font-size: 15px; font-weight: bold;")
         l.addWidget(titolo)
-        self.piano, self.azione = piano, azione
+        self.piano, self.azione = piano, tr(azione)
         # spostamenti (stesso nome, cartella diversa): si mostra il percorso intero
         nome = lambda v, n, p: p if os.path.dirname(v) != os.path.dirname(n) else os.path.basename(p)
         if scegli:
@@ -639,11 +642,11 @@ class ConfermaRinomina(QDialog):
         l.addWidget(self.elenco, 1)
         pulsanti = QHBoxLayout()
         pulsanti.addStretch()
-        self.b_si = QPushButton(azione)
+        self.b_si = QPushButton(self.azione)
         set_variant(self.b_si, "success")
         self.b_si.setDefault(True)
         self.b_si.clicked.connect(self.accept)
-        self.b_no = QPushButton("Annulla")
+        self.b_no = QPushButton(tr("Annulla"))
         self.b_no.setAutoDefault(False)
         self.b_no.clicked.connect(self.reject)
         pulsanti.addWidget(self.b_si)
@@ -659,7 +662,7 @@ class ConfermaRinomina(QDialog):
 
     def _conta(self):
         n = len(self._spuntati())
-        self.b_si.setText(f"{self.azione} {n}" if n else f"{self.azione} tutti")
+        self.b_si.setText(f"{self.azione} {n}" if n else tr("{azione} tutti", azione=self.azione))
 
     def scelti(self):
         return self._spuntati() or list(self.piano)
@@ -676,8 +679,8 @@ class MetadataDialog(QDialog):
 
     def __init__(self, paths, parent=None, on_rename=None, chiudi="Chiudi"):
         super().__init__(parent)
-        self.setWindowTitle("Info e rinomina")
-        self.testo_chiudi = chiudi                    # "Avanti ▸ …" quando si apre dopo un'importazione
+        self.setWindowTitle(tr("Info e rinomina"))
+        self.testo_chiudi = tr(chiudi)                    # "Avanti ▸ …" quando si apre dopo un'importazione
         fit_dialog_to_screen(self, 1560, 860, min_w=1200, min_h=500)
         self.on_rename = on_rename
         self.paths = sorted(paths, key=lambda p: get_natural_sort_key(os.path.basename(p)))
@@ -726,12 +729,12 @@ class MetadataDialog(QDialog):
     # --- costruzione ---
 
     def _costruisci_copertina(self, principale):
-        gruppo = QGroupBox("Copertina")
+        gruppo = QGroupBox(tr("Copertina"))
         v = QVBoxLayout(gruppo)
         riga = QHBoxLayout()
-        riga.addWidget(QLabel("Zoom:"))
+        riga.addWidget(QLabel(tr("Zoom:")))
         self.combo_zoom = QComboBox()
-        self.combo_zoom.addItem("x1 (Adatta)", 1)
+        self.combo_zoom.addItem(tr("x1 (Adatta)"), 1)
         self.combo_zoom.addItem("x2", 2)
         self.combo_zoom.addItem("x3", 3)
         self.combo_zoom.currentIndexChanged.connect(lambda: self.vista_copertina.zoom(self.combo_zoom.currentData()))
@@ -743,22 +746,22 @@ class MetadataDialog(QDialog):
         principale.addWidget(gruppo, 3)
 
     def _costruisci_sinistra(self, l):
-        l.addWidget(QLabel("Fumetti (Ctrl o Maiusc per selezionarne più di uno):"))
+        l.addWidget(QLabel(tr("Fumetti (Ctrl o Maiusc per selezionarne più di uno):")))
         self.lista = QListWidget()
         self.lista.setSelectionMode(QAbstractItemView.SelectionMode.ExtendedSelection)
         l.addWidget(self.lista, 1)
 
-        gruppo = QGroupBox("Estrazione dal nome")
+        gruppo = QGroupBox(tr("Estrazione dal nome"))
         griglia = QGridLayout(gruppo)
         self.regole = []
         for i, campo in enumerate(("Series", "Title")):
-            attiva = QCheckBox(f"Copia ({i + 1}) in")
+            attiva = QCheckBox(tr("Copia ({n}) in", n=i + 1))
             combo = QComboBox()
             combo.addItems(CAMPI_TESTO)
             combo.setCurrentText(campo)
             dopo, fino = QLineEdit(), QLineEdit()
-            dopo.setPlaceholderText("dopo")
-            fino.setPlaceholderText("fino a")
+            dopo.setPlaceholderText(tr("dopo"))
+            fino.setPlaceholderText(tr("fino a"))
             griglia.addWidget(attiva, i, 0)
             griglia.addWidget(combo, i, 1)
             griglia.addWidget(dopo, i, 2)
@@ -773,7 +776,7 @@ class MetadataDialog(QDialog):
         self.anteprima_regole.setAcceptRichText(False)
         self.anteprima_regole.setFixedHeight(70)
         griglia.addWidget(self.anteprima_regole, 2, 0, 1, 4)
-        self.b_invia = QPushButton("Invia ai campi dei file selezionati")
+        self.b_invia = QPushButton(tr("Invia ai campi dei file selezionati"))
         self.b_invia.setAutoDefault(False)
         self.b_invia.clicked.connect(self.invia_estrazione)
         griglia.addWidget(self.b_invia, 3, 0, 1, 4)
@@ -798,7 +801,7 @@ class MetadataDialog(QDialog):
                 casella.returnPressed.connect(lambda c=campo: self._prossimo_file(c))
             griglia.addWidget(casella, riga, 1)
             self.caselle[campo] = casella
-            svuota = QCheckBox("Svuota")
+            svuota = QCheckBox(tr("Svuota"))
             svuota.toggled.connect(lambda on, c=campo: self._svuota_cambiato(c, on))
             griglia.addWidget(svuota, riga, 2, Qt.AlignmentFlag.AlignTop)
             self.svuota[campo] = svuota
@@ -806,16 +809,16 @@ class MetadataDialog(QDialog):
         l.addLayout(griglia)
         self.caselle["LanguageISO"].editingFinished.connect(self._ricorda_lingua)
 
-        self.legenda = QLabel("≠  valori diversi tra i file selezionati (vuoto = non toccarli)")
+        self.legenda = QLabel(tr("≠  valori diversi tra i file selezionati (vuoto = non toccarli)"))
         self.legenda.setStyleSheet(COLORE_DIVERSI + " padding: 3px;")
         self.legenda.hide()
         sotto.addWidget(self.legenda)
 
         riga = QHBoxLayout()
-        self.manga = QCheckBox("Manga (destra → sinistra)")
+        self.manga = QCheckBox(tr("Manga (destra → sinistra)"))
         self.manga.clicked.connect(lambda: (self.manga.setTristate(False), self._toccato("Manga")))
         riga.addWidget(self.manga)
-        self.numera = QCheckBox("Numera in automatico, partendo da")
+        self.numera = QCheckBox(tr("Numera in automatico, partendo da"))
         self.numera.toggled.connect(self._aggiorna_anteprime)
         self.inizio = QSpinBox()
         self.inizio.setRange(0, 999999)
@@ -824,12 +827,12 @@ class MetadataDialog(QDialog):
         riga.addWidget(self.numera)
         riga.addWidget(self.inizio)
         riga.addStretch()
-        self.b_cerca = QPushButton("🔍 Cerca online")
+        self.b_cerca = QPushButton(tr("🔍 Cerca online"))
         set_variant(self.b_cerca, "info")
         self.b_cerca.setAutoDefault(False)
         self.b_cerca.clicked.connect(self.apri_ricerca)
         riga.addWidget(self.b_cerca)
-        self.b_salva = QPushButton("Salva metadati")
+        self.b_salva = QPushButton(tr("Salva metadati"))
         set_variant(self.b_salva, "success")
         self.b_salva.setAutoDefault(False)
         self.b_salva.clicked.connect(self.salva)
@@ -840,10 +843,10 @@ class MetadataDialog(QDialog):
         sotto.addWidget(self.stato)
 
     def _costruisci_rinomina(self, l):
-        gruppo = QGroupBox("Rinomina dai metadati")
+        gruppo = QGroupBox(tr("Rinomina dai metadati"))
         v = QVBoxLayout(gruppo)
         riga = QHBoxLayout()
-        riga.addWidget(QLabel("Schema:"))
+        riga.addWidget(QLabel(tr("Schema:")))
         self.schema = QComboBox()
         self.schema.setEditable(True)
         self.schema.setInsertPolicy(QComboBox.InsertPolicy.NoInsert)
@@ -854,7 +857,7 @@ class MetadataDialog(QDialog):
         self.schema.lineEdit().setCursorPosition(len(self.schema.currentText()))
         self.schema.currentTextChanged.connect(self._aggiorna_anteprime)
         riga.addWidget(self.schema, 1)
-        riga.addWidget(QLabel("Cifre:"))
+        riga.addWidget(QLabel(tr("Cifre:")))
         self.cifre = QSpinBox()
         self.cifre.setRange(1, 5)
         self.cifre.setValue(3)
@@ -877,14 +880,14 @@ class MetadataDialog(QDialog):
         self.anteprima_nome = QLineEdit()
         self.anteprima_nome.setReadOnly(True)
         v.addWidget(self.anteprima_nome)
-        self.b_rinomina = QPushButton("Rinomina selezionati")
+        self.b_rinomina = QPushButton(tr("Rinomina selezionati"))
         set_variant(self.b_rinomina, "primary")
         self.b_rinomina.setAutoDefault(False)
         self.b_rinomina.clicked.connect(self.rinomina)
         self.b_chiudi = QPushButton(self.testo_chiudi)
         set_variant(self.b_chiudi, "accent")
         self.b_chiudi.setAutoDefault(False)
-        self.b_chiudi.setToolTip("Chiude la finestra (se ci sono modifiche non salvate lo chiede)")
+        self.b_chiudi.setToolTip(tr("Chiude la finestra (se ci sono modifiche non salvate lo chiede)"))
         self.b_chiudi.clicked.connect(self.reject)
         riga = QHBoxLayout()
         riga.addWidget(self.b_rinomina, 3)
@@ -894,16 +897,16 @@ class MetadataDialog(QDialog):
         self.chk_webp = QPushButton()
         self.chk_webp.setCheckable(True)
         self.chk_webp.setAutoDefault(False)
-        self.chk_webp.toggled.connect(lambda on: (self.chk_webp.setText("✔ In WebP" if on else "✘ Non in WebP"),
+        self.chk_webp.toggled.connect(lambda on: (self.chk_webp.setText(tr("✔ In WebP") if on else tr("✘ Non in WebP")),
                                                   set_variant(self.chk_webp, "success" if on else "")))
         self.chk_webp.setChecked(_settings().value("metadati/webp", False, type=bool))
         self.chk_webp.toggled.emit(self.chk_webp.isChecked())
-        self.chk_webp.setToolTip("Acceso: i fumetti diventano WebP (molto più leggeri). Spento: CBZ come sono")
-        self.b_converti = QPushButton("Salva dati e Converti ▸")
+        self.chk_webp.setToolTip(tr("Acceso: i fumetti diventano WebP (molto più leggeri). Spento: CBZ come sono"))
+        self.b_converti = QPushButton(tr("Salva dati e Converti ▸"))
         set_variant(self.b_converti, "accent")
         self.b_converti.setAutoDefault(False)
-        self.b_converti.setToolTip("Salva le info, poi una conversione sola per fumetto: CBZ (o WebP) con le info e "
-                                   "il nome scelti, poi nella libreria; i fumetti sistemati escono dalla lista di lavoro")
+        self.b_converti.setToolTip(tr("Salva le info, poi una conversione sola per fumetto: CBZ (o WebP) con le info e "
+                                      "il nome scelti, poi nella libreria; i fumetti sistemati escono dalla lista di lavoro"))
         self.b_converti.clicked.connect(self.converti)
         riga = QHBoxLayout()
         riga.addWidget(self.chk_webp)
@@ -1085,10 +1088,10 @@ class MetadataDialog(QDialog):
 
     def invia_estrazione(self):
         if not any(r[0].isChecked() for r in self.regole):
-            QMessageBox.information(self, "Estrazione", "Spunta almeno una regola «Copia» prima di inviare.")
+            QMessageBox.information(self, tr("Estrazione"), tr("Spunta almeno una regola «Copia» prima di inviare."))
             return
         if not self.selezione:
-            QMessageBox.information(self, "Estrazione", "Seleziona almeno un fumetto.")
+            QMessageBox.information(self, tr("Estrazione"), tr("Seleziona almeno un fumetto."))
             return
         self._conserva()
         copiati, mancanti, campi = 0, 0, []
@@ -1109,12 +1112,12 @@ class MetadataDialog(QDialog):
                 del self.pending[p]
             copiati += 1
         self._carica()
-        testo = f"Inviato a {copiati} file"
+        testo = tr("Inviato a {n} file", n=copiati)
         if campi:
             testo += " (" + ", ".join(campi) + ")"
         if mancanti:
-            testo += f" · {mancanti} senza corrispondenza"
-        self.stato.setText(testo + ". Ricorda di salvare.")
+            testo += tr(" · {n} senza corrispondenza", n=mancanti)
+        self.stato.setText(testo + tr(". Ricorda di salvare."))
 
     # --- anteprime e tag ---
 
@@ -1149,10 +1152,10 @@ class MetadataDialog(QDialog):
             nome = nome_da_schema(self.schema.currentText(), self._valori_nome(self.selezione[0]), self.cifre.value())
             self.anteprima_nome.setText(nome + split_name(self.selezione[0])[1] if nome else "")
         else:
-            self.anteprima_nome.setText("(nessun file selezionato)")
+            self.anteprima_nome.setText(tr("(nessun file selezionato)"))
         righe = []
         if not any(r[0].isChecked() for r in self.regole):
-            righe.append("(nessuna regola attiva)")
+            righe.append(tr("(nessuna regola attiva)"))
         else:
             for p in self.selezione[:100]:
                 parti = []
@@ -1160,11 +1163,11 @@ class MetadataDialog(QDialog):
                     if attiva.isChecked():
                         testo = estrai_dal_nome(split_name(p)[0], dopo.text(), fino.text())
                         if testo is None:
-                            testo = "(non trovato)"
-                        parti.append(f"{combo.currentText()}: {testo or '(vuoto)'}")
+                            testo = tr("(non trovato)")
+                        parti.append(f"{combo.currentText()}: {testo or tr('(vuoto)')}")
                 righe.append("  |  ".join(parti))
             if len(self.selezione) > 100:
-                righe.append(f"... e altri {len(self.selezione) - 100} file")
+                righe.append(tr("... e altri {n} file", n=len(self.selezione) - 100))
         self.anteprima_regole.setPlainText("\n".join(righe))
 
     # --- ricerca ---
@@ -1177,7 +1180,7 @@ class MetadataDialog(QDialog):
             if len(coda) > 1:
                 self.lista.setCurrentRow(self.paths.index(percorso))   # solo lui: campi e copertina sono i suoi
             finestra = SearchDialog(split_name(percorso)[0], {c: self._leggi(c) for c in CAMPI_TESTO}, self,
-                                    f"{n} di {len(coda)}" if len(coda) > 1 else "")
+                                    tr("{n} di {totale}", n=n, totale=len(coda)) if len(coda) > 1 else "")
             # dal secondo in poi la ricerca parte da sola, ma non se ci sono già i risultati trovati prima
             # (ComicsBox li tiene in memoria: rifarla chiede di nuovo le pagine al sito, che limita le richieste)
             if n > 1 and not finestra.risultati:
@@ -1187,10 +1190,10 @@ class MetadataDialog(QDialog):
             if finestra.copertina_scelta:
                 if file_status(percorso) in (1, 3):
                     self.copertine_nuove[percorso] = finestra.copertina_scelta
-                    self.stato.setText("Copertina presa: si aggiunge salvando.")
+                    self.stato.setText(tr("Copertina presa: si aggiunge salvando."))
                 else:
-                    QMessageBox.information(self, "Ricerca", "La copertina si aggiunge solo ai CBZ: "
-                                            f"«{os.path.basename(percorso)}» non lo è.")
+                    QMessageBox.information(self, tr("Ricerca"), tr("La copertina si aggiunge solo ai CBZ: «{nome}» non lo è.",
+                                                                    nome=os.path.basename(percorso)))
             for campo, valore in (finestra.scelti or {}).items():
                 if campo in self.caselle:
                     self.svuota[campo].setChecked(False)
@@ -1245,20 +1248,20 @@ class MetadataDialog(QDialog):
     def salva(self):
         cbz, conversioni, coinvolti, errori = self._scritture()
         if errori:
-            QMessageBox.warning(self, "Lingua non riconosciuta", "\n".join(errori) + "\n\nScrivi il nome "
-                                "(es. Italiano) o il codice (es. it). Nessun file è stato scritto.")
+            QMessageBox.warning(self, tr("Lingua non riconosciuta"), "\n".join(errori) + "\n\n" + tr(
+                "Scrivi il nome (es. Italiano) o il codice (es. it). Nessun file è stato scritto."))
             return
         if not cbz and not conversioni:
-            self.stato.setText("Nessuna modifica da salvare.")
+            self.stato.setText(tr("Nessuna modifica da salvare."))
             return
         totale = len(cbz) + len(conversioni)
-        campi = "Campi coinvolti: " + ", ".join(sorted(coinvolti, key=lambda c: CAMPI.index(c) if c in CAMPI else len(CAMPI)))
+        campi = tr("Campi coinvolti: ") + ", ".join(sorted(coinvolti, key=lambda c: CAMPI.index(c) if c in CAMPI else len(CAMPI)))
         if totale > 1 and QMessageBox.question(
-                self, "Salva metadati", f"Scrivere le modifiche su {totale} file?\n\n{campi}"
+                self, tr("Salva metadati"), tr("Scrivere le modifiche su {n} file?", n=totale) + f"\n\n{campi}"
         ) != QMessageBox.StandardButton.Yes:
             return
         self._occupato(True)
-        self.stato.setText(f"Salvataggio di {len(cbz)} file...")
+        self.stato.setText(tr("Salvataggio di {n} file...", n=len(cbz)))
 
         def lavoro():
             problemi = {}
@@ -1286,17 +1289,17 @@ class MetadataDialog(QDialog):
                     self.percorso_copertina = None    # rileggere: ora la copertina è quella nuova
         if problemi:
             log.error(f"Info non salvate: {problemi}")
-            QMessageBox.warning(self, "Salva metadati", f"Salvati {len(cbz) - len(problemi)} file.\n\n" + "\n".join(
+            QMessageBox.warning(self, tr("Salva metadati"), tr("Salvati {n} file.", n=len(cbz) - len(problemi)) + "\n\n" + "\n".join(
                 f"{os.path.basename(p)}: {e}" for p, e in problemi.items()))
-        self.stato.setText(f"Salvati {len(cbz) - len(problemi)} file.")
+        self.stato.setText(tr("Salvati {n} file.", n=len(cbz) - len(problemi)))
         if conversioni:
             # un file non CBZ prende le info solo convertendolo: si scrivono con «Salva dati e Converti ▸»
             for p, completi in conversioni.items():
                 self.conversioni[p] = completi
                 self.disco[p] = completi              # nella finestra si vedono come salvate
                 self.pending.pop(p, None)
-            self.stato.setText(self.stato.text() + f" Le info di {len(conversioni)} file non CBZ si "
-                               "scrivono con «Salva dati e Converti ▸».")
+            self.stato.setText(self.stato.text() + tr(" Le info di {n} file non CBZ si scrivono con «Salva dati e Converti ▸».",
+                                                     n=len(conversioni)))
         self._carica()
         if self._converti_dopo:                       # «Salva dati e Converti»: salvato, ora si converte
             self._converti_dopo = False
@@ -1320,7 +1323,7 @@ class MetadataDialog(QDialog):
         for p in self.selezione:
             nome = nome_da_schema(schema, self._valori_nome(p), self.cifre.value())
             if not nome:
-                errori.append(f"{os.path.basename(p)}: il nome risultante è vuoto.")
+                errori.append(tr("{nome}: il nome risultante è vuoto.", nome=os.path.basename(p)))
                 continue
             cartella = os.path.dirname(p)
             estensione = split_name(p)[1]
@@ -1338,11 +1341,11 @@ class MetadataDialog(QDialog):
 
     def rinomina(self):
         if not self.selezione:
-            QMessageBox.information(self, "Rinomina", "Seleziona almeno un fumetto.")
+            QMessageBox.information(self, tr("Rinomina"), tr("Seleziona almeno un fumetto."))
             return
         schema = self.schema.currentText().strip()
         if not schema:
-            QMessageBox.warning(self, "Rinomina", "Inserisci uno schema di rinomina.")
+            QMessageBox.warning(self, tr("Rinomina"), tr("Inserisci uno schema di rinomina."))
             return
         self._ricorda_schema(schema)
         self.schema.setEditText(schema)
@@ -1350,9 +1353,9 @@ class MetadataDialog(QDialog):
         piano, errori = self._piano(schema)
         if not piano:
             if errori:
-                QMessageBox.warning(self, "Rinomina", "\n".join(errori))
+                QMessageBox.warning(self, tr("Rinomina"), "\n".join(errori))
             else:
-                self.stato.setText("I nomi sono già quelli richiesti.")
+                self.stato.setText(tr("I nomi sono già quelli richiesti."))
             return
         if len(piano) > 1 and not ConfermaRinomina(piano, self).exec():
             return
@@ -1368,9 +1371,9 @@ class MetadataDialog(QDialog):
             if vecchio in self.conversioni:
                 self.conversioni[nuovo] = self.conversioni.pop(vecchio)
         self.selezione = [dict(fatti).get(p, p) for p in self.selezione]
-        self.stato.setText(f"Rinominati {len(fatti)} file.")
+        self.stato.setText(tr("Rinominati {n} file.", n=len(fatti)))
         if errori:
-            QMessageBox.warning(self, "Rinomina", "\n".join(errori))
+            QMessageBox.warning(self, tr("Rinomina"), "\n".join(errori))
         self._aggiorna_anteprime()
 
     # --- chiusura ---
@@ -1381,9 +1384,9 @@ class MetadataDialog(QDialog):
         self._conserva()
         da_salvare = set(self.pending) | set(self.copertine_nuove) | set(self.conversioni)
         if da_salvare and QMessageBox.question(
-                self, "Info e rinomina",
-                f"Ci sono modifiche non salvate su {len(da_salvare)} file.\nChiudere comunque?"
-                + ("\n\nLe info dei file non CBZ si scrivono solo con «Salva dati e Converti ▸»."
+                self, tr("Info e rinomina"),
+                tr("Ci sono modifiche non salvate su {n} file.\nChiudere comunque?", n=len(da_salvare))
+                + ("\n\n" + tr("Le info dei file non CBZ si scrivono solo con «Salva dati e Converti ▸».")
                    if self.conversioni else "")
         ) != QMessageBox.StandardButton.Yes:
             return

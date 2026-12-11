@@ -5,6 +5,7 @@ import re
 import urllib.request
 
 from .ricerca import USER_AGENT, contesto_ssl, richiesta_json
+from .lingua import tr
 
 API_LATEST = "https://api.github.com/repos/Shuren81/ComicOptimizer/releases/latest"
 
@@ -50,7 +51,7 @@ def scarica_appimage(asset, in_uso, stato=None):
         with urllib.request.urlopen(richiesta, timeout=60, context=contesto_ssl()) as r, open(nuova, "wb") as f:
             while blocco := r.read(1 << 18):         # pezzi piccoli: avanzamento e Annulla rispondono subito
                 if stato.get("annulla"):
-                    raise Annullato("Download annullato.")
+                    raise Annullato(tr("Download annullato."))
                 impronta.update(blocco)
                 f.write(blocco)
                 stato["fatti"] += len(blocco)
@@ -58,7 +59,7 @@ def scarica_appimage(asset, in_uso, stato=None):
         with open(nuova, "rb") as f:
             if f.read(4) != b"\x7fELF" or os.path.getsize(nuova) != asset["size"] \
                     or (attesa and attesa != "sha256:" + impronta.hexdigest()):
-                raise RuntimeError("Il file scaricato è incompleto o non è un'AppImage.")
+                raise RuntimeError(tr("Il file scaricato è incompleto o non è un'AppImage."))
         os.chmod(nuova, 0o755)
         pronta = True
         return nuova

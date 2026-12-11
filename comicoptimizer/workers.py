@@ -53,6 +53,7 @@ from .utils import (
     path_size,
     run_tool,
 )
+from .lingua import tr
 
 
 def _task_tmps(task):
@@ -173,7 +174,7 @@ class ImportWorker(_Stoppable):
         try:
             return self._check(p)
         except Exception as e:                        # un file strano non blocca l'importazione
-            return f"illeggibile ({e})", []
+            return tr("illeggibile ({e})", e=e), []
 
     @staticmethod
     def _check(p):
@@ -183,12 +184,12 @@ class ImportWorker(_Stoppable):
             return problem, ([] if problem else get_archive_file_list(p))
         flist = get_archive_file_list(p)
         if os.path.isdir(p):
-            return (None if flist else "nessuna immagine"), flist
+            return (None if flist else tr("nessuna immagine")), flist
         # 7z con le sole pagine cifrate: l'elenco si legge, le pagine no
         if not flist or detect_real_format(p) == '7z':
             problem = archive_problem(p)
             if problem or not flist:
-                return problem or "illeggibile o senza immagini", flist
+                return problem or tr("illeggibile o senza immagini"), flist
         return None, flist
 
 # Risultati dei controlli per file: (dimensione, data), integro, impronta, stato, ha il ComicInfo, controllo
@@ -491,12 +492,12 @@ class ProcessingWorker(QThread):
                 for nxt in self.tasks[k:k + self.PREFETCH + 1]:
                     if nxt.get('lazy') and id(nxt) not in future:
                         future[id(nxt)] = prep.submit(self._prepare_lazy, nxt)
-                self.status_msg.emit(f"Estrazione: {os.path.basename(task['src'])}")
+                self.status_msg.emit(tr("Estrazione: {nome}", nome=os.path.basename(task['src'])))
                 if not future.pop(id(task)).result():
                     if not self._is_running:
                         summary['aborted'] = True
                         break
-                    summary['errors'].append((os.path.basename(task['src']), "estrazione non riuscita"))
+                    summary['errors'].append((os.path.basename(task['src']), tr("estrazione non riuscita")))
                     curr_p += task.get('pages', 0)
                     self.progress_val.emit(curr_p)
                     continue
@@ -552,7 +553,7 @@ class ProcessingWorker(QThread):
 
             try:
                 if not img_list:                      # es. editor con tutte le pagine tolte
-                    raise RuntimeError("nessuna pagina: il fumetto non viene sostituito")
+                    raise RuntimeError(tr("nessuna pagina: il fumetto non viene sostituito"))
                 pages = self._build_pages(pool, img_list, out, orig_p, start_p, summary)
                 if pages is None:
                     log.info("ProcessingWorker: abort_now() ricevuto.")
@@ -619,7 +620,7 @@ class ProcessingWorker(QThread):
                 if not self._is_running:
                     return None
                 results[i] = _prepare_page(job)
-                self.status_msg.emit(f"Ottimizzazione: {name} ({i + 1}/{n})")
+                self.status_msg.emit(tr("Ottimizzazione: {nome} ({i}/{n})", nome=name, i=i + 1, n=n))
                 self.progress_val.emit(start_p + i + 1)
         else:
             futures = {pool.submit(_prepare_page, job): i for i, job in enumerate(jobs)}
@@ -631,7 +632,7 @@ class ProcessingWorker(QThread):
                     return None
                 results[futures[fut]] = fut.result()
                 done += 1
-                self.status_msg.emit(f"Conversione WebP: {name} ({done}/{n})")
+                self.status_msg.emit(tr("Conversione WebP: {nome} ({i}/{n})", nome=name, i=done, n=n))
                 self.progress_val.emit(start_p + done)
 
         notes = {}
@@ -803,7 +804,7 @@ class LoadingWorker(_Stoppable):
                 self.cancelled.emit()
                 return
             log.error(f"LoadingWorker '{self.path}': {e}", exc_info=True)
-            self.error.emit(f"Errore durante l'apertura: {e}")
+            self.error.emit(tr("Errore durante l'apertura: {e}", e=e))
 
     def _load(self):
         if os.path.isdir(self.path):
@@ -820,7 +821,7 @@ class LoadingWorker(_Stoppable):
             self.finished.emit(self.path, tmp, list_folder_pages(self.path, self.loose_last))
             return
         if not get_archive_file_list(self.path):
-            self.error.emit("Archivio vuoto.")
+            self.error.emit(tr("Archivio vuoto."))
             return
         tmp = make_temp_dir()
         try:
@@ -838,7 +839,7 @@ class LoadingWorker(_Stoppable):
             self.finished.emit(self.path, tmp, pages)
         else:
             shutil.rmtree(tmp, ignore_errors=True)
-            self.error.emit("Errore durante l'estrazione.")
+            self.error.emit(tr("Errore durante l'estrazione."))
 
 class BatchPrepWorker(_Stoppable):
     """Estrae gli archivi e prepara i task per ProcessingWorker."""

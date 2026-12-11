@@ -1,227 +1,230 @@
 ![ComicOptimizer](comicoptimizer_banner.png)
 
-### 📚 ComicOptimizer v3.13.9
+**English** · [Italiano](README.it.md)
 
-La soluzione definitiva per la gestione, riparazione e ottimizzazione della tua libreria di fumetti digitali.
+### 📚 ComicOptimizer v3.14.0
 
-Sviluppato con passione da **Michele** *"Shuren"* **Bancheri**, ComicOptimizer nasce dall'esigenza di trasformare collezioni disordinate e pesanti in librerie fluide, standardizzate e pronte per qualsiasi lettore.
+The complete tool to manage, repair and optimize your digital comic library.
 
-### 🆕 Novità
+Built with passion by **Michele** *"Shuren"* **Bancheri**, ComicOptimizer was born to turn messy, heavy collections into smooth, standardized libraries ready for any reader.
 
-**v3.13: un giro solo per i file nuovi.** Trascini i fumetti, in *Info e rinomina* scrivi le info e rinomini (anche CBR, PDF e cartelle: le loro info aspettano la conversione), poi **Salva dati e Converti ▸** (con l'interruttore *In WebP*, verde quando è acceso) fa tutto insieme: una conversione sola per fumetto con info e nome scelti, lo spostamento nella libreria, e i fumetti sistemati escono dalla lista di lavoro.
+### 🆕 What's new
 
-**v3.13.4: link di ComicsBox.** Nella Ricerca online con ComicsBox puoi incollare nella casella di ricerca il link di una scheda trovata nel browser: *Cerca* apre direttamente quella, pronta per *Applica*.
+**v3.14: now in English.** The whole program is also in English: you choose the language at the first start (later in *Options → Language*). At startup it also checks that 7-Zip, unrar and the libraries it needs are there, and offers to install them (on Linux with the package manager, otherwise it tells you where to download them).
 
-**v3.11: prima le info, poi il lavoro.** I fumetti trascinati nella finestra aprono subito *Info e rinomina* (servono per spostarli nella libreria dopo la conversione); *Avanti ▸ Lista di lavoro* porta alla conversione. La ricerca online funziona anche con più fumetti selezionati, uno alla volta (*Applica* passa al successivo, *Salta* lo lascia), e ignora gli zeri davanti al numero ("Green Lantern 040" cerca il 40).
+**v3.13: one pass for new files.** Drop the comics, write their info and rename them in *Info and rename* (CBR, PDF and folders too: their info waits for the conversion), then **Save info and Convert ▸** (with the *To WebP* switch, green when on) does it all at once: one conversion per comic with the chosen info and name, the move into the library, and the comics done leave the work list.
 
-**v3.10: controllo rapido.** Il controllo della libreria non legge più ogni pagina: verifica che i file siano interi, trova doppioni e fumetti da convertire e annota chi ha il ComicInfo.xml (nuovo filtro *Senza info*). Minuti invece di ore. Il *Controllo completo* (in Opzioni) legge ogni pagina, un file alla volta sui dischi meccanici.
+**v3.13.4: ComicsBox links.** In the Online search with ComicsBox you can paste the link of an entry found in the browser: *Search* opens that one directly, ready for *Apply*.
 
-**v3.9: ricerca e doppioni affiancati.** Nella Libreria un campo cerca per nome nei fumetti mostrati (dalla cartella principale, in tutta la libreria). Con il filtro Doppioni ogni copia sta accanto al fumetto che si tiene, e i gruppi hanno sfondi alterni.
+**v3.11: info first, then the work.** Comics dropped in the window open *Info and rename* right away (the info is needed to move them into the library after the conversion); *Next ▸ Work list* goes to the conversion. The online search also works with several comics selected, one at a time (*Apply* moves to the next, *Skip* leaves it), and ignores leading zeros in the number ("Green Lantern 040" searches for 40).
 
-**v3.7: più librerie.** Nelle Opzioni scegli quante librerie hai (es. fumetti italiani, manga, comics americani), ognuna con nome, cartella e schema delle cartelle; un menu le alterna. Nome e schema stanno in un file nascosto (`.comicoptimizer.json`) nella cartella della libreria. Il controllo le copre tutte e avvisa che la prima volta è molto lungo.
+**v3.10: quick check.** The library check no longer reads every page: it verifies the files are whole, finds duplicates and comics to convert, and notes which ones have a ComicInfo.xml (new *Without info* filter). Minutes instead of hours. The *Full check* (in Options) reads every page, one file at a time on spinning disks.
 
-**v3.6: Opzioni.** Il pulsante Opzioni raccoglie le impostazioni: qualità WebP, **"Leggi su"** (le pagine più grandi dello schermo del tuo iPad, tablet o telefono vengono rimpicciolite: file molto più leggeri, stessa nitidezza), ricompressione dei WebP, originali cancellati o nel cestino, processi, schema di rinomina, controllo all'avvio e dimensione delle miniature. Il riepilogo di fine lavoro mostra la dimensione delle pagine, prima e dopo.
+**v3.9: search and duplicates side by side.** In the Library a field searches by name among the comics shown (from the main folder, in the whole library). With the Duplicates filter each copy sits next to the comic that is kept, and the groups have alternating backgrounds.
 
-**v3.5: Libreria.** La finestra si apre sulla tua libreria: albero delle cartelle e miniature, pagine e Info e rinomina con un doppio click, menu col tasto destro, fumetti da spostare trascinandoli sulle cartelle. All'avvio controlla doppioni, file danneggiati e fumetti non in WebP (dopo la prima volta, solo i file cambiati). Con *Ordina in cartelle* i fumetti finiscono in cartelle costruite dalle info, come `<Publisher>/<Series>`, anche da soli dopo la sistemazione. I file trascinati in un punto qualsiasi aprono la lista di lavoro.
+**v3.7: several libraries.** In Options choose how many libraries you have (e.g. Italian comics, manga, American comics), each with its name, folder and folder pattern; a menu switches between them. Name and pattern live in a hidden file (`.comicoptimizer.json`) in the library folder. The check covers them all and warns that the first time is very long.
 
-**v3.4.1: Aggiorna app.** Il pulsante in basso mostra la versione in uso e controlla su GitHub se ce n'è una nuova: su Linux l'AppImage si aggiorna da sola, su Windows e macOS si apre la pagina della release.
+**v3.6: Options.** The Options button gathers the settings: WebP quality, **"Read on"** (pages bigger than the screen of your iPad, tablet or phone are scaled down: much lighter files, same sharpness), recompressing WebP pages, originals deleted or moved to the trash, processes, rename pattern, startup check and thumbnail size. The job summary shows the page size, before and after.
 
-**v3.4.0: Info e rinomina, una finestra sola.** Il pulsante INFO E RINOMINA (o `F2`, o il doppio click sul nome) apre un'unica finestra per i metadati e il nome. Tutti i campi del ComicInfo.xml, anche su più file insieme (`≠` segnala i valori diversi), con la ricerca online su ComicVine, MyAnimeList, AniList e ComicsBox e l'estrazione dal nome. Il nome nuovo nasce dai metadati con uno schema come `<Series> - <Number> - <Title>`: i bottoni dei campi diventano verdi se in uso e al secondo click si tolgono. I CBZ si salvano all'istante; gli altri formati vengono convertiti. Le rinomine restano annullabili dalla cronologia.
+**v3.5: Library.** The window opens on your library: folder tree and thumbnails, pages and Info and rename with a double click, right-click menu, comics moved by dragging them onto folders. At startup it checks for duplicates, damaged files and comics not in WebP (after the first time, only the files that changed). With *Sort into folders* comics go into folders built from their info, like `<Publisher>/<Series>`, even on their own after being fixed. Files dropped anywhere open the work list.
 
-**v3.3.0: CB7, EPUB e cronologia delle rinomine.** Si importano anche i CB7 (7-Zip) e gli EPUB a fumetti, con le pagine nell'ordine di lettura e le info del libro (titolo, serie, autore, lingua) già pronte per il ComicInfo.xml. Le rinomine restano in una cronologia su disco (🕘 Rinomine): si annullano anche dopo aver chiuso il programma.
+**v3.4.1: Update app.** The button at the bottom shows the version in use and checks GitHub for a newer one: on Linux the AppImage updates itself, on Windows and macOS the release page opens.
 
-**v3.2.0: info del fumetto.** Il pulsante INFO scrive nel fumetto il file ComicInfo.xml (serie, numero, titolo, anno, autore, editore, lingua, manga) che Komga, Kavita e YACReader leggono. Le info si riempiono dal ComicInfo già presente o dal nome; con uno schema il fumetto prende anche il nome nuovo, costruito dalle info.
+**v3.4.0: Info and rename, one window.** The INFO AND RENAME button (or `F2`, or a double click on the name) opens one window for metadata and name. Every ComicInfo.xml field, on several files at once too (`≠` marks differing values), with online search on ComicVine, MyAnimeList, AniList and ComicsBox and extraction from the name. The new name is built from the metadata with a pattern like `<Series> - <Number> - <Title>`: field buttons turn green when in use and a second click removes them. CBZ files are saved instantly; other formats get converted. Renames can be undone from the history.
 
-**v3.1.0: marcatura dei pezzi del nome.** Nella finestra Rinomina selezioni col mouse un pezzo del nome e col tasto destro dici cos'è (Titolo, Numero, Anno, Autore, Editore, Edizione, Lingua, P1, P2…): la regola vale per tutti i file della finestra, anche con titoli di lunghezza diversa.
+**v3.3.0: CB7, EPUB and rename history.** CB7 (7-Zip) files and comic EPUBs are imported too, with the pages in reading order and the book's info (title, series, author, language) ready for the ComicInfo.xml. Renames are kept in a history on disk (🕘 Renames): they can be undone even after closing the program.
 
-**v3.0.0: rinomina.** Rinomina uno o più fumetti dall'app (doppio click sul nome, F2 o il pulsante "Rinomina"), con uno schema libero come `<p1> - #<num> - <p3>`, i tasti "_ → spazio" e "Iniziali Maiuscole", e l'anteprima prima di toccare i file. Il pulsante "Aiuto" spiega tutto. **Nuovo look:** banner cyberpunk in cima, niente più riquadro di rilascio (i file si trascinano ovunque nella finestra) e lista che si pulisce da sola quando tutti i fumetti sono convertiti. **Selezione più comoda:** trascina il mouse per selezionare con un riquadro (la griglia scorre da sola), "Seleziona tutto" o `Ctrl+A`.
+**v3.2.0: comic info.** The INFO button writes the ComicInfo.xml file (series, number, title, year, author, publisher, language, manga) that Komga, Kavita and YACReader read. The info is filled in from an existing ComicInfo or from the name; with a pattern the comic also gets a new name, built from the info.
 
-**v2.9.0: anteprima, cartelle e unione.** Nell'editor un doppio click apre la pagina in grande (frecce ← → per scorrere). Una cartella di sole immagini trascinata nell'app diventa un fumetto. Con "Unisci selezionati" più fumetti, anche di formati diversi, diventano un unico CBZ.
+**v3.1.0: tagging parts of the name.** In the Rename window you select part of the name with the mouse and right-click to say what it is (Title, Number, Year, Author, Publisher, Edition, Language, P1, P2…): the rule applies to every file in the window, even with titles of different length.
 
-**v2.8.0: codice riorganizzato.** Il programma ora è diviso in più moduli (vedi [Struttura del progetto](#-struttura-del-progetto)) invece che in un unico file enorme. Il funzionamento non cambia, ma sviluppare e correggere diventa più semplice.
+**v3.0.0: rename.** Rename one or more comics from the app (double click on the name, F2 or the "Rename" button), with a free pattern like `<p1> - #<num> - <p3>`, the "_ → space" and "Title Case" keys, and a preview before touching the files. **New look:** cyberpunk banner at the top, no more drop box (files can be dropped anywhere in the window) and a list that clears itself when all the comics are converted. **Easier selection:** drag the mouse to select with a rectangle (the grid scrolls by itself), "Select all" or `Ctrl+A`.
 
-**v2.7: nuova interfaccia.** Pulsanti arrotondati, barre di scorrimento sottili e uno stile uniforme in tutta l'app. La barra in alto si adatta ai pulsanti visibili, il pulsante "Analizza" è stato rimosso (l'analisi parte da sola) e nel log il pulsante di salvataggio si chiama semplicemente "Salva".
+**v2.9.0: preview, folders and merging.** In the editor a double click opens the page in large (← → arrows to browse). A folder of images dropped in the app becomes a comic. With "Merge selected" several comics, even of different formats, become a single CBZ.
 
-**v2.6: più sicuro e più veloce.**
+**v2.8.0: reorganized code.** The program is now split into several modules (see [Project structure](#-project-structure)) instead of one huge file. Nothing changes in use, but developing and fixing gets easier.
 
-* **Originali al sicuro:** il nuovo CBZ viene verificato (integrità e numero di pagine) prima di toccare l'originale, che viene spostato nel cestino invece di essere cancellato.
-* **Nessuna pagina persa:** le pagine molto leggere (bianche, crediti, WebP semplici) non vengono più scartate.
-* **Metadati conservati:** il file ComicInfo.xml resta nell'archivio (utile per Komga, Kavita, YACReader...).
-* **Conversione WebP su più core:** molto più veloce sulle raccolte grandi. Le pagine già in WebP non vengono ricompresse e, se il WebP pesa più dell'originale, la pagina resta com'è.
-* **PDF migliori e più veloci:** le pagine-scansione vengono estratte nella qualità originale; le altre vengono renderizzate in JPEG (molto più leggero del vecchio PNG). I PDF lunghi usano più core.
-* **Duplicati per contenuto:** riconosciuti anche con nomi diversi.
-* **Fine lavoro:** riepilogo con spazio risparmiato e tempo impiegato, notifica di sistema e suono (disattivabili con "🔔 Avvisi").
-* **Windows e Linux:** eseguibile per Windows (7-Zip incluso) e AppImage per Linux, compilati automaticamente.
+**v2.7: new interface.** Rounded buttons, thin scroll bars and a consistent style across the app. The top bar adapts to the visible buttons, the "Analyze" button is gone (analysis starts by itself) and the log's save button is simply called "Save".
 
-Il dettaglio completo è in [CHANGELOG.md](CHANGELOG.md).
+**v2.6: safer and faster.**
 
-### 🚀 Cosa c'è di nuovo nella v2.0+
+* **Originals kept safe:** the new CBZ is verified (integrity and page count) before the original is touched, and the original goes to the trash instead of being deleted.
+* **No lost pages:** very light pages (blank, credits, simple WebP) are no longer discarded.
+* **Metadata kept:** the ComicInfo.xml file stays in the archive (useful for Komga, Kavita, YACReader...).
+* **Multi-core WebP conversion:** much faster on large collections. Pages already in WebP are not recompressed and, if the WebP is heavier than the original, the page stays as it is.
+* **Better, faster PDFs:** scanned pages are extracted at their original quality; the others are rendered as JPEG (much lighter than the old PNG). Long PDFs use several cores.
+* **Duplicates by content:** recognized even with different names.
+* **End of job:** summary with space saved and time taken, system notification and sound (can be turned off with "🔔 Alerts").
+* **Windows and Linux:** Windows executable (7-Zip included) and Linux AppImage, built automatically.
 
-La **versione 2.0** segna un punto di svolta per il progetto:
+The full details are in [CHANGELOG.md](CHANGELOG.md).
 
-* **Supporto PDF Nativo:** Conversione fluida da PDF a CBZ con estrazione immagini ad alta fedeltà.
-* **Motore Turbo:** Gestione della memoria ottimizzata e velocità di elaborazione raddoppiata.
-* **Interfaccia Asincrona:** Grazie a un sistema di threading avanzato, l'UI rimane reattiva anche durante la scansione di migliaia di file.
-* **Gestione Conflitti:** Sistema intelligente per decidere se sovrascrivere, rinominare o saltare file esistenti.
+### 🚀 What's new in v2.0+
 
-### ✨ Funzionalità Principali
+**Version 2.0** was a turning point for the project:
 
-***📚 Libreria***
+* **Native PDF support:** smooth PDF to CBZ conversion with high-fidelity image extraction.
+* **Turbo engine:** optimized memory handling and doubled processing speed.
+* **Asynchronous interface:** thanks to advanced threading, the UI stays responsive even while scanning thousands of files.
+* **Conflict handling:** a smart system to decide whether to overwrite, rename or skip existing files.
 
-* **La tua collezione nel programma:** una o più librerie (es. fumetti italiani, manga, comics americani), ognuna con il suo nome, la sua cartella e il suo schema delle cartelle. Albero delle cartelle e miniature (anche di tutte le sottocartelle insieme), con pagine, Info e rinomina, Sistema, Unisci e Cestina dai pulsanti o dal tasto destro.
-* **Controllo della libreria:** doppioni (anche in cartelle diverse), file danneggiati e fumetti non in WebP. La prima volta legge tutto, poi solo i file nuovi o cambiati; un filtro mostra i problemi di tutta la libreria.
-* **Cartelle in ordine:** fumetti spostati trascinandoli sull'albero, oppure nelle cartelle costruite dalle info (`<Publisher>/<Series>`), anche in automatico dopo la sistemazione. Mai sovrascritture; gli spostamenti si annullano dalla Cronologia.
+### ✨ Main features
 
-***🛠️ Standardizzazione Universale***
+***📚 Library***
 
-* **Conversione Totale:** Importa .pdf, .cbr, .rar, .zip, .cb7, .7z ed .epub (a fumetti) e trasformali istantaneamente nello standard .cbz. I file protetti da password o con DRM, e gli EPUB di solo testo, vengono segnalati in un messaggio invece di sparire.
-* **Ottimizzazione WebP:** Riduci drasticamente il peso della tua collezione senza sacrificare la qualità visiva. Nelle Opzioni scegli la qualità e il dispositivo su cui leggi: le pagine più grandi del suo schermo vengono rimpicciolite.
-* **Sanificazione Archivi:** Eliminazione automatica di file "spazzatura" come .DS_Store, __MACOSX o file temporanei.
+* **Your collection in the program:** one or more libraries (e.g. Italian comics, manga, American comics), each with its own name, folder and folder pattern. Folder tree and thumbnails (also of all the subfolders together), with pages, Info and rename, Fix, Merge and Trash from the buttons or the right-click menu.
+* **Library check:** duplicates (even in different folders), damaged files and comics not in WebP. The first time it reads everything, then only new or changed files; a filter shows the problems of the whole library.
+* **Tidy folders:** comics moved by dragging them onto the tree, or into folders built from their info (`<Publisher>/<Series>`), automatically too after fixing them. Never any overwriting; moves can be undone from the History.
 
-### 🧠 Intelligenza e Controllo
+***🛠️ Universal standardization***
 
-* **Analisi Duplicati:** Riconosce come doppioni i file con lo stesso nome (es. .cbr e .cbz) e gli archivi con contenuto identico (stesso numero di pagine e stesse dimensioni delle immagini), anche se hanno nomi diversi. L'analisi parte in automatico quando aggiungi i file.
-* **Advanced Editor:** Un editor visuale integrato per riordinare pagine, eliminare scansioni errate o aggiungere nuove immagini a un archivio esistente. Doppio click su una pagina per vederla in grande.
-* **Cartelle di immagini:** una cartella che contiene solo immagini (anche in sottocartelle) diventa un unico fumetto, con le pagine in ordine naturale.
-* **Unione di fumetti:** più fumetti selezionati diventano un unico CBZ, con nome e destinazione a scelta.
-* **Info e rinomina:** metadati e nome di uno o più fumetti in una finestra sola, con ricerca online, anteprima e nessuna sovrascrittura.
-* **Integrazione di Sistema:** Duplicati e originali sostituiti finiscono nel cestino di sistema (send2trash, con gio trash come riserva su Linux).
+* **Full conversion:** import .pdf, .cbr, .rar, .zip, .cb7, .7z and (comic) .epub files and turn them into the .cbz standard. Password-protected or DRM files, and text-only EPUBs, are reported in a message instead of disappearing.
+* **WebP optimization:** drastically cut the size of your collection without sacrificing visual quality. In Options choose the quality and the device you read on: pages bigger than its screen are scaled down.
+* **Archive cleanup:** "junk" files like .DS_Store, __MACOSX or temporary files are removed automatically.
+
+### 🧠 Intelligence and control
+
+* **Duplicate analysis:** files with the same name (e.g. .cbr and .cbz) and archives with identical content (same page count and image sizes) are recognized as duplicates, even with different names. The analysis starts automatically when you add files.
+* **Advanced Editor:** a built-in visual editor to reorder pages, delete bad scans or add new images to an existing archive. Double click a page to see it in large.
+* **Image folders:** a folder that contains only images (in subfolders too) becomes a single comic, with the pages in natural order.
+* **Merging comics:** several selected comics become a single CBZ, with the name and destination of your choice.
+* **Info and rename:** metadata and name of one or more comics in a single window, with online search, preview and no overwriting.
+* **System integration:** duplicates and replaced originals go to the system trash (send2trash, with gio trash as a fallback on Linux).
+* **Italian and English:** the interface language is chosen at the first start and can be changed in Options.
 
 ### 📥 Download
 
-La versione per Windows si scarica dalla pagina [Releases](https://github.com/Shuren81/ComicOptimizer/releases).
+Download it from the [Releases](https://github.com/Shuren81/ComicOptimizer/releases) page.
 
 #### 🪟 Windows
 
-Scarica lo zip **ComicOptimizer-…-windows.zip**, estrai TUTTA la cartella e avvia `ComicOptimizer.exe`. 7-Zip è già incluso, non serve installare nulla.
+Download the **ComicOptimizer-…-windows.zip** file, extract the WHOLE folder and run `ComicOptimizer.exe`. 7-Zip is already included, nothing else to install.
 
-Al primo avvio Windows può mostrare l'avviso "Windows ha protetto il PC" perché l'eseguibile non è firmato: clicca **Ulteriori informazioni → Esegui comunque**.
+At the first start Windows may show "Windows protected your PC" because the executable is not signed: click **More info → Run anyway**.
 
-Il log su Windows si trova in `%LOCALAPPDATA%\ComicOptimizer\comicoptimizer.log`.
+On Windows the log is in `%LOCALAPPDATA%\ComicOptimizer\comicoptimizer.log`.
 
 #### 🐧 Linux (AppImage)
 
-Scarica l'AppImage dalla pagina [Releases](https://github.com/Shuren81/ComicOptimizer/releases) (oppure compilala in locale con `bash tools/build_appimage.sh`, vedi sotto). Si aggiorna da sola con il pulsante *Aggiorna app*. Per avviarla:
+Download the AppImage from the [Releases](https://github.com/Shuren81/ComicOptimizer/releases) page (or build it locally with `bash tools/build_appimage.sh`, see below). It updates itself with the *Update app* button. To run it:
 
 ```bash
 ./ComicOptimizer-*.AppImage
 ```
 
-Per leggere i RAR servono `p7zip-full` e `unrar` (vedi sotto).
+To read RAR files you need `p7zip-full` and `unrar`: at startup the program offers to install them.
 
-Il log dell'AppImage si trova in `~/.local/state/ComicOptimizer/comicoptimizer.log`.
+The AppImage log is in `~/.local/state/ComicOptimizer/comicoptimizer.log`.
 
-La versione per Windows viene compilata automaticamente da GitHub Actions (`.github/workflows/build.yml`) ad ogni nuova Release.
+The Windows version is built automatically by GitHub Actions (`.github/workflows/build.yml`) for every new Release.
 
-### 📦 Installazione e Requisiti (Linux / da sorgente)
+### 📦 Installation and requirements (Linux / from source)
 
-**1. Dipendenze di Sistema (Linux/Ubuntu/Mint)**
+**1. System dependencies (Linux/Ubuntu/Mint)**
 
-Per gestire gli archivi e i file PDF, apri il terminale e installa:
+To handle archives and PDF files, open the terminal and install:
 
 ```bash
 sudo apt update
 sudo apt install p7zip-full unrar
 ```
 
-**2. Dipendenze Python**
+**2. Python dependencies**
 
-Installa le librerie necessarie tramite pip, dalla cartella del progetto:
+Install the required libraries with pip, from the project folder:
 
 ```bash
 pip install -r requirements.txt
 ```
 
-(oppure, a mano: `pip install PyQt6 Pillow pymupdf send2trash`)
+(or by hand: `pip install PyQt6 Pillow pymupdf send2trash`)
 
-### 🛠️ Utilizzo Rapido
+### 🛠️ Quick start
 
-* **Avvio:** esegui `python3 main.py` dalla cartella del progetto.
-* **Libreria:** la finestra si apre sulla tua libreria (le librerie si aggiungono in *Opzioni*, il menu in alto le alterna). A sinistra l'albero delle cartelle, a destra le miniature; *⌂ Tutta la libreria* torna alla cartella principale. Selezione classica: un click sceglie solo quel fumetto, Ctrl+click aggiunge o toglie, Shift+click un intervallo, trascinando sul vuoto si fa un riquadro; doppio click per le pagine; *📂 Apri cartella* (o il tasto destro) la apre nel gestore file. *AZIONI* (Ripara/Converti CBZ, Converti WebP, Sistema tutti in libreria, Cestina doppioni) lavora sui selezionati, o su tutti i fumetti mostrati. Trascina i fumetti su una cartella dell'albero per spostarli. In *Opzioni*, *Controlla ora* rifà il controllo rapido (file interi, doppioni, WebP, ComicInfo) e *Controllo completo* legge anche ogni pagina; il menu dei filtri mostra i problemi (i doppioni accanto al file che si tiene). Il campo *Cerca per nome* filtra quello che vedi; dalla cartella principale cerca in tutta la libreria.
-* **Opzioni:** cartella e schema delle cartelle della libreria, spostamento automatico, qualità WebP, "Leggi su" (riduzione delle pagine per il tuo dispositivo), ricompressione dei WebP, originali cancellati o nel cestino, processi, schema di rinomina, controllo all'avvio e dimensione delle miniature.
-* **Importazione:** trascina i tuoi file o cartelle in un punto qualsiasi della finestra: si apre *Info e rinomina* con tutti i fumetti della lista di lavoro (anche quelli trascinati prima, uno alla volta): scrivi le info, rinomina, poi *Salva dati e Converti ▸* li converte (in CBZ o in WebP), li sposta nella libreria e li toglie dalla lista; *Avanti* invece mostra la lista di lavoro senza convertire (reimportando file già in lista si riapre comunque Info e rinomina). Tornando alla Libreria la lista resta: il pulsante *LAVORO (N)* ci riporta. La X nella lista di lavoro torna alla Libreria; nella Libreria chiude tutto il programma, chiedendo prima delle modifiche non salvate e dei lavori in corso (*← LIBRERIA* torna alla libreria, che ricompare da sola quando la lista si svuota). I file con estensioni non supportate non vengono importati. Una cartella di sole immagini diventa un fumetto: le pagine seguono l'ordine naturale, prima le immagini della cartella e poi quelle delle sottocartelle (se ci sono entrambe, l'app chiede se le immagini sciolte vanno prima o dopo). Nelle cartelle miste (immagini più archivi o PDF) vengono importati solo gli archivi.
-* **Analisi:** viene effettuata in automatico. Ogni fumetto mostra il suo stato: da sistemare, ok, riparato, convertito, duplicato o danneggiato.
-* **Selezione:** clicca sulle card per selezionarle, oppure trascina il mouse sulla griglia per selezionarne tante con un riquadro (con Ctrl il riquadro le toglie; vicino al bordo la griglia scorre da sola). Shift+click seleziona un intervallo, "Seleziona tutto" o `Ctrl+A` le seleziona tutte; con una selezione il pulsante diventa "Deseleziona tutto" (o `Esc`). Con una selezione compaiono "Rinomina", "Sposta in libreria" e "Cestina", con almeno due fumetti anche "Unisci"; "AZIONI" (Ripara/Converti CBZ, Converti WebP, Sistema tutti in libreria, Cestina doppioni) lavora sui selezionati, o su tutti i fumetti idonei della lista. Il tasto destro su una card mostra le stesse azioni.
-* **Unione:** "Unisci" unisce i fumetti in ordine naturale del nome. Scegli nome e destinazione, poi "Unisci" o "Unisci e converti" (WebP). Gli originali vanno nel cestino solo dopo la verifica del nuovo CBZ.
-* **Ottimizzazione:** scegli se riparare i file (uniformare i numeri di pagina e convertire in .CBZ) o convertire le pagine in WebP per risparmiare spazio.
-* **Ordinamento pagine:** per ogni file è possibile modificare l'ordine delle pagine, aggiungerne di nuove e/o rimuoverne. I numeri di pagina vengono adeguati. Doppio click su una pagina per vederla in grande (frecce ← → o pulsanti ◀ ▶ per scorrere, Esc per chiudere). Le nuove pagine caricate vengono inserite in fondo: **ricordati di spostarle manualmente nella posizione preferita**.
-* **Info e rinomina:** doppio click sul nome nella card, tasto `F2` o il pulsante "INFO E RINOMINA". Cambia i campi (con più file selezionati, un campo vuoto non si tocca), oppure cerca online. Lo schema costruisce il nome dai campi: i bottoni aggiungono e tolgono i segnaposto. "Salva metadati" scrive il ComicInfo.xml; un CBR, un PDF o una cartella diventano CBZ. Le rinomine si annullano dalla cronologia.
-* **Log:** il pulsante "Log" (o il tasto `L`) apre la finestra del log, con filtro per livello, ricerca e pulsante "Salva".
+* **Start:** run `python3 main.py` from the project folder. The first time it asks for the language.
+* **Library:** the window opens on your library (libraries are added in *Options*, the menu at the top switches between them). On the left the folder tree, on the right the thumbnails; *⌂ Whole library* goes back to the main folder. Classic selection: a click picks only that comic, Ctrl+click adds or removes, Shift+click a range, dragging on empty space draws a rectangle; double click for the pages; *📂 Open folder* (or the right-click menu) opens it in the file manager. *ACTIONS* (Repair/Convert CBZ, Convert WebP, Put them all in the library, Trash duplicates) works on the selected comics, or on all the comics shown. Drag comics onto a folder in the tree to move them. In *Options*, *Check now* redoes the quick check (whole files, duplicates, WebP, ComicInfo) and *Full check* also reads every page; the filter menu shows the problems (duplicates next to the file that is kept). The *Search by name* field filters what you see; from the main folder it searches the whole library.
+* **Options:** library folder and folder pattern, automatic moving, WebP quality, "Read on" (page reduction for your device), recompressing WebP pages, originals deleted or in the trash, processes, rename pattern, startup check, thumbnail size and language.
+* **Import:** drop your files or folders anywhere in the window: *Info and rename* opens with all the comics of the work list (including those dropped earlier, one at a time): write the info, rename, then *Save info and Convert ▸* converts them (to CBZ or WebP), moves them into the library and removes them from the list; *Next* shows the work list without converting instead (re-importing files already in the list reopens Info and rename anyway). Going back to the Library keeps the list: the *WORK (N)* button brings you back. The X in the work list goes back to the Library; in the Library it closes the whole program, asking first about unsaved changes and running jobs (*← LIBRARY* goes back to the library, which reappears by itself when the list empties). Files with unsupported extensions are not imported. A folder of only images becomes a comic: pages follow natural order, first the folder's images then those of the subfolders (if there are both, the app asks whether the loose images go before or after). In mixed folders (images plus archives or PDFs) only the archives are imported.
+* **Analysis:** done automatically. Each comic shows its state: to fix, ok, repaired, converted, duplicate or damaged.
+* **Selection:** click the cards to select them, or drag the mouse over the grid to select many with a rectangle (with Ctrl the rectangle removes them; near the edge the grid scrolls by itself). Shift+click selects a range, "Select all" or `Ctrl+A` selects them all; with a selection the button becomes "Deselect all" (or `Esc`). With a selection "Rename", "Move to library" and "Trash" appear, with at least two comics "Merge" too; "ACTIONS" (Repair/Convert CBZ, Convert WebP, Put them all in the library, Trash duplicates) works on the selected comics, or on all the suitable comics in the list. Right-clicking a card shows the same actions.
+* **Merge:** "Merge" joins the comics in natural name order. Choose name and destination, then "Merge" or "Merge and convert" (WebP). The originals go to the trash only after the new CBZ is verified.
+* **Optimization:** choose whether to repair the files (uniform page numbers and conversion to .CBZ) or convert the pages to WebP to save space.
+* **Page order:** for each file you can change the page order, add new pages and/or remove some. Page numbers are adjusted. Double click a page to see it in large (← → arrows or ◀ ▶ buttons to browse, Esc to close). New pages are added at the end: **remember to move them by hand to the position you want**.
+* **Info and rename:** double click the name on the card, the `F2` key or the "INFO AND RENAME" button. Change the fields (with several files selected, an empty field is left alone), or search online. The pattern builds the name from the fields: the buttons add and remove the placeholders. "Save metadata" writes the ComicInfo.xml; a CBR, a PDF or a folder becomes a CBZ. Renames can be undone from the history.
+* **Log:** the "Log" button (or the `L` key) opens the log window, with a level filter, search and a "Save" button. The log is always in Italian.
 
-### 🧩 Struttura del progetto
+### 🧩 Project structure
 
 ```
-main.py                   punto di avvio
+main.py                   entry point
 comicoptimizer/
-  config.py               versione, costanti, percorsi (APP_VERSION si cambia qui)
-  logsetup.py             log su file, console e finestra di log
-  utils.py                cestino, 7z/unrar, nomi, cartelle temporanee, formattazione
-  pdf.py                  supporto PDF (PyMuPDF)
-  archives.py             lettura, controllo ed estrazione degli archivi
-  images.py               preparazione e conversione delle pagine (WebP...)
-  cbz.py                  creazione e verifica dei CBZ, ComicInfo.xml
-  workers.py              thread di lavoro (importazione, analisi, elaborazione...)
-  style.py                foglio di stile (QSS)
-  dialogs.py              finestra di log, interruzione, unione, cronologia, widget generici
-  metadata_dialog.py      finestra Info e rinomina, ricerca online
-  comicinfo.py            lettura e scrittura del ComicInfo.xml, nomi dagli schemi
-  ricerca.py              fonti di ricerca: ComicVine, MyAnimeList, AniList, ComicsBox, Metron, GCD
-  card.py                 card di un fumetto nella griglia
-  editor.py               editor avanzato delle pagine
-  library.py              Libreria: albero, miniature, controllo, spostamenti nelle cartelle
-  opzioni.py              finestra Opzioni (librerie, conversione WebP, Info e rinomina)
-  aggiorna.py             controllo della versione su GitHub e aggiornamento dell'AppImage
-  main_window.py          finestra principale
-  app.py                  avvio dell'applicazione Qt
-tests/                    test automatici, uno per area (venv/bin/python tests/test_library.py, test_processing.py, ...)
-tools/make_banner.py      genera il banner (comicoptimizer_banner.png)
-tools/make_drop_art.py    genera il disegno della lista vuota (comicoptimizer_drop.png)
-tools/build_appimage.sh   compila l'AppImage in locale
-tools/build_windows.ps1   compila l'exe per Windows in locale
-tools/build_macos.sh      compila l'app per macOS (DMG) su un Mac
-.github/workflows/        compilazione automatica per Windows, alla pubblicazione di una Release
+  config.py               version, constants, paths (APP_VERSION is changed here)
+  logsetup.py             log to file, console and log window
+  utils.py                trash, 7z/unrar, names, temporary folders, formatting, dependencies
+  pdf.py                  PDF support (PyMuPDF)
+  archives.py             reading, checking and extracting archives
+  images.py               preparing and converting pages (WebP...)
+  cbz.py                  creating and verifying CBZ files, ComicInfo.xml
+  workers.py              worker threads (import, analysis, processing...)
+  style.py                style sheet (QSS)
+  dialogs.py              log window, stop, merge, history, welcome, language choice, generic widgets
+  metadata_dialog.py      Info and rename window, online search
+  comicinfo.py            reading and writing ComicInfo.xml, names from patterns
+  ricerca.py              search sources: ComicVine, MyAnimeList, AniList, ComicsBox, Metron, GCD
+  card.py                 a comic's card in the grid
+  editor.py               advanced page editor
+  library.py              Library: tree, thumbnails, check, moves into folders
+  opzioni.py              Options window (libraries, WebP conversion, Info and rename, language)
+  aggiorna.py             version check on GitHub and AppImage update
+  lingua.py, en.py        interface language: tr() and the English translations
+  main_window.py          main window
+  app.py                  Qt application startup, language choice at the first start
+tests/                    automated tests, one per area (venv/bin/python tests/test_library.py, test_lingua.py, ...)
+tools/make_banner.py      generates the banner (comicoptimizer_banner.png)
+tools/make_drop_art.py    generates the empty-list artwork (comicoptimizer_drop.png)
+tools/build_appimage.sh   builds the AppImage locally
+tools/build_windows.ps1   builds the Windows exe locally
+tools/build_macos.sh      builds the macOS app (DMG) on a Mac
+.github/workflows/        automatic Windows build, when a Release is published
 ```
 
-**Compilare in locale** (senza GitHub):
+The code and its comments are in Italian: in the code the Italian texts are the keys, and `en.py` maps them to English.
 
-* **AppImage (Linux):** dalla cartella del progetto, con il `venv` già pronto: `bash tools/build_appimage.sh`. La prima volta scarica `appimagetool`. Il risultato è `ComicOptimizer-v<versione>-x86_64.AppImage`. Un'AppImage compilata su un sistema recente parte solo su sistemi uguali o più recenti.
-* **Windows:** serve un PC Windows con Python 3.12 (da python.org, con "Add python.exe to PATH") e 7-Zip (da 7-zip.org). Da PowerShell nella cartella del progetto: `powershell -ExecutionPolicy Bypass -File tools\build_windows.ps1`. Il risultato è `ComicOptimizer-v<versione>-windows.zip` (l'exe è anche in `dist\ComicOptimizer`).
+**Building locally** (without GitHub):
 
-* **macOS:** serve un Mac con Python 3.12 (installer da python.org) e 7-Zip per macOS: scarica da [7-zip.org](https://www.7-zip.org/download.html) l'archivio "macOS" ed estrailo in `tools/7zip-mac/` (devono esserci `7zz` e `License.txt`; 7-Zip legge anche i RAR, `unrar` non serve). Dal Terminale nella cartella del progetto: `bash tools/build_macos.sh`. Il risultato è `ComicOptimizer-v<versione>-macos-<arm64|x86_64>.dmg`: l'app funziona sui Mac con lo stesso processore (Apple Silicon o Intel) di quello che l'ha compilata. Non è firmata: su un altro Mac, la prima volta si apre con **tasto destro → Apri**. Il log è in `~/Library/Logs/ComicOptimizer`.
+* **AppImage (Linux):** from the project folder, with the `venv` ready: `bash tools/build_appimage.sh`. The first time it downloads `appimagetool`. The result is `ComicOptimizer-v<version>-x86_64.AppImage`. An AppImage built on a recent system only starts on the same or newer systems.
+* **Windows:** you need a Windows PC with Python 3.12 (from python.org, with "Add python.exe to PATH") and 7-Zip (from 7-zip.org). From PowerShell in the project folder: `powershell -ExecutionPolicy Bypass -File tools\build_windows.ps1`. The result is `ComicOptimizer-v<version>-windows.zip` (the exe is also in `dist\ComicOptimizer`).
+* **macOS:** you need a Mac with Python 3.12 (installer from python.org) and 7-Zip for macOS: download the "macOS" archive from [7-zip.org](https://www.7-zip.org/download.html) and extract it into `tools/7zip-mac/` (it must contain `7zz` and `License.txt`; 7-Zip also reads RAR files, `unrar` is not needed). From the Terminal in the project folder: `bash tools/build_macos.sh`. The result is `ComicOptimizer-v<version>-macos-<arm64|x86_64>.dmg`: the app works on Macs with the same processor (Apple Silicon or Intel) as the one that built it. It is not signed: on another Mac, open it the first time with **right click → Open**. The log is in `~/Library/Logs/ComicOptimizer`.
 
-Lo script per Windows usa le stesse opzioni della compilazione automatica su GitHub (`.github/workflows/build.yml`).
+The Windows script uses the same options as the automatic build on GitHub (`.github/workflows/build.yml`).
 
-### 🛡️ Privacy e Sicurezza
+### 🛡️ Privacy and security
 
-**100% Locale:** Nessun dato o immagine viene caricato su server esterni. Tutto avviene sul tuo PC. Unica eccezione, solo se la usi tu: la *Ricerca online* (finestra Info e rinomina) invia alla fonte scelta (ComicVine, MyAnimeList, AniList, ComicsBox, Metron o Grand Comics Database) **il testo che vedi e confermi**, con la tua chiave API se la fonte ne chiede una, e ne scarica schede e copertine (le pagine di ComicsBox restano in una cache locale, `comicsbox.sqlite` accanto al log, per 14 giorni). Mai i file né il percorso. Senza aprirla l'app non usa Internet.
+**100% local:** no data or image is uploaded to external servers. Everything happens on your PC. The only exception, and only if you use it: the *Online search* (Info and rename window) sends to the chosen source (ComicVine, MyAnimeList, AniList, ComicsBox, Metron or Grand Comics Database) **the text you see and confirm**, with your API key if the source needs one, and downloads its entries and covers (ComicsBox pages stay in a local cache, `comicsbox.sqlite` next to the log, for 14 days). Never the files or their path. Without opening it the app does not use the Internet.
 
-**Resilienza:** Se interrompi un'operazione, i tuoi file originali rimangono intatti: vengono spostati nel cestino solo dopo che il nuovo archivio è stato creato e verificato. Se il cestino non è disponibile (per esempio su un disco di rete) l'originale resta al suo posto: nulla viene cancellato definitivamente, a meno che tu non lo scelga nelle Opzioni (e anche allora solo dopo la verifica del nuovo CBZ). Le cartelle temporanee vengono sempre ripulite.
+**Resilience:** if you stop a job, your original files stay intact: they go to the trash only after the new archive has been created and verified. If the trash is not available (for example on a network disk) the original stays where it is: nothing is ever deleted for good, unless you choose it in Options (and even then only after the new CBZ is verified). Temporary folders are always cleaned up.
 
-### ☕ Sostieni il progetto
+### ✍️ Author's note
 
-ComicOptimizer è gratuito. Se ti è utile, puoi lasciare una mancia con il pulsante *Sponsor* di GitHub, su [Ko-fi](https://ko-fi.com/shuren81) o su [PayPal](https://paypal.me/MicheleBancheri).
+"ComicOptimizer was born to bring order to digital chaos.
 
-### ✍️ Note dell'Autore
+Special thanks to my wife, the writer [Keyla Damaer](https://keyladamaer.com/), for her constant support."
 
-"ComicOptimizer nasce per mettere ordine nel caos digitale. 
+### 🤖 Thanks to AI
 
-Un ringraziamento speciale a mia moglie, la scrittrice [Keyla Damaer](https://keyladamaer.com/), per il suo supporto costante."
+This project was written with the help of artificial intelligence, and there is nothing to hide:
 
-### 🤖 Ringraziamenti all'IA
+* **Gemini** helped with the first versions, answering existential questions about code at three in the morning.
+* **Claude** (Anthropic) wrote, rewrote and tested much of the code from 2.6 on: fixes, multi-core WebP conversion, faster PDFs, the new interface, the Windows and Linux versions, the split into modules and the English version. It also deleted a whole feature without complaining, when we changed our minds.
 
-Questo progetto è stato scritto con l'aiuto dell'intelligenza artificiale, e non c'è niente da nascondere:
+The ideas, decisions and testing are Michele's: the AI writes the code and now and then makes a suggestion.
 
-* **Gemini** ha accompagnato le prime versioni, rispondendo alle domande esistenziali sul codice alle tre di notte.
-* **Claude** (Anthropic) ha scritto, riscritto e testato buona parte del codice dalla 2.6 in poi: correzioni, conversione WebP su più core, PDF più veloci, nuova interfaccia, versioni per Windows e Linux e la divisione in moduli. Ha anche cancellato senza lamentarsi una funzione intera, quando abbiamo cambiato idea.
+### ☕ Support the project
 
-Le idee, le decisioni e i collaudi sono di Michele: l'IA scrive il codice e ogni tanto da qualche suggerimento.
+ComicOptimizer is free. If you find it useful you can support it with [GitHub Sponsors](https://github.com/sponsors/Shuren81), [PayPal](https://www.paypal.com/paypalme/michelebancheri) or [Ko-fi](https://ko-fi.com/shuren81).
 
-### ☕ Sostieni il progetto
+### 📜 License
 
-ComicOptimizer è gratis. Se ti è utile puoi sostenerlo con [GitHub Sponsors](https://github.com/sponsors/Shuren81), [PayPal](https://www.paypal.com/paypalme/michelebancheri) o [Ko-fi](https://ko-fi.com/shuren81).
+[GNU GPL version 3](LICENSE): you can use, study, modify and redistribute ComicOptimizer, under the same license. It is provided as is, without warranty.
 
-### 📜 Licenza
-
-[GNU GPL versione 3](LICENSE): puoi usare, studiare, modificare e ridistribuire ComicOptimizer, con la stessa licenza. È offerto così com'è, senza garanzie.
-
-***Creato con ❤️ per i collezionisti di fumetti.***
+***Made with ❤️ for comic collectors.***

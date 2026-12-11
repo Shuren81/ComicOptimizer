@@ -42,20 +42,33 @@ def test_log_path(work):
 
 
 def test_check_deps():
+    """All'avvio: niente se c'è tutto; con un gestore pacchetti propone «Installa ora», sul Mac il sito."""
     import comicoptimizer.main_window as mw
-    shown = []
-    mw.QMessageBox.warning = lambda parent, title, text: shown.append(text)
-    mw.IS_MAC, mw.IS_WIN = True, False
-    mw.find_tool = lambda n: "/x/7z" if n == "7z" else None          # unrar assente
-    w = mw.MainWindow()
-    shown.clear()
-    w.check_deps()
-    assert shown == [], shown                         # sul Mac unrar non serve
-    mw.find_tool = lambda n: None
-    w.check_deps()
-    assert len(shown) == 1 and "7-Zip" in shown[0] and "brew install sevenzip" in shown[0]
-    assert "apt" not in shown[0] and "unrar" not in shown[0]
-    w._closing = True
+    from comicoptimizer import utils
+    mostrati, vero_exec, vera_dip, veri_cmd = [], mw.QMessageBox.exec, utils.dipendenze_mancanti, utils.comandi_installazione
+    mw.QMessageBox.exec = lambda box: mostrati.append((box.text(), box.informativeText(),
+                                                       [b.text() for b in box.buttons()])) or 0
+    try:
+        w = mw.MainWindow()
+        utils.dipendenze_mancanti = lambda: ([], [])
+        w.check_deps()
+        assert mostrati == [], mostrati
+        utils.IS_MAC = utils.IS_WIN = False
+        utils.dipendenze_mancanti = lambda: (["unrar"], [])
+        utils.comandi_installazione = lambda p, l: veri_cmd(p, l, lambda g: g == "apt")
+        w.check_deps()
+        testo, info, pulsanti = mostrati.pop()
+        assert "unrar" in testo and "Installa ora" in pulsanti and "Più tardi" in pulsanti, pulsanti
+        utils.IS_MAC = True
+        utils.dipendenze_mancanti = lambda: (["7z"], [])
+        w.check_deps()
+        testo, info, pulsanti = mostrati.pop()
+        assert "brew install sevenzip" in info and "Apri il sito" in pulsanti, (info, pulsanti)
+        w._closing = True
+    finally:
+        mw.QMessageBox.exec, utils.dipendenze_mancanti = vero_exec, vera_dip
+        utils.comandi_installazione = veri_cmd
+        utils.IS_MAC = utils.IS_WIN = False
 
 
 def test_installa_mancanti():
@@ -218,6 +231,10 @@ A.MainWindow.show = show
 sys.argv = ["ComicOptimizer"]
 A.main()
 """)
+    # lingua già scelta: niente finestra della lingua al primo avvio
+    os.makedirs(os.path.join(work, "cfg", "Shuren"), exist_ok=True)
+    with open(os.path.join(work, "cfg", "Shuren", "ComicOptimizer.conf"), "w") as f:
+        f.write("[General]\nlingua=it\n")
     env = dict(os.environ, QT_QPA_PLATFORM="offscreen", XDG_CONFIG_HOME=os.path.join(work, "cfg"),
                XDG_CACHE_HOME=os.path.join(work, "cache"), XDG_STATE_HOME=os.path.join(work, "state"))
     r = subprocess.run([sys.executable, script], env=env, cwd=work, capture_output=True, timeout=90)

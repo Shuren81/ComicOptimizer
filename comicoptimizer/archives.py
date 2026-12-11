@@ -8,6 +8,7 @@ from .epub import epub_pages
 from .logsetup import log
 from .pdf import HAS_PDF, extract_pdf_pages, fitz
 from .utils import get_natural_sort_key, is_page_file, list_folder_pages, run_tool
+from .lingua import tr
 
 # --- RILEVAMENTO FORMATO REALE (magic bytes) ---
 
@@ -114,7 +115,7 @@ def archive_problem(path):
     except Exception:
         return None
     if _cifrato(res):
-        return "protetto da password"
+        return tr("protetto da password")
     return None
 
 def _parse_7z_list(path):

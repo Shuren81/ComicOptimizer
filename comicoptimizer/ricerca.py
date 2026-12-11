@@ -16,6 +16,7 @@ import zlib
 
 from .comicinfo import pulisci_numero, togli_maiuscole
 from .logsetup import LOG_PATH, log
+from .lingua import tr
 
 try:
     from bs4 import BeautifulSoup
@@ -82,18 +83,18 @@ def richiesta_bytes(url, intestazioni=None, timeout=30, dati=None):
     except urllib.error.HTTPError as e:
         dettaglio = _messaggio_http(e)
         raise ErroreRicerca(
-                f"Il server ha risposto con errore HTTP {e.code}" + (f":\n{dettaglio}" if dettaglio else "."),
+                tr("Il server ha risposto con errore HTTP {codice}", codice=e.code) + (f":\n{dettaglio}" if dettaglio else "."),
                 codice=e.code,
         )
     except (socket.timeout, TimeoutError):
-        raise ErroreRicerca(f"Il server non ha risposto entro {timeout} secondi. Riprova tra poco.")
+        raise ErroreRicerca(tr("Il server non ha risposto entro {s} secondi. Riprova tra poco.", s=timeout))
     except urllib.error.URLError as e:
         motivo = getattr(e, "reason", e)
         if isinstance(motivo, (socket.timeout, TimeoutError)):
-            raise ErroreRicerca(f"Il server non ha risposto entro {timeout} secondi. Riprova tra poco.")
+            raise ErroreRicerca(tr("Il server non ha risposto entro {s} secondi. Riprova tra poco.", s=timeout))
         if isinstance(motivo, ssl.SSLError):
-            raise ErroreRicerca(f"Errore nei certificati di sicurezza (SSL):\n{motivo}")
-        raise ErroreRicerca(f"Impossibile contattare il server (controlla la connessione):\n{motivo}")
+            raise ErroreRicerca(tr("Errore nei certificati di sicurezza (SSL):\n{motivo}", motivo=motivo))
+        raise ErroreRicerca(tr("Impossibile contattare il server (controlla la connessione):\n{motivo}", motivo=motivo))
 
 
 def richiesta_json(url, intestazioni=None, timeout=30, dati=None):
@@ -102,8 +103,8 @@ def richiesta_json(url, intestazioni=None, timeout=30, dati=None):
         return json.loads(corpo.decode("utf-8"))
     except ValueError:
         raise ErroreRicerca(
-                "Il server non ha risposto con dati validi (possibile blocco o manutenzione).\n"
-                "Inizio della risposta: " + _testo_semplice(corpo.decode("utf-8", "replace"))
+                tr("Il server non ha risposto con dati validi (possibile blocco o manutenzione).\n"
+                   "Inizio della risposta: ") + _testo_semplice(corpo.decode("utf-8", "replace"))
         )
 
 
@@ -174,10 +175,10 @@ def controlla_stato_cv(dati):
     # ComicVine risponde anche con HTTP 200 quando c'è un problema: il vero esito è in status_code
     stato = dati.get("status_code") if isinstance(dati, dict) else None
     if stato not in (None, 1):
-        errore = dati.get("error") or "errore sconosciuto"
+        errore = dati.get("error") or tr("errore sconosciuto")
         if stato == 100:
-            errore = f"la chiave API non è valida ({errore})"
-        raise ErroreRicerca(f"ComicVine ha risposto: {errore}")
+            errore = tr("la chiave API non è valida ({errore})", errore=errore)
+        raise ErroreRicerca(tr("{fonte} ha risposto: {errore}", fonte="ComicVine", errore=errore))
 
 
 def _numero_ordinabile(testo):
@@ -313,7 +314,7 @@ MAL_CAMPI = (
 
 def mal_cerca(client_id, query):
     if len(query.strip()) < 3:
-        raise ErroreRicerca("MyAnimeList richiede almeno 3 caratteri nella ricerca.")
+        raise ErroreRicerca(tr("MyAnimeList richiede almeno 3 caratteri nella ricerca."))
     url = (
             f"{MAL_API}/manga?q={urllib.parse.quote(query.strip())}&limit=25"
             f"&fields={urllib.parse.quote(MAL_CAMPI, safe=',{}_')}"
@@ -322,15 +323,15 @@ def mal_cerca(client_id, query):
         dati = richiesta_json(url, {"X-MAL-CLIENT-ID": client_id}, timeout=25)
     except ErroreRicerca as e:
         if e.codice in (401, 403):
-            raise ErroreRicerca("MyAnimeList ha rifiutato il Client ID. Controlla di averlo copiato per intero.", e.codice)
+            raise ErroreRicerca(tr("MyAnimeList ha rifiutato il Client ID. Controlla di averlo copiato per intero."), e.codice)
         raise
     if isinstance(dati, dict) and dati.get("error") and "data" not in dati:
-        raise ErroreRicerca(f"MyAnimeList ha risposto: {dati.get('message') or dati.get('error')}")
+        raise ErroreRicerca(tr("{fonte} ha risposto: {errore}", fonte="MyAnimeList", errore=dati.get('message') or dati.get('error')))
 
     risultati = []
     for voce in dati.get("data") or []:
         nodo = voce.get("node") or {}
-        titolo = nodo.get("title") or "Senza titolo"
+        titolo = nodo.get("title") or tr("Senza titolo")
         inglese = (nodo.get("alternative_titles") or {}).get("en") or ""
         anno = (nodo.get("start_date") or "")[:4]
         tipo = nodo.get("media_type") or ""
@@ -360,10 +361,10 @@ def mal_cerca(client_id, query):
 
         note = []
         if inglese and inglese.lower() != titolo.lower():
-            note.append(f"Titolo inglese: {inglese}")
+            note.append(tr("Titolo inglese: {titolo}", titolo=inglese))
         magazine = unici([((x.get("node") or {}).get("name")) for x in nodo.get("serialization") or []])
         if magazine:
-            note.append("Pubblicato su: " + ", ".join(magazine))
+            note.append(tr("Pubblicato su: ") + ", ".join(magazine))
 
         risultati.append({
                 "etichetta": etichetta,
@@ -410,7 +411,7 @@ def al_pulisci_trama(testo):
 def al_risultato(voce):
     titoli = voce.get("title") or {}
     romaji = titoli.get("romaji") or ""
-    titolo = titoli.get("english") or romaji or "Senza titolo"
+    titolo = titoli.get("english") or romaji or tr("Senza titolo")
     anno = str((voce.get("startDate") or {}).get("year") or "")
     volumi = voce.get("volumes") or 0
 
@@ -432,9 +433,9 @@ def al_risultato(voce):
     if dettagli_etichetta:
         etichetta += " (" + ", ".join(dettagli_etichetta) + ")"
 
-    note = [f"Titolo originale: {romaji}"] if diverso else []
+    note = [tr("Titolo originale: {titolo}", titolo=romaji)] if diverso else []
     if voce.get("genres"):
-        note.append("Generi: " + ", ".join(voce["genres"]))
+        note.append(tr("Generi: ") + ", ".join(voce["genres"]))
     copertine = voce.get("coverImage") or {}
     return {
             "etichetta": etichetta,
@@ -456,7 +457,8 @@ def al_cerca(_chiave, query):
     corpo = json.dumps({"query": AL_QUERY, "variables": {"q": query.strip()}}).encode("utf-8")
     dati = richiesta_json(AL_API, {"Content-Type": "application/json"}, 25, corpo)
     if dati.get("errors"):
-        raise ErroreRicerca(f"AniList ha risposto: {dati['errors'][0].get('message') or 'errore sconosciuto'}")
+        raise ErroreRicerca(tr("{fonte} ha risposto: {errore}", fonte="AniList",
+                                errore=dati['errors'][0].get('message') or tr('errore sconosciuto')))
     return [al_risultato(voce) for voce in ((dati.get("data") or {}).get("Page") or {}).get("media") or []]
 
 
@@ -510,7 +512,7 @@ def cb_scarica(url):
                     if e.codice != 429:
                         raise
                     if attesa is None:
-                        raise ErroreRicerca("ComicsBox limita le richieste troppo ravvicinate. Riprova tra un minuto.", 429)
+                        raise ErroreRicerca(tr("ComicsBox limita le richieste troppo ravvicinate. Riprova tra un minuto."), 429)
                     time.sleep(attesa)
             _cb_cache(url, cb_pagine[url])
         return cb_pagine[url]
@@ -579,7 +581,7 @@ def cb_da_link(url):
 
 def cb_cerca(_chiave, query):
     if BeautifulSoup is None:
-        raise ErroreRicerca("Libreria 'beautifulsoup4' non installata. Esegui: pip install beautifulsoup4")
+        raise ErroreRicerca(tr("Libreria 'beautifulsoup4' non installata. Esegui: pip install beautifulsoup4"))
     if re.match(r"(https?://)?(www\.)?comicsbox\.it/\S", query.strip()):
         return cb_da_link(query.strip())
     # il sito cerca solo nome della serie e numero: "Absolute Batman 1 Un nuovo inizio" non trova niente,
@@ -705,7 +707,7 @@ def cb_dettagli(_chiave, risultato):
     informazioni = cb_testo(zuppa, "#info_dettagli1")
     inizio_serie = re.search(r"anno inizio serie:\s*(\d{4})", informazioni)
     if inizio_serie:
-        risultato["note"].append(f"Serie iniziata nel {inizio_serie.group(1)}")
+        risultato["note"].append(tr("Serie iniziata nel {anno}", anno=inizio_serie.group(1)))
     numeri = re.search(r"numeri rilasciati:\s*\d+\s*-\s*(\d+)", informazioni)
     titolo = zuppa.title.get_text(strip=True).split(" :: ")[0] if zuppa.title else ""
     return {"Series": titolo, "Count": numeri.group(1) if numeri else "", "Summary": url}

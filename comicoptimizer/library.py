@@ -39,6 +39,7 @@ from .style import set_variant
 from .utils import _ARCHIVE_EXTS, _trash_file_cross_platform, get_natural_sort_key
 from . import history, workers
 from .workers import ThumbWorker, _Stoppable
+from .lingua import tr
 
 THUMB_W, THUMB_H = 140, 210
 THUMBS_AT_ONCE = 4
@@ -359,32 +360,32 @@ class LibraryView(QWidget):
         self.lbl_root = QLabel()
         self.lbl_root.setStyleSheet("color: #aaa")
         self.scelta = QComboBox()
-        self.scelta.setToolTip("Libreria da mostrare (si aggiungono in Opzioni)")
+        self.scelta.setToolTip(tr("Libreria da mostrare (si aggiungono in Opzioni)"))
         self.scelta.currentIndexChanged.connect(self._cambia_libreria)
-        b_home = QPushButton("⌂ Tutta la libreria")
-        b_home.setToolTip("Torna alla cartella principale della libreria")
+        b_home = QPushButton(tr("⌂ Tutta la libreria"))
+        b_home.setToolTip(tr("Torna alla cartella principale della libreria"))
         b_home.clicked.connect(self.go_root)
         self.cerca = QLineEdit()
-        self.cerca.setPlaceholderText("Cerca per nome…")
+        self.cerca.setPlaceholderText(tr("Cerca per nome…"))
         self.cerca.setClearButtonEnabled(True)
-        self.cerca.setToolTip("Cerca nei fumetti mostrati; dalla cartella principale, in tutta la libreria.\n"
-                              "Più parole: devono esserci tutte.")
+        self.cerca.setToolTip(tr("Cerca nei fumetti mostrati; dalla cartella principale, in tutta la libreria.\n"
+                                 "Più parole: devono esserci tutte."))
         self._attesa = QTimer(self, singleShot=True, interval=300)   # non a ogni tasto
         self._attesa.timeout.connect(lambda: self.refresh(force=True))
         self.cerca.textChanged.connect(self._attesa.start)
-        self.chk_sub = QCheckBox("Includi sottocartelle")
+        self.chk_sub = QCheckBox(tr("Includi sottocartelle"))
         self.chk_sub.toggled.connect(lambda: self.show_folder(self.folder))
         self.filtro = QComboBox()
         for testo, _stati in FILTRI:
-            self.filtro.addItem(testo)
+            self.filtro.addItem(tr(testo))
         self.filtro.currentIndexChanged.connect(lambda: self.refresh(force=True))
         self.lbl_scan = QLabel()
         self.lbl_scan.setStyleSheet("color: #00e5ff")
-        self.b_stop = QPushButton("■ Ferma")
-        self.b_stop.setToolTip("Ferma il controllo della libreria (la volta dopo riprende da dove era arrivato)")
+        self.b_stop = QPushButton(tr("■ Ferma"))
+        self.b_stop.setToolTip(tr("Ferma il controllo della libreria (la volta dopo riprende da dove era arrivato)"))
         self.b_stop.clicked.connect(self._stop_scan)
         self.b_stop.hide()                            # solo durante il controllo (che si avvia dalle Opzioni)
-        self.b_apri = QPushButton("📂 Apri cartella")
+        self.b_apri = QPushButton(tr("📂 Apri cartella"))
         self.b_apri.clicked.connect(lambda: apri_cartella(self.folder))
         bar.addWidget(self.scelta)
         bar.addWidget(b_home)
@@ -393,8 +394,8 @@ class LibraryView(QWidget):
         bar.addWidget(self.cerca, 1)
         bar.addWidget(self.lbl_scan)
         bar.addWidget(self.b_stop)
-        b_opts = QPushButton("Opzioni")
-        b_opts.setToolTip("Librerie, controllo della libreria, conversione WebP, Info e rinomina")
+        b_opts = QPushButton(tr("Opzioni"))
+        b_opts.setToolTip(tr("Librerie, controllo della libreria, conversione WebP, Info e rinomina"))
         b_opts.clicked.connect(self.options)
         bar.addWidget(b_opts)
         bar.addWidget(self.filtro)
@@ -415,18 +416,18 @@ class LibraryView(QWidget):
                  "Sposta i selezionati nelle cartelle dello schema (es. Editore/Serie) lette dalle info;\n"
                  "si annulla dalla Cronologia"),
                 ("CESTINA", self.trash, "danger", "Sposta nel cestino i selezionati")):
-            b = QPushButton(text)
+            b = QPushButton(tr(text))
             b.setMinimumHeight(36)
-            b.setToolTip(tip)
+            b.setToolTip(tr(tip))
             if variant:
                 set_variant(b, variant)
             if slot:
                 b.clicked.connect(slot)
             actions.addWidget(b)
             self.pulsanti[text] = b
-        self.b_lavoro = QPushButton("LAVORO ▸")
+        self.b_lavoro = QPushButton(tr("LAVORO ▸"))
         self.b_lavoro.setMinimumHeight(36)
-        self.b_lavoro.setToolTip("Torna alla lista di lavoro: i fumetti importati e non ancora finiti")
+        self.b_lavoro.setToolTip(tr("Torna alla lista di lavoro: i fumetti importati e non ancora finiti"))
         set_variant(self.b_lavoro, "accent")
         self.b_lavoro.hide()                          # solo se la lista di lavoro ha fumetti (vedi refresh_grid)
         self.b_lavoro.clicked.connect(lambda: self.win.show_view(self.win.work_tab))
@@ -479,10 +480,10 @@ class LibraryView(QWidget):
         split.addWidget(self.tree)
         from .main_window import _EmptyArea           # qui: main_window importa questo file
         self.vuota = _EmptyArea(
-            "<div style='font-size: 24px; font-weight: 800;'>SCAFFALE VUOTO (PER ORA)</div>"
-            "<div style='font-size: 14px; margin-top: 10px;'>Scegli una cartella a sinistra per sfogliare "
-            "la libreria,<br>oppure trascina qui i fumetti nuovi: li sistemiamo, li rinominiamo<br>"
-            "e li mettiamo al loro posto. Tu pensa solo a leggerli.</div>",
+            "<div style='font-size: 24px; font-weight: 800;'>" + tr("SCAFFALE VUOTO (PER ORA)") + "</div>"
+            "<div style='font-size: 14px; margin-top: 10px;'>" + tr(
+                "Scegli una cartella a sinistra per sfogliare la libreria,<br>oppure trascina qui i fumetti nuovi: "
+                "li sistemiamo, li rinominiamo<br>e li mettiamo al loro posto. Tu pensa solo a leggerli.") + "</div>",
             os.path.join(RES_DIR, "comicoptimizer_drop.png"))
         self.vuota.label.setStyleSheet("color: #bbb;")
         self.griglia = QStackedWidget()
@@ -558,8 +559,8 @@ class LibraryView(QWidget):
         chiave = lambda p: os.path.normcase(os.path.abspath(p))
         piano = [(p, os.path.join(dest, os.path.basename(p))) for p in paths
                  if chiave(os.path.dirname(p)) != chiave(dest) and not in_libreria(dest, p) and chiave(p) != chiave(dest)]
-        if piano and ConfermaRinomina(piano, self, "Sposta", f"Spostare {len(piano)} elementi in "
-                                      f"«{os.path.basename(dest)}»?", "Sposta").exec():
+        if piano and ConfermaRinomina(piano, self, tr("Sposta"), tr("Spostare {n} elementi in «{cartella}»?", n=len(piano),
+                                      cartella=os.path.basename(dest)), tr("Sposta")).exec():
             self.win._do_renames(piano, history.new_batch())
             self.win._refresh_undo()
             if self.folder and not os.path.isdir(self.folder):
@@ -589,10 +590,10 @@ class LibraryView(QWidget):
 
     def show_folder(self, folder):
         self.folder = folder
-        self.lbl_root.setText("Nessuna libreria: scegli la cartella in Opzioni, o trascina qui i file da sistemare")
+        self.lbl_root.setText(tr("Nessuna libreria: scegli la cartella in Opzioni, o trascina qui i file da sistemare"))
         self.lbl_root.setVisible(not folder)
         self.b_apri.setVisible(bool(folder))
-        self.b_apri.setToolTip(f"Apre nel gestore file:\n{folder}")
+        self.b_apri.setToolTip(tr("Apre nel gestore file:\n{cartella}", cartella=folder))
         self.refresh(force=True)
 
     def refresh(self, force=False):
@@ -638,8 +639,9 @@ class LibraryView(QWidget):
                 item.setBackground(QBrush(QColor("#263238")))
             item.setData(Qt.ItemDataRole.UserRole, p)
             testo, colore = STATI.get(self.results.get(p), ("", None))
+            testo = tr(testo) if testo else ""
             if p in self.dupe_of:
-                testo += f" di «{os.path.basename(self.dupe_of[p])}»"
+                testo += tr(" di «{nome}»", nome=os.path.basename(self.dupe_of[p]))
             item.setToolTip(p + (f"\n{testo}" if testo else ""))
             if colore:
                 item.setForeground(QBrush(QColor(colore)))
@@ -690,24 +692,24 @@ class LibraryView(QWidget):
             return
         workers.load_index()
         if completo and QMessageBox.question(
-                self, "Controllo completo",
-                "Il controllo completo legge ogni pagina di ogni fumetto, per trovare anche quelle "
-                "rovinate.<br><br><b>Con migliaia di fumetti può durare molte ore.</b> Intanto puoi usare "
-                "il programma, e fermarlo quando vuoi con «Ferma controllo»: la volta dopo riprende da dove "
-                "era arrivato.<br><br>Avvio il controllo completo?",
+                self, tr("Controllo completo"),
+                tr("Il controllo completo legge ogni pagina di ogni fumetto, per trovare anche quelle "
+                   "rovinate.<br><br><b>Con migliaia di fumetti può durare molte ore.</b> Intanto puoi usare "
+                   "il programma, e fermarlo quando vuoi con «Ferma controllo»: la volta dopo riprende da dove "
+                   "era arrivato.<br><br>Avvio il controllo completo?"),
                 QMessageBox.StandardButton.Yes | QMessageBox.StandardButton.No) != QMessageBox.StandardButton.Yes:
             return
         self.scanned_roots = roots
         self.scanner = LibraryScanWorker(roots, completo)
-        self.scanner.progress.connect(lambda v, t: self.lbl_scan.setText(f"Controllo: {v}/{t}"))
+        self.scanner.progress.connect(lambda v, t: self.lbl_scan.setText(tr("Controllo: {v}/{t}", v=v, t=t)))
         self.scanner.finished.connect(lambda res, fresh: self._scanned(res, fresh, always_ask))
         self.scanner.cancelled.connect(self._scan_ended)
         self.b_stop.show()
-        self.lbl_scan.setText("Controllo completo…" if completo else "Controllo…")
+        self.lbl_scan.setText(tr("Controllo completo…") if completo else tr("Controllo…"))
         self.scanner.start()
 
     def _stop_scan(self):
-        self.lbl_scan.setText("Fermo il controllo…")
+        self.lbl_scan.setText(tr("Fermo il controllo…"))
         self.scanner.abort()
 
     def _scan_ended(self):
@@ -731,21 +733,21 @@ class LibraryView(QWidget):
         broken = [p for p, s in self.results.items() if s == 5]
         convert = [p for p, s in self.results.items() if s in (0, 1)]
         if not (dupes or broken or convert):
-            QMessageBox.information(self, "Libreria", f"Tutti i {len(self.results)} fumetti sono in ordine e in WebP.")
+            QMessageBox.information(self, tr("Libreria"), tr("Tutti i {n} fumetti sono in ordine e in WebP.", n=len(self.results)))
             return
         righe = []
         for root in self.scanned_roots or [self.root]:
             n = [sum(1 for p in gruppo if in_libreria(p, root)) for gruppo in (dupes, broken, convert)]
             if any(n):
-                righe.append(f"<b>{info_libreria(root)['nome']}</b>: {n[0]} doppioni, {n[1]} danneggiati, "
-                             f"{n[2]} da convertire in WebP")
+                righe.append(tr("<b>{nome}</b>: {doppioni} doppioni, {danneggiati} danneggiati, {webp} da convertire in WebP",
+                                nome=info_libreria(root)['nome'], doppioni=n[0], danneggiati=n[1], webp=n[2]))
         box = QMessageBox(self)
-        box.setWindowTitle("Libreria")
-        box.setText(f"<b>Controllo delle librerie: {len(self.results)} fumetti</b><br><br>" + "<br>".join(righe))
-        b_show = box.addButton("Mostra", QMessageBox.ButtonRole.AcceptRole)
-        b_conv = box.addButton(f"Converti in WebP ({len(convert)})", QMessageBox.ButtonRole.ActionRole) if convert else None
-        b_dup = box.addButton(f"Cestina doppioni ({len(dupes)})", QMessageBox.ButtonRole.ActionRole) if dupes else None
-        box.addButton("Più tardi", QMessageBox.ButtonRole.RejectRole)
+        box.setWindowTitle(tr("Libreria"))
+        box.setText(tr("<b>Controllo delle librerie: {n} fumetti</b>", n=len(self.results)) + "<br><br>" + "<br>".join(righe))
+        b_show = box.addButton(tr("Mostra"), QMessageBox.ButtonRole.AcceptRole)
+        b_conv = box.addButton(tr("Converti in WebP ({n})", n=len(convert)), QMessageBox.ButtonRole.ActionRole) if convert else None
+        b_dup = box.addButton(tr("Cestina doppioni ({n})", n=len(dupes)), QMessageBox.ButtonRole.ActionRole) if dupes else None
+        box.addButton(tr("Più tardi"), QMessageBox.ButtonRole.RejectRole)
         box.exec()
         clicked = box.clickedButton()
         if clicked is b_show:
@@ -788,8 +790,8 @@ class LibraryView(QWidget):
 
     def _selezione_cambiata(self):
         n = len(self.list.selectedItems())
-        self.pulsanti["AZIONI"].setText(f"AZIONI ({n})" if n else "AZIONI")   # la freccia la mette Qt (menu)
-        self.pulsanti["SELEZIONA TUTTO"].setText("DESELEZIONA TUTTO" if n else "SELEZIONA TUTTO")
+        self.pulsanti["AZIONI"].setText(tr("AZIONI ({n})", n=n) if n else tr("AZIONI"))   # la freccia la mette Qt (menu)
+        self.pulsanti["SELEZIONA TUTTO"].setText(tr("DESELEZIONA TUTTO") if n else tr("SELEZIONA TUTTO"))
 
     def toggle_all(self):
         self.list.clearSelection() if self.list.selectedItems() else self.list.selectAll()
@@ -798,19 +800,20 @@ class LibraryView(QWidget):
         """Voci di AZIONI ▾: sui selezionati, o su tutti i fumetti mostrati."""
         paths = self.selected() or list(self.paths)
         for testo, webp in (("Ripara/Converti CBZ", False), ("Converti WebP", True)):
-            menu.addAction(f"{testo} ({len(paths)})",
+            menu.addAction(f"{tr(testo)} ({len(paths)})",
                            lambda w=webp: self.win._free() and self.win.process_paths(paths, w)).setEnabled(bool(paths))
-        menu.addAction(f"Sistema tutti in libreria ({len(paths)})",   # = Ordina in cartelle, schema della libreria
+        menu.addAction(tr("Sistema tutti in libreria ({n})", n=len(paths)),   # = Ordina in cartelle, schema della libreria
                        lambda: self.reorder(paths)).setEnabled(bool(paths and self.root))
         doppi = [p for p in paths if self.results.get(p) == 4]
         if doppi:
             menu.addSeparator()
-            menu.addAction(f"Cestina doppioni ({len(doppi)})", lambda: self.cestina_doppioni(doppi))
+            menu.addAction(tr("Cestina doppioni ({n})", n=len(doppi)), lambda: self.cestina_doppioni(doppi))
 
     def cestina_doppioni(self, doppi):
         if self.win._free() and QMessageBox.question(
-                self, "Cestina doppioni", f"Spostare nel cestino {len(doppi)} doppioni?\n"
-                "Di ogni gruppo resta la copia con le info (ComicInfo), poi quella col nome più corto."
+                self, tr("Cestina doppioni"), tr("Spostare nel cestino {n} doppioni?\n"
+                                                 "Di ogni gruppo resta la copia con le info (ComicInfo), poi quella "
+                                                 "col nome più corto.", n=len(doppi))
                 ) == QMessageBox.StandardButton.Yes:
             self.win.trash_files(doppi)
 
@@ -821,11 +824,11 @@ class LibraryView(QWidget):
         if not sel or not self.root or not self.win._free():
             return
         piano, senza_info = piano_spostamenti(self.root, self.schema(), sel)
-        if piano and ConfermaRinomina(piano, self, "Riordina dalle info", f"Spostare {len(piano)} fumetti?",
-                                      "Sposta").exec():
+        if piano and ConfermaRinomina(piano, self, tr("Riordina dalle info"), tr("Spostare {n} fumetti?", n=len(piano)),
+                                      tr("Sposta")).exec():
             self.win._do_renames(piano, history.new_batch())
             self.win._refresh_undo()
-        self._avvisa_senza_info(senza_info, "" if piano else "Niente da spostare.")
+        self._avvisa_senza_info(senza_info, "" if piano else tr("Niente da spostare."))
 
     def auto_move(self, paths):
         """A fine lavoro: i CBZ sistemati fuori dalle librerie finiscono in quella aperta, nelle cartelle
@@ -844,15 +847,16 @@ class LibraryView(QWidget):
     def _avvisa_senza_info(self, senza_info, altrimenti=""):
         if senza_info:
             nomi = "\n".join(os.path.basename(p) for p in senza_info[:8])
-            QMessageBox.information(self, "Libreria", f"{len(senza_info)} fumetti non hanno le info dello schema "
-                                    f"«{self.schema()}» e restano dove sono:\n{nomi}")
+            QMessageBox.information(self, tr("Libreria"), tr("{n} fumetti non hanno le info dello schema "
+                                                             "«{schema}» e restano dove sono:\n{nomi}",
+                                                             n=len(senza_info), schema=self.schema(), nomi=nomi))
         elif altrimenti:
-            QMessageBox.information(self, "Libreria", altrimenti)
+            QMessageBox.information(self, tr("Libreria"), altrimenti)
 
     def trash(self):
         sel = self.selected()
         if sel and self.win._free() and QMessageBox.question(
-                self, "Cestina", f"Spostare {len(sel)} file nel cestino?") == QMessageBox.StandardButton.Yes:
+                self, tr("Cestina"), tr("Spostare {n} file nel cestino?", n=len(sel))) == QMessageBox.StandardButton.Yes:
             self.win.trash_files(sel)
 
     def list_menu(self):
@@ -861,18 +865,18 @@ class LibraryView(QWidget):
         menu = QMenu(self)
         if sel:
             if len(sel) == 1:
-                menu.addAction("Pagine", self.open_pages)
-            menu.addAction("Info e rinomina", self.rename)
+                menu.addAction(tr("Pagine"), self.open_pages)
+            menu.addAction(tr("Info e rinomina"), self.rename)
             self._riempi_azioni(menu)
             menu.addSeparator()
             if len(sel) > 1:
-                menu.addAction("Unisci", lambda: self.win.merge_paths(sel))
-            menu.addAction("Ordina in cartelle", self.reorder)
+                menu.addAction(tr("Unisci"), lambda: self.win.merge_paths(sel))
+            menu.addAction(tr("Ordina in cartelle"), self.reorder)
             menu.addSeparator()
-            menu.addAction("Cestina", self.trash)
-            menu.addAction("Apri la cartella del fumetto", lambda: apri_cartella(os.path.dirname(sel[0])))
+            menu.addAction(tr("Cestina"), self.trash)
+            menu.addAction(tr("Apri la cartella del fumetto"), lambda: apri_cartella(os.path.dirname(sel[0])))
         if self.win.cards:
-            menu.addAction("Torna alla lista di lavoro", lambda: self.win.show_view(self.win.work_tab))
+            menu.addAction(tr("Torna alla lista di lavoro"), lambda: self.win.show_view(self.win.work_tab))
         return menu
 
     def _list_menu(self, pos):
@@ -886,26 +890,26 @@ class LibraryView(QWidget):
         if not folder:
             return
         menu = QMenu(self)
-        menu.addAction("Apri nel gestore file", lambda: apri_cartella(folder))
-        menu.addAction("Nuova cartella…", lambda: self._new_folder(folder))
+        menu.addAction(tr("Apri nel gestore file"), lambda: apri_cartella(folder))
+        menu.addAction(tr("Nuova cartella…"), lambda: self._new_folder(folder))
         if index.isValid():
-            menu.addAction("Rinomina (F2)", lambda: self.tree.edit(index))
-            menu.addAction("Sposta nel cestino", lambda: self._trash_folder(folder))
+            menu.addAction(tr("Rinomina (F2)"), lambda: self.tree.edit(index))
+            menu.addAction(tr("Sposta nel cestino"), lambda: self._trash_folder(folder))
         menu.exec(self.tree.viewport().mapToGlobal(pos))
 
     def _new_folder(self, parent):
-        name, ok = QInputDialog.getText(self, "Nuova cartella", "Nome:")
+        name, ok = QInputDialog.getText(self, tr("Nuova cartella"), tr("Nome:"))
         if ok and name.strip():
             if not self.model.mkdir(self.model.index(parent), name.strip()).isValid():
-                QMessageBox.warning(self, "Nuova cartella", "Cartella non creata (esiste già o nome non valido).")
+                QMessageBox.warning(self, tr("Nuova cartella"), tr("Cartella non creata (esiste già o nome non valido)."))
 
     def _trash_folder(self, folder):
-        if QMessageBox.question(self, "Sposta nel cestino",
-                                f"Spostare nel cestino la cartella «{os.path.basename(folder)}» "
-                                "con tutto il suo contenuto?") != QMessageBox.StandardButton.Yes:
+        if QMessageBox.question(self, tr("Sposta nel cestino"),
+                                tr("Spostare nel cestino la cartella «{nome}» con tutto il suo contenuto?",
+                                   nome=os.path.basename(folder))) != QMessageBox.StandardButton.Yes:
             return
         if not _trash_file_cross_platform(folder):
-            QMessageBox.warning(self, "Cestino", "La cartella non è stata spostata: il disco non ha un cestino "
-                                "o non è accessibile. Non è stato cancellato niente.")
+            QMessageBox.warning(self, tr("Cestino"), tr("La cartella non è stata spostata: il disco non ha un cestino "
+                                                       "o non è accessibile. Non è stato cancellato niente."))
         elif os.path.normpath(self.folder).startswith(os.path.normpath(folder)):
             self.show_folder(self.root)

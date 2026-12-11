@@ -39,19 +39,18 @@ from . import config
 from .archives import get_archive_file_list
 from .card import ComicCard
 from .cbz import file_status
-from .config import APP_VERSION, CARD_H, CARD_MARGIN, CARD_SPACING, CARD_W, COLS_DEFAULT, COLS_MAX, IS_MAC, IS_WIN
+from .config import APP_VERSION, CARD_H, CARD_MARGIN, CARD_SPACING, CARD_W, COLS_DEFAULT, COLS_MAX
 from . import aggiorna, history
 from .dialogs import Benvenuto, HistoryDialog, LogWindow, MergeDialog, StopDialog
 from .metadata_dialog import ConfermaRinomina, MetadataDialog, in_background, info_per_conversione
 from .editor import AdvancedEditor
 from .library import LibraryView, cartelle_vuote, librerie
 from .logsetup import LOG_PATH, _qt_log_handler, log
-from .pdf import HAS_PDF
+from . import utils
 from .style import _VisibilityWatcher, set_variant
 from .utils import (
     _trash_file_cross_platform,
     find_comicinfo,
-    find_tool,
     fmt_duration,
     fmt_size,
     folder_has_loose_and_subs,
@@ -68,6 +67,7 @@ from .workers import (
     ThumbWorker,
     tieni_fino_alla_fine,
 )
+from .lingua import tr
 
 # --- SELEZIONE CON IL MOUSE ---
 
@@ -219,7 +219,6 @@ class MainWindow(QMainWindow):
         self._fuori_dopo     = False   # lavoro di «Salva dati e Converti»: alla fine i fumetti escono dalla lista
         self._log_window = LogWindow(self)
         self.init_ui()
-        self.check_deps()
 
         # Dimensione iniziale (4 card di larghezza, meno se lo schermo è stretto)
         # e schermata vuota: niente pulsanti, frase d'invito
@@ -245,7 +244,7 @@ class MainWindow(QMainWindow):
             "Le pagine perse non sono mai state un'opzione.",
             "Rinomino, unisco, comprimo. Tu rilassati.",
         ]
-        self.ironic_lbl.setText(random.choice(frasi))
+        self.ironic_lbl.setText(tr(random.choice(frasi)))
         history.prune()
         self._refresh_undo()                          # l'ultima rinomina si annulla anche dopo un riavvio
         if config.opzione("libreria/controllo_avvio", True):
@@ -276,7 +275,7 @@ class MainWindow(QMainWindow):
     def _free(self):
         """Un lavoro alla volta: con uno già in corso avvisa e restituisce False."""
         if self._busy():
-            QMessageBox.information(self, "Lavoro in corso", "Attendi la fine del lavoro in corso.")
+            QMessageBox.information(self, tr("Lavoro in corso"), tr("Attendi la fine del lavoro in corso."))
             return False
         return True
 
@@ -294,8 +293,8 @@ class MainWindow(QMainWindow):
             event.ignore()
             return
         if self._busy() and QMessageBox.question(
-                self, "Chiudere?", "C'è un lavoro in corso: interromperlo e chiudere?\n"
-                "(gli originali non vengono toccati)") != QMessageBox.StandardButton.Yes:
+                self, tr("Chiudere?"), tr("C'è un lavoro in corso: interromperlo e chiudere?\n"
+                                         "(gli originali non vengono toccati)")) != QMessageBox.StandardButton.Yes:
             event.ignore()
             return
         self._closing = True
@@ -553,35 +552,30 @@ class MainWindow(QMainWindow):
                 max(40, pix.height() - missing), Qt.TransformationMode.SmoothTransformation))
 
     def check_deps(self):
-        m = []
-        if IS_WIN or IS_MAC:
-            # su Windows e Mac basta 7-Zip (incluso nell'app): legge anche i RAR/RAR5
-            if not find_tool('7z'):
-                m.append("7-Zip")
-            if not HAS_PDF:
-                m.append("PyMuPDF")
-            if m:
-                QMessageBox.warning(
-                    self, "Dipendenze mancanti",
-                    "Mancano: " + ", ".join(m) +
-                    "\n\nInstalla 7-Zip da https://www.7-zip.org"
-                    + (" (oppure: brew install sevenzip)" if IS_MAC else "")
-                    + ("\ne PyMuPDF con: pip install pymupdf" if not HAS_PDF else "")
-                )
+        """All'avvio: se mancano programmi o librerie, propone di installarli (o spiega come)."""
+        from .opzioni import come_installare, installa_mancanti   # qui: opzioni.py importa la Libreria
+        programmi, librerie = utils.dipendenze_mancanti()
+        if not (programmi or librerie):
             return
-        if not find_tool('7z'):
-            m.append("p7zip-full")
-        if not find_tool('unrar'):
-            m.append("unrar")
-        if not HAS_PDF:
-            m.append("python3-pymupdf")
-        if m:
-            QMessageBox.warning(
-                self, "Dipendenze mancanti",
-                "Mancano: " + ", ".join(m) +
-                "\n\nSi installano da Opzioni → Programmi esterni → Installa mancanti,"
-                "\noppure: sudo apt install p7zip-full unrar"
-            )
+        box = QMessageBox(QMessageBox.Icon.Warning, tr("Programmi mancanti"),
+                          tr("Per aprire tutti i formati servono anche: {elenco}.",
+                             elenco=", ".join(programmi + librerie)), parent=self)
+        if utils.comandi_installazione(programmi, librerie) is None:
+            testo, sito = come_installare()
+            box.setInformativeText(testo)
+            b_ok = box.addButton(tr("Apri il sito"), QMessageBox.ButtonRole.AcceptRole) if sito else None
+        else:
+            sito = ""
+            box.setInformativeText(tr("Li installo adesso? Il sistema può chiederti la password."))
+            b_ok = box.addButton(tr("Installa ora"), QMessageBox.ButtonRole.AcceptRole)
+        box.addButton(tr("Più tardi"), QMessageBox.ButtonRole.RejectRole)
+        box.exec()
+        if b_ok is None or box.clickedButton() is not b_ok:
+            return
+        if sito:
+            QDesktopServices.openUrl(QUrl(sito))
+        else:
+            installa_mancanti(self, lambda: None)
 
     def init_ui(self):
         central = QWidget()
@@ -602,67 +596,67 @@ class MainWindow(QMainWindow):
         layout.addWidget(self.title_lbl)
 
         top_bar = QHBoxLayout()
-        self.btn_clear = QPushButton("PULISCI LISTA")
+        self.btn_clear = QPushButton(tr("PULISCI LISTA"))
         self.btn_clear.setMinimumHeight(42)
         self.btn_clear.clicked.connect(self.clear_all)
 
-        self.btn_all = QPushButton("AZIONI")
+        self.btn_all = QPushButton(tr("AZIONI"))
         self.btn_all.setMinimumHeight(42)
         set_variant(self.btn_all, "primary")
-        self.btn_all.setToolTip("Ripara, converti in WebP, cestina i doppioni:\n"
-                                "sui selezionati, o su tutti i fumetti della lista")
+        self.btn_all.setToolTip(tr("Ripara, converti in WebP, cestina i doppioni:\n"
+                                   "sui selezionati, o su tutti i fumetti della lista"))
         azioni = QMenu(self)
         azioni.aboutToShow.connect(lambda: (azioni.clear(), self._riempi_azioni(azioni)))
         self.btn_all.setMenu(azioni)
 
-        self.btn_sel_all = QPushButton("SELEZIONA TUTTO")
+        self.btn_sel_all = QPushButton(tr("SELEZIONA TUTTO"))
         self.btn_sel_all.setMinimumHeight(42)
-        self.btn_sel_all.setToolTip("Ctrl+A seleziona tutto, Esc toglie la selezione")
+        self.btn_sel_all.setToolTip(tr("Ctrl+A seleziona tutto, Esc toglie la selezione"))
         self.btn_sel_all.setVisible(False)
         # con almeno un fumetto selezionato toglie la selezione, altrimenti seleziona tutto
         self.btn_sel_all.clicked.connect(
             lambda: self.select_all(not any(c.selected for c in self.cards.values())))
 
-        self.btn_trash_sel = QPushButton("CESTINA")
+        self.btn_trash_sel = QPushButton(tr("CESTINA"))
         self.btn_trash_sel.setMinimumHeight(42)
         set_variant(self.btn_trash_sel, "danger")
-        self.btn_trash_sel.setToolTip("Sposta nel cestino i fumetti selezionati")
+        self.btn_trash_sel.setToolTip(tr("Sposta nel cestino i fumetti selezionati"))
         self.btn_trash_sel.setVisible(False)
         self.btn_trash_sel.clicked.connect(self.trash_selected)
 
-        self.btn_merge = QPushButton("UNISCI")
+        self.btn_merge = QPushButton(tr("UNISCI"))
         self.btn_merge.setMinimumHeight(42)
         set_variant(self.btn_merge, "accent")
-        self.btn_merge.setToolTip("Unisce i fumetti selezionati in un unico CBZ")
+        self.btn_merge.setToolTip(tr("Unisce i fumetti selezionati in un unico CBZ"))
         self.btn_merge.setVisible(False)
         self.btn_merge.clicked.connect(self.merge_selected)
 
-        self.btn_rename = QPushButton("INFO E RINOMINA")
+        self.btn_rename = QPushButton(tr("INFO E RINOMINA"))
         self.btn_rename.setMinimumHeight(42)
-        self.btn_rename.setToolTip("Metadati (ComicInfo.xml), ricerca online e rinomina dei fumetti selezionati (F2)")
+        self.btn_rename.setToolTip(tr("Metadati (ComicInfo.xml), ricerca online e rinomina dei fumetti selezionati (F2)"))
         self.btn_rename.setVisible(False)
         self.btn_rename.clicked.connect(self.rename_selected)
 
-        self.btn_undo_rename = QPushButton("ANNULLA RINOMINA")
+        self.btn_undo_rename = QPushButton(tr("ANNULLA RINOMINA"))
         self.btn_undo_rename.setMinimumHeight(42)
         set_variant(self.btn_undo_rename, "muted")
-        self.btn_undo_rename.setToolTip("Rimette i nomi di prima ai fumetti dell'ultima rinomina\n"
-                                        "(anche dopo aver chiuso il programma; le altre nella Cronologia)")
+        self.btn_undo_rename.setToolTip(tr("Rimette i nomi di prima ai fumetti dell'ultima rinomina\n"
+                                           "(anche dopo aver chiuso il programma; le altre nella Cronologia)"))
         self.btn_undo_rename.setVisible(False)
         self.btn_undo_rename.clicked.connect(self.undo_rename)
 
-        self.btn_move = QPushButton("SPOSTA IN LIBRERIA")
+        self.btn_move = QPushButton(tr("SPOSTA IN LIBRERIA"))
         self.btn_move.setMinimumHeight(42)
-        self.btn_move.setToolTip("Sposta i selezionati nella libreria, nelle cartelle dello schema "
-                                 "(es. Editore/Serie) lette dalle info; si annulla dalla Cronologia")
+        self.btn_move.setToolTip(tr("Sposta i selezionati nella libreria, nelle cartelle dello schema "
+                                    "(es. Editore/Serie) lette dalle info; si annulla dalla Cronologia"))
         self.btn_move.setVisible(False)
         self.btn_move.clicked.connect(lambda: self.library.reorder(self._selected()))
 
 
         top_bar.setSpacing(8)
-        self.btn_lib = QPushButton("← LIBRERIA")
+        self.btn_lib = QPushButton(tr("← LIBRERIA"))
         self.btn_lib.setMinimumHeight(42)
-        self.btn_lib.setToolTip("Torna alla Libreria (la lista di lavoro resta)")
+        self.btn_lib.setToolTip(tr("Torna alla Libreria (la lista di lavoro resta)"))
         self.btn_lib.clicked.connect(lambda: self.show_view(self.library))
         top_bar.addWidget(self.btn_lib)
         top_bar.addWidget(self.btn_clear)
@@ -682,11 +676,11 @@ class MainWindow(QMainWindow):
         idle_l = QVBoxLayout(idle_w)
         idle_l.setContentsMargins(0, 0, 0, 0)
         idle_l.setSpacing(2)
-        self.hint_lbl = QLabel(_HINT_CARDS)
-        self.hint_lbl.setToolTip(_HINT_CARDS_TIP)
+        self.hint_lbl = QLabel(tr(_HINT_CARDS))
+        self.hint_lbl.setToolTip(tr(_HINT_CARDS_TIP))
         self.hint_lbl.setStyleSheet("color: #00e5ff; font-size: 11px; font-weight: bold")
         self.hint_lbl.setSizePolicy(QSizePolicy.Policy.Ignored, QSizePolicy.Policy.Preferred)
-        self.ironic_lbl = QLabel("Pronto ad operare.")
+        self.ironic_lbl = QLabel(tr("Pronto ad operare."))
         self.ironic_lbl.setStyleSheet("color: #aaa; font-style: italic")
         self.ironic_lbl.setSizePolicy(QSizePolicy.Policy.Ignored, QSizePolicy.Policy.Preferred)
         idle_l.addWidget(self.hint_lbl)
@@ -701,7 +695,7 @@ class MainWindow(QMainWindow):
         vl.setSpacing(2)
         self.pbar = QProgressBar()
         self.pbar.setFixedHeight(18)
-        self.status_msg = QLabel("Lavorando...")
+        self.status_msg = QLabel(tr("Lavorando..."))
         self.status_msg.setStyleSheet("color: #00e5ff; font-weight: bold; font-size: 12px")
         vl.addWidget(self.status_msg)
         vl.addWidget(self.pbar)
@@ -745,9 +739,9 @@ class MainWindow(QMainWindow):
 
         # Griglia vuota: al posto delle card la scritta "trascina qui" (niente riquadri)
         self.empty_lbl = _EmptyArea(
-            "<div style='font-size: 26px; font-weight: 800;'>TRASCINA QUI I FILE</div>"
+            "<div style='font-size: 26px; font-weight: 800;'>" + tr("TRASCINA QUI I FILE") + "</div>"
             "<div style='font-size: 14px; margin-top: 8px;'>"
-            "CBZ · CBR · CB7 · ZIP · RAR · 7Z<br>PDF · EPUB · cartelle di immagini</div>",
+            "CBZ · CBR · CB7 · ZIP · RAR · 7Z<br>" + tr("PDF · EPUB · cartelle di immagini") + "</div>",
             os.path.join(config.RES_DIR, "comicoptimizer_drop.png"))
         self.grid_stack = QStackedWidget()
         self.grid_stack.setObjectName("grid_stack")
@@ -768,11 +762,11 @@ class MainWindow(QMainWindow):
             lambda pos: self._card_menu(self._drag_selector._card_at(pos), self.grid_w.mapToGlobal(pos)))
 
         footer = QHBoxLayout()
-        self.n_btn = QPushButton(f"Novità v{APP_VERSION}")
+        self.n_btn = QPushButton(tr("Novità v{versione}", versione=APP_VERSION))
         set_variant(self.n_btn, "link")
         self.n_btn.setCursor(Qt.CursorShape.PointingHandCursor)
         self.n_btn.clicked.connect(self.show_news)
-        self.i_btn = QPushButton("Info e donazioni")
+        self.i_btn = QPushButton(tr("Info e donazioni"))
         set_variant(self.i_btn, "link")
         self.i_btn.setCursor(Qt.CursorShape.PointingHandCursor)
         self.i_btn.clicked.connect(self.show_benvenuto)
@@ -784,25 +778,25 @@ class MainWindow(QMainWindow):
         set_variant(self.p_btn, "link")
         self.p_btn.setCursor(Qt.CursorShape.PointingHandCursor)
         self.p_btn.clicked.connect(self.show_privacy)
-        self.upd_btn = QPushButton("Aggiorna app")
+        self.upd_btn = QPushButton(tr("Aggiorna app"))
         set_variant(self.upd_btn, "link")
         self.upd_btn.setCursor(Qt.CursorShape.PointingHandCursor)
         self.upd_btn.clicked.connect(self.show_update)
-        self.hist_btn = QPushButton("🕘 Rinomine")
+        self.hist_btn = QPushButton(tr("🕘 Rinomine"))
         set_variant(self.hist_btn, "linklog")
         self.hist_btn.setCursor(Qt.CursorShape.PointingHandCursor)
-        self.hist_btn.setToolTip("Cronologia delle rinomine: ognuna si può annullare, anche dopo un riavvio")
+        self.hist_btn.setToolTip(tr("Cronologia delle rinomine: ognuna si può annullare, anche dopo un riavvio"))
         self.hist_btn.clicked.connect(self.show_history)
         self.log_btn = QPushButton("📋 Log  [L]")
         set_variant(self.log_btn, "linklog")
         self.log_btn.setCursor(Qt.CursorShape.PointingHandCursor)
         self.log_btn.clicked.connect(self._toggle_log)
 
-        self.chk_keep_log = QCheckBox("Mantieni log")
+        self.chk_keep_log = QCheckBox(tr("Mantieni log"))
         self.chk_keep_log.setChecked(False)
         self.chk_keep_log.setToolTip(
-            f"Se spuntato, il file di log viene conservato alla chiusura:\n{LOG_PATH}\n"
-            "Se non spuntato, viene eliminato automaticamente."
+            tr("Se spuntato, il file di log viene conservato alla chiusura:\n{percorso}\n"
+               "Se non spuntato, viene eliminato automaticamente.", percorso=LOG_PATH)
         )
 
         footer.addWidget(self.n_btn)
@@ -815,11 +809,11 @@ class MainWindow(QMainWindow):
         footer.addStretch()
         footer.addWidget(self.upd_btn)
         footer.addStretch()
-        self.chk_notify = QCheckBox("🔔 Avvisi")
+        self.chk_notify = QCheckBox(tr("🔔 Avvisi"))
         self.chk_notify.setChecked(True)
         self.chk_notify.setToolTip(
-            "A fine lavoro mostra una notifica di sistema e riproduce un suono.\n"
-            "Il riepilogo a fine lavoro viene mostrato comunque."
+            tr("A fine lavoro mostra una notifica di sistema e riproduce un suono.\n"
+               "Il riepilogo a fine lavoro viene mostrato comunque.")
         )
 
         footer.addWidget(self.hist_btn)
@@ -842,7 +836,7 @@ class MainWindow(QMainWindow):
 
     def set_working(self, working, msg="In corso...", val=0, total=0):
         self.status_stack.setCurrentIndex(1 if working else 0)
-        self.status_msg.setText(msg)
+        self.status_msg.setText(tr(msg))
         if total > 0:
             self.pbar.setRange(0, total)
             self.pbar.setValue(val)
@@ -854,20 +848,18 @@ class MainWindow(QMainWindow):
     def _on_prep_pages(self, name, v, t, n_files):
         """Avanzamento pagina per pagina durante l'estrazione di un PDF."""
         if n_files == 1:
-            self.set_working(True, f"Estrazione: {name} ({v}/{t} pagine)", v, t)
+            self.set_working(True, tr("Estrazione: {nome} ({v}/{t} pagine)", nome=name, v=v, t=t), v, t)
         else:
-            self.status_msg.setText(f"Estrazione: {name} ({v}/{t} pagine)")
+            self.status_msg.setText(tr("Estrazione: {nome} ({v}/{t} pagine)", nome=name, v=v, t=t))
 
     def handle_conflict(self, old_p, final_p, p_new, p_old):
         msg = QMessageBox(self)
-        msg.setWindowTitle("Conflitto Rilevato")
-        msg.setText(
-            f"Il file <b>{os.path.basename(final_p)}</b> esiste già.<br><br>"
-            f"Disco: {p_old} pag. | Nuovo: {p_new} pag."
-        )
-        b_o = msg.addButton("Sovrascrivi", QMessageBox.ButtonRole.AcceptRole)
-        b_r = msg.addButton("Rinomina",    QMessageBox.ButtonRole.ActionRole)
-        msg.addButton("Salta",             QMessageBox.ButtonRole.RejectRole)
+        msg.setWindowTitle(tr("Conflitto Rilevato"))
+        msg.setText(tr("Il file <b>{nome}</b> esiste già.<br><br>Disco: {vecchie} pag. | Nuovo: {nuove} pag.",
+                       nome=os.path.basename(final_p), vecchie=p_old, nuove=p_new))
+        b_o = msg.addButton(tr("Sovrascrivi"), QMessageBox.ButtonRole.AcceptRole)
+        b_r = msg.addButton(tr("Rinomina"),    QMessageBox.ButtonRole.ActionRole)
+        msg.addButton(tr("Salta"),             QMessageBox.ButtonRole.RejectRole)
         msg.exec()
         res = "skip"
         if msg.clickedButton() == b_o:
@@ -885,12 +877,12 @@ class MainWindow(QMainWindow):
             return
         msg = QMessageBox(self)
         msg.setIcon(QMessageBox.Icon.Question)
-        msg.setWindowTitle("Rilevato Duplicato")
-        msg.setText(f"Vuoi spostare questo duplicato nel cestino?\n\nFile: {os.path.basename(path)}")
-        cb    = QCheckBox("Non mostrare più questo avviso")
+        msg.setWindowTitle(tr("Rilevato Duplicato"))
+        msg.setText(tr("Vuoi spostare questo duplicato nel cestino?\n\nFile: {nome}", nome=os.path.basename(path)))
+        cb    = QCheckBox(tr("Non mostrare più questo avviso"))
         msg.setCheckBox(cb)
-        b_yes = msg.addButton("Sposta nel Cestino", QMessageBox.ButtonRole.AcceptRole)
-        msg.addButton("Annulla", QMessageBox.ButtonRole.RejectRole)
+        b_yes = msg.addButton(tr("Sposta nel Cestino"), QMessageBox.ButtonRole.AcceptRole)
+        msg.addButton(tr("Annulla"), QMessageBox.ButtonRole.RejectRole)
         msg.exec()
         if msg.clickedButton() == b_yes:
             if cb.isChecked():
@@ -902,7 +894,7 @@ class MainWindow(QMainWindow):
             return
         self.set_working(True, "Analisi...")
         aw = AnalysisWorker(list(self.cards.keys()))
-        aw.progress.connect(lambda v, t: self.set_working(True, f"Analisi: {v}/{t}", v, t))
+        aw.progress.connect(lambda v, t: self.set_working(True, tr("Analisi: {v}/{t}", v=v, t=t), v, t))
         self._watch_stop(aw)
 
         def done(res, d):
@@ -919,7 +911,7 @@ class MainWindow(QMainWindow):
                 if p in self.cards:
                     self.cards[p].set_status(s)
             if not auto and d == 0 and not any(s == 5 for s in res.values()):
-                QMessageBox.information(self, "Analisi", "Tutto in ordine!")
+                QMessageBox.information(self, tr("Analisi"), tr("Tutto in ordine!"))
             self.refresh_grid()
 
         aw.finished.connect(done)
@@ -960,50 +952,51 @@ class MainWindow(QMainWindow):
 
         n_err = len(s['errors'])
         if s['aborted']:
-            icon, title = QMessageBox.Icon.Warning, "Lavoro interrotto"
+            icon, title = QMessageBox.Icon.Warning, tr("Lavoro interrotto")
         elif n_err:
-            icon, title = QMessageBox.Icon.Warning, "Lavoro completato con errori"
+            icon, title = QMessageBox.Icon.Warning, tr("Lavoro completato con errori")
         else:
-            icon, title = QMessageBox.Icon.Information, "Lavoro completato"
+            icon, title = QMessageBox.Icon.Information, tr("Lavoro completato")
 
-        verb = {"webp": "convertiti in WebP", "info": "salvati con le info"}.get(s['mode'], "riparati")
-        short = f"{s['done']} di {s['total']} fumetti {verb}"
+        verb = tr({"webp": "convertiti in WebP", "info": "salvati con le info"}.get(s['mode'], "riparati"))
+        short = tr("{fatti} di {totale} fumetti {verbo}", fatti=s['done'], totale=s['total'], verbo=verb)
         if n_err:
-            short += f", {n_err} con errori"
+            short += tr(", {n} con errori", n=n_err)
 
         lines = [f"<b>{title}</b><br>",
-                 f"Fumetti {verb}: <b>{s['done']}</b> su {s['total']}"]
+                 tr("Fumetti {verbo}: <b>{fatti}</b> su {totale}", verbo=verb, fatti=s['done'], totale=s['total'])]
         if s['skipped']:
-            lines.append(f"Saltati: {s['skipped']}")
+            lines.append(tr("Saltati: {n}", n=s['skipped']))
         if s['size_before']:
             diff = s['size_before'] - s['size_after']
             perc = diff * 100 / s['size_before']
             if diff >= 0:
-                lines.append(f"Spazio: {fmt_size(s['size_before'])} → {fmt_size(s['size_after'])} "
-                             f"(<b>risparmiati {fmt_size(diff)}</b>, −{perc:.0f}%)")
-                short += f" — risparmiati {fmt_size(diff)}"
+                lines.append(tr("Spazio: {prima} → {dopo} (<b>risparmiati {diff}</b>, −{perc}%)",
+                                prima=fmt_size(s['size_before']), dopo=fmt_size(s['size_after']),
+                                diff=fmt_size(diff), perc=f"{perc:.0f}"))
+                short += tr(" — risparmiati {diff}", diff=fmt_size(diff))
             else:
-                lines.append(f"Spazio: {fmt_size(s['size_before'])} → {fmt_size(s['size_after'])}")
+                lines.append(tr("Spazio: {prima} → {dopo}", prima=fmt_size(s['size_before']),
+                                dopo=fmt_size(s['size_after'])))
         if s.get('page_size'):
             (w0, h0), (w1, h1) = s['page_size']
             if (w0, h0) == (w1, h1):
-                lines.append(f"Pagine: {w0}×{h0} px (la più grande), dimensione non modificata")
+                lines.append(tr("Pagine: {w}×{h} px (la più grande), dimensione non modificata", w=w0, h=h0))
             else:
-                lines.append(f"Pagine: {w0}×{h0} → <b>{w1}×{h1} px</b> (la più grande)")
+                lines.append(tr("Pagine: {w0}×{h0} → <b>{w1}×{h1} px</b> (la più grande)", w0=w0, h0=h0, w1=w1, h1=h1))
         if s['pages_kept']:
-            lines.append(f"Pagine lasciate nel formato originale: {s['pages_kept']} "
-                         f"(dettagli nel log)")
-        lines.append(f"Tempo: {fmt_duration(s['elapsed'])}")
+            lines.append(tr("Pagine lasciate nel formato originale: {n} (dettagli nel log)", n=s['pages_kept']))
+        lines.append(tr("Tempo: {t}", t=fmt_duration(s['elapsed'])))
         if s.get('recuperati'):
-            lines.append("<br><b>Recuperati da file rovinati</b> (pagine mancanti o troncate, "
-                         "l'originale è nel cestino):")
+            lines.append("<br>" + tr("<b>Recuperati da file rovinati</b> (pagine mancanti o troncate, "
+                                     "l'originale è nel cestino):"))
             lines += [f"• {n}: {quante}".replace("<", "&lt;") for n, quante in s['recuperati'][:8]]
         if n_err:
-            lines.append("<br><b>Errori</b> (gli originali non sono stati toccati):")
+            lines.append("<br>" + tr("<b>Errori</b> (gli originali non sono stati toccati):"))
             for name, err in s['errors'][:8]:
                 lines.append(f"• {name}: {err}".replace("<", "&lt;"))
             if n_err > 8:
-                lines.append(f"… e altri {n_err - 8} (vedi log)")
+                lines.append(tr("… e altri {n} (vedi log)", n=n_err - 8))
 
         if self.chk_notify.isChecked():
             self._notify_system(title, short, ok=not (n_err or s['aborted']))
@@ -1083,7 +1076,7 @@ class MainWindow(QMainWindow):
         self.library.refresh()                        # file convertiti, rinominati o cestinati
 
     def show_news(self):
-        msg = (f"<b>⚡ ComicOptimizer {APP_VERSION}: la tua libreria in ordine</b><br><br>"
+        msg = tr("<b>⚡ ComicOptimizer {versione}: la tua libreria in ordine</b><br><br>"
                "&nbsp;&nbsp;📦 <b>CB7 ed EPUB:</b> si importano anche i CB7 e gli EPUB a fumetti, con le info del libro.<br>"
                "&nbsp;&nbsp;🕘 <b>Cronologia rinomine:</b> ogni rinomina si annulla, anche dopo aver chiuso il programma.<br>"
                "&nbsp;&nbsp;🔍 <b>Info e rinomina:</b> una finestra sola per metadati, ricerca su ComicVine, "
@@ -1091,49 +1084,50 @@ class MainWindow(QMainWindow):
                "&nbsp;&nbsp;📚 <b>Unisci e cartelle:</b> più fumetti in uno; una cartella di immagini diventa un fumetto.<br>"
                "&nbsp;&nbsp;🛡️ <b>Originali al sicuro:</b> il nuovo CBZ viene verificato prima di toccare "
                "l'originale, che finisce nel cestino; se il cestino non c'è, l'originale resta dov'è.<br><br>"
-               "Mettiti comodo, al disordine ci pensiamo noi.")
-        QMessageBox.information(self, f"Novità v{APP_VERSION}", msg)
+               "Mettiti comodo, al disordine ci pensiamo noi.", versione=APP_VERSION)
+        QMessageBox.information(self, tr("Novità v{versione}", versione=APP_VERSION), msg)
 
     def show_update(self):
         box = QMessageBox(self)
-        box.setWindowTitle("Aggiorna app")
-        box.setText(f"Versione in uso: <b>{APP_VERSION}</b>")
-        controlla = box.addButton("Controlla aggiornamenti", QMessageBox.ButtonRole.AcceptRole)
-        box.addButton("Chiudi", QMessageBox.ButtonRole.RejectRole)
+        box.setWindowTitle(tr("Aggiorna app"))
+        box.setText(tr("Versione in uso: <b>{versione}</b>", versione=APP_VERSION))
+        controlla = box.addButton(tr("Controlla aggiornamenti"), QMessageBox.ButtonRole.AcceptRole)
+        box.addButton(tr("Chiudi"), QMessageBox.ButtonRole.RejectRole)
         box.exec()
         if box.clickedButton() is not controlla:
             return
         self.upd_btn.setEnabled(False)
-        self.upd_btn.setText("Controllo…")
+        self.upd_btn.setText(tr("Controllo…"))
         in_background(self, aggiorna.ultima_release, self._update_checked)
 
     def _update_checked(self, release, errore):
         self.upd_btn.setEnabled(True)
-        self.upd_btn.setText("Aggiorna app")
+        self.upd_btn.setText(tr("Aggiorna app"))
         if errore:
-            QMessageBox.warning(self, "Aggiorna app", f"Controllo non riuscito:\n{errore}")
+            QMessageBox.warning(self, tr("Aggiorna app"), tr("Controllo non riuscito:\n{errore}", errore=errore))
             return
         tag = release.get("tag_name", "")
         if not aggiorna.piu_nuova(tag, APP_VERSION):
-            QMessageBox.information(self, "Aggiorna app", f"Hai già l'ultima versione ({APP_VERSION}).")
+            QMessageBox.information(self, tr("Aggiorna app"), tr("Hai già l'ultima versione ({versione}).", versione=APP_VERSION))
             return
         appimage, asset = aggiorna.appimage_in_uso(), aggiorna.asset_appimage(release)
         if not (appimage and asset):           # Windows, macOS o programma avviato dai sorgenti
-            if QMessageBox.question(self, "Aggiorna app", f"È disponibile la versione {tag}.\n"
-                                    "Apro la pagina per scaricarla?") == QMessageBox.StandardButton.Yes:
+            if QMessageBox.question(self, tr("Aggiorna app"), tr("È disponibile la versione {versione}.\n"
+                                    "Apro la pagina per scaricarla?", versione=tag)) == QMessageBox.StandardButton.Yes:
                 QDesktopServices.openUrl(QUrl(release["html_url"]))
             return
-        if QMessageBox.question(self, "Aggiorna app", f"È disponibile la versione {tag}.\n"
-                                f"Scarico e sostituisco ora l'AppImage?\n{appimage}") != QMessageBox.StandardButton.Yes:
+        if QMessageBox.question(self, tr("Aggiorna app"), tr("È disponibile la versione {versione}.\n"
+                                "Scarico e sostituisco ora l'AppImage?\n{percorso}", versione=tag, percorso=appimage)
+                                ) != QMessageBox.StandardButton.Yes:
             return
         # spento fino alla fine: premuto di nuovo durante il download partiva un secondo download
         # sullo stesso file temporaneo (visto: «Errno 2 … AppImage.nuova» dopo l'aggiornamento riuscito)
         self.upd_btn.setEnabled(False)
-        self.upd_btn.setText("Scarico…")
+        self.upd_btn.setText(tr("Scarico…"))
         totale = max(asset.get("size") or 0, 1)
         stato = {"fatti": 0}                          # lo aggiorna il download, lo legge il timer qui sotto
-        attesa = QProgressDialog(f"Scarico {asset['name']}…", "Annulla", 0, 1000, self)
-        attesa.setWindowTitle("Aggiorna app")
+        attesa = QProgressDialog(tr("Scarico {nome}…", nome=asset['name']), tr("Annulla"), 0, 1000, self)
+        attesa.setWindowTitle(tr("Aggiorna app"))
         attesa.setWindowModality(Qt.WindowModality.WindowModal)
         attesa.setMinimumDuration(0)
         attesa.setAutoClose(False)
@@ -1144,8 +1138,8 @@ class MainWindow(QMainWindow):
         def avanza():
             fatti = stato["fatti"]
             attesa.setValue(fatti * 1000 // totale)
-            attesa.setLabelText(f"Scarico {asset['name']}…\n{fmt_size(fatti)} di {fmt_size(totale)} "
-                                f"({fatti * 100 // totale}%)")
+            attesa.setLabelText(tr("Scarico {nome}…\n{fatti} di {totale} ({perc}%)", nome=asset['name'],
+                                   fatti=fmt_size(fatti), totale=fmt_size(totale), perc=fatti * 100 // totale))
         avanzamento.timeout.connect(avanza)
         avanzamento.start(250)
         attesa.show()
@@ -1154,35 +1148,36 @@ class MainWindow(QMainWindow):
             avanzamento.stop()
             attesa.close()
             self.upd_btn.setEnabled(True)
-            self.upd_btn.setText("Aggiorna app")
+            self.upd_btn.setText(tr("Aggiorna app"))
             if isinstance(errore, aggiorna.Annullato):
                 log.info("Aggiornamento annullato durante il download")
-                QMessageBox.information(self, "Aggiorna app", "Aggiornamento annullato: la versione attuale "
-                                        "non è stata toccata.")
+                QMessageBox.information(self, tr("Aggiorna app"), tr("Aggiornamento annullato: la versione attuale "
+                                                                  "non è stata toccata."))
                 return
             if errore:
                 log.error(f"Aggiornamento non riuscito: {errore}")
-                QMessageBox.warning(self, "Aggiorna app", f"Aggiornamento non riuscito:\n{errore}\n\n"
-                                    "La versione attuale non è stata toccata.")
+                QMessageBox.warning(self, tr("Aggiorna app"), tr("Aggiornamento non riuscito:\n{errore}\n\n"
+                                    "La versione attuale non è stata toccata.", errore=errore))
                 return
             # scaricata e verificata, ma la versione in uso è ancora al suo posto: si può ancora tornare indietro
-            box = QMessageBox(QMessageBox.Icon.Question, "Aggiorna app", f"Scaricata la versione {tag}.", parent=self)
-            riavvia = box.addButton("Aggiorna e riavvia", QMessageBox.ButtonRole.AcceptRole)
-            dopo = box.addButton("Aggiorna, riavvio dopo", QMessageBox.ButtonRole.ActionRole)
-            box.addButton("Annulla aggiornamento", QMessageBox.ButtonRole.RejectRole)   # anche Esc e la X
+            box = QMessageBox(QMessageBox.Icon.Question, tr("Aggiorna app"), tr("Scaricata la versione {versione}.", versione=tag),
+                              parent=self)
+            riavvia = box.addButton(tr("Aggiorna e riavvia"), QMessageBox.ButtonRole.AcceptRole)
+            dopo = box.addButton(tr("Aggiorna, riavvio dopo"), QMessageBox.ButtonRole.ActionRole)
+            box.addButton(tr("Annulla aggiornamento"), QMessageBox.ButtonRole.RejectRole)   # anche Esc e la X
             box.exec()
             scelto = box.clickedButton()
             if scelto not in (riavvia, dopo):
                 os.remove(nuova)
                 log.info("Aggiornamento annullato dopo il download")
-                QMessageBox.information(self, "Aggiorna app", "Aggiornamento annullato: il file scaricato è "
-                                        "stato tolto, la versione attuale non è stata toccata.")
+                QMessageBox.information(self, tr("Aggiorna app"), tr("Aggiornamento annullato: il file scaricato è "
+                                        "stato tolto, la versione attuale non è stata toccata."))
                 return
             try:
                 nuova = aggiorna.installa_appimage(nuova, appimage)
             except OSError as e:
                 log.error(f"Aggiornamento non installato: {e}")
-                QMessageBox.warning(self, "Aggiorna app", f"Aggiornamento non installato:\n{e}")
+                QMessageBox.warning(self, tr("Aggiorna app"), tr("Aggiornamento non installato:\n{errore}", errore=e))
                 return
             log.info(f"AppImage aggiornata a {tag}")
             if scelto is riavvia:
@@ -1195,7 +1190,7 @@ class MainWindow(QMainWindow):
         Benvenuto(self).show()
 
     def show_credits(self):
-        msg = ("<b>Creatore, Designer e Beta Tester (mio malgrado):</b> Michele Shuren Bancheri<br><br>"
+        msg = tr("<b>Creatore, Designer e Beta Tester (mio malgrado):</b> Michele Shuren Bancheri<br><br>"
                "Ho sviluppato ComicOptimizer perché la mia collezione di fumetti era un disastro e la mia pazienza era finita.<br><br>"
                "<b>Ringraziamenti Speciali:</b><br>&nbsp;&nbsp;• <b>A mia moglie Keyla Damaer</b>.<br>"
                "&nbsp;&nbsp;• <b>A me stesso:</b> Per non aver mollato al decimo errore di PyQt6.<br>"
@@ -1207,7 +1202,7 @@ class MainWindow(QMainWindow):
         QMessageBox.information(self, "Credits", msg)
 
     def show_privacy(self):
-        msg = ("<b>Informativa sulla Privacy (100% Locale)</b><br><br><b>Sicurezza Integrale: I tuoi file non lasciano mai il PC.</b><br><br>"
+        msg = tr("<b>Informativa sulla Privacy (100% Locale)</b><br><br><b>Sicurezza Integrale: I tuoi file non lasciano mai il PC.</b><br><br>"
                "La riservatezza dei tuoi dati e della tua collezione è la nostra priorità assoluta. ComicOptimizer è progettato secondo il principio della privacy-by-design.<br><br>"
                "<b>Unica eccezione, solo se la usi tu:</b> la <i>Ricerca online</i>, nella finestra Info e rinomina, "
                "invia alla fonte scelta (ComicVine, MyAnimeList, AniList o ComicsBox) <b>il testo che vedi e "
@@ -1239,8 +1234,8 @@ class MainWindow(QMainWindow):
         self.btn_trash_sel.setVisible(sel_n > 0)
         self.btn_move.setVisible(sel_n > 0 and bool(self.library.root))
         self.btn_sel_all.setVisible(bool(self.cards))
-        self.btn_sel_all.setText("DESELEZIONA TUTTO" if sel_n else "SELEZIONA TUTTO")
-        self.btn_all.setText(f"AZIONI ({sel_n})" if sel_n else "AZIONI")   # la freccia la mette Qt (menu)
+        self.btn_sel_all.setText(tr("DESELEZIONA TUTTO") if sel_n else tr("SELEZIONA TUTTO"))
+        self.btn_all.setText(tr("AZIONI ({n})", n=sel_n) if sel_n else tr("AZIONI"))   # la freccia la mette Qt (menu)
 
     def select_all(self, on=True):
         for c in self.cards.values():
@@ -1299,8 +1294,8 @@ class MainWindow(QMainWindow):
         if not skipped:
             return
         lines = "\n".join(f"• {os.path.basename(p)}: {why}" for p, why in skipped[:12])
-        more = f"\n… e altri {len(skipped) - 12} (vedi log)" if len(skipped) > 12 else ""
-        QMessageBox.warning(self, "Importazione", f"{len(skipped)} file non importati:\n\n{lines}{more}")
+        more = "\n" + tr("… e altri {n} (vedi log)", n=len(skipped) - 12) if len(skipped) > 12 else ""
+        QMessageBox.warning(self, tr("Importazione"), tr("{n} file non importati:", n=len(skipped)) + f"\n\n{lines}{more}")
 
     def _confirm_folder(self, folder):
         """Cartella con più sottocartelle: diventa davvero UN fumetto? (una libreria trascinata
@@ -1311,13 +1306,13 @@ class MainWindow(QMainWindow):
             return True
         msg = QMessageBox(self)
         msg.setIcon(QMessageBox.Icon.Question)
-        msg.setWindowTitle("Cartella di immagini")
-        msg.setText(f"La cartella <b>{os.path.basename(folder)}</b> contiene {len(subs)} sottocartelle "
-                    f"e {len(pages)} immagini.<br><br>Diventeranno <b>un solo fumetto</b>, con le "
-                    "sottocartelle una dopo l'altra in ordine naturale.<br>"
-                    "Se invece è una raccolta di fumetti diversi, trascina le singole cartelle.")
-        b_yes = msg.addButton("Sì, un solo fumetto", QMessageBox.ButtonRole.AcceptRole)
-        msg.addButton("No, salta questa cartella", QMessageBox.ButtonRole.RejectRole)
+        msg.setWindowTitle(tr("Cartella di immagini"))
+        msg.setText(tr("La cartella <b>{nome}</b> contiene {sotto} sottocartelle e {immagini} immagini.<br><br>"
+                       "Diventeranno <b>un solo fumetto</b>, con le sottocartelle una dopo l'altra in ordine naturale.<br>"
+                       "Se invece è una raccolta di fumetti diversi, trascina le singole cartelle.",
+                       nome=os.path.basename(folder), sotto=len(subs), immagini=len(pages)))
+        b_yes = msg.addButton(tr("Sì, un solo fumetto"), QMessageBox.ButtonRole.AcceptRole)
+        msg.addButton(tr("No, salta questa cartella"), QMessageBox.ButtonRole.RejectRole)
         msg.exec()
         ok = msg.clickedButton() == b_yes
         if not ok:
@@ -1328,11 +1323,11 @@ class MainWindow(QMainWindow):
         """Cartella con immagini sciolte e sottocartelle: dove vanno le sciolte?"""
         msg = QMessageBox(self)
         msg.setIcon(QMessageBox.Icon.Question)
-        msg.setWindowTitle("Ordine delle pagine")
-        msg.setText(f"La cartella <b>{os.path.basename(folder)}</b> contiene sia immagini "
-                    "sciolte sia sottocartelle.<br><br>Le immagini sciolte vanno messe:")
-        msg.addButton("Prima delle sottocartelle", QMessageBox.ButtonRole.AcceptRole)
-        b_after = msg.addButton("Dopo le sottocartelle", QMessageBox.ButtonRole.ActionRole)
+        msg.setWindowTitle(tr("Ordine delle pagine"))
+        msg.setText(tr("La cartella <b>{nome}</b> contiene sia immagini sciolte sia sottocartelle.<br><br>"
+                       "Le immagini sciolte vanno messe:", nome=os.path.basename(folder)))
+        msg.addButton(tr("Prima delle sottocartelle"), QMessageBox.ButtonRole.AcceptRole)
+        b_after = msg.addButton(tr("Dopo le sottocartelle"), QMessageBox.ButtonRole.ActionRole)
         msg.exec()
         after = msg.clickedButton() == b_after
         (self._loose_last.add if after else self._loose_last.discard)(folder)
@@ -1349,17 +1344,17 @@ class MainWindow(QMainWindow):
         if not sel:
             return menu
         if len(sel) == 1:
-            menu.addAction("Pagine", lambda: self.open_editor(sel[0]))
-        menu.addAction("Info e rinomina", lambda: self.rename_cards(sel))
+            menu.addAction(tr("Pagine"), lambda: self.open_editor(sel[0]))
+        menu.addAction(tr("Info e rinomina"), lambda: self.rename_cards(sel))
         self._riempi_azioni(menu)
         menu.addSeparator()
         if len(sel) > 1:
-            menu.addAction("Unisci", lambda: self.merge_paths(sel))
+            menu.addAction(tr("Unisci"), lambda: self.merge_paths(sel))
         if self.library.root:
-            menu.addAction("Sposta in libreria", lambda: self.library.reorder(sel))
+            menu.addAction(tr("Sposta in libreria"), lambda: self.library.reorder(sel))
         menu.addSeparator()
-        menu.addAction("Togli dalla lista", lambda: [self.rem(p) for p in sel])
-        menu.addAction("Cestina", self.trash_selected)
+        menu.addAction(tr("Togli dalla lista"), lambda: [self.rem(p) for p in sel])
+        menu.addAction(tr("Cestina"), self.trash_selected)
         return menu
 
     def _card_menu(self, card, pos):
@@ -1397,9 +1392,9 @@ class MainWindow(QMainWindow):
                     if t['tmp']:
                         shutil.rmtree(t['tmp'], ignore_errors=True)
                 self.set_working(False)
-                QMessageBox.warning(self, "Unisci",
-                                    "Non è stato possibile leggere tutti i fumetti: unione annullata, "
-                                    "originali intatti (dettagli nel log).")
+                QMessageBox.warning(self, tr("Unisci"),
+                                    tr("Non è stato possibile leggere tutti i fumetti: unione annullata, "
+                                       "originali intatti (dettagli nel log)."))
                 return
             self.start_processing([{
                 'src': sel[0], 'extra_srcs': sel[1:], 'dest': final_p,
@@ -1481,8 +1476,8 @@ class MainWindow(QMainWindow):
                 inizio[a] = primo
                 catena[(da, a)] = primo
             conferma = ConfermaRinomina(list(piano.items()), self, "Annulla rinomina",
-                                        f"Ripristinare i nomi di {len(piano)} file?\n"
-                                        "(spunta quelli da ripristinare; senza spunte, tutti)", "Ripristina",
+                                        tr("Ripristinare i nomi di {n} file?\n"
+                                           "(spunta quelli da ripristinare; senza spunte, tutti)", n=len(piano)), "Ripristina",
                                         scegli=True)
             if not conferma.exec():
                 return 0
@@ -1493,9 +1488,10 @@ class MainWindow(QMainWindow):
         for _new, old in done:
             history.record_undo(batch["id"], old)
         if missing:
-            QMessageBox.warning(self, "Annulla rinomina",
-                                f"{len(missing)} file non ci sono più con il nome nuovo (spostati, convertiti "
-                                "o rinominati fuori dall'app) e sono stati saltati:\n" + "\n".join(missing[:8]))
+            QMessageBox.warning(self, tr("Annulla rinomina"),
+                                tr("{n} file non ci sono più con il nome nuovo (spostati, convertiti "
+                                   "o rinominati fuori dall'app) e sono stati saltati:", n=len(missing))
+                                + "\n" + "\n".join(missing[:8]))
         self._refresh_undo()
         return len(done)
 
@@ -1515,7 +1511,7 @@ class MainWindow(QMainWindow):
         Restituisce le coppie (vecchio, nuovo) riuscite."""
         errors, done = [], []
         sposta = any(os.path.dirname(o) != os.path.dirname(n) for o, n in pairs)
-        verbo = "Spostamento" if sposta else "Rinomina"
+        verbo = tr("Spostamento") if sposta else tr("Rinomina")
         self._spostando = True                        # intanto nessun altro lavoro sugli stessi file
         try:
             for i, (old, new) in enumerate(pairs, 1):
@@ -1526,7 +1522,7 @@ class MainWindow(QMainWindow):
                 try:
                     # ricontrollo: su Linux os.rename sovrascriverebbe in silenzio
                     if c_era and not os.path.samefile(old, new):
-                        raise FileExistsError("esiste già un file con questo nome")
+                        raise FileExistsError(tr("esiste già un file con questo nome"))
                     os.makedirs(os.path.dirname(new), exist_ok=True)   # spostamento nella libreria
                     shutil.move(old, new)                 # come os.rename, ma anche verso un altro disco
                 except OSError as e:
@@ -1567,10 +1563,10 @@ class MainWindow(QMainWindow):
         self.reset_ui()
         self.refresh_grid()
         if errors:
-            QMessageBox.warning(self, verbo, ("Non spostati" if sposta else "Non rinominati")
-                                + " (dettagli nel log):\n" + "\n".join(errors[:8]))
+            QMessageBox.warning(self, verbo, (tr("Non spostati") if sposta else tr("Non rinominati"))
+                                + tr(" (dettagli nel log):") + "\n" + "\n".join(errors[:8]))
         elif sposta and done:
-            QMessageBox.information(self, "Spostamento", f"Spostati {len(done)} fumetti.")
+            QMessageBox.information(self, tr("Spostamento"), tr("Spostati {n} fumetti.", n=len(done)))
         return done
 
     def trash_file(self, p):
@@ -1588,12 +1584,12 @@ class MainWindow(QMainWindow):
         failed = [p for p in paths if not self.trash_file(p)]
         if failed:
             names = "\n".join(os.path.basename(p) for p in failed[:8])
-            more = f"\n… e altri {len(failed) - 8}" if len(failed) > 8 else ""
+            more = "\n" + tr("… e altri {n}", n=len(failed) - 8) if len(failed) > 8 else ""
             QMessageBox.warning(
-                self, "Cestino",
-                f"{len(failed)} file non spostati nel cestino: il disco non ne ha uno "
-                f"(es. disco di rete) o il file non è accessibile.\n"
-                f"Sono rimasti al loro posto, niente è stato cancellato.\n\n{names}{more}")
+                self, tr("Cestino"),
+                tr("{n} file non spostati nel cestino: il disco non ne ha uno "
+                   "(es. disco di rete) o il file non è accessibile.\n"
+                   "Sono rimasti al loro posto, niente è stato cancellato.", n=len(failed)) + f"\n\n{names}{more}")
         self.reset_ui()
 
     def trash_selected(self):
@@ -1601,7 +1597,7 @@ class MainWindow(QMainWindow):
             return
         sel = [p for p, c in self.cards.items() if c.selected]
         if sel and QMessageBox.question(
-            self, "Cestina", f"Spostare {len(sel)} file nel cestino?"
+            self, tr("Cestina"), tr("Spostare {n} file nel cestino?", n=len(sel))
         ) == QMessageBox.StandardButton.Yes:
             self.trash_files(sel)
 
@@ -1613,25 +1609,25 @@ class MainWindow(QMainWindow):
         ripara = list(cards) if sel else [p for p, c in cards.items() if c.status_code in (0, 1)]
         converti = list(cards) if sel else [p for p, c in cards.items() if c.status_code not in (3, 4, 5)]
         for testo, paths, webp in (("Ripara/Converti CBZ", ripara, False), ("Converti WebP", converti, True)):
-            menu.addAction(f"{testo} ({len(paths)})",
+            menu.addAction(f"{tr(testo)} ({len(paths)})",
                            lambda p=paths, w=webp: self._free() and self.process_paths(p, w)).setEnabled(bool(paths))
         tutti = list(cards)
-        menu.addAction(f"Sistema tutti in libreria ({len(tutti)})",   # nelle cartelle dello schema, come Sposta in libreria
+        menu.addAction(tr("Sistema tutti in libreria ({n})", n=len(tutti)),   # nelle cartelle dello schema, come Sposta in libreria
                        lambda: self.library.reorder(tutti)).setEnabled(bool(tutti and self.library.root))
         doppi = [p for p, c in cards.items() if c.status_code == 4]
         if doppi:
             menu.addSeparator()
-            menu.addAction(f"Cestina doppioni ({len(doppi)})", lambda: self._free() and QMessageBox.question(
-                self, "Cestina doppioni", f"Spostare nel cestino {len(doppi)} doppioni?")
+            menu.addAction(tr("Cestina doppioni ({n})", n=len(doppi)), lambda: self._free() and QMessageBox.question(
+                self, tr("Cestina doppioni"), tr("Spostare nel cestino {n} doppioni?", n=len(doppi)))
                 == QMessageBox.StandardButton.Yes and self.trash_files(doppi))
 
     def ask_mode(self):
         msg = QMessageBox(self)
-        msg.setWindowTitle("Ottimizzazione")
-        msg.setText("Scegli la modalità:")
-        b_c = msg.addButton("Converti WebP", QMessageBox.ButtonRole.AcceptRole)
-        b_r = msg.addButton("Ripara/Converti CBZ", QMessageBox.ButtonRole.ActionRole)
-        msg.addButton("Annulla",             QMessageBox.ButtonRole.RejectRole)
+        msg.setWindowTitle(tr("Ottimizzazione"))
+        msg.setText(tr("Scegli la modalità:"))
+        b_c = msg.addButton(tr("Converti WebP"), QMessageBox.ButtonRole.AcceptRole)
+        b_r = msg.addButton(tr("Ripara/Converti CBZ"), QMessageBox.ButtonRole.ActionRole)
+        msg.addButton(tr("Annulla"),             QMessageBox.ButtonRole.RejectRole)
         msg.exec()
         if msg.clickedButton() == b_c:
             return "convert"
@@ -1644,7 +1640,7 @@ class MainWindow(QMainWindow):
             return
         self.set_working(True, "Apertura...")
         l = LoadingWorker(path, path in self._loose_last)
-        l.progress.connect(lambda v, t: self.set_working(True, f"Apertura: Pagina {v}/{t}...", v, t))
+        l.progress.connect(lambda v, t: self.set_working(True, tr("Apertura: Pagina {v}/{t}...", v=v, t=t), v, t))
 
         def done(p, t, i):
             self.set_working(False)
@@ -1686,7 +1682,7 @@ class MainWindow(QMainWindow):
         che li vuole tutti pronti insieme. Stop la annulla tutta."""
         self.set_working(True, "Preparazione...")
         bw = BatchPrepWorker(paths, to_webp, self._loose_last)
-        bw.progress.connect(lambda v, t: self.set_working(True, f"Estrazione: {v}/{t}", v, t))
+        bw.progress.connect(lambda v, t: self.set_working(True, tr("Estrazione: {v}/{t}", v=v, t=t), v, t))
         bw.page_progress.connect(self._on_prep_pages)
         bw.ready.connect(lambda tasks, mv: (self._discard_thread(bw), ready(tasks, mv)))
         self._watch_stop(bw)
@@ -1699,8 +1695,8 @@ class MainWindow(QMainWindow):
             self._discard_thread(worker)
             self.set_working(False)
             log.info(f"Stop: {type(worker).__name__} annullato, nessun file modificato")
-            QMessageBox.information(self, "Stop", "Lavoro annullato: nessun fumetto è stato modificato "
-                                    "e i file temporanei sono stati cancellati.")
+            QMessageBox.information(self, "Stop", tr("Lavoro annullato: nessun fumetto è stato modificato "
+                                                    "e i file temporanei sono stati cancellati."))
         worker.cancelled.connect(stopped)
 
     def request_stop(self):
@@ -1709,10 +1705,10 @@ class MainWindow(QMainWindow):
             r   = dlg.exec()
             if r == 1:
                 self.current_worker.abort_now()
-                self.status_msg.setText("Interruzione in corso, pulizia file temporanei...")
+                self.status_msg.setText(tr("Interruzione in corso, pulizia file temporanei..."))
             elif r == 2:
                 self.current_worker.stop_later()
-                self.status_msg.setText("Termino il fumetto in corso, poi mi fermo...")
+                self.status_msg.setText(tr("Termino il fumetto in corso, poi mi fermo..."))
             return
         # importazione, analisi, estrazione, apertura dell'editor: niente è stato ancora scritto
         with self._threads_lock:
@@ -1721,7 +1717,7 @@ class MainWindow(QMainWindow):
         for t in jobs:
             t.abort()
         if jobs:
-            self.status_msg.setText("Interruzione in corso, pulizia file temporanei...")
+            self.status_msg.setText(tr("Interruzione in corso, pulizia file temporanei..."))
 
     THUMBS_AT_ONCE = max(2, os.cpu_count() or 2)   # miniature caricate in parallelo
 
@@ -1776,7 +1772,7 @@ class MainWindow(QMainWindow):
         n    = len(self.cards)
         if not n:
             self.views.setCurrentWidget(self.library)   # lista vuota: si torna alla Libreria
-        self.library.b_lavoro.setText(f"LAVORO ({n}) ▸")
+        self.library.b_lavoro.setText(tr("LAVORO ({n}) ▸", n=n))
         self.library.b_lavoro.setVisible(bool(n))
         cols = self._view_cols()
         self._grid_cols = cols
@@ -1792,9 +1788,9 @@ class MainWindow(QMainWindow):
         self.top_bar_scroll.setVisible(not empty)
         if empty != self._was_empty:   # la frase cambia solo quando la lista si svuota/riempie
             self._was_empty = empty
-            self.hint_lbl.setText(random.choice(_EMPTY_HINTS) if empty else _HINT_CARDS)
-            self.hint_lbl.setToolTip("Formati: CBZ, CBR, CB7, ZIP, RAR, 7Z, PDF, EPUB a fumetti e cartelle di immagini"
-                                     if empty else _HINT_CARDS_TIP)
+            self.hint_lbl.setText(tr(random.choice(_EMPTY_HINTS) if empty else _HINT_CARDS))
+            self.hint_lbl.setToolTip(tr("Formati: CBZ, CBR, CB7, ZIP, RAR, 7Z, PDF, EPUB a fumetti e cartelle di immagini")
+                                     if empty else tr(_HINT_CARDS_TIP))
         if self.last_clicked not in self.cards.values():
             self.last_clicked = None   # card rimossa: lo Shift+click ripartirebbe da lei
         self._update_sel_buttons()
@@ -1844,7 +1840,7 @@ class MainWindow(QMainWindow):
         self.views.setCurrentWidget(self.work_tab)   # le card arrivano con import_files
         self.set_working(True, "Scansione...")
         iw = ImportWorker(urls)
-        iw.progress.connect(lambda v, t: self.set_working(True, f"Importazione: {v}/{t}", v, t))
+        iw.progress.connect(lambda v, t: self.set_working(True, tr("Importazione: {v}/{t}", v=v, t=t), v, t))
         iw.finished.connect(lambda p, s: (self._discard_thread(iw), self._show_skipped(s), self.import_files(p),
                                           # tutta la lista, non solo gli ultimi: file trascinati uno alla volta
                                           # finiscono nello stesso giro di «Salva dati e Converti»

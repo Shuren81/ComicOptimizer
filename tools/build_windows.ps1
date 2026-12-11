@@ -58,7 +58,7 @@ if (-not (Test-Path "dist\ComicOptimizer\ComicOptimizer.exe")) { throw "exe manc
 if (-not (Test-Path "dist\ComicOptimizer\_internal\bin\7z.exe")) { throw "7z.exe mancante" }
 
 Write-Host "== Pacchetto zip"
-Copy-Item README.md, CHANGELOG.md, LEGGIMI-WINDOWS.txt dist\ComicOptimizer\
+Copy-Item README.md, README.it.md, CHANGELOG.md, LEGGIMI-WINDOWS.txt, README-WINDOWS.txt dist\ComicOptimizer\
 $zip = "ComicOptimizer-v$version-windows.zip"
 Compress-Archive -Path dist\ComicOptimizer -DestinationPath $zip -Force
 Write-Host "== Fatto: $zip (l'exe e' anche in dist\ComicOptimizer\ComicOptimizer.exe)"

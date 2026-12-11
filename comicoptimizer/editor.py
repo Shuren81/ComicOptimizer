@@ -27,6 +27,7 @@ from .dialogs import NoWheelSpinBox, fit_dialog_to_screen
 from .images import _to_saveable_rgb, webp_quality
 from .logsetup import log
 from .style import set_variant
+from .lingua import tr
 
 
 class PagePreview(QDialog):
@@ -53,7 +54,7 @@ class PagePreview(QDialog):
                           (self.btn_next, 1, "Pagina successiva (→)")):
             b.setProperty("sz", "small")
             set_variant(b, "accent")
-            b.setToolTip(tip)
+            b.setToolTip(tr(tip))
             # senza focus: altrimenti il pulsante si prende le frecce della tastiera
             b.setFocusPolicy(Qt.FocusPolicy.NoFocus)
             b.clicked.connect(lambda _, d=d: self.step(d))
@@ -127,7 +128,7 @@ class AdvancedEditor(QDialog):
         self.temp_dir     = temp_dir
         self.page_widgets = []
         self._added_paths = set()   # path delle immagini aggiunte in questa sessione
-        self.setWindowTitle(f"Editor: {os.path.basename(file_path)}")
+        self.setWindowTitle(tr("Editor: {nome}", nome=os.path.basename(file_path)))
         fit_dialog_to_screen(self, 1100, 850, min_w=650, min_h=420)
 
         v = QVBoxLayout(self)
@@ -135,7 +136,7 @@ class AdvancedEditor(QDialog):
         a = QHBoxLayout(self.attesa)
         a.addStretch()
         a.addWidget(LibroAnimato())
-        self.attesa_testo = QLabel("Carico le pagine…")
+        self.attesa_testo = QLabel(tr("Carico le pagine…"))
         a.addWidget(self.attesa_testo)
         a.addStretch()
         v.addWidget(self.attesa)
@@ -147,15 +148,15 @@ class AdvancedEditor(QDialog):
         v.addWidget(self.scroll)
 
         btns  = QHBoxLayout()
-        b_can = QPushButton("ANNULLA")
+        b_can = QPushButton(tr("ANNULLA"))
         b_can.setMinimumSize(130, 42)
         set_variant(b_can, "danger")
         b_can.clicked.connect(self.reject)
-        b_add = QPushButton("AGGIUNGI")
+        b_add = QPushButton(tr("AGGIUNGI"))
         b_add.setMinimumSize(150, 42)
         set_variant(b_add, "info")
         b_add.clicked.connect(self.add_ext)
-        b_sav = QPushButton("SALVA")
+        b_sav = QPushButton(tr("SALVA"))
         b_sav.setMinimumSize(200, 42)
         set_variant(b_sav, "success")
         b_sav.clicked.connect(self.accept)
@@ -186,7 +187,7 @@ class AdvancedEditor(QDialog):
             w.img.setPixmap(QPixmap.fromImage(reader.read()))
         del self._da_caricare[:4]
         totale = len(self.page_widgets)
-        self.attesa_testo.setText(f"Carico le pagine… {totale - len(self._da_caricare)}/{totale}")
+        self.attesa_testo.setText(tr("Carico le pagine… {i}/{n}", i=totale - len(self._da_caricare), n=totale))
         if not self._da_caricare:
             self._mini.stop()
             self.attesa.hide()
@@ -295,12 +296,12 @@ class AdvancedEditor(QDialog):
                 self.seleziona(x, x is w)
         scelte = [x.path for x in self.page_widgets if x.scelta]
         m = QMenu(self)
-        m.addAction(f"Esporta immagini ({len(scelte)})…", lambda: self.esporta(scelte))
+        m.addAction(tr("Esporta immagini ({n})…", n=len(scelte)), lambda: self.esporta(scelte))
         m.exec(dove)
 
     def esporta(self, percorsi, cartella=None):
         """Copia le pagine in una cartella scelta, mai sovrascrivendo. Restituisce i file scritti."""
-        cartella = cartella or QFileDialog.getExistingDirectory(self, "Esporta immagini in…")
+        cartella = cartella or QFileDialog.getExistingDirectory(self, tr("Esporta immagini in…"))
         if not cartella:
             return []
         scritti = []
@@ -320,8 +321,8 @@ class AdvancedEditor(QDialog):
 
     def add_ext(self):
         """Accetta tutte le estensioni immagine comuni."""
-        exts = "Immagini (*.jpg *.jpeg *.png *.webp *.bmp *.gif *.tiff *.tif *.avif)"
-        fs, _ = QFileDialog.getOpenFileNames(self, "Aggiungi immagini", "", exts)
+        exts = tr("Immagini") + " (*.jpg *.jpeg *.png *.webp *.bmp *.gif *.tiff *.tif *.avif)"
+        fs, _ = QFileDialog.getOpenFileNames(self, tr("Aggiungi immagini"), "", exts)
         for f in fs:
             # numero davanti: due immagini con lo stesso nome (o 01.png e 01.jpg) restano distinte
             dst = os.path.join(self.temp_dir, f"ext_{len(self._added_paths)}_{os.path.basename(f)}")

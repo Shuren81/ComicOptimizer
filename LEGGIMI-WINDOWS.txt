@@ -1,8 +1,9 @@
 ComicOptimizer per Windows — istruzioni rapide
 ==============================================
+(In English: README-WINDOWS.txt)
 
 1. Estrai TUTTA la cartella dallo zip (non avviarlo da dentro lo zip).
-2. Avvia ComicOptimizer.exe.
+2. Avvia ComicOptimizer.exe. La prima volta chiede la lingua.
 
 Al primo avvio Windows potrebbe mostrare "Windows ha protetto il PC":
 il programma non è firmato digitalmente (la firma costa parecchio per un

@@ -26,6 +26,7 @@ from PyQt6.QtWidgets import (
 
 from .comicinfo import togli_tag_schema
 from .config import MINIATURE, WEBP_LATI, WEBP_LIVELLI, WEBP_QUALITY, opzione
+from .lingua import LINGUE, attiva, tr
 from .library import (CAMPI_CARTELLE, MAX_LIBRERIE, SCHEMA_PREDEFINITO, info_libreria, librerie,
                       salva_info)
 from . import utils
@@ -40,15 +41,23 @@ class Opzioni(QDialog):
 
     def __init__(self, view):
         super().__init__(view)
-        self.setWindowTitle("Opzioni")
+        self.setWindowTitle(tr("Opzioni"))
         self.setMinimumWidth(680)
         principale = QVBoxLayout(self)
         self.schede = QTabWidget()
         principale.addWidget(self.schede)
         generali = QWidget()
-        self.schede.addTab(generali, "Generali")
+        self.schede.addTab(generali, tr("Generali"))
         l = QVBoxLayout(generali)
         self.bottoni = {}                             # (campo di schema) → tasto: verde se c'è
+
+        f = self._gruppo(l, "Lingua / Language")      # in tutte e due le lingue: si trova anche sbagliando
+        self.lingua = QComboBox()
+        for codice, nome_lingua in LINGUE.items():
+            self.lingua.addItem(nome_lingua, codice)
+        self.lingua.setCurrentIndex(self.lingua.findData(attiva()))
+        self.lingua.setProperty("chiave", "lingua")   # si salva con le altre scelte (accept)
+        f.addRow(tr("Lingua:"), self.lingua)
 
         f = self._gruppo(l, "Librerie")
         cartelle = librerie()
@@ -56,8 +65,8 @@ class Opzioni(QDialog):
         self.quante.setRange(1, MAX_LIBRERIE)
         self.quante.setValue(max(1, len(cartelle)))
         self.quante.setFixedWidth(70)                 # una cifra: non serve tutta la riga
-        self.quante.setToolTip("Es. una per i fumetti italiani, una per i manga, una per gli americani")
-        f.addRow("Quante:", self.quante)
+        self.quante.setToolTip(tr("Es. una per i fumetti italiani, una per i manga, una per gli americani"))
+        f.addRow(tr("Quante:"), self.quante)
         self.righe = []                               # (riga, nome, cartella, schema) di ogni libreria
         for i in range(MAX_LIBRERIE):
             cartella = cartelle[i] if i < len(cartelle) else ""
@@ -66,23 +75,23 @@ class Opzioni(QDialog):
             g = QGridLayout(riga)
             g.setContentsMargins(0, 4, 0, 4)
             nome = QLineEdit(info["nome"])
-            nome.setPlaceholderText(f"Nome (es. {('Manga', 'Fumetti italiani', 'Comics USA')[i % 3]})")
+            nome.setPlaceholderText(tr("Nome (es. {esempio})", esempio=tr(('Manga', 'Fumetti italiani', 'Comics USA')[i % 3])))
             dove = QLineEdit(cartella)
-            dove.setPlaceholderText("Cartella dove sono i fumetti")
-            b = QPushButton("Scegli…")
+            dove.setPlaceholderText(tr("Cartella dove sono i fumetti"))
+            b = QPushButton(tr("Scegli…"))
             b.setProperty("sz", "small")              # alto come i campi accanto, se no il testo si taglia
             set_variant(b, "")
             b.clicked.connect(lambda _on, d=dove, n=nome: self._scegli(d, n))
             schema = QLineEdit(info["schema"])
-            schema.setToolTip("Cartelle per Ordina in cartelle e lo spostamento automatico: campi del "
-                              "ComicInfo.xml tra < >, sottocartelle separate da /.\n"
-                              "I campi vuoti spariscono; un fumetto senza nessuno di quei campi resta dov'è.")
+            schema.setToolTip(tr("Cartelle per Ordina in cartelle e lo spostamento automatico: campi del "
+                                 "ComicInfo.xml tra < >, sottocartelle separate da /.\n"
+                                 "I campi vuoti spariscono; un fumetto senza nessuno di quei campi resta dov'è."))
             schema.cursorPositionChanged.connect(lambda *_a, e=schema: self._attiva(e))
             g.addWidget(QLabel(f"{i + 1}."), 0, 0)
             g.addWidget(nome, 0, 1)
             g.addWidget(dove, 0, 2)
             g.addWidget(b, 0, 3)
-            g.addWidget(QLabel("Cartelle:"), 1, 1, Qt.AlignmentFlag.AlignRight)
+            g.addWidget(QLabel(tr("Cartelle:")), 1, 1, Qt.AlignmentFlag.AlignRight)
             g.addWidget(schema, 1, 2, 1, 2)
             g.setColumnStretch(2, 1)
             f.addRow(riga)
@@ -102,23 +111,23 @@ class Opzioni(QDialog):
                                          "ComicInfo (non legge le pagine; rilegge solo i file cambiati)"),
                 ("Controllo completo…", True, "Legge ogni pagina di ogni fumetto (trova anche le pagine rovinate).\n"
                                               "Lento: con migliaia di fumetti, ore. Si ferma e riprende.")):
-            b = QPushButton(testo)
-            b.setToolTip(aiuto)
+            b = QPushButton(tr(testo))
+            b.setToolTip(tr(aiuto))
             b.setAutoDefault(False)
             b.clicked.connect(lambda _on, c=completo: self._controlla(c))
             riga.addWidget(b)
         riga.addStretch()
-        f.addRow("Controllo:", riga)
+        f.addRow(tr("Controllo:"), riga)
         self.miniature = self._scelta(f, "Miniature:", MINIATURE, "libreria/miniature", 140)
 
         f = self._gruppo(l, "Conversione in WebP")
-        self.qualita = self._scelta(f, "Qualità:", [(f"{t} — qualità {q}", q) for t, q in WEBP_LIVELLI],
+        self.qualita = self._scelta(f, "Qualità:", [(tr("{livello} — qualità {q}", livello=tr(t), q=q), q) for t, q in WEBP_LIVELLI],
                                     "webp/qualita", WEBP_QUALITY)
         self.lato = self._scelta(f, "Leggi su:", WEBP_LATI, "webp/lato", 0)
-        aiuto = QLabel("Le pagine più grandi dello schermo su cui leggi vengono rimpicciolite (proporzioni "
-                       "intatte): stessa nitidezza a schermo intero, file molto più leggeri. Scegli il "
-                       "dispositivo più grande che usi; se ingrandisci spesso le pagine, quello sopra. "
-                       "Per un iPad del 2018 (9,7″, 2048×1536): 2048 px.")
+        aiuto = QLabel(tr("Le pagine più grandi dello schermo su cui leggi vengono rimpicciolite (proporzioni "
+                          "intatte): stessa nitidezza a schermo intero, file molto più leggeri. Scegli il "
+                          "dispositivo più grande che usi; se ingrandisci spesso le pagine, quello sopra. "
+                          "Per un iPad del 2018 (9,7″, 2048×1536): 2048 px."))
         aiuto.setWordWrap(True)
         aiuto.setStyleSheet("color: #aaa; font-size: 11px")
         f.addRow("", aiuto)
@@ -127,16 +136,16 @@ class Opzioni(QDialog):
                                          "(definitivo, dopo la verifica del CBZ)", "lavoro/cancella_originali")
         self.processi = QSpinBox()
         self.processi.setRange(0, os.cpu_count() or 1)
-        self.processi.setSpecialValueText("Tutti meno uno")
+        self.processi.setSpecialValueText(tr("Tutti meno uno"))
         self.processi.setValue(opzione("lavoro/processi", 0))
-        self.processi.setToolTip("Meno processi: conversione più lenta, ma il PC resta più usabile")
-        f.addRow("Processi:", self.processi)
+        self.processi.setToolTip(tr("Meno processi: conversione più lenta, ma il PC resta più usabile"))
+        f.addRow(tr("Processi:"), self.processi)
 
         f = self._gruppo(l, "Info e rinomina")
         self.rinomina = QLineEdit(opzione("metadati/schema_predefinito", ""))
-        self.rinomina.setPlaceholderText("Vuoto: l'ultimo usato")
-        self.rinomina.setToolTip("Lo schema proposto aprendo Info e rinomina")
-        f.addRow("Schema:", self.rinomina)
+        self.rinomina.setPlaceholderText(tr("Vuoto: l'ultimo usato"))
+        self.rinomina.setToolTip(tr("Lo schema proposto aprendo Info e rinomina"))
+        f.addRow(tr("Schema:"), self.rinomina)
         f.addRow("", self._tasti(lambda: self.rinomina, [c for c in CAMPI_TESTO if c != "Summary"]))
 
         f = self._gruppo(l, "Log")
@@ -145,7 +154,7 @@ class Opzioni(QDialog):
         f = self._gruppo(l, "Programmi esterni")
         riga = QHBoxLayout()
         self.dipendenze = QLabel()
-        self.installa = QPushButton("Installa mancanti")
+        self.installa = QPushButton(tr("Installa mancanti"))
         self.installa.setAutoDefault(False)
         self.installa.clicked.connect(self._installa)
         riga.addWidget(self.dipendenze)
@@ -163,13 +172,13 @@ class Opzioni(QDialog):
     def _scheda_ricerca(self):
         """Scheda «Ricerca online»: per ogni fonte la chiave (se serve), cosa trova e il link al sito."""
         scheda = QWidget()
-        self.schede.addTab(scheda, "Ricerca online")
+        self.schede.addTab(scheda, tr("Ricerca online"))
         g = QGridLayout(scheda)
         self.chiavi = {}                              # chiave_config → campo
         cfg = QSettings(*SETTINGS)
         for riga, (nome, f) in enumerate(FONTI_RICERCA.items()):
             titolo = QLabel(f"<b>{nome}</b>")
-            aiuto = QLabel(f["aiuto"])
+            aiuto = QLabel(tr(f["aiuto"]))
             aiuto.setWordWrap(True)
             aiuto.setStyleSheet("color: #aaa; font-size: 11px")
             colonna = QVBoxLayout()
@@ -178,13 +187,13 @@ class Opzioni(QDialog):
             g.addLayout(colonna, riga, 0)
             if f["chiave_config"]:
                 campo = QLineEdit(cfg.value(f"ricerca/{f['chiave_config']}", "") or "")
-                campo.setPlaceholderText(f["etichetta_chiave"].rstrip(":"))
+                campo.setPlaceholderText(tr(f["etichetta_chiave"]).rstrip(":"))
                 campo.setMinimumWidth(260)
                 self.chiavi[f["chiave_config"]] = campo
                 g.addWidget(campo, riga, 1)
             else:
-                g.addWidget(QLabel("Nessuna chiave da inserire"), riga, 1)
-            sito = QPushButton("Apri il sito")
+                g.addWidget(QLabel(tr("Nessuna chiave da inserire")), riga, 1)
+            sito = QPushButton(tr("Apri il sito"))
             sito.setAutoDefault(False)
             sito.setToolTip(f["url_aiuto"])
             sito.clicked.connect(lambda _on, u=f["url_aiuto"]: QDesktopServices.openUrl(QUrl(u)))
@@ -196,53 +205,26 @@ class Opzioni(QDialog):
         programmi, librerie = utils.dipendenze_mancanti()
         voci = [f"{p} {'✗' if p in programmi else '✓'}" for p in (("7z",) if utils.IS_WIN or utils.IS_MAC
                                                                    else ("7z", "unrar"))]
-        voci.append("librerie " + ("✗ " + ", ".join(librerie) if librerie else "✓"))
+        voci.append(tr("librerie") + " " + ("✗ " + ", ".join(librerie) if librerie else "✓"))
         self.dipendenze.setText(" · ".join(voci))
         self.installa.setVisible(bool(programmi or librerie))
 
     def _installa(self):
-        comandi = utils.comandi_installazione(*utils.dipendenze_mancanti())
-        if comandi is None:
-            QMessageBox.information(self, "Programmi esterni", (
-                "Installa 7-Zip da https://www.7-zip.org" + (" (oppure: brew install sevenzip)"
-                                                            if utils.IS_MAC else "")
-                if utils.IS_WIN or utils.IS_MAC else
-                "Non trovo apt, dnf o pacman: installa 7z (p7zip) e unrar con il gestore pacchetti "
-                "della tua distribuzione."))
-            return
-        self.installa.setEnabled(False)
-        self.installa.setText("Installo…")
-
-        def lavoro():
-            falliti = []
-            for c in comandi:
-                log.info(f"Installazione: {' '.join(c)}")
-                r = subprocess.run(c, capture_output=True, timeout=900)
-                if r.returncode:
-                    log.error(f"  rc={r.returncode}: {r.stderr.decode(errors='replace')[-300:]}")
-                    falliti.append(" ".join(c))
-            return falliti
-
-        def fine(falliti, errore):
-            utils._TOOL_CACHE.clear()                 # 7z/unrar appena installati: ricercarli
+        def dopo():
             self.installa.setEnabled(True)
-            self.installa.setText("Installa mancanti")
+            self.installa.setText(tr("Installa mancanti"))
             self._mostra_dipendenze()
-            if errore or falliti:
-                QMessageBox.warning(self, "Programmi esterni", "Installazione non riuscita (dettagli nel log):\n"
-                                    + (str(errore) if errore else "\n".join(falliti)))
-            elif any(c[1:3] == ["-m", "pip"] for c in comandi):
-                QMessageBox.information(self, "Programmi esterni",
-                                        "Installato. Riavvia il programma per usare le librerie nuove.")
-        in_background(self, lavoro, fine)
+        if installa_mancanti(self, dopo):
+            self.installa.setEnabled(False)
+            self.installa.setText(tr("Installo…"))
 
     def _gruppo(self, l, titolo):
-        g = QGroupBox(titolo)
+        g = QGroupBox(tr(titolo))
         l.addWidget(g)
         return QFormLayout(g)
 
     def _casella(self, f, testo, chiave, predefinito=False):
-        c = QCheckBox(testo)
+        c = QCheckBox(tr(testo))
         c.setChecked(opzione(chiave, predefinito))
         c.setProperty("chiave", chiave)
         f.addRow(c)
@@ -251,10 +233,10 @@ class Opzioni(QDialog):
     def _scelta(self, f, etichetta, voci, chiave, predefinito):
         c = QComboBox()
         for testo, valore in voci:
-            c.addItem(testo, valore)
+            c.addItem(tr(testo), valore)
         c.setCurrentIndex(max(0, c.findData(opzione(chiave, predefinito))))
         c.setProperty("chiave", chiave)
-        f.addRow(etichetta, c)
+        f.addRow(tr(etichetta), c)
         return c
 
     def showEvent(self, e):
@@ -293,7 +275,7 @@ class Opzioni(QDialog):
                 b.clicked.connect(lambda _on, c=campo: self.inverti(c, edit()))
                 self.bottoni[(edit, campo)] = b
             else:
-                b.setToolTip("Sottocartella")
+                b.setToolTip(tr("Sottocartella"))
                 b.clicked.connect(lambda: edit().insert("/"))
             g.addWidget(b, n // 7, n % 7)
         for e in self.findChildren(QLineEdit):
@@ -302,7 +284,7 @@ class Opzioni(QDialog):
         return g
 
     def _scegli(self, dove, nome):
-        folder = QFileDialog.getExistingDirectory(self, "Cartella della libreria", dove.text())
+        folder = QFileDialog.getExistingDirectory(self, tr("Cartella della libreria"), dove.text())
         if folder:
             dove.setText(folder)
             if not nome.text().strip():
@@ -324,13 +306,13 @@ class Opzioni(QDialog):
                   for _r, n, d, s in self.righe[:self.quante.value()] if d.text().strip()]
         manca = [d for _n, d, _s in scelte if not os.path.isdir(d)]
         if manca:
-            QMessageBox.warning(self, "Opzioni", "Queste cartelle non esistono:\n" + "\n".join(manca))
+            QMessageBox.warning(self, tr("Opzioni"), tr("Queste cartelle non esistono:") + "\n" + "\n".join(manca))
             return
         try:
             for nome, cartella, schema in scelte:     # nome e schema viaggiano con la cartella
                 salva_info(cartella, nome=nome or os.path.basename(os.path.normpath(cartella)), schema=schema)
         except OSError as e:
-            QMessageBox.warning(self, "Opzioni", f"Non riesco a scrivere nella cartella della libreria:\n{e}")
+            QMessageBox.warning(self, tr("Opzioni"), tr("Non riesco a scrivere nella cartella della libreria:\n{e}", e=e))
             return
         cfg = QSettings(*SETTINGS)
         cfg.setValue("librerie", [d for _n, d, _s in scelte])
@@ -344,3 +326,59 @@ class Opzioni(QDialog):
             if campo.text().strip() != (cfg.value(f"ricerca/{nome}", "") or ""):
                 salva_chiave(nome, campo.text().strip())  # file leggibile solo da te
         super().accept()
+        if self.lingua.currentData() != attiva():     # salvata qui sopra con le altre scelte
+            self._riavvio_per_lingua()
+
+    def _riavvio_per_lingua(self):
+        """La lingua cambia al riavvio: si può riavviare subito (stesso eseguibile, AppImage compresa)."""
+        domanda = QMessageBox(QMessageBox.Icon.Question, tr("Lingua / Language"),
+                              tr("La nuova lingua si vede dal prossimo avvio. Riavviare ora?"), parent=self.parent())
+        ora = domanda.addButton(tr("Riavvia ora"), QMessageBox.ButtonRole.AcceptRole)
+        domanda.addButton(tr("Più tardi"), QMessageBox.ButtonRole.RejectRole)
+        domanda.exec()
+        if domanda.clickedButton() is ora:
+            subprocess.Popen(utils.comando_riavvio(), start_new_session=True)
+            self.parent().window().close()
+
+
+def come_installare():
+    """Dove non si installa da qui: (spiegazione, sito o "")."""
+    if utils.IS_WIN:
+        return tr("Installa 7-Zip da https://www.7-zip.org"), "https://www.7-zip.org/download.html"
+    if utils.IS_MAC:
+        return tr("Installa 7-Zip da https://www.7-zip.org") + tr(" (oppure: brew install sevenzip)"), "https://www.7-zip.org/download.html"
+    return tr("Non trovo apt, dnf o pacman: installa 7z (p7zip) e unrar con il gestore pacchetti "
+              "della tua distribuzione."), ""
+
+
+def installa_mancanti(parent, dopo):
+    """Installa in background ciò che manca (pip, e pkexec che chiede la password); poi dopo().
+    False se non si può da qui: allora spiega come fare a mano."""
+    comandi = utils.comandi_installazione(*utils.dipendenze_mancanti())
+    if comandi is None:
+        QMessageBox.information(parent, tr("Programmi esterni"), come_installare()[0])
+        return False
+
+    def lavoro():
+        falliti = []
+        for c in comandi:
+            log.info(f"Installazione: {' '.join(c)}")
+            r = subprocess.run(c, capture_output=True, timeout=900)
+            if r.returncode:
+                log.error(f"  rc={r.returncode}: {r.stderr.decode(errors='replace')[-300:]}")
+                falliti.append(" ".join(c))
+        return falliti
+
+    def fine(falliti, errore):
+        utils._TOOL_CACHE.clear()                     # 7z/unrar appena installati: ricercarli
+        dopo()
+        if errore or falliti:
+            QMessageBox.warning(parent, tr("Programmi esterni"), tr("Installazione non riuscita (dettagli nel log):") + "\n"
+                                + (str(errore) if errore else "\n".join(falliti)))
+        elif any(c[1:3] == ["-m", "pip"] for c in comandi):
+            QMessageBox.information(parent, tr("Programmi esterni"),
+                                    tr("Installato. Riavvia il programma per usare le librerie nuove."))
+        else:
+            QMessageBox.information(parent, tr("Programmi esterni"), tr("Installato."))
+    in_background(parent, lavoro, fine)
+    return True
