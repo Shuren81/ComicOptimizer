@@ -14,6 +14,9 @@ VERSION=$("$PY" -c "from comicoptimizer.config import APP_VERSION; print(APP_VER
 OUT="ComicOptimizer-v${VERSION}-x86_64.AppImage"
 echo "== ComicOptimizer ${VERSION}: compilazione AppImage"
 
+echo "== Bot dei log (tools/segnalazioni.env o REPORT_BOT_TOKEN/REPORT_CHAT_ID)"
+"$PY" tools/embed_bot.py
+
 echo "== PyInstaller"
 "$PY" -m pip install -q pyinstaller
 rm -rf build dist AppDir

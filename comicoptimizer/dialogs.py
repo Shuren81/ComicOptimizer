@@ -65,6 +65,12 @@ class LogWindow(QDialog):
         btn_save.setFixedWidth(80)
         btn_save.clicked.connect(self._save)
 
+        from .segnalazione import InviaLog, puo_inviare   # qui: segnalazione usa i dialoghi di metadata_dialog
+        btn_invia = QPushButton(tr("Invia allo sviluppatore"))
+        btn_invia.setToolTip(tr("Manda questo log allo sviluppatore (chiede prima conferma e mostra cosa parte)"))
+        btn_invia.clicked.connect(lambda: InviaLog(self.parentWidget() or self).show())
+        btn_invia.setVisible(puo_inviare())
+
         top.addWidget(QLabel(tr("Livello:")))
         top.addWidget(self._level_box)
         top.addSpacing(10)
@@ -73,6 +79,7 @@ class LogWindow(QDialog):
         top.addSpacing(10)
         top.addWidget(btn_clear)
         top.addWidget(btn_save)
+        top.addWidget(btn_invia)
         layout.addLayout(top)
 
         from PyQt6.QtWidgets import QPlainTextEdit

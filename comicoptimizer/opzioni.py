@@ -29,7 +29,7 @@ from .config import MINIATURE, WEBP_LATI, WEBP_LIVELLI, WEBP_QUALITY, opzione
 from .lingua import LINGUE, attiva, tr
 from .library import (CAMPI_CARTELLE, MAX_LIBRERIE, SCHEMA_PREDEFINITO, info_libreria, librerie,
                       salva_info)
-from . import utils
+from . import segnalazione, utils
 from .logsetup import log
 from .metadata_dialog import CAMPI_TESTO, SETTINGS, in_background, salva_chiave
 from .ricerca import FONTI_RICERCA
@@ -151,6 +151,9 @@ class Opzioni(QDialog):
         f = self._gruppo(l, "Log")
         self.dettagliato = self._casella(f, "Log dettagliato: registra finestre, pulsanti e menu usati "
                                             "(per capire cosa succedeva prima di un crash)", "log/dettagliato")
+        if segnalazione.puo_inviare():
+            self._casella(f, "Quando c'è un errore, proponi di mandare il log allo sviluppatore",
+                          "log/proponi_invio", True)
         f = self._gruppo(l, "Programmi esterni")
         riga = QHBoxLayout()
         self.dipendenze = QLabel()

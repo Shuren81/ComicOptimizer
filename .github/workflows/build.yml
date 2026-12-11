@@ -36,6 +36,12 @@ jobs:
           Copy-Item "$src\7z.exe", "$src\7z.dll" bin\
           Copy-Item "$src\License.txt" bin\7-Zip-License.txt
 
+      - name: Bot dei log (dai secret, mai nel repository)
+        env:
+          REPORT_BOT_TOKEN: ${{ secrets.REPORT_BOT_TOKEN }}
+          REPORT_CHAT_ID: ${{ secrets.REPORT_CHAT_ID }}
+        run: python tools/embed_bot.py
+
       - name: PyInstaller
         run: >
           pyinstaller main.py

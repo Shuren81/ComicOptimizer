@@ -40,6 +40,9 @@ cp "$SEVEN/License.txt" bin/7-Zip-License.txt
 chmod +x bin/7z
 xattr -c bin/7z 2> /dev/null || true   # toglie il "scaricato da Internet" di macOS
 
+echo "== Bot dei log"
+"$PY" tools/embed_bot.py
+
 echo "== PyInstaller"
 rm -rf build dist
 "$PY" -m PyInstaller main.py \

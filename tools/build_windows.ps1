@@ -36,6 +36,9 @@ New-Item -ItemType Directory -Force bin | Out-Null
 Copy-Item "$sevenZip\7z.exe", "$sevenZip\7z.dll" bin\
 Copy-Item "$sevenZip\License.txt" bin\7-Zip-License.txt
 
+Write-Host "== Bot dei log"
+Run $py tools\embed_bot.py
+
 Write-Host "== PyInstaller"
 Remove-Item -Recurse -Force build, dist -ErrorAction SilentlyContinue
 Run $py -m PyInstaller main.py `

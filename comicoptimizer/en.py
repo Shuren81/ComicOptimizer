@@ -919,8 +919,8 @@ EN = {
         'Update not installed:\n{errore}',
     '<b>Creatore, Designer e Beta Tester (mio malgrado):</b> Michele Shuren Bancheri<br><br>Ho sviluppato ComicOptimizer perché la mia collezione di fumetti era un disastro e la mia pazienza era finita.<br><br><b>Ringraziamenti Speciali:</b><br>&nbsp;&nbsp;• <b>A mia moglie Keyla Damaer</b>.<br>&nbsp;&nbsp;• <b>A me stesso:</b> Per non aver mollato al decimo errore di PyQt6.<br>&nbsp;&nbsp;• <b>A Gemini 3 Flash Preview:</b> Per aver risposto alle mie domande esistenziali sul codice alle tre di notte.<br>&nbsp;&nbsp;• <b>Al mio PC:</b> Per non essere esploso mentre compilavo e testavo centinaia di versioni.<br>&nbsp;&nbsp;• <b>A Claude:</b> Per aver scritto, riscritto e poi gentilmente cancellato più codice di quanto ne sia rimasto, senza mai lamentarsi (almeno a voce alta). Se ComicOptimizer funziona, il merito è anche suo; se ha un bug, è sicuramente colpa di un fumetto scritto in modo strano.':
         "<b>Creator, Designer and Beta Tester (reluctantly):</b> Michele Shuren Bancheri<br><br>I built ComicOptimizer because my comic collection was a mess and my patience had run out.<br><br><b>Special thanks:</b><br>&nbsp;&nbsp;• <b>To my wife Keyla Damaer</b>.<br>&nbsp;&nbsp;• <b>To myself:</b> for not giving up at the tenth PyQt6 error.<br>&nbsp;&nbsp;• <b>To Gemini 3 Flash Preview:</b> for answering my existential questions about code at three in the morning.<br>&nbsp;&nbsp;• <b>To my PC:</b> for not exploding while I built and tested hundreds of versions.<br>&nbsp;&nbsp;• <b>To Claude:</b> for writing, rewriting and then kindly deleting more code than is left, without ever complaining (at least not out loud). If ComicOptimizer works, part of the credit is its; if it has a bug, it's surely the fault of some oddly made comic.",
-    "<b>Informativa sulla Privacy (100% Locale)</b><br><br><b>Sicurezza Integrale: I tuoi file non lasciano mai il PC.</b><br><br>La riservatezza dei tuoi dati e della tua collezione è la nostra priorità assoluta. ComicOptimizer è progettato secondo il principio della privacy-by-design.<br><br><b>Unica eccezione, solo se la usi tu:</b> la <i>Ricerca online</i>, nella finestra Info e rinomina, invia alla fonte scelta (ComicVine, MyAnimeList, AniList o ComicsBox) <b>il testo che vedi e confermi</b>, con la tua chiave API se la fonte ne chiede una, e ne scarica schede e copertine. Mai i file o il percorso. Senza aprire quella ricerca l'app non usa Internet.<br><br>La tua libreria rimane sotto il tuo controllo.":
-        '<b>Privacy Policy (100% Local)</b><br><br><b>Full security: your files never leave your PC.</b><br><br>The privacy of your data and your collection is our top priority. ComicOptimizer is built on the privacy-by-design principle.<br><br><b>The only exception, and only if you use it:</b> the <i>Online search</i>, in the Info and rename window, sends to the chosen source (ComicVine, MyAnimeList, AniList or ComicsBox) <b>the text you see and confirm</b>, with your API key if the source needs one, and downloads its entries and covers. Never the files or their path. Without opening that search the app does not use the Internet.<br><br>Your library stays under your control.',
+    "<b>Informativa sulla Privacy (100% Locale)</b><br><br><b>Sicurezza Integrale: I tuoi file non lasciano mai il PC.</b><br><br>La riservatezza dei tuoi dati e della tua collezione è la nostra priorità assoluta. ComicOptimizer è progettato secondo il principio della privacy-by-design.<br><br><b>Unica eccezione, solo se la usi tu:</b> la <i>Ricerca online</i>, nella finestra Info e rinomina, invia alla fonte scelta (ComicVine, MyAnimeList, AniList o ComicsBox) <b>il testo che vedi e confermi</b>, con la tua chiave API se la fonte ne chiede una, e ne scarica schede e copertine. Mai i file o il percorso. Senza aprire quella ricerca l'app non usa Internet.<br><br><b>Invio del log, solo se lo scegli tu:</b> dopo un errore il programma può proporti di mandare il log allo sviluppatore (con i nomi di fumetti e cartelle, mai i fumetti). Parte solo se premi Invia, e prima puoi vedere cosa contiene.<br><br>La tua libreria rimane sotto il tuo controllo.":
+        '<b>Privacy Policy (100% Local)</b><br><br><b>Full security: your files never leave your PC.</b><br><br>The privacy of your data and your collection is our top priority. ComicOptimizer is built on the privacy-by-design principle.<br><br><b>The only exception, and only if you use it:</b> the <i>Online search</i>, in the Info and rename window, sends to the chosen source (ComicVine, MyAnimeList, AniList or ComicsBox) <b>the text you see and confirm</b>, with your API key if the source needs one, and downloads its entries and covers. Never the files or their path. Without opening that search the app does not use the Internet.<br><br><b>Sending the log, only if you choose to:</b> after an error the program may offer to send the log to the developer (with the names of comics and folders, never the comics). It is sent only if you press Send, and you can see what it contains first.<br><br>Your library stays under your control.',
     'Importazione':
         'Import',
     '{n} file non importati:':
@@ -1011,4 +1011,32 @@ EN = {
         'Install now',
     'Installato.':
         'Installed.',
+    'Invia allo sviluppatore':
+        'Send to the developer',
+    'Manda questo log allo sviluppatore (chiede prima conferma e mostra cosa parte)':
+        'Sends this log to the developer (asks first and shows what is sent)',
+    'Invia il log allo sviluppatore':
+        'Send the log to the developer',
+    'Cosa stavi facendo? (facoltativo)':
+        'What were you doing? (optional)',
+    'Non propormelo più (si riattiva nelle Opzioni)':
+        "Don't offer it again (turn it back on in Options)",
+    'Mostra cosa invio':
+        'Show what I send',
+    'Invia':
+        'Send',
+    'Non ora':
+        'Not now',
+    'Invio…':
+        'Sending…',
+    'Vuoi mandare il log allo sviluppatore, per aiutarlo a correggerlo? Contiene i nomi dei fumetti e delle cartelle usati, non i fumetti; la tua cartella personale diventa ~. Parte solo se premi Invia.':
+        'Send the log to the developer, to help fix it? It contains the names of the comics and folders used, not the comics; your home folder becomes ~. It is sent only if you press Send.',
+    'Il log non è partito ({errore}). Controlla la connessione e riprova dalla finestra del log.':
+        'The log was not sent ({errore}). Check your connection and try again from the log window.',
+    'Inviato, grazie!':
+        'Sent, thank you!',
+    'Si è verificato un errore:':
+        'An error occurred:',
+    "Quando c'è un errore, proponi di mandare il log allo sviluppatore":
+        'When there is an error, offer to send the log to the developer',
 }

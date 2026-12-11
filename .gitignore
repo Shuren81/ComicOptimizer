@@ -12,6 +12,10 @@ comicoptimizer.log.*
 rinomine.jsonl
 libreria.json
 
+# Bot dei log: token e chat (tools/embed_bot.py), MAI nel repository
+comicoptimizer/_bot_data.py
+tools/segnalazioni.env
+
 # Testi delle release (si incollano su GitHub)
 RELEASE_*.md
 

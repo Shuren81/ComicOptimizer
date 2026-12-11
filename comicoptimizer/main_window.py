@@ -40,7 +40,7 @@ from .archives import get_archive_file_list
 from .card import ComicCard
 from .cbz import file_status
 from .config import APP_VERSION, CARD_H, CARD_MARGIN, CARD_SPACING, CARD_W, COLS_DEFAULT, COLS_MAX
-from . import aggiorna, history
+from . import aggiorna, history, segnalazione
 from .dialogs import Benvenuto, HistoryDialog, LogWindow, MergeDialog, StopDialog
 from .metadata_dialog import ConfermaRinomina, MetadataDialog, in_background, info_per_conversione
 from .editor import AdvancedEditor
@@ -218,6 +218,8 @@ class MainWindow(QMainWindow):
         self._job_outputs    = []      # CBZ prodotti dal lavoro in corso
         self._fuori_dopo     = False   # lavoro di «Salva dati e Converti»: alla fine i fumetti escono dalla lista
         self._log_window = LogWindow(self)
+        self._proposta_log   = False   # l'invio del log si propone al primo errore, una volta per sessione
+        _qt_log_handler.new_record.connect(self._errore_registrato)
         self.init_ui()
 
         # Dimensione iniziale (4 card di larghezza, meno se lo schermo è stretto)
@@ -356,6 +358,15 @@ class MainWindow(QMainWindow):
             self.select_all(False)
         else:
             super().keyPressEvent(e)
+
+    def _errore_registrato(self, riga):
+        """Un errore nel log (anche da un thread: il segnale arriva qui): propone di mandare il log."""
+        if self._proposta_log or self._closing or not ("[ERROR]" in riga or "[CRITICAL]" in riga):
+            return
+        if not segnalazione.puo_inviare() or not config.opzione("log/proponi_invio", True):
+            return
+        self._proposta_log = True
+        segnalazione.InviaLog(self, riga.split("] ", 1)[-1]).show()
 
     def _toggle_log(self):
         if self._log_window.isVisible():
@@ -1208,6 +1219,9 @@ class MainWindow(QMainWindow):
                "invia alla fonte scelta (ComicVine, MyAnimeList, AniList o ComicsBox) <b>il testo che vedi e "
                "confermi</b>, con la tua chiave API se la fonte ne chiede una, e ne scarica schede e copertine. "
                "Mai i file o il percorso. Senza aprire quella ricerca l'app non usa Internet.<br><br>"
+               "<b>Invio del log, solo se lo scegli tu:</b> dopo un errore il programma può proporti di mandare "
+               "il log allo sviluppatore (con i nomi di fumetti e cartelle, mai i fumetti). Parte solo se premi "
+               "Invia, e prima puoi vedere cosa contiene.<br><br>"
                "La tua libreria rimane sotto il tuo controllo.")
         QMessageBox.information(self, "Privacy", msg)
 
