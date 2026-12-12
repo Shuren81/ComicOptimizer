@@ -10,6 +10,10 @@ Sviluppato con passione da **Michele** *"Shuren"* **Bancheri**, ComicOptimizer n
 
 **⬇️ [Scarica l'ultima versione](https://github.com/Shuren81/ComicOptimizer/releases/latest)**: zip per Windows o AppImage per Linux ([come installarlo](#-download)).
 
+![Libreria](docs/schermate/it/libreria.png)
+
+<img src="docs/schermate/it/info.png" alt="Info e rinomina" width="49%"> <img src="docs/schermate/it/lavoro.png" alt="Lista di lavoro" width="49%">
+
 ### 🆕 Novità
 
 **v3.14: in inglese.** Tutto il programma è anche in inglese: al primo avvio si sceglie la lingua (poi in *Opzioni → Lingua*). All'avvio controlla anche che ci siano 7-Zip, unrar e le librerie che servono, e propone di installarle (su Linux con il gestore pacchetti, o spiega dove scaricarle).

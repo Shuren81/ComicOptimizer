@@ -10,6 +10,10 @@ Built with passion by **Michele** *"Shuren"* **Bancheri**, ComicOptimizer was bo
 
 **⬇️ [Download the latest version](https://github.com/Shuren81/ComicOptimizer/releases/latest)**: Windows zip or Linux AppImage ([how to install](#-download)).
 
+![Library](docs/schermate/en/libreria.png)
+
+<img src="docs/schermate/en/info.png" alt="Info and rename" width="49%"> <img src="docs/schermate/en/lavoro.png" alt="Work list" width="49%">
+
 ### 🆕 What's new
 
 **v3.14: now in English.** The whole program is also in English: you choose the language at the first start (later in *Options → Language*). At startup it also checks that 7-Zip, unrar and the libraries it needs are there, and offers to install them (on Linux with the package manager, otherwise it tells you where to download them).

@@ -87,6 +87,27 @@ def raccolta_nel_thread_principale(app):
     return timer
 
 
+def tema(app):
+    """Stile e colori scuri del programma (anche per tools/schermate.py)."""
+    app.setStyle("Fusion")
+    app.setStyleSheet(STYLESHEET)
+    dark_palette = QPalette()
+    dark_palette.setColor(QPalette.ColorRole.Window,          QColor(30, 30, 30))
+    dark_palette.setColor(QPalette.ColorRole.WindowText,      Qt.GlobalColor.white)
+    dark_palette.setColor(QPalette.ColorRole.Base,            QColor(25, 25, 25))
+    dark_palette.setColor(QPalette.ColorRole.AlternateBase,   QColor(30, 30, 30))
+    dark_palette.setColor(QPalette.ColorRole.ToolTipBase,     Qt.GlobalColor.white)
+    dark_palette.setColor(QPalette.ColorRole.ToolTipText,     Qt.GlobalColor.white)
+    dark_palette.setColor(QPalette.ColorRole.Text,            Qt.GlobalColor.white)
+    dark_palette.setColor(QPalette.ColorRole.Button,          QColor(45, 45, 45))
+    dark_palette.setColor(QPalette.ColorRole.ButtonText,      Qt.GlobalColor.white)
+    dark_palette.setColor(QPalette.ColorRole.BrightText,      Qt.GlobalColor.red)
+    dark_palette.setColor(QPalette.ColorRole.Link,            QColor(0, 229, 255))
+    dark_palette.setColor(QPalette.ColorRole.Highlight,       QColor(0, 229, 255))
+    dark_palette.setColor(QPalette.ColorRole.HighlightedText, Qt.GlobalColor.black)
+    app.setPalette(dark_palette)
+
+
 def main():
     sys.excepthook = _on_unexpected_error
     # errori nei thread (scansione della libreria, ricerche…): nel log invece che persi su stderr
@@ -127,29 +148,13 @@ def main():
     else:
         app.setWindowIcon(QIcon.fromTheme("applications-graphics"))
 
-    app.setStyle("Fusion")
-    app.setStyleSheet(STYLESHEET)
     app._evidenzia = EvidenziaFinestre(app)          # tenuto in vita dall'app
     app.installEventFilter(app._evidenzia)
     app._traccia = TracciaAzioni(app)
     app.installEventFilter(app._traccia)
     log.info(f"Sistema: {platform.platform()}, Python {platform.python_version()}, "
              f"Qt {QT_VERSION_STR}, PyQt {PYQT_VERSION_STR}, {app.platformName()}")
-    dark_palette = QPalette()
-    dark_palette.setColor(QPalette.ColorRole.Window,          QColor(30, 30, 30))
-    dark_palette.setColor(QPalette.ColorRole.WindowText,      Qt.GlobalColor.white)
-    dark_palette.setColor(QPalette.ColorRole.Base,            QColor(25, 25, 25))
-    dark_palette.setColor(QPalette.ColorRole.AlternateBase,   QColor(30, 30, 30))
-    dark_palette.setColor(QPalette.ColorRole.ToolTipBase,     Qt.GlobalColor.white)
-    dark_palette.setColor(QPalette.ColorRole.ToolTipText,     Qt.GlobalColor.white)
-    dark_palette.setColor(QPalette.ColorRole.Text,            Qt.GlobalColor.white)
-    dark_palette.setColor(QPalette.ColorRole.Button,          QColor(45, 45, 45))
-    dark_palette.setColor(QPalette.ColorRole.ButtonText,      Qt.GlobalColor.white)
-    dark_palette.setColor(QPalette.ColorRole.BrightText,      Qt.GlobalColor.red)
-    dark_palette.setColor(QPalette.ColorRole.Link,            QColor(0, 229, 255))
-    dark_palette.setColor(QPalette.ColorRole.Highlight,       QColor(0, 229, 255))
-    dark_palette.setColor(QPalette.ColorRole.HighlightedText, Qt.GlobalColor.black)
-    app.setPalette(dark_palette)
+    tema(app)
 
     if not lingua.carica():                           # primo avvio: prima di tutto la lingua
         scegli = ScegliLingua(lingua.lingua_di_sistema())
