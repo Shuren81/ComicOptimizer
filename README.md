@@ -72,24 +72,17 @@ The Windows version is built automatically by GitHub Actions (`.github/workflows
 
 ### 📦 Installation and requirements (Linux / from source)
 
-**1. System dependencies (Linux/Ubuntu/Mint)**
-
-To handle archives and PDF files, open the terminal and install:
-
-```bash
-sudo apt update
-sudo apt install p7zip-full unrar
-```
-
-**2. Python dependencies**
-
-Install the required libraries with pip, from the project folder:
+Only PyQt6 and Pillow are needed to start the program, from the project folder:
 
 ```bash
 pip install -r requirements.txt
 ```
 
-(or by hand: `pip install PyQt6 Pillow pymupdf send2trash`)
+(or just `pip install PyQt6 Pillow`). At every start the program checks the rest: if 7-Zip or unrar (to read archives and RAR files) or the Python libraries `pymupdf`, `send2trash` and `beautifulsoup4` are missing, it offers to install them (on Linux with apt, dnf or pacman, asking for your password), otherwise it explains how. You can also do it from *Options → External programs*. By hand on Ubuntu/Mint:
+
+```bash
+sudo apt install p7zip-full unrar
+```
 
 ### 🛠️ Quick start
 

@@ -63,7 +63,7 @@ Scarica l'AppImage dalla pagina [Releases](https://github.com/Shuren81/ComicOpti
 ./ComicOptimizer-*.AppImage
 ```
 
-Per leggere i RAR servono `p7zip-full` e `unrar` (vedi sotto).
+Per leggere i RAR servono `p7zip-full` e `unrar`: all'avvio il programma propone di installarli.
 
 Il log dell'AppImage si trova in `~/.local/state/ComicOptimizer/comicoptimizer.log`.
 
@@ -71,24 +71,17 @@ La versione per Windows viene compilata automaticamente da GitHub Actions (`.git
 
 ### 📦 Installazione e Requisiti (Linux / da sorgente)
 
-**1. Dipendenze di Sistema (Linux/Ubuntu/Mint)**
-
-Per gestire gli archivi e i file PDF, apri il terminale e installa:
-
-```bash
-sudo apt update
-sudo apt install p7zip-full unrar
-```
-
-**2. Dipendenze Python**
-
-Installa le librerie necessarie tramite pip, dalla cartella del progetto:
+Per far partire il programma servono solo PyQt6 e Pillow, dalla cartella del progetto:
 
 ```bash
 pip install -r requirements.txt
 ```
 
-(oppure, a mano: `pip install PyQt6 Pillow pymupdf send2trash`)
+(oppure solo `pip install PyQt6 Pillow`). A ogni avvio il programma controlla il resto: se mancano 7-Zip o unrar (per leggere gli archivi e i RAR) o le librerie Python `pymupdf`, `send2trash` e `beautifulsoup4`, propone di installarli (su Linux con apt, dnf o pacman, chiedendo la password), altrimenti spiega come fare. Si può anche da *Opzioni → Programmi esterni*. A mano su Ubuntu/Mint:
+
+```bash
+sudo apt install p7zip-full unrar
+```
 
 ### 🛠️ Utilizzo Rapido
 
