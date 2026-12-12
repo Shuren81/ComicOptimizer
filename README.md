@@ -8,65 +8,13 @@ The complete tool to manage, repair and optimize your digital comic library.
 
 Built with passion by **Michele** *"Shuren"* **Bancheri**, ComicOptimizer was born to turn messy, heavy collections into smooth, standardized libraries ready for any reader.
 
+**⬇️ [Download the latest version](https://github.com/Shuren81/ComicOptimizer/releases/latest)**: Windows zip or Linux AppImage ([how to install](#-download)).
+
 ### 🆕 What's new
 
 **v3.14: now in English.** The whole program is also in English: you choose the language at the first start (later in *Options → Language*). At startup it also checks that 7-Zip, unrar and the libraries it needs are there, and offers to install them (on Linux with the package manager, otherwise it tells you where to download them).
 
-**v3.13: one pass for new files.** Drop the comics, write their info and rename them in *Info and rename* (CBR, PDF and folders too: their info waits for the conversion), then **Save info and Convert ▸** (with the *To WebP* switch, green when on) does it all at once: one conversion per comic with the chosen info and name, the move into the library, and the comics done leave the work list.
-
-**v3.13.4: ComicsBox links.** In the Online search with ComicsBox you can paste the link of an entry found in the browser: *Search* opens that one directly, ready for *Apply*.
-
-**v3.11: info first, then the work.** Comics dropped in the window open *Info and rename* right away (the info is needed to move them into the library after the conversion); *Next ▸ Work list* goes to the conversion. The online search also works with several comics selected, one at a time (*Apply* moves to the next, *Skip* leaves it), and ignores leading zeros in the number ("Green Lantern 040" searches for 40).
-
-**v3.10: quick check.** The library check no longer reads every page: it verifies the files are whole, finds duplicates and comics to convert, and notes which ones have a ComicInfo.xml (new *Without info* filter). Minutes instead of hours. The *Full check* (in Options) reads every page, one file at a time on spinning disks.
-
-**v3.9: search and duplicates side by side.** In the Library a field searches by name among the comics shown (from the main folder, in the whole library). With the Duplicates filter each copy sits next to the comic that is kept, and the groups have alternating backgrounds.
-
-**v3.7: several libraries.** In Options choose how many libraries you have (e.g. Italian comics, manga, American comics), each with its name, folder and folder pattern; a menu switches between them. Name and pattern live in a hidden file (`.comicoptimizer.json`) in the library folder. The check covers them all and warns that the first time is very long.
-
-**v3.6: Options.** The Options button gathers the settings: WebP quality, **"Read on"** (pages bigger than the screen of your iPad, tablet or phone are scaled down: much lighter files, same sharpness), recompressing WebP pages, originals deleted or moved to the trash, processes, rename pattern, startup check and thumbnail size. The job summary shows the page size, before and after.
-
-**v3.5: Library.** The window opens on your library: folder tree and thumbnails, pages and Info and rename with a double click, right-click menu, comics moved by dragging them onto folders. At startup it checks for duplicates, damaged files and comics not in WebP (after the first time, only the files that changed). With *Sort into folders* comics go into folders built from their info, like `<Publisher>/<Series>`, even on their own after being fixed. Files dropped anywhere open the work list.
-
-**v3.4.1: Update app.** The button at the bottom shows the version in use and checks GitHub for a newer one: on Linux the AppImage updates itself, on Windows and macOS the release page opens.
-
-**v3.4.0: Info and rename, one window.** The INFO AND RENAME button (or `F2`, or a double click on the name) opens one window for metadata and name. Every ComicInfo.xml field, on several files at once too (`≠` marks differing values), with online search on ComicVine, MyAnimeList, AniList and ComicsBox and extraction from the name. The new name is built from the metadata with a pattern like `<Series> - <Number> - <Title>`: field buttons turn green when in use and a second click removes them. CBZ files are saved instantly; other formats get converted. Renames can be undone from the history.
-
-**v3.3.0: CB7, EPUB and rename history.** CB7 (7-Zip) files and comic EPUBs are imported too, with the pages in reading order and the book's info (title, series, author, language) ready for the ComicInfo.xml. Renames are kept in a history on disk (🕘 Renames): they can be undone even after closing the program.
-
-**v3.2.0: comic info.** The INFO button writes the ComicInfo.xml file (series, number, title, year, author, publisher, language, manga) that Komga, Kavita and YACReader read. The info is filled in from an existing ComicInfo or from the name; with a pattern the comic also gets a new name, built from the info.
-
-**v3.1.0: tagging parts of the name.** In the Rename window you select part of the name with the mouse and right-click to say what it is (Title, Number, Year, Author, Publisher, Edition, Language, P1, P2…): the rule applies to every file in the window, even with titles of different length.
-
-**v3.0.0: rename.** Rename one or more comics from the app (double click on the name, F2 or the "Rename" button), with a free pattern like `<p1> - #<num> - <p3>`, the "_ → space" and "Title Case" keys, and a preview before touching the files. **New look:** cyberpunk banner at the top, no more drop box (files can be dropped anywhere in the window) and a list that clears itself when all the comics are converted. **Easier selection:** drag the mouse to select with a rectangle (the grid scrolls by itself), "Select all" or `Ctrl+A`.
-
-**v2.9.0: preview, folders and merging.** In the editor a double click opens the page in large (← → arrows to browse). A folder of images dropped in the app becomes a comic. With "Merge selected" several comics, even of different formats, become a single CBZ.
-
-**v2.8.0: reorganized code.** The program is now split into several modules (see [Project structure](#-project-structure)) instead of one huge file. Nothing changes in use, but developing and fixing gets easier.
-
-**v2.7: new interface.** Rounded buttons, thin scroll bars and a consistent style across the app. The top bar adapts to the visible buttons, the "Analyze" button is gone (analysis starts by itself) and the log's save button is simply called "Save".
-
-**v2.6: safer and faster.**
-
-* **Originals kept safe:** the new CBZ is verified (integrity and page count) before the original is touched, and the original goes to the trash instead of being deleted.
-* **No lost pages:** very light pages (blank, credits, simple WebP) are no longer discarded.
-* **Metadata kept:** the ComicInfo.xml file stays in the archive (useful for Komga, Kavita, YACReader...).
-* **Multi-core WebP conversion:** much faster on large collections. Pages already in WebP are not recompressed and, if the WebP is heavier than the original, the page stays as it is.
-* **Better, faster PDFs:** scanned pages are extracted at their original quality; the others are rendered as JPEG (much lighter than the old PNG). Long PDFs use several cores.
-* **Duplicates by content:** recognized even with different names.
-* **End of job:** summary with space saved and time taken, system notification and sound (can be turned off with "🔔 Alerts").
-* **Windows and Linux:** Windows executable (7-Zip included) and Linux AppImage, built automatically.
-
-The full details are in [CHANGELOG.md](CHANGELOG.md).
-
-### 🚀 What's new in v2.0+
-
-**Version 2.0** was a turning point for the project:
-
-* **Native PDF support:** smooth PDF to CBZ conversion with high-fidelity image extraction.
-* **Turbo engine:** optimized memory handling and doubled processing speed.
-* **Asynchronous interface:** thanks to advanced threading, the UI stays responsive even while scanning thousands of files.
-* **Conflict handling:** a smart system to decide whether to overwrite, rename or skip existing files.
+Earlier versions: [CHANGELOG.md](CHANGELOG.md).
 
 ### ✨ Main features
 

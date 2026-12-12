@@ -8,65 +8,13 @@ La soluzione definitiva per la gestione, riparazione e ottimizzazione della tua 
 
 Sviluppato con passione da **Michele** *"Shuren"* **Bancheri**, ComicOptimizer nasce dall'esigenza di trasformare collezioni disordinate e pesanti in librerie fluide, standardizzate e pronte per qualsiasi lettore.
 
+**⬇️ [Scarica l'ultima versione](https://github.com/Shuren81/ComicOptimizer/releases/latest)**: zip per Windows o AppImage per Linux ([come installarlo](#-download)).
+
 ### 🆕 Novità
 
 **v3.14: in inglese.** Tutto il programma è anche in inglese: al primo avvio si sceglie la lingua (poi in *Opzioni → Lingua*). All'avvio controlla anche che ci siano 7-Zip, unrar e le librerie che servono, e propone di installarle (su Linux con il gestore pacchetti, o spiega dove scaricarle).
 
-**v3.13: un giro solo per i file nuovi.** Trascini i fumetti, in *Info e rinomina* scrivi le info e rinomini (anche CBR, PDF e cartelle: le loro info aspettano la conversione), poi **Salva dati e Converti ▸** (con l'interruttore *In WebP*, verde quando è acceso) fa tutto insieme: una conversione sola per fumetto con info e nome scelti, lo spostamento nella libreria, e i fumetti sistemati escono dalla lista di lavoro.
-
-**v3.13.4: link di ComicsBox.** Nella Ricerca online con ComicsBox puoi incollare nella casella di ricerca il link di una scheda trovata nel browser: *Cerca* apre direttamente quella, pronta per *Applica*.
-
-**v3.11: prima le info, poi il lavoro.** I fumetti trascinati nella finestra aprono subito *Info e rinomina* (servono per spostarli nella libreria dopo la conversione); *Avanti ▸ Lista di lavoro* porta alla conversione. La ricerca online funziona anche con più fumetti selezionati, uno alla volta (*Applica* passa al successivo, *Salta* lo lascia), e ignora gli zeri davanti al numero ("Green Lantern 040" cerca il 40).
-
-**v3.10: controllo rapido.** Il controllo della libreria non legge più ogni pagina: verifica che i file siano interi, trova doppioni e fumetti da convertire e annota chi ha il ComicInfo.xml (nuovo filtro *Senza info*). Minuti invece di ore. Il *Controllo completo* (in Opzioni) legge ogni pagina, un file alla volta sui dischi meccanici.
-
-**v3.9: ricerca e doppioni affiancati.** Nella Libreria un campo cerca per nome nei fumetti mostrati (dalla cartella principale, in tutta la libreria). Con il filtro Doppioni ogni copia sta accanto al fumetto che si tiene, e i gruppi hanno sfondi alterni.
-
-**v3.7: più librerie.** Nelle Opzioni scegli quante librerie hai (es. fumetti italiani, manga, comics americani), ognuna con nome, cartella e schema delle cartelle; un menu le alterna. Nome e schema stanno in un file nascosto (`.comicoptimizer.json`) nella cartella della libreria. Il controllo le copre tutte e avvisa che la prima volta è molto lungo.
-
-**v3.6: Opzioni.** Il pulsante Opzioni raccoglie le impostazioni: qualità WebP, **"Leggi su"** (le pagine più grandi dello schermo del tuo iPad, tablet o telefono vengono rimpicciolite: file molto più leggeri, stessa nitidezza), ricompressione dei WebP, originali cancellati o nel cestino, processi, schema di rinomina, controllo all'avvio e dimensione delle miniature. Il riepilogo di fine lavoro mostra la dimensione delle pagine, prima e dopo.
-
-**v3.5: Libreria.** La finestra si apre sulla tua libreria: albero delle cartelle e miniature, pagine e Info e rinomina con un doppio click, menu col tasto destro, fumetti da spostare trascinandoli sulle cartelle. All'avvio controlla doppioni, file danneggiati e fumetti non in WebP (dopo la prima volta, solo i file cambiati). Con *Ordina in cartelle* i fumetti finiscono in cartelle costruite dalle info, come `<Publisher>/<Series>`, anche da soli dopo la sistemazione. I file trascinati in un punto qualsiasi aprono la lista di lavoro.
-
-**v3.4.1: Aggiorna app.** Il pulsante in basso mostra la versione in uso e controlla su GitHub se ce n'è una nuova: su Linux l'AppImage si aggiorna da sola, su Windows e macOS si apre la pagina della release.
-
-**v3.4.0: Info e rinomina, una finestra sola.** Il pulsante INFO E RINOMINA (o `F2`, o il doppio click sul nome) apre un'unica finestra per i metadati e il nome. Tutti i campi del ComicInfo.xml, anche su più file insieme (`≠` segnala i valori diversi), con la ricerca online su ComicVine, MyAnimeList, AniList e ComicsBox e l'estrazione dal nome. Il nome nuovo nasce dai metadati con uno schema come `<Series> - <Number> - <Title>`: i bottoni dei campi diventano verdi se in uso e al secondo click si tolgono. I CBZ si salvano all'istante; gli altri formati vengono convertiti. Le rinomine restano annullabili dalla cronologia.
-
-**v3.3.0: CB7, EPUB e cronologia delle rinomine.** Si importano anche i CB7 (7-Zip) e gli EPUB a fumetti, con le pagine nell'ordine di lettura e le info del libro (titolo, serie, autore, lingua) già pronte per il ComicInfo.xml. Le rinomine restano in una cronologia su disco (🕘 Rinomine): si annullano anche dopo aver chiuso il programma.
-
-**v3.2.0: info del fumetto.** Il pulsante INFO scrive nel fumetto il file ComicInfo.xml (serie, numero, titolo, anno, autore, editore, lingua, manga) che Komga, Kavita e YACReader leggono. Le info si riempiono dal ComicInfo già presente o dal nome; con uno schema il fumetto prende anche il nome nuovo, costruito dalle info.
-
-**v3.1.0: marcatura dei pezzi del nome.** Nella finestra Rinomina selezioni col mouse un pezzo del nome e col tasto destro dici cos'è (Titolo, Numero, Anno, Autore, Editore, Edizione, Lingua, P1, P2…): la regola vale per tutti i file della finestra, anche con titoli di lunghezza diversa.
-
-**v3.0.0: rinomina.** Rinomina uno o più fumetti dall'app (doppio click sul nome, F2 o il pulsante "Rinomina"), con uno schema libero come `<p1> - #<num> - <p3>`, i tasti "_ → spazio" e "Iniziali Maiuscole", e l'anteprima prima di toccare i file. Il pulsante "Aiuto" spiega tutto. **Nuovo look:** banner cyberpunk in cima, niente più riquadro di rilascio (i file si trascinano ovunque nella finestra) e lista che si pulisce da sola quando tutti i fumetti sono convertiti. **Selezione più comoda:** trascina il mouse per selezionare con un riquadro (la griglia scorre da sola), "Seleziona tutto" o `Ctrl+A`.
-
-**v2.9.0: anteprima, cartelle e unione.** Nell'editor un doppio click apre la pagina in grande (frecce ← → per scorrere). Una cartella di sole immagini trascinata nell'app diventa un fumetto. Con "Unisci selezionati" più fumetti, anche di formati diversi, diventano un unico CBZ.
-
-**v2.8.0: codice riorganizzato.** Il programma ora è diviso in più moduli (vedi [Struttura del progetto](#-struttura-del-progetto)) invece che in un unico file enorme. Il funzionamento non cambia, ma sviluppare e correggere diventa più semplice.
-
-**v2.7: nuova interfaccia.** Pulsanti arrotondati, barre di scorrimento sottili e uno stile uniforme in tutta l'app. La barra in alto si adatta ai pulsanti visibili, il pulsante "Analizza" è stato rimosso (l'analisi parte da sola) e nel log il pulsante di salvataggio si chiama semplicemente "Salva".
-
-**v2.6: più sicuro e più veloce.**
-
-* **Originali al sicuro:** il nuovo CBZ viene verificato (integrità e numero di pagine) prima di toccare l'originale, che viene spostato nel cestino invece di essere cancellato.
-* **Nessuna pagina persa:** le pagine molto leggere (bianche, crediti, WebP semplici) non vengono più scartate.
-* **Metadati conservati:** il file ComicInfo.xml resta nell'archivio (utile per Komga, Kavita, YACReader...).
-* **Conversione WebP su più core:** molto più veloce sulle raccolte grandi. Le pagine già in WebP non vengono ricompresse e, se il WebP pesa più dell'originale, la pagina resta com'è.
-* **PDF migliori e più veloci:** le pagine-scansione vengono estratte nella qualità originale; le altre vengono renderizzate in JPEG (molto più leggero del vecchio PNG). I PDF lunghi usano più core.
-* **Duplicati per contenuto:** riconosciuti anche con nomi diversi.
-* **Fine lavoro:** riepilogo con spazio risparmiato e tempo impiegato, notifica di sistema e suono (disattivabili con "🔔 Avvisi").
-* **Windows e Linux:** eseguibile per Windows (7-Zip incluso) e AppImage per Linux, compilati automaticamente.
-
-Il dettaglio completo è in [CHANGELOG.md](CHANGELOG.md).
-
-### 🚀 Cosa c'è di nuovo nella v2.0+
-
-La **versione 2.0** segna un punto di svolta per il progetto:
-
-* **Supporto PDF Nativo:** Conversione fluida da PDF a CBZ con estrazione immagini ad alta fedeltà.
-* **Motore Turbo:** Gestione della memoria ottimizzata e velocità di elaborazione raddoppiata.
-* **Interfaccia Asincrona:** Grazie a un sistema di threading avanzato, l'UI rimane reattiva anche durante la scansione di migliaia di file.
-* **Gestione Conflitti:** Sistema intelligente per decidere se sovrascrivere, rinominare o saltare file esistenti.
+Le versioni precedenti: [CHANGELOG.md](CHANGELOG.md).
 
 ### ✨ Funzionalità Principali
 
