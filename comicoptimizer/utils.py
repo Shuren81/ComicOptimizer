@@ -313,15 +313,6 @@ def cbz_target(path):
     # una cartella non ha estensione: "Vol. 2" non deve diventare "Vol.cbz"
     return path + ".cbz" if os.path.isdir(path) else os.path.splitext(path)[0] + ".cbz"
 
-_CHAPTER_TAIL = re.compile(
-    r'(?:[\s._#-]*\b(?:cap(?:itolo)?|ch(?:apter)?|vol(?:ume)?|n[or]?|ep)\b)?[\s._#(\[-]*\d*$', re.I)
-
-def merge_name_hint(paths):
-    """Nome suggerito per l'unione: la parte comune dei nomi, senza il numero del capitolo."""
-    stems = [os.path.splitext(os.path.basename(p))[0] for p in paths]
-    common = _CHAPTER_TAIL.sub("", os.path.commonprefix(stems)).strip(" -_.#([")
-    return common or stems[0]
-
 # --- RINOMINA ---
 
 _BAD_CHARS = re.compile(r'[\\/:*?"<>|]')

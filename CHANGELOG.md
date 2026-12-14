@@ -4,10 +4,10 @@ From 3.14 every entry is in English and in Italian. · Dalla 3.14 ogni voce è i
 
 ## [3.14.1] — 2026-12-14
 
-- **New:** in *Merge comics* you can drag the comics in the list to change their order; the merge follows the order you see (the first one gives the cover). A tick, one only, chooses whose info to keep (the first by default); hovering a comic shows its filled-in info, without the summary.
+- **New:** in *Merge comics* you can drag the comics in the list to change their order; the merge follows the order you see (the first one gives the cover). The proposed name is the first comic's, and follows it when you move them (unless you have typed your own). A tick, one only, chooses whose info to keep (the first by default); hovering a comic shows its filled-in info, without the summary.
 - **New:** the *WORK ▸* button in the Library is always there and opens the work list, empty too. Comics dropped there skip *Info and rename*: for comics you only want to convert or merge, like the old ComicOptimizer. Back in the Library, dropped comics open *Info and rename* as before.
 
-- **Nuovo:** in *Unisci fumetti* si trascinano i fumetti nell'elenco per cambiarne l'ordine; l'unione segue l'ordine che vedi (il primo dà la copertina). Una spunta, una sola, sceglie di chi tenere le info (di serie il primo); col mouse sopra un fumetto si vedono le sue info riempite, senza la trama.
+- **Nuovo:** in *Unisci fumetti* si trascinano i fumetti nell'elenco per cambiarne l'ordine; l'unione segue l'ordine che vedi (il primo dà la copertina). Il nome proposto è quello del primo, e lo segue quando li sposti (se non l'hai scritto tu). Una spunta, una sola, sceglie di chi tenere le info (di serie il primo); col mouse sopra un fumetto si vedono le sue info riempite, senza la trama.
 - **Nuovo:** il pulsante *LAVORO ▸* nella Libreria c'è sempre e apre la lista di lavoro, anche vuota. I fumetti trascinati lì non passano da *Info e rinomina*: per quelli da convertire o unire e basta, come il vecchio ComicOptimizer. Tornati alla Libreria, i fumetti trascinati aprono *Info e rinomina* come prima.
 
 ## [3.14.0] — 2026-12-11

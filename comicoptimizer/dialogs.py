@@ -29,7 +29,7 @@ from .logsetup import _qt_log_handler, log
 from .style import set_variant
 from . import history
 from .comicinfo import leggi_radice
-from .utils import clean_filename, merge_name_hint
+from .utils import clean_filename, split_name
 from .lingua import LINGUE, tr
 
 # NON aggiungere al root logger: causerebbe duplicati perché log è già figlio di root
@@ -234,7 +234,11 @@ class MergeDialog(QDialog):
         l.addWidget(self.lst, 1)
 
         l.addWidget(QLabel(tr("Nome del nuovo fumetto (senza .cbz):")))
-        self.name = QLineEdit(merge_name_hint(paths))
+        self.name = QLineEdit()
+        self._proposto = ""
+        self._nome_del_primo()
+        for segnale in (self.lst.model().rowsMoved, self.lst.model().rowsInserted, self.lst.model().rowsRemoved):
+            segnale.connect(self._nome_del_primo)
         l.addWidget(self.name)
 
         l.addWidget(QLabel(tr("Destinazione:")))
@@ -266,6 +270,13 @@ class MergeDialog(QDialog):
         d = QFileDialog.getExistingDirectory(self, tr("Destinazione"), self.dest.text())
         if d:
             self.dest.setText(d)
+
+    def _nome_del_primo(self, *_):
+        """Il nome proposto è quello del primo dell'elenco, e lo segue quando si spostano i fumetti
+        (non se l'hai già cambiato a mano)."""
+        if self.lst.count() and self.name.text() in ("", self._proposto):
+            self._proposto = split_name(self.lst.item(0).data(Qt.ItemDataRole.UserRole))[0]
+            self.name.setText(self._proposto)
 
     def _una_sola(self, it):
         """Una sola spunta: la nuova toglie le altre, e l'ultima non si toglie."""

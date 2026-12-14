@@ -432,13 +432,19 @@ def window_checks(app, work):
 
     def trascina(dlg):
         assert dlg.lst.dragDropMode() == dlg.lst.DragDropMode.InternalMove
+        assert dlg.name.text() == "b 1", "il nome del primo"
         dlg.lst.insertItem(0, dlg.lst.takeItem(2))     # quello che fa il trascinamento
+        assert dlg.name.text() == "b 10", "segue il nuovo primo"
         spunte = lambda: [dlg.lst.item(i).checkState() == Qt.CheckState.Checked for i in range(3)]
         assert spunte() == [False, True, False], "di serie le info del primo, anche dopo lo spostamento"
         dlg.lst.item(2).setCheckState(Qt.CheckState.Checked)
         assert spunte() == [False, False, True], "una spunta sola"
         dlg.lst.item(2).setCheckState(Qt.CheckState.Unchecked)
         assert spunte() == [False, False, True], "l'ultima spunta non si toglie"
+        dlg.name.setText("Scelto da me")
+        dlg.lst.insertItem(0, dlg.lst.takeItem(1))
+        assert dlg.name.text() == "Scelto da me", "il nome scritto a mano resta"
+        dlg.lst.insertItem(1, dlg.lst.takeItem(0))   # di nuovo come prima: b 10, b 1, b 2
         return True
     mw.MergeDialog.exec = trascina
     w.merge_paths(["/x/b 2.cbz", "/x/b 10.cbz", "/x/b 1.cbz"])
