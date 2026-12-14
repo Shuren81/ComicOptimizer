@@ -111,8 +111,10 @@ EN = {
         'Continue',
     'Unisci fumetti':
         'Merge comics',
-    "<b>{n} fumetti</b> da unire, in quest'ordine (trascinali per cambiarlo):":
-        '<b>{n} comics</b> to merge, in this order (drag them to change it):',
+    "<b>{n} fumetti</b> da unire, in quest'ordine (trascinali per cambiarlo).":
+        '<b>{n} comics</b> to merge, in this order (drag them to change it).',
+    'La spunta sceglie di chi tenere le info; col mouse sopra le vedi.':
+        'The tick chooses whose info to keep; hover the mouse to see it.',
     'Nome del nuovo fumetto (senza .cbz):':
         'Name of the new comic (without .cbz):',
     'Destinazione:':
@@ -1039,4 +1041,6 @@ EN = {
         'An error occurred:',
     "Quando c'è un errore, proponi di mandare il log allo sviluppatore":
         'When there is an error, offer to send the log to the developer',
+    'Nessuna info':
+        'No info',
 }

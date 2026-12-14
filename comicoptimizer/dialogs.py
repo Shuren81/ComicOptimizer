@@ -28,6 +28,7 @@ from . import config
 from .logsetup import _qt_log_handler, log
 from .style import set_variant
 from . import history
+from .comicinfo import leggi_radice
 from .utils import clean_filename, merge_name_hint
 from .lingua import LINGUE, tr
 
@@ -197,22 +198,39 @@ class StopDialog(QDialog):
         btns.addWidget(b3)
         l.addLayout(btns)
 
+def info_scritte(percorso):
+    """I campi riempiti del ComicInfo di un CBZ, uno per riga (mai la trama); "" se non ce n'è."""
+    try:
+        radice = leggi_radice(percorso)
+    except Exception:                                 # CBR, PDF, cartelle: non si leggono qui
+        return ""
+    if radice is None:
+        return ""
+    return "\n".join(f"{e.tag}: {e.text.strip()}" for e in radice
+                     if e.tag not in ("Summary", "Pages") and (e.text or "").strip())
+
+
 class MergeDialog(QDialog):
     """Unione di più fumetti: nome del CBZ finale, destinazione e modalità."""
     def __init__(self, paths, parent=None):
         super().__init__(parent)
         self.setWindowTitle(tr("Unisci fumetti"))
-        fit_dialog_to_screen(self, 620, 460, min_w=420, min_h=320)
+        fit_dialog_to_screen(self, 760, 520, min_w=420, min_h=320)
         self.to_webp = False
         l = QVBoxLayout(self)
 
-        l.addWidget(QLabel(tr("<b>{n} fumetti</b> da unire, in quest'ordine (trascinali per cambiarlo):", n=len(paths))))
+        l.addWidget(QLabel(tr("<b>{n} fumetti</b> da unire, in quest'ordine (trascinali per cambiarlo).", n=len(paths))
+                           + "<br>" + tr("La spunta sceglie di chi tenere le info; col mouse sopra le vedi.")))
         self.lst = QListWidget()
-        for p in paths:
+        for i, p in enumerate(paths):
             it = QListWidgetItem(os.path.basename(p))
             it.setData(Qt.ItemDataRole.UserRole, p)
+            it.setFlags(it.flags() | Qt.ItemFlag.ItemIsUserCheckable)
+            it.setCheckState(Qt.CheckState.Checked if i == 0 else Qt.CheckState.Unchecked)
+            it.setToolTip(info_scritte(p) or tr("Nessuna info"))
             self.lst.addItem(it)
         self.lst.setDragDropMode(QListWidget.DragDropMode.InternalMove)
+        self.lst.itemChanged.connect(self._una_sola)
         l.addWidget(self.lst, 1)
 
         l.addWidget(QLabel(tr("Nome del nuovo fumetto (senza .cbz):")))
@@ -248,6 +266,22 @@ class MergeDialog(QDialog):
         d = QFileDialog.getExistingDirectory(self, tr("Destinazione"), self.dest.text())
         if d:
             self.dest.setText(d)
+
+    def _una_sola(self, it):
+        """Una sola spunta: la nuova toglie le altre, e l'ultima non si toglie."""
+        spuntati = [self.lst.item(i) for i in range(self.lst.count())
+                    if self.lst.item(i).checkState() == Qt.CheckState.Checked]
+        if it.checkState() == Qt.CheckState.Checked:
+            for altro in spuntati:
+                if altro is not it:
+                    altro.setCheckState(Qt.CheckState.Unchecked)
+        elif not spuntati:
+            it.setCheckState(Qt.CheckState.Checked)
+
+    def info_da(self):
+        """Il fumetto di cui tenere le info (quello spuntato)."""
+        return next(self.lst.item(i).data(Qt.ItemDataRole.UserRole) for i in range(self.lst.count())
+                    if self.lst.item(i).checkState() == Qt.CheckState.Checked)
 
     def ordine(self):
         """I fumetti nell'ordine dell'elenco, anche dopo averli trascinati."""

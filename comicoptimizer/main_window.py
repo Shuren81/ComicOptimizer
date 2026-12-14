@@ -1396,7 +1396,7 @@ class MainWindow(QMainWindow):
         if not dlg.exec():
             return
         name, dest = dlg.values()
-        sel = dlg.ordine()
+        sel, fonte = dlg.ordine(), dlg.info_da()
         final_p = os.path.join(dest, name + ".cbz")
         log.info(f"Unione di {len(sel)} fumetti in '{final_p}': "
                  + ", ".join(os.path.basename(p) for p in sel))
@@ -1415,7 +1415,7 @@ class MainWindow(QMainWindow):
                 'src': sel[0], 'extra_srcs': sel[1:], 'dest': final_p,
                 'images': [img for t in tasks for img in t['images']],
                 'tmp': tasks[0]['tmp'], 'extra_tmps': [t['tmp'] for t in tasks[1:]],
-                'comicinfo': tasks[0]['comicinfo'],   # solo quello del primo fumetto
+                'comicinfo': tasks[sel.index(fonte)]['comicinfo'],   # solo quello scelto con la spunta
                 'edited': True, 'title': name,
             }], to_webp)
 

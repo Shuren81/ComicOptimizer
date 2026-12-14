@@ -425,6 +425,7 @@ def window_checks(app, work):
     BatchPrepWorker.start = real_start
 
     # Unisci: l'elenco si riordina trascinando, e l'unione segue quell'ordine
+    from PyQt6.QtCore import Qt
     unioni = []
     w._run_prep = lambda sel, webp, ready: unioni.append(sel)
     real_exec = mw.MergeDialog.exec
@@ -432,12 +433,36 @@ def window_checks(app, work):
     def trascina(dlg):
         assert dlg.lst.dragDropMode() == dlg.lst.DragDropMode.InternalMove
         dlg.lst.insertItem(0, dlg.lst.takeItem(2))     # quello che fa il trascinamento
+        spunte = lambda: [dlg.lst.item(i).checkState() == Qt.CheckState.Checked for i in range(3)]
+        assert spunte() == [False, True, False], "di serie le info del primo, anche dopo lo spostamento"
+        dlg.lst.item(2).setCheckState(Qt.CheckState.Checked)
+        assert spunte() == [False, False, True], "una spunta sola"
+        dlg.lst.item(2).setCheckState(Qt.CheckState.Unchecked)
+        assert spunte() == [False, False, True], "l'ultima spunta non si toglie"
         return True
     mw.MergeDialog.exec = trascina
     w.merge_paths(["/x/b 2.cbz", "/x/b 10.cbz", "/x/b 1.cbz"])
     mw.MergeDialog.exec = real_exec
     del w._run_prep
     assert unioni == [["/x/b 10.cbz", "/x/b 1.cbz", "/x/b 2.cbz"]], unioni
+    pronti = [{'images': [n], 'tmp': None, 'comicinfo': n + ".xml"} for n in unioni[0]]
+    w.start_processing = lambda tasks, webp: unioni.append(tasks)
+    w._run_prep = lambda sel, webp, ready: ready(pronti, False)
+    mw.MergeDialog.exec = trascina
+    w.merge_paths(["/x/b 2.cbz", "/x/b 10.cbz", "/x/b 1.cbz"])
+    mw.MergeDialog.exec = real_exec
+    del w._run_prep, w.start_processing
+    assert unioni[-1][0]['comicinfo'] == "/x/b 2.cbz.xml", "le info del fumetto spuntato"
+
+    # col mouse sopra: solo i campi riempiti, mai la trama
+    from comicoptimizer.dialogs import info_scritte
+    con_info = os.path.join(work, "con info.cbz")
+    with zipfile.ZipFile(con_info, "w") as z:
+        z.writestr("001.jpg", b"x")
+        z.writestr("ComicInfo.xml", "<ComicInfo><Series>Rocket Fox</Series><Title></Title>"
+                                    "<Summary>Lunga trama</Summary><Year>2025</Year></ComicInfo>")
+    assert info_scritte(con_info) == "Series: Rocket Fox\nYear: 2025", info_scritte(con_info)
+    assert info_scritte("/x/non esiste.cbr") == ""
 
     # cartella con più sottocartelle: si chiede se è davvero un solo fumetto
     from PIL import Image
@@ -458,7 +483,7 @@ def window_checks(app, work):
 
     # LAVORO ▸ apre la lista anche vuota; i fumetti trascinati lì non passano da Info e rinomina.
     # Dopo ← LIBRERIA si torna come prima: trascinati, aprono Info e rinomina
-    from PyQt6.QtCore import QMimeData, QPointF, Qt, QUrl
+    from PyQt6.QtCore import QMimeData, QPointF, QUrl
     from PyQt6.QtGui import QDropEvent
     sciolto = os.path.join(work, "sciolto.cbz")
     with zipfile.ZipFile(sciolto, "w") as z:
