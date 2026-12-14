@@ -5,10 +5,10 @@ From 3.14 every entry is in English and in Italian. · Dalla 3.14 ogni voce è i
 ## [3.14.1] — 2026-12-14
 
 - **New:** in *Merge comics* you can drag the comics in the list to change their order; the merge follows the order you see (the first one gives the cover and the info).
-- **New:** the *CONVERT OR MERGE…* button in the Library opens comics outside the library straight in the work list, without *Info and rename*: for comics you only want to convert or merge.
+- **New:** the *WORK ▸* button in the Library is always there and opens the work list, empty too. Comics dropped there skip *Info and rename*: for comics you only want to convert or merge, like the old ComicOptimizer. Back in the Library, dropped comics open *Info and rename* as before.
 
 - **Nuovo:** in *Unisci fumetti* si trascinano i fumetti nell'elenco per cambiarne l'ordine; l'unione segue l'ordine che vedi (il primo dà copertina e info).
-- **Nuovo:** il pulsante *CONVERTI O UNISCI…* nella Libreria apre fumetti fuori dalla libreria direttamente nella lista di lavoro, senza *Info e rinomina*: per i fumetti da convertire o unire e basta.
+- **Nuovo:** il pulsante *LAVORO ▸* nella Libreria c'è sempre e apre la lista di lavoro, anche vuota. I fumetti trascinati lì non passano da *Info e rinomina*: per quelli da convertire o unire e basta, come il vecchio ComicOptimizer. Tornati alla Libreria, i fumetti trascinati aprono *Info e rinomina* come prima.
 
 ## [3.14.0] — 2026-12-11
 

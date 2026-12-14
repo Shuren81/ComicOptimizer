@@ -456,22 +456,38 @@ def window_checks(app, work):
     assert lib in w.cards and w.cards[lib].status_code == 0
     w.clear_all()
 
-    # CONVERTI O UNISCI: nella lista di lavoro senza Info e rinomina; trascinati, con
+    # LAVORO ▸ apre la lista anche vuota; i fumetti trascinati lì non passano da Info e rinomina.
+    # Dopo ← LIBRERIA si torna come prima: trascinati, aprono Info e rinomina
+    from PyQt6.QtCore import QMimeData, QPointF, Qt, QUrl
+    from PyQt6.QtGui import QDropEvent
     sciolto = os.path.join(work, "sciolto.cbz")
     with zipfile.ZipFile(sciolto, "w") as z:
         z.writestr("001.jpg", b"x")
     aperte = []
     w.rename_cards = lambda paths, chiudi="": aperte.append(paths)
-    for info in (False, True):
-        w.import_paths([sciolto], info=info)
+
+    def trascina_file():
+        dati = QMimeData()
+        dati.setUrls([QUrl.fromLocalFile(sciolto)])
+        w.dropEvent(QDropEvent(QPointF(5, 5), Qt.DropAction.CopyAction, dati, Qt.MouseButton.NoButton,
+                               Qt.KeyboardModifier.NoModifier))
         for _ in range(100):
             QTest.qWait(50)
             if sciolto in w.cards and not w.active_threads:
                 break
         assert sciolto in w.cards and w.views.currentWidget() is w.work_tab
-        w.clear_all()
-    del w.rename_cards
+    w.library.b_lavoro.click()
+    assert w.views.currentWidget() is w.work_tab and not w.cards and w.top_bar_scroll.isVisibleTo(w), "vuota, ma aperta"
+    assert w.library.b_lavoro.text() == "LAVORO ▸"
+    trascina_file()
+    assert aperte == []
+    w.clear_all()
+    assert w.views.currentWidget() is w.work_tab, "svuotata: resta aperta"
+    w.btn_lib.click()
+    trascina_file()
     assert aperte == [[sciolto]], aperte
+    del w.rename_cards
+    w.clear_all()
 
     # miniature: poche alla volta, e nessun thread dimenticato (anche se falliscono)
     fakes = []

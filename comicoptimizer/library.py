@@ -13,7 +13,6 @@ from PyQt6.QtWidgets import (
     QAbstractItemView,
     QCheckBox,
     QComboBox,
-    QFileDialog,
     QHBoxLayout,
     QInputDialog,
     QLabel,
@@ -428,17 +427,11 @@ class LibraryView(QWidget):
             self.pulsanti[text] = b
         self.b_lavoro = QPushButton(tr("LAVORO ▸"))
         self.b_lavoro.setMinimumHeight(36)
-        self.b_lavoro.setToolTip(tr("Torna alla lista di lavoro: i fumetti importati e non ancora finiti"))
+        self.b_lavoro.setToolTip(tr("Lista di lavoro: i fumetti trascinati lì si convertono o si uniscono\n"
+                                    "senza passare da Info e rinomina"))
         set_variant(self.b_lavoro, "accent")
-        self.b_lavoro.hide()                          # solo se la lista di lavoro ha fumetti (vedi refresh_grid)
-        self.b_lavoro.clicked.connect(lambda: self.win.show_view(self.win.work_tab))
+        self.b_lavoro.clicked.connect(lambda: self.win.show_view(self.win.work_tab, solo=True))
         actions.addWidget(self.b_lavoro)
-        b_solo = QPushButton(tr("CONVERTI O UNISCI…"))
-        b_solo.setMinimumHeight(36)
-        b_solo.setToolTip(tr("Apre fumetti fuori dalla libreria direttamente nella lista di lavoro,\n"
-                             "senza Info e rinomina: solo per convertirli o unirli"))
-        b_solo.clicked.connect(self.apri_per_lavoro)
-        actions.addWidget(b_solo)
         azioni = QMenu(self)
         azioni.aboutToShow.connect(lambda: (azioni.clear(), self._riempi_azioni(azioni)))
         self.pulsanti["AZIONI"].setMenu(azioni)
@@ -589,12 +582,6 @@ class LibraryView(QWidget):
         self.list.setGridSize(QSize(w + 24, h + 48))
         self._placeholder = QPixmap(w, h)
         self._placeholder.fill(Qt.GlobalColor.darkGray)
-
-    def apri_per_lavoro(self):
-        fs, _ = QFileDialog.getOpenFileNames(self, tr("Fumetti da convertire o unire"), "",
-                                             tr("Fumetti") + " (*.cbz *.cbr *.cb7 *.zip *.rar *.7z *.pdf *.epub)")
-        if fs:
-            self.win.import_paths(fs, info=False)
 
     def go_root(self):
         self.tree.setCurrentIndex(QModelIndex())      # niente cartella scelta: show_folder(root)

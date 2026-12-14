@@ -218,6 +218,7 @@ class MainWindow(QMainWindow):
         self._fuori_dopo     = False   # lavoro di «Salva dati e Converti»: alla fine i fumetti escono dalla lista
         self._log_window = LogWindow(self)
         self._proposta_log   = False   # l'invio del log si propone al primo errore, una volta per sessione
+        self._solo_lavoro    = False   # lista di lavoro aperta con LAVORO (vedi show_view)
         _qt_log_handler.new_record.connect(self._errore_registrato)
         self.init_ui()
 
@@ -1784,10 +1785,9 @@ class MainWindow(QMainWindow):
                 w.setParent(None)
 
         n    = len(self.cards)
-        if not n:
+        if not n and not self._solo_lavoro:
             self.views.setCurrentWidget(self.library)   # lista vuota: si torna alla Libreria
-        self.library.b_lavoro.setText(tr("LAVORO ({n}) ▸", n=n))
-        self.library.b_lavoro.setVisible(bool(n))
+        self.library.b_lavoro.setText(tr("LAVORO ({n}) ▸", n=n) if n else tr("LAVORO ▸"))
         cols = self._view_cols()
         self._grid_cols = cols
         self._apply_window_width(cols)
@@ -1799,7 +1799,7 @@ class MainWindow(QMainWindow):
             self.grid_l.addWidget(self.cards[p], i // cols, i % cols)
         empty = not self.cards
         self.grid_stack.setCurrentWidget(self.empty_lbl if empty else self.scroll)
-        self.top_bar_scroll.setVisible(not empty)
+        self.top_bar_scroll.setVisible(not empty or self._solo_lavoro)   # vuota da LAVORO: serve ← LIBRERIA
         if empty != self._was_empty:   # la frase cambia solo quando la lista si svuota/riempie
             self._was_empty = empty
             self.hint_lbl.setText(tr(random.choice(_EMPTY_HINTS) if empty else _HINT_CARDS))
@@ -1843,9 +1843,11 @@ class MainWindow(QMainWindow):
         self.set_drop_style(False)
         urls = [u.toLocalFile() for u in e.mimeData().urls()]
         if urls:
-            self.import_paths(urls)
+            self.import_paths(urls, info=not self._solo_lavoro)
 
-    def show_view(self, w):
+    def show_view(self, w, solo=False):
+        # solo: aperto con LAVORO, anche vuoto; i fumetti trascinati lì non passano da Info e rinomina
+        self._solo_lavoro = solo
         self.views.setCurrentWidget(w)
         self.refresh_grid()
 

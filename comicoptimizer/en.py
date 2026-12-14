@@ -365,8 +365,8 @@ EN = {
         'Moves the selected comics to the trash',
     'LAVORO ▸':
         'WORK ▸',
-    'Torna alla lista di lavoro: i fumetti importati e non ancora finiti':
-        'Back to the work list: the comics imported and not finished yet',
+    'Lista di lavoro: i fumetti trascinati lì si convertono o si uniscono\nsenza passare da Info e rinomina':
+        'Work list: comics dropped there are converted or merged\nwithout going through Info and rename',
     'SCAFFALE VUOTO (PER ORA)':
         'EMPTY SHELF (FOR NOW)',
     'Scegli una cartella a sinistra per sfogliare la libreria,<br>oppure trascina qui i fumetti nuovi: li sistemiamo, li rinominiamo<br>e li mettiamo al loro posto. Tu pensa solo a leggerli.':
@@ -1039,12 +1039,4 @@ EN = {
         'An error occurred:',
     "Quando c'è un errore, proponi di mandare il log allo sviluppatore":
         'When there is an error, offer to send the log to the developer',
-    'CONVERTI O UNISCI…':
-        'CONVERT OR MERGE…',
-    'Apre fumetti fuori dalla libreria direttamente nella lista di lavoro,\nsenza Info e rinomina: solo per convertirli o unirli':
-        'Opens comics outside the library straight in the work list,\nwithout Info and rename: just to convert or merge them',
-    'Fumetti da convertire o unire':
-        'Comics to convert or merge',
-    'Fumetti':
-        'Comics',
 }
