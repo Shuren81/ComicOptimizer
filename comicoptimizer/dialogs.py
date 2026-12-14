@@ -15,6 +15,7 @@ from PyQt6.QtWidgets import (
     QLabel,
     QLineEdit,
     QListWidget,
+    QListWidgetItem,
     QMessageBox,
     QPushButton,
     QSpinBox,
@@ -205,10 +206,14 @@ class MergeDialog(QDialog):
         self.to_webp = False
         l = QVBoxLayout(self)
 
-        l.addWidget(QLabel(tr("<b>{n} fumetti</b> da unire, in quest'ordine:", n=len(paths))))
-        lst = QListWidget()
-        lst.addItems([os.path.basename(p) for p in paths])
-        l.addWidget(lst, 1)
+        l.addWidget(QLabel(tr("<b>{n} fumetti</b> da unire, in quest'ordine (trascinali per cambiarlo):", n=len(paths))))
+        self.lst = QListWidget()
+        for p in paths:
+            it = QListWidgetItem(os.path.basename(p))
+            it.setData(Qt.ItemDataRole.UserRole, p)
+            self.lst.addItem(it)
+        self.lst.setDragDropMode(QListWidget.DragDropMode.InternalMove)
+        l.addWidget(self.lst, 1)
 
         l.addWidget(QLabel(tr("Nome del nuovo fumetto (senza .cbz):")))
         self.name = QLineEdit(merge_name_hint(paths))
@@ -243,6 +248,10 @@ class MergeDialog(QDialog):
         d = QFileDialog.getExistingDirectory(self, tr("Destinazione"), self.dest.text())
         if d:
             self.dest.setText(d)
+
+    def ordine(self):
+        """I fumetti nell'ordine dell'elenco, anche dopo averli trascinati."""
+        return [self.lst.item(i).data(Qt.ItemDataRole.UserRole) for i in range(self.lst.count())]
 
     def values(self):
         """(nome senza caratteri non validi nei nomi di file, cartella di destinazione)"""

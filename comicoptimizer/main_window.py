@@ -1385,7 +1385,7 @@ class MainWindow(QMainWindow):
         self.merge_paths([p for p, c in self.cards.items() if c.selected])
 
     def merge_paths(self, paths):
-        """Unisce i fumetti (ordine naturale del nome) in un unico CBZ."""
+        """Unisce i fumetti in un unico CBZ: si parte dall'ordine naturale del nome, la finestra lo cambia."""
         if not self._free():
             return
         sel = sorted(paths, key=lambda p: get_natural_sort_key(os.path.basename(p)))
@@ -1395,6 +1395,7 @@ class MainWindow(QMainWindow):
         if not dlg.exec():
             return
         name, dest = dlg.values()
+        sel = dlg.ordine()
         final_p = os.path.join(dest, name + ".cbz")
         log.info(f"Unione di {len(sel)} fumetti in '{final_p}': "
                  + ", ".join(os.path.basename(p) for p in sel))
@@ -1848,8 +1849,9 @@ class MainWindow(QMainWindow):
         self.views.setCurrentWidget(w)
         self.refresh_grid()
 
-    def import_paths(self, urls):
-        """Fumetti e cartelle nella lista di lavoro (trascinati o dalla Libreria)."""
+    def import_paths(self, urls, info=True):
+        """Fumetti e cartelle nella lista di lavoro (trascinati o dalla Libreria). Con `info` False niente
+        Info e rinomina dopo: solo da convertire o unire."""
         self.views.setCurrentWidget(self.work_tab)   # le card arrivano con import_files
         self.set_working(True, "Scansione...")
         iw = ImportWorker(urls)
@@ -1857,8 +1859,8 @@ class MainWindow(QMainWindow):
         iw.finished.connect(lambda p, s: (self._discard_thread(iw), self._show_skipped(s), self.import_files(p),
                                           # tutta la lista, non solo gli ultimi: file trascinati uno alla volta
                                           # finiscono nello stesso giro di «Salva dati e Converti»
-                                          self.info_dopo_import(list(self.cards) if any(q in self.cards for q, _n in p)
-                                                                else [])))
+                                          self.info_dopo_import(list(self.cards) if info and any(q in self.cards
+                                                                                         for q, _n in p) else [])))
         self._watch_stop(iw)
         iw.start()
         self._add_thread(iw)

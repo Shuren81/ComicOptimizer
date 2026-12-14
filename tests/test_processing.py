@@ -424,6 +424,21 @@ def window_checks(app, work):
     assert not w._busy()
     BatchPrepWorker.start = real_start
 
+    # Unisci: l'elenco si riordina trascinando, e l'unione segue quell'ordine
+    unioni = []
+    w._run_prep = lambda sel, webp, ready: unioni.append(sel)
+    real_exec = mw.MergeDialog.exec
+
+    def trascina(dlg):
+        assert dlg.lst.dragDropMode() == dlg.lst.DragDropMode.InternalMove
+        dlg.lst.insertItem(0, dlg.lst.takeItem(2))     # quello che fa il trascinamento
+        return True
+    mw.MergeDialog.exec = trascina
+    w.merge_paths(["/x/b 2.cbz", "/x/b 10.cbz", "/x/b 1.cbz"])
+    mw.MergeDialog.exec = real_exec
+    del w._run_prep
+    assert unioni == [["/x/b 10.cbz", "/x/b 1.cbz", "/x/b 2.cbz"]], unioni
+
     # cartella con più sottocartelle: si chiede se è davvero un solo fumetto
     from PIL import Image
     lib = os.path.join(work, "Libreria")
@@ -440,6 +455,23 @@ def window_checks(app, work):
     w.import_files([(lib, 2)])
     assert lib in w.cards and w.cards[lib].status_code == 0
     w.clear_all()
+
+    # CONVERTI O UNISCI: nella lista di lavoro senza Info e rinomina; trascinati, con
+    sciolto = os.path.join(work, "sciolto.cbz")
+    with zipfile.ZipFile(sciolto, "w") as z:
+        z.writestr("001.jpg", b"x")
+    aperte = []
+    w.rename_cards = lambda paths, chiudi="": aperte.append(paths)
+    for info in (False, True):
+        w.import_paths([sciolto], info=info)
+        for _ in range(100):
+            QTest.qWait(50)
+            if sciolto in w.cards and not w.active_threads:
+                break
+        assert sciolto in w.cards and w.views.currentWidget() is w.work_tab
+        w.clear_all()
+    del w.rename_cards
+    assert aperte == [[sciolto]], aperte
 
     # miniature: poche alla volta, e nessun thread dimenticato (anche se falliscono)
     fakes = []

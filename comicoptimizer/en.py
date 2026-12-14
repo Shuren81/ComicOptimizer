@@ -111,8 +111,8 @@ EN = {
         'Continue',
     'Unisci fumetti':
         'Merge comics',
-    "<b>{n} fumetti</b> da unire, in quest'ordine:":
-        '<b>{n} comics</b> to merge, in this order:',
+    "<b>{n} fumetti</b> da unire, in quest'ordine (trascinali per cambiarlo):":
+        '<b>{n} comics</b> to merge, in this order (drag them to change it):',
     'Nome del nuovo fumetto (senza .cbz):':
         'Name of the new comic (without .cbz):',
     'Destinazione:':
@@ -1039,4 +1039,12 @@ EN = {
         'An error occurred:',
     "Quando c'è un errore, proponi di mandare il log allo sviluppatore":
         'When there is an error, offer to send the log to the developer',
+    'CONVERTI O UNISCI…':
+        'CONVERT OR MERGE…',
+    'Apre fumetti fuori dalla libreria direttamente nella lista di lavoro,\nsenza Info e rinomina: solo per convertirli o unirli':
+        'Opens comics outside the library straight in the work list,\nwithout Info and rename: just to convert or merge them',
+    'Fumetti da convertire o unire':
+        'Comics to convert or merge',
+    'Fumetti':
+        'Comics',
 }

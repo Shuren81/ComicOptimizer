@@ -2,7 +2,7 @@
 
 **English** · [Italiano](README.it.md)
 
-### 📚 ComicOptimizer v3.14.0
+### 📚 ComicOptimizer v3.14.1
 
 The complete tool to manage, repair and optimize your digital comic library.
 
@@ -92,7 +92,8 @@ sudo apt install p7zip-full unrar
 * **Import:** drop your files or folders anywhere in the window: *Info and rename* opens with all the comics of the work list (including those dropped earlier, one at a time): write the info, rename, then *Save info and Convert ▸* converts them (to CBZ or WebP), moves them into the library and removes them from the list; *Next* shows the work list without converting instead (re-importing files already in the list reopens Info and rename anyway). Going back to the Library keeps the list: the *WORK (N)* button brings you back. The X in the work list goes back to the Library; in the Library it closes the whole program, asking first about unsaved changes and running jobs (*← LIBRARY* goes back to the library, which reappears by itself when the list empties). Files with unsupported extensions are not imported. A folder of only images becomes a comic: pages follow natural order, first the folder's images then those of the subfolders (if there are both, the app asks whether the loose images go before or after). In mixed folders (images plus archives or PDFs) only the archives are imported.
 * **Analysis:** done automatically. Each comic shows its state: to fix, ok, repaired, converted, duplicate or damaged.
 * **Selection:** click the cards to select them, or drag the mouse over the grid to select many with a rectangle (with Ctrl the rectangle removes them; near the edge the grid scrolls by itself). Shift+click selects a range, "Select all" or `Ctrl+A` selects them all; with a selection the button becomes "Deselect all" (or `Esc`). With a selection "Rename", "Move to library" and "Trash" appear, with at least two comics "Merge" too; "ACTIONS" (Repair/Convert CBZ, Convert WebP, Put them all in the library, Trash duplicates) works on the selected comics, or on all the suitable comics in the list. Right-clicking a card shows the same actions.
-* **Merge:** "Merge" joins the comics in natural name order. Choose name and destination, then "Merge" or "Merge and convert" (WebP). The originals go to the trash only after the new CBZ is verified.
+* **Convert or merge only:** in the Library, *CONVERT OR MERGE…* opens comics outside the library straight in the work list, without *Info and rename*.
+* **Merge:** "Merge" starts from the natural name order; drag the comics in the list to change it (the first one gives cover and info). Choose name and destination, then "Merge" or "Merge and convert" (WebP). The originals go to the trash only after the new CBZ is verified.
 * **Optimization:** choose whether to repair the files (uniform page numbers and conversion to .CBZ) or convert the pages to WebP to save space.
 * **Page order:** for each file you can change the page order, add new pages and/or remove some. Page numbers are adjusted. Double click a page to see it in large (← → arrows or ◀ ▶ buttons to browse, Esc to close). New pages are added at the end: **remember to move them by hand to the position you want**.
 * **Info and rename:** double click the name on the card, the `F2` key or the "INFO AND RENAME" button. Change the fields (with several files selected, an empty field is left alone), or search online. The pattern builds the name from the fields: the buttons add and remove the placeholders. "Save metadata" writes the ComicInfo.xml; a CBR, a PDF or a folder becomes a CBZ. Renames can be undone from the history.

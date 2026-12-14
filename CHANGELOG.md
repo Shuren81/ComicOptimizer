@@ -2,6 +2,14 @@
 
 From 3.14 every entry is in English and in Italian. · Dalla 3.14 ogni voce è in inglese e in italiano.
 
+## [3.14.1] — 2026-12-14
+
+- **New:** in *Merge comics* you can drag the comics in the list to change their order; the merge follows the order you see (the first one gives the cover and the info).
+- **New:** the *CONVERT OR MERGE…* button in the Library opens comics outside the library straight in the work list, without *Info and rename*: for comics you only want to convert or merge.
+
+- **Nuovo:** in *Unisci fumetti* si trascinano i fumetti nell'elenco per cambiarne l'ordine; l'unione segue l'ordine che vedi (il primo dà copertina e info).
+- **Nuovo:** il pulsante *CONVERTI O UNISCI…* nella Libreria apre fumetti fuori dalla libreria direttamente nella lista di lavoro, senza *Info e rinomina*: per i fumetti da convertire o unire e basta.
+
 ## [3.14.0] — 2026-12-11
 
 - **New:** ComicOptimizer is now also in **English**. At the first start, before anything else, a window asks for the language (the system's one is suggested); later you change it in *Options → Language*, and the program offers to restart. The log stays in Italian.
