@@ -574,7 +574,7 @@ class SearchDialog(QDialog):
                 esito = ordina_per_parole(
                     [f["memoria"].setdefault(r["grezzo"]["url"], r) for r in esito], self.testo_file, self.numero_file)
             else:
-                esito = ordina_per_parole(esito, query)
+                esito = ordina_per_parole(esito, query, self.numero_file)   # in cima il numero del file
             self.risultati.extend(esito)
             self._filtra()
             self._primo()

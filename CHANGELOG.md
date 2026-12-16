@@ -2,6 +2,12 @@
 
 From 3.14 every entry is in English and in Italian. · Dalla 3.14 ogni voce è in inglese e in italiano.
 
+## [3.14.2] — 2026-12-16
+
+- **Fixed:** in the online search (ComicVine, Metron, GCD) the comic with the file's number is at the top again: with names like «Breakout 008 (2026) (digital)» the results stayed in the source's order.
+
+- **Corretto:** nella ricerca online (ComicVine, Metron, GCD) l'albo col numero del file torna in cima: con nomi come «Breakout 008 (2026) (digital)» i risultati restavano nell'ordine della fonte.
+
 ## [3.14.1] — 2026-12-14
 
 - **New:** in *Merge comics* you can drag the comics in the list to change their order; the merge follows the order you see (the first one gives the cover). The proposed name is the first comic's, and follows it when you move them (unless you have typed your own). A tick, one only, chooses whose info to keep (the first by default); hovering a comic shows its filled-in info, without the summary.
