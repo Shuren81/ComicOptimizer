@@ -96,6 +96,8 @@ sudo apt install p7zip-full unrar
 * **Ottimizzazione:** scegli se riparare i file (uniformare i numeri di pagina e convertire in .CBZ) o convertire le pagine in WebP per risparmiare spazio.
 * **Ordinamento pagine:** per ogni file è possibile modificare l'ordine delle pagine, aggiungerne di nuove e/o rimuoverne. I numeri di pagina vengono adeguati. Doppio click su una pagina per vederla in grande (frecce ← → o pulsanti ◀ ▶ per scorrere, Esc per chiudere). Le nuove pagine caricate vengono inserite in fondo: **ricordati di spostarle manualmente nella posizione preferita**.
 * **Info e rinomina:** doppio click sul nome nella card, tasto `F2` o il pulsante "INFO E RINOMINA". Cambia i campi (con più file selezionati, un campo vuoto non si tocca), oppure cerca online. Lo schema costruisce il nome dai campi: i bottoni aggiungono e tolgono i segnaposto. "Salva metadati" scrive il ComicInfo.xml; un CBR, un PDF o una cartella diventano CBZ. Le rinomine si annullano dalla cronologia.
+* **Ricerca di più fumetti di fila:** con *Applica da solo…* acceso, se un solo risultato ha la serie e il numero del file le info si applicano e si passa al prossimo; si ferma solo sui casi dubbi.
+* **YACReader non mostra le info?** YACReader legge il ComicInfo.xml solo quando un fumetto entra nella sua libreria, e solo se nelle sue impostazioni è accesa l'importazione delle info da ComicInfo.xml. Accendila e fai rileggere le info (o togli e riaggiungi il fumetto).
 * **Log:** il pulsante "Log" (o il tasto `L`) apre la finestra del log, con filtro per livello, ricerca e pulsante "Salva".
 
 ### 🧩 Struttura del progetto

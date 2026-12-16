@@ -53,6 +53,7 @@ from .ricerca import (
     cb_pagine_serie,
     numero_e_anno,
     ordina_per_parole,
+    parole,
     passa_filtro,
     richiesta_bytes,
     titolo_da_nome,
@@ -232,7 +233,10 @@ class SearchDialog(QDialog):
         self.nome_file = nome_file
         self.serie = valori.get("Series", "")
         self.numero = valori.get("Number", "")
-        dal_nome = numero_e_anno(nome_file.replace("_", " "))
+        dal_nome = self.dal_nome = numero_e_anno(nome_file.replace("_", " "))
+        self.numero_campo = valori.get("Number", "")
+        self.in_sequenza = bool(posizione)
+        self.da_solo = None
         if self.serie and dal_nome and senza_zeri(self.numero) in ("", dal_nome[1]):
             # «Series» già scritta: numero e anno dal nome del file, così ComicVine cerca l'albo preciso
             self.numero = f"{dal_nome[1]} ({dal_nome[2]})"
@@ -332,6 +336,13 @@ class SearchDialog(QDialog):
         self.prendi_copertina.setToolTip(tr("Solo per i CBZ. La copertina del fumetto resta, come seconda pagina:\n"
                                             "se non la vuoi, la togli da Pagine."))
         sinistra.addWidget(self.prendi_copertina)
+        self.auto = QCheckBox(tr("Applica da solo quando un solo risultato ha serie e numero del file"))
+        self.auto.setToolTip(tr("Con più fumetti di fila: se un solo risultato ha la stessa serie e lo stesso numero\n"
+                                "del file, le sue info si applicano e si passa al prossimo. Se no si ferma e scegli tu."))
+        self.auto.setChecked(_settings().value("ricerca/auto", False, type=bool))
+        self.auto.toggled.connect(lambda acceso: _settings().setValue("ricerca/auto", acceso))
+        self.auto.setVisible(self.in_sequenza)
+        sinistra.addWidget(self.auto)
 
         self.copertina = QLabel(tr("Nessuna copertina"))
         self.copertina.setFixedSize(180, 230)
@@ -473,6 +484,7 @@ class SearchDialog(QDialog):
                 if self._selezionato() is r:
                     self.anteprima.setPlainText(self._testo_anteprima(r))
                     self._mostra_copertina(r.get("copertina"))
+                    self._prova_da_solo()
 
             def avvia():
                 if self._selezionato() is r:
@@ -578,8 +590,29 @@ class SearchDialog(QDialog):
             self.risultati.extend(esito)
             self._filtra()
             self._primo()
+            self.da_solo = self._sicuro()
+            self._prova_da_solo()
 
         in_background(self, lambda: f["cerca"](chiave, query), fine)
+
+    def _sicuro(self):
+        """Con l'interruttore acceso, il primo risultato se è l'unico con la serie e il numero del file; se no None."""
+        serie = parole(self.serie or (self.dal_nome[0] if self.dal_nome else ""))
+        numero = pulisci_numero(self.numero_campo) or (self.dal_nome[1] if self.dal_nome else "")
+        if not (self.in_sequenza and self.auto.isChecked() and serie and numero):
+            return None
+        giusti = [r for r in self.visibili if parole(r["campi"].get("Series", "")) == serie
+                  and pulisci_numero(r["campi"].get("Number", "")) == numero]
+        return giusti[0] if len(giusti) == 1 and giusti[0] is self.visibili[0] else None
+
+    def _prova_da_solo(self):
+        """Applica il risultato sicuro appena ha i dettagli (autori, trama), se è ancora quello selezionato."""
+        r = self.da_solo
+        if r is None or self._selezionato() is not r or self.prendi_copertina.isChecked():
+            return
+        if not self.fonte()["dettagli"] or r.get("dettagli_stato") == "ok":
+            self.da_solo = None
+            self.applica()
 
     def applica(self):
         r = self._selezionato()

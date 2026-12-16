@@ -241,9 +241,11 @@ def _cv_per_numero(chiave, serie, numero, anno):
 def cv_cerca(chiave, query):
     precisa = numero_e_anno(query)
     if precisa:
-        risultati = _cv_per_numero(chiave, *precisa)
-        if risultati:
-            return risultati
+        serie, numero, anno = precisa
+        for anno in (anno, str(int(anno) + 1)):   # ComicVine data col mese di copertina: dicembre 2026 è «2027»
+            risultati = _cv_per_numero(chiave, serie, numero, anno)
+            if risultati:
+                return risultati
     testo, numero_cercato = separa_numero(query)
     url = (
             f"{CV_API}/search/?api_key={urllib.parse.quote(chiave)}&format=json&resources=issue&limit=50"

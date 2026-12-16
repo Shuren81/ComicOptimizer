@@ -97,6 +97,8 @@ sudo apt install p7zip-full unrar
 * **Optimization:** choose whether to repair the files (uniform page numbers and conversion to .CBZ) or convert the pages to WebP to save space.
 * **Page order:** for each file you can change the page order, add new pages and/or remove some. Page numbers are adjusted. Double click a page to see it in large (← → arrows or ◀ ▶ buttons to browse, Esc to close). New pages are added at the end: **remember to move them by hand to the position you want**.
 * **Info and rename:** double click the name on the card, the `F2` key or the "INFO AND RENAME" button. Change the fields (with several files selected, an empty field is left alone), or search online. The pattern builds the name from the fields: the buttons add and remove the placeholders. "Save metadata" writes the ComicInfo.xml; a CBR, a PDF or a folder becomes a CBZ. Renames can be undone from the history.
+* **Searching several comics in a row:** with *Apply automatically…* on, if only one result has the file's series and number its info is applied and the next one starts; it stops only on doubtful cases.
+* **YACReader doesn't show the info?** YACReader reads the ComicInfo.xml only when a comic enters its library, and only if importing info from ComicInfo.xml is on in its settings. Turn it on and have it reread the info (or remove and re-add the comic).
 * **Log:** the "Log" button (or the `L` key) opens the log window, with a level filter, search and a "Save" button. The log is always in Italian.
 
 ### 🧩 Project structure

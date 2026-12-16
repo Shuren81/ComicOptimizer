@@ -1043,4 +1043,10 @@ EN = {
         'When there is an error, offer to send the log to the developer',
     'Nessuna info':
         'No info',
+    'Applica da solo quando un solo risultato ha serie e numero del file':
+        "Apply automatically when only one result has the file's series and number",
+    "Con più fumetti di fila: se un solo risultato ha la stessa serie e lo stesso numero\n"
+    "del file, le sue info si applicano e si passa al prossimo. Se no si ferma e scegli tu.":
+        "With several comics in a row: if only one result has the same series and number\n"
+        "as the file, its info is applied and the next one starts. Otherwise it stops and you choose.",
 }

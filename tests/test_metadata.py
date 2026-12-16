@@ -394,6 +394,29 @@ def test_ricerca(app, work, md):
     assert md.SearchDialog(nome, {}, d).numero_file == "3"
     assert md.SearchDialog(nome, {"Number": "04"}, d).numero_file == "4", "il campo vince sul nome"
 
+    # «Applica da solo»: solo in sequenza, solo se un solo risultato ha serie e numero del file, e coi dettagli
+    s = md.SearchDialog("Barbara Gordon - Breakout 008 (2026) (digital)", {}, d, "2 di 13")
+    voce = lambda serie, n: {"etichetta": f"{serie} #{n}", "campi": {"Series": serie, "Number": n}}
+    giusto = voce("Barbara Gordon: Breakout", "8")
+    s.visibili = [giusto, voce("Barbara Gordon: Breakout", "7"), voce("Batgirl", "8")]
+    s.auto.setChecked(False)
+    assert s._sicuro() is None, "interruttore spento"
+    s.auto.setChecked(True)
+    assert s._sicuro() is giusto
+    s.visibili.append(voce("Barbara Gordon Breakout", "008"))
+    assert s._sicuro() is None, "due risultati possibili: sceglie l'utente"
+    s.visibili.pop()
+    s._selezionato = lambda: giusto
+    s.da_solo = s._sicuro()
+    giusto["dettagli_stato"] = "in corso"
+    s._prova_da_solo()
+    assert s.scelti is None, "aspetta autori e trama"
+    giusto["dettagli_stato"] = "ok"
+    s._prova_da_solo()
+    assert s.scelti and s.scelti["Number"] == "8"
+    s.auto.setChecked(False)
+    assert not md.SearchDialog("x 1 (2026)", {}, d).auto.isVisibleTo(d), "un fumetto solo: niente interruttore"
+
     # più fumetti selezionati: uno alla volta. Applica → il prossimo, Salta lo lascia, Chiudi smette
     fs = [cbz(os.path.join(work, f"seq {i}.cbz"), "<ComicInfo></ComicInfo>") for i in (1, 2, 3)]
     d = md.MetadataDialog(fs)

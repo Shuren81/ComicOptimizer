@@ -382,6 +382,17 @@ class TestComicVine(unittest.TestCase):
         self.assertIn("filter=issue_number:7,cover_date:2026-01-01|2026-12-31", chiesti[0])
         self.assertEqual([r["etichetta"] for r in risultati], ["Batman #7 (2026)", "Absolute Batman #7 (2026)"])
 
+    def test_anno_di_copertina_dopo(self):
+        # ComicVine data col mese di copertina: «Breakout 8 (2026)» per lui è del 2027
+        chiesti = []
+        vuota = {"status_code": 1, "number_of_total_results": 0, "results": []}
+        dopo = {"status_code": 1, "number_of_total_results": 1, "results": [self._albo("Breakout", "8", "2027-01-01")]}
+        with mock.patch.object(ricerca, "richiesta_json",
+                               side_effect=lambda url, **k: (chiesti.append(url), dopo if "2027-01-01|" in url else vuota)[1]):
+            risultati = ricerca.cv_cerca("k", "Breakout 008 (2026) (digital)")
+        self.assertEqual(len(chiesti), 2)
+        self.assertEqual(risultati[0]["etichetta"], "Breakout #8 (2027)")
+
     def test_niente_per_numero_ricerca_libera(self):
         chiesti = []
         vuota = {"status_code": 1, "number_of_total_results": 0, "results": []}
@@ -389,7 +400,7 @@ class TestComicVine(unittest.TestCase):
         with mock.patch.object(ricerca, "richiesta_json",
                                side_effect=lambda url, **k: (chiesti.append(url), vuota if "/issues/" in url else libera)[1]):
             risultati = ricerca.cv_cerca("k", "Batman 7 (2026)")
-        self.assertEqual(["/issues/" in u for u in chiesti], [True, False])
+        self.assertEqual(["/issues/" in u for u in chiesti], [True, True, False])   # anno, anno dopo, libera
         self.assertEqual(risultati[0]["etichetta"], "Batman #7 (2017)")
 
 
