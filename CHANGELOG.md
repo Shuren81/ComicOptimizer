@@ -7,11 +7,13 @@ From 3.14 every entry is in English and in Italian. · Dalla 3.14 ogni voce è i
 - **Fixed:** in the online search (ComicVine, Metron, GCD) the comic with the file's number is at the top again: with names like «Breakout 008 (2026) (digital)» the results stayed in the source's order.
 - **New:** when searching several comics in a row, *Apply automatically when only one result has the file's series and number* (off by default, remembered): the info is applied and the next comic starts; on doubtful cases it stops and you choose.
 - **Changed:** ComicVine dates comics by their cover month, so a December 2026 comic is «2027» there: when the exact search for number and year finds nothing, it tries the following year before the free search.
+- **New:** *Info and rename* opened after an import also has *Close*, next to a slightly smaller *Save info and Convert ▸*: it goes back to the Library (the work list stays), while *Next ▸* shows the work list.
 - **Docs:** README note for YACReader, which shows the info only if importing ComicInfo.xml is on in its settings.
 
 - **Corretto:** nella ricerca online (ComicVine, Metron, GCD) l'albo col numero del file torna in cima: con nomi come «Breakout 008 (2026) (digital)» i risultati restavano nell'ordine della fonte.
 - **Nuovo:** cercando più fumetti di fila, *Applica da solo quando un solo risultato ha serie e numero del file* (spento di partenza, ricordato): le info si applicano e si passa al prossimo; nei casi dubbi si ferma e scegli tu.
 - **Cambiato:** ComicVine data gli albi col mese di copertina, e un fumetto di dicembre 2026 per lui è «2027»: se la ricerca esatta per numero e anno non trova niente, prova l'anno dopo prima della ricerca libera.
+- **Nuovo:** *Info e rinomina* aperta dopo un'importazione ha anche *Chiudi*, accanto a *Salva dati e Converti ▸* un po' più stretto: torna alla Libreria (la lista di lavoro resta), mentre *Avanti ▸* mostra la lista di lavoro.
 - **Documenti:** nota nel README per YACReader, che mostra le info solo se nelle sue impostazioni è accesa l'importazione del ComicInfo.xml.
 
 ## [3.14.1] — 2026-12-14

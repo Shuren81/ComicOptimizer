@@ -1049,4 +1049,6 @@ EN = {
     "del file, le sue info si applicano e si passa al prossimo. Se no si ferma e scegli tu.":
         "With several comics in a row: if only one result has the same series and number\n"
         "as the file, its info is applied and the next one starts. Otherwise it stops and you choose.",
+    'Chiude la finestra e torna alla Libreria (la lista di lavoro resta)':
+        'Closes the window and goes back to the Library (the work list stays)',
 }

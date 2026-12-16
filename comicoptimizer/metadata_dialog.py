@@ -724,6 +724,7 @@ class MetadataDialog(QDialog):
         self.conversioni = {}
         self.da_sistemare = False
         self.converti_webp = False
+        self.alla_libreria = False   # «Chiudi» dopo un'importazione: si torna alla Libreria, la lista resta
         self._converti_dopo = False  # «Salva dati e Converti» aspetta la fine del salvataggio
         self.copertine_nuove = {}    # percorso → byte della copertina presa dalla ricerca online
         self.toccati = set()         # campi cambiati da te nella selezione corrente
@@ -945,7 +946,16 @@ class MetadataDialog(QDialog):
         self.b_converti.clicked.connect(self.converti)
         riga = QHBoxLayout()
         riga.addWidget(self.chk_webp)
-        riga.addWidget(self.b_converti, 1)
+        riga.addWidget(self.b_converti, 3)
+        if self.testo_chiudi != tr("Chiudi"):        # sopra c'è «Avanti ▸»: serve anche un Chiudi vero
+            b_libreria = QPushButton(tr("Chiudi"))
+            set_variant(b_libreria, "muted")
+            b_libreria.setAutoDefault(False)
+            b_libreria.setToolTip(tr("Chiude la finestra e torna alla Libreria (la lista di lavoro resta)"))
+            b_libreria.clicked.connect(self._chiudi_alla_libreria)
+            riga.addWidget(b_libreria, 1)
+        else:
+            riga.addStretch(1)
         v.addLayout(riga)
         l.addWidget(gruppo)
 
@@ -1426,6 +1436,12 @@ class MetadataDialog(QDialog):
         ) != QMessageBox.StandardButton.Yes:
             return
         super().reject()
+
+    def _chiudi_alla_libreria(self):
+        self.alla_libreria = True
+        self.reject()
+        if self.isVisible():                          # hai scelto di non chiudere: resta tutto com'era
+            self.alla_libreria = False
 
     def converti(self):
         if self.salvataggio_in_corso:

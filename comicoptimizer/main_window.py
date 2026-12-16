@@ -1443,6 +1443,8 @@ class MainWindow(QMainWindow):
         if self._closing:                             # chiusa insieme al programma: niente conversioni
             return
         self._refresh_undo()
+        if dlg.alla_libreria:
+            self.show_view(self.library)
         if dlg.da_sistemare:
             self.sistema(dlg.paths, dlg.conversioni, dlg.converti_webp)
 

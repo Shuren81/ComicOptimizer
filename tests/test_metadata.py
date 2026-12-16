@@ -443,7 +443,15 @@ def test_ricerca(app, work, md):
     assert d.pending == {fs[0]: {"Series": "Uno"}}, d.pending
     d.pending.clear()
     d.reject()
-    assert md.MetadataDialog(fs[:1], chiudi="Avanti ▸ Lista di lavoro").b_chiudi.text() == "Avanti ▸ Lista di lavoro"
+    dopo_import = md.MetadataDialog(fs[:1], chiudi="Avanti ▸ Lista di lavoro")
+    assert dopo_import.b_chiudi.text() == "Avanti ▸ Lista di lavoro"
+    # dopo un'importazione c'è anche «Chiudi»: torna alla Libreria
+    chiudi = [b for b in dopo_import.findChildren(md.QPushButton) if b.text() == "Chiudi"]
+    assert len(chiudi) == 1
+    chiudi[0].click()
+    assert dopo_import.alla_libreria and not dopo_import.da_sistemare
+    assert not [b for b in md.MetadataDialog(fs[:1]).findChildren(md.QPushButton) if b.text() == "Chiudi"][1:], \
+        "finestra normale: un Chiudi solo"
 
     # dal secondo fumetto la ricerca parte da sola, ma non se la fonte ha già i risultati in memoria (ComicsBox)
     cercate = []
