@@ -414,6 +414,9 @@ def test_ricerca(app, work, md):
     giusto["dettagli_stato"] = "ok"
     s._prova_da_solo()
     assert s.scelti and s.scelti["Number"] == "8"
+    s2 = md.SearchDialog("Batman & Robin - Year One - Dynamic Duos 005 (2026) (digital)", {}, d, "3 di 13")
+    s2.visibili = [voce("Batman and Robin: Year One - Dynamic Duos", "5")]
+    assert s2._sicuro() is s2.visibili[0], "«&» e «and» sono la stessa cosa"
     s.auto.setChecked(False)
     assert not md.SearchDialog("x 1 (2026)", {}, d).auto.isVisibleTo(d), "un fumetto solo: niente interruttore"
 

@@ -597,11 +597,13 @@ class SearchDialog(QDialog):
 
     def _sicuro(self):
         """Con l'interruttore acceso, il primo risultato se è l'unico con la serie e il numero del file; se no None."""
-        serie = parole(self.serie or (self.dal_nome[0] if self.dal_nome else ""))
+        # «Batman & Robin» nel file, «Batman and Robin» sulla fonte: «and», «e», «the» non contano
+        parole_serie = lambda t: [p for p in parole(t) if p not in ("and", "e", "the")]
+        serie = parole_serie(self.serie or (self.dal_nome[0] if self.dal_nome else ""))
         numero = pulisci_numero(self.numero_campo) or (self.dal_nome[1] if self.dal_nome else "")
         if not (self.in_sequenza and self.auto.isChecked() and serie and numero):
             return None
-        giusti = [r for r in self.visibili if parole(r["campi"].get("Series", "")) == serie
+        giusti = [r for r in self.visibili if parole_serie(r["campi"].get("Series", "")) == serie
                   and pulisci_numero(r["campi"].get("Number", "")) == numero]
         return giusti[0] if len(giusti) == 1 and giusti[0] is self.visibili[0] else None
 
