@@ -770,6 +770,12 @@ class ThumbWorker(QThread):
                                         f"(rc={res.returncode})")
                     except Exception as e:
                         log.warning(f"ThumbWorker 7z error '{self.path}': {e}")
+                if not extracted:                     # RAR senza unrar né il RAR di 7z (Debian)
+                    try:
+                        run_tool(['unar', '-o', tmp, '-f', '-D', '-q', self.path, first],
+                                 capture_output=True, timeout=15)
+                    except Exception as e:
+                        log.debug(f"ThumbWorker unar error: {e}")
 
             # Leggi bytes del file immagine (sicuro da thread non-GUI)
             for root_dir, _, files in os.walk(tmp):

@@ -1,5 +1,6 @@
 """Lettura, controllo ed estrazione degli archivi (CBZ, CBR, CB7, ZIP, RAR, 7Z, PDF, EPUB)."""
 
+import json
 import os
 import subprocess
 import zipfile
@@ -80,6 +81,22 @@ def _lista_7z(path):
 
 
 def _parse_7z_entries(path):
+    """[(nome, dimensione)] delle sole pagine: con 7z, se no con lsar (Debian: 7z senza RAR, niente unrar)."""
+    return _entries_7z(path) or _lsar_entries(path)
+
+
+def _lsar_entries(path):
+    try:
+        res = run_tool(['lsar', '-j', path], capture_output=True, text=True, timeout=30,
+                       encoding='utf-8', errors='replace')
+        voci = json.loads(res.stdout).get("lsarContents") or [] if res.returncode == 0 else []
+    except Exception as e:
+        log.debug(f"lsar fallito su '{path}': {e}")
+        return []
+    return [(v["XADFileName"], v.get("XADFileSize") or 0) for v in voci if is_page_file(v.get("XADFileName", ""))]
+
+
+def _entries_7z(path):
     """
     Usa '7z l -ba -slt' (output strutturato) e restituisce [(nome, dimensione)]
     delle sole pagine.
@@ -287,21 +304,27 @@ def check_integrity(path):
         except Exception as e:
             log.debug(f"unrar t eccezione su '{path}': {e}")
 
-    # Fallback / 7z nativo: 7z t
+    # Fallback / 7z nativo: 7z t, poi lsar -t (RAR senza unrar né il RAR di 7z, come su Debian)
     try:
-        res = run_tool(['7z', 't', path], capture_output=True, timeout=60)
-        return res.returncode == 0
+        if run_tool(['7z', 't', path], capture_output=True, timeout=60).returncode == 0:
+            return True
     except subprocess.TimeoutExpired:
         log.warning(f"check_integrity 7z timeout su '{path}'")
         return False
     except Exception as e:
-        log.warning(f"check_integrity 7z errore su '{path}': {e}")
+        log.debug(f"check_integrity 7z errore su '{path}': {e}")
+    try:
+        return run_tool(['lsar', '-t', path], capture_output=True, timeout=60).returncode == 0
+    except FileNotFoundError:
+        return False
+    except Exception as e:
+        log.warning(f"check_integrity lsar errore su '{path}': {e}")
         return False
 
 # --- ESTRAZIONE ARCHIVI ---
 
 def _extract_with_tools(path, dest):
-    """Estrae tutto con unrar, e se fallisce con 7z. True se uno dei due riesce."""
+    """Estrae tutto con unrar, se no con 7z, se no con unar (libero: i RAR su Debian). True se uno riesce."""
     try:
         res = run_tool(['unrar', 'x', '-y', path, dest + os.sep],
                              capture_output=True, timeout=600)
@@ -322,12 +345,23 @@ def _extract_with_tools(path, dest):
         if res.returncode == 0:
             log.info("  7z x: OK")
             return True
-        log.error(f"  7z x: rc={res.returncode}, "
-                  f"stderr={res.stderr.decode(errors='replace')[:200]}")
+        log.warning(f"  7z x: rc={res.returncode}, "
+                    f"stderr={res.stderr.decode(errors='replace')[:200]}")
     except subprocess.TimeoutExpired:
         log.error(f"  7z x: TIMEOUT su '{path}'")
+        return False
     except Exception as e:
-        log.error(f"  7z x eccezione: {e}")
+        log.warning(f"  7z x eccezione: {e}")
+    try:
+        res = run_tool(['unar', '-o', dest, '-f', '-D', '-q', path], capture_output=True, timeout=600)
+        if res.returncode == 0:
+            log.info("  unar: OK")
+            return True
+        log.error(f"  unar: rc={res.returncode}, stderr={res.stderr.decode(errors='replace')[:200]}")
+    except FileNotFoundError:
+        log.error(f"  Nessun programma ha estratto '{os.path.basename(path)}' (unrar, 7z; unar non c'è)")
+    except Exception as e:
+        log.error(f"  unar eccezione: {e}")
     return False
 
 def _extract_epub(path, dest, progress_cb=None):

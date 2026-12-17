@@ -275,8 +275,8 @@ EN = {
         'Install 7-Zip from https://www.7-zip.org',
     ' (oppure: brew install sevenzip)':
         ' (or: brew install sevenzip)',
-    'Non trovo apt, dnf o pacman: installa 7z (p7zip) e unrar con il gestore pacchetti della tua distribuzione.':
-        "apt, dnf or pacman not found: install 7z (p7zip) and unrar with your distribution's package manager.",
+    'Non trovo apt, dnf o pacman: installa 7z (p7zip) e unrar (o unar) con il gestore pacchetti della tua distribuzione.':
+        "apt, dnf or pacman not found: install 7z (p7zip) and unrar (or unar) with your distribution's package manager.",
     'Installo…':
         'Installing…',
     'Installazione non riuscita (dettagli nel log):':

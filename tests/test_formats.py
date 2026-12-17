@@ -181,10 +181,70 @@ def test_no_password_prompt(work):
     try:
         seven = utils.run_tool(["7z", "t", "x.cb7"], capture_output=True, text=True, timeout=10)
         rar = utils.run_tool(["unrar", "lb", "x.cbr"], capture_output=True, text=True, timeout=10)
+        lsar = utils.run_tool(["lsar", "-j", "x.cbr"], capture_output=True, text=True, timeout=10)
     finally:
         utils.find_tool = real
     assert seven.stdout.split()[:2] == ["t", "-pComicOptimizer"] and rar.stdout.split()[:2] == ["lb", "-p-"]
-    assert "tastiera" not in seven.stdout + rar.stdout              # niente input: non resta in attesa
+    assert lsar.stdout.split()[:3] == ["-p", "ComicOptimizer", "-j"]
+    assert "tastiera" not in seven.stdout + rar.stdout + lsar.stdout   # niente input: non resta in attesa
+
+
+def rar4(file):
+    """Un RAR 4 «stored» (senza compressione), scritto a mano: per provare i RAR senza il programma rar."""
+    import struct
+    import zlib
+
+    def blocco(tipo, flags, corpo):
+        h = struct.pack("<BHH", tipo, flags, 7 + len(corpo)) + corpo
+        return struct.pack("<H", zlib.crc32(h) & 0xFFFF) + h
+    out = b"Rar!\x1a\x07\x00" + blocco(0x73, 0, b"\0" * 6)
+    for nome, dati in file.items():
+        n = nome.replace("/", "\\").encode()               # come WinRAR: cartelle con «\»
+        corpo = struct.pack("<IIBIIBBHI", len(dati), len(dati), 2, zlib.crc32(dati), 0x58210000, 20, 0x30, len(n), 0x20)
+        out += blocco(0x74, 0x8000, corpo + n) + dati
+    return out + blocco(0x7B, 0x4000, b"")
+
+
+def test_rar_senza_unrar(work, trash):
+    """Debian: unrar sta in non-free e il 7z di sistema non ha il RAR. I CBR si aprono con unar/lsar."""
+    from comicoptimizer import archives, utils
+    if not (shutil.which("unar") and shutil.which("lsar")):
+        print("unar non installato: test dei RAR senza unrar saltato")
+        return
+    pagine = {}
+    for i in (1, 2):
+        png(os.path.join(work, "rarsrc", f"{i}.png"), (200, 30 * i, 0))
+        with open(os.path.join(work, "rarsrc", f"{i}.png"), "rb") as f:
+            pagine[f"Albo/{i:03d}.png"] = f.read()
+    cbr = os.path.join(work, "debian.cbr")
+    with open(cbr, "wb") as f:
+        f.write(rar4(pagine))
+    vero = utils.find_tool
+    utils.find_tool = lambda nome: None if nome in ("unrar", "7z") else vero(nome)
+    archives._LISTE_7Z.clear()
+    try:
+        assert archives.get_archive_file_list(cbr) == ["Albo/001.png", "Albo/002.png"]
+        assert archives.get_archive_signature(cbr) == (2, tuple(sorted(len(d) for d in pagine.values())))
+        assert archives.check_integrity(cbr)
+        dest = os.path.join(work, "rar_out")
+        os.makedirs(dest)
+        assert archives.extract_archive(cbr, dest)
+        with open(os.path.join(dest, "Albo", "002.png"), "rb") as f:
+            assert f.read() == pagine["Albo/002.png"]
+        tronco = os.path.join(work, "tronco.cbr")
+        with open(cbr, "rb") as f, open(tronco, "wb") as g:
+            g.write(f.read()[:-60])
+        assert not archives.check_integrity(tronco)
+        assert "unrar" not in utils.dipendenze_mancanti()[0] or utils.IS_WIN or utils.IS_MAC, "unar basta"
+        # tutto il giro: importazione e Ripara/Converti CBZ
+        ok, scartati = import_paths([cbr])
+        assert cbr in ok and not scartati, (ok, scartati)
+        riepilogo = convert([cbr], trash)
+        assert os.path.exists(os.path.join(work, "debian.cbz")), riepilogo
+        with zipfile.ZipFile(os.path.join(work, "debian.cbz")) as z:
+            assert len([n for n in z.namelist() if n.endswith(".png")]) == 2
+    finally:
+        utils.find_tool = vero
 
 
 if __name__ == "__main__":
@@ -195,4 +255,5 @@ if __name__ == "__main__":
         test_no_password_prompt(work)
         test_cb7(work, trash)
         test_epub(work, trash)
+        test_rar_senza_unrar(work, trash)
     print("TUTTO OK")

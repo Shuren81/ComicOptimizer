@@ -77,8 +77,11 @@ def test_installa_mancanti():
     from comicoptimizer.opzioni import Opzioni
     utils.IS_MAC = utils.IS_WIN = False
     c = lambda *gestori: (lambda n: n in gestori)
-    assert utils.comandi_installazione(["7z", "unrar"], [], c("apt", "dnf")) == \
+    assert utils.comandi_installazione(["7z", "unrar"], [], c("apt", "dnf"), lambda n: True) == \
         [["pkexec", "apt", "install", "-y", "p7zip-full", "unrar"]], "il primo gestore presente"
+    # Debian: unrar sta in non-free (spento): si installa unar, libero, che legge anche i RAR5
+    assert utils.comandi_installazione(["unrar"], [], c("apt"), lambda n: False) == [["pkexec", "apt", "install", "-y", "unar"]]
+    assert utils.comandi_installazione(["unrar"], [], c("dnf")) == [["pkexec", "dnf", "install", "-y", "unar"]]
     assert utils.comandi_installazione(["unrar"], [], c("pacman")) == [["pkexec", "pacman", "-S", "--noconfirm", "unrar"]]
     assert utils.comandi_installazione(["7z"], [], c()) is None, "gestore sconosciuto: a mano"
     assert utils.comandi_installazione([], ["send2trash"], c()) == [[sys.executable, "-m", "pip", "install", "send2trash"]]

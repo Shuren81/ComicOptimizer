@@ -350,7 +350,7 @@ def come_installare():
         return tr("Installa 7-Zip da https://www.7-zip.org"), "https://www.7-zip.org/download.html"
     if utils.IS_MAC:
         return tr("Installa 7-Zip da https://www.7-zip.org") + tr(" (oppure: brew install sevenzip)"), "https://www.7-zip.org/download.html"
-    return tr("Non trovo apt, dnf o pacman: installa 7z (p7zip) e unrar con il gestore pacchetti "
+    return tr("Non trovo apt, dnf o pacman: installa 7z (p7zip) e unrar (o unar) con il gestore pacchetti "
               "della tua distribuzione."), ""
 
 

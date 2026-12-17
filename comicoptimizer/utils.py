@@ -173,7 +173,10 @@ def run_tool(cmd, **kw):
         raise FileNotFoundError(cmd[0])
     args = list(cmd[1:])
     # mai fermarsi a chiedere una password: un archivio protetto deve fallire subito
-    args.insert(1, "-p-" if cmd[0] == "unrar" else "-pComicOptimizer")
+    if cmd[0] in ("unar", "lsar"):
+        args[0:0] = ["-p", "ComicOptimizer"]
+    else:
+        args.insert(1, "-p-" if cmd[0] == "unrar" else "-pComicOptimizer")
     kw.setdefault("stdin", subprocess.DEVNULL)
     if IS_WIN and cmd[0] == "7z" and args and args[0] == "l":
         args.insert(1, "-sccUTF-8")   # nomi con accenti corretti nell'elenco
@@ -370,7 +373,7 @@ def comando_riavvio():
 
 # nomi dei pacchetti per gestore; l'ordine conta: il primo gestore presente vince
 PACCHETTI = {"apt": {"7z": "p7zip-full", "unrar": "unrar"},
-             "dnf": {"7z": "p7zip-plugins", "unrar": "unrar"},
+             "dnf": {"7z": "p7zip-plugins", "unrar": "unar"},   # unrar su Fedora c'è solo con RPM Fusion
              "pacman": {"7z": "7zip", "unrar": "unrar"}}
 LIBRERIE = {"pymupdf": "pymupdf", "send2trash": "send2trash", "bs4": "beautifulsoup4"}
 
@@ -382,10 +385,23 @@ def dipendenze_mancanti():
     programmi = ["7z"] if IS_WIN or IS_MAC else ["7z", "unrar"]
     librerie = [] if getattr(sys, "frozen", False) else \
         [pip for modulo, pip in LIBRERIE.items() if importlib.util.find_spec(modulo) is None]
-    return [p for p in programmi if not find_tool(p)], librerie
+    mancanti = [p for p in programmi if not find_tool(p)]
+    if "unrar" in mancanti and find_tool("unar") and find_tool("lsar"):   # unar legge i RAR al suo posto
+        mancanti.remove("unrar")
+    return mancanti, librerie
 
 
-def comandi_installazione(programmi, librerie, trova=shutil.which):
+def apt_ha(nome):
+    """False se apt non può installare il pacchetto (unrar su Debian, dove sta in non-free, spento di partenza)."""
+    try:
+        r = subprocess.run(["apt-cache", "policy", nome], capture_output=True, text=True, timeout=30,
+                           env={**os.environ, "LC_ALL": "C"})
+    except Exception:
+        return True
+    return "Candidate:" in r.stdout and "Candidate: (none)" not in r.stdout
+
+
+def comandi_installazione(programmi, librerie, trova=shutil.which, ha=apt_ha):
     """I comandi per installare ciò che manca. None se servono programmi ma non c'è un gestore noto
     (Windows, Mac, Linux senza apt/dnf/pacman): allora si installano a mano."""
     comandi = [[sys.executable, "-m", "pip", "install", *librerie]] if librerie else []
@@ -395,5 +411,7 @@ def comandi_installazione(programmi, librerie, trova=shutil.which):
     if not gestore:
         return None
     nomi = [PACCHETTI[gestore][p] for p in programmi]
+    if gestore == "apt" and "unrar" in nomi and not ha("unrar"):
+        nomi[nomi.index("unrar")] = "unar"            # libero (Debian main), legge anche i RAR5
     installa = ["-S", "--noconfirm"] if gestore == "pacman" else ["install", "-y"]
     return comandi + [["pkexec", gestore, *installa, *nomi]]   # pkexec: il sistema chiede la password

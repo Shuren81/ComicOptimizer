@@ -2,7 +2,7 @@
 
 [English](README.md) · **Italiano**
 
-### 📚 ComicOptimizer v3.14.2
+### 📚 ComicOptimizer v3.14.3
 
 La soluzione definitiva per la gestione, riparazione e ottimizzazione della tua libreria di fumetti digitali.
 
@@ -63,7 +63,7 @@ Scarica l'AppImage dalla pagina [Releases](https://github.com/Shuren81/ComicOpti
 ./ComicOptimizer-*.AppImage
 ```
 
-Per leggere i RAR servono `p7zip-full` e `unrar`: all'avvio il programma propone di installarli.
+Per leggere i RAR servono `p7zip-full` e `unrar`: all'avvio il programma propone di installarli. Su Debian, dove `unrar` sta in non-free, installa invece `unar` (libero, legge anche i RAR5).
 
 Il log dell'AppImage si trova in `~/.local/state/ComicOptimizer/comicoptimizer.log`.
 
@@ -80,7 +80,7 @@ pip install -r requirements.txt
 (oppure solo `pip install PyQt6 Pillow`). A ogni avvio il programma controlla il resto: se mancano 7-Zip o unrar (per leggere gli archivi e i RAR) o le librerie Python `pymupdf`, `send2trash` e `beautifulsoup4`, propone di installarli (su Linux con apt, dnf o pacman, chiedendo la password), altrimenti spiega come fare. Si può anche da *Opzioni → Programmi esterni*. A mano su Ubuntu/Mint:
 
 ```bash
-sudo apt install p7zip-full unrar
+sudo apt install p7zip-full unrar      # Debian: unar al posto di unrar
 ```
 
 ### 🛠️ Utilizzo Rapido
