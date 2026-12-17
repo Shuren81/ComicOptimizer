@@ -1648,12 +1648,15 @@ class MainWindow(QMainWindow):
         if not paths or not self._free():
             return
         cfg = QSettings(*config.SETTINGS)
-        partenza = cfg.value("epub/cartella", "") or QStandardPaths.writableLocation(
-            QStandardPaths.StandardLocation.DocumentsLocation)
-        cartella = QFileDialog.getExistingDirectory(self, tr("Dove salvo gli EPUB?"), partenza)
-        if not cartella:
-            return
-        cfg.setValue("epub/cartella", cartella)
+        cartella = cfg.value("epub/cartella", "") or ""
+        # cartella fissa delle Opzioni; se non c'è (es. il Kobo staccato) si chiede, partendo da lì
+        if not (config.opzione("epub/cartella_fissa", False) and os.path.isdir(cartella)):
+            cartella = QFileDialog.getExistingDirectory(self, tr("Dove salvo gli EPUB?"), cartella or
+                                                        QStandardPaths.writableLocation(
+                                                            QStandardPaths.StandardLocation.DocumentsLocation))
+            if not cartella:
+                return
+            cfg.setValue("epub/cartella", cartella)
         lato = config.opzione("webp/lato", 0)
         log.info(f"Esporta EPUB: {len(paths)} fumetti in '{cartella}', lato={lato}")
         self._esportando = True

@@ -141,6 +141,23 @@ class Opzioni(QDialog):
         self.processi.setToolTip(tr("Meno processi: conversione più lenta, ma il PC resta più usabile"))
         f.addRow(tr("Processi:"), self.processi)
 
+        f = self._gruppo(l, "EPUB per i lettori")
+        self.epub_fissa = self._casella(f, "Salva gli EPUB sempre in questa cartella, senza chiedere",
+                                        "epub/cartella_fissa")
+        riga = QHBoxLayout()
+        self.epub_cartella = QLineEdit(opzione("epub/cartella", ""))
+        self.epub_cartella.setPlaceholderText(tr("Es. la cartella che legge Komga, o il Kobo collegato"))
+        b_epub = QPushButton(tr("Scegli…"))
+        b_epub.setProperty("sz", "small")
+        set_variant(b_epub, "")
+        b_epub.clicked.connect(self._scegli_epub)
+        riga.addWidget(self.epub_cartella, 1)
+        riga.addWidget(b_epub)
+        f.addRow(tr("Cartella:"), riga)
+        # spenta: «Esporta EPUB» chiede ogni volta dove salvare (la cartella qui è l'ultima usata)
+        self.epub_fissa.toggled.connect(lambda acceso: (self.epub_cartella.setEnabled(acceso), b_epub.setEnabled(acceso)))
+        self.epub_fissa.toggled.emit(self.epub_fissa.isChecked())
+
         f = self._gruppo(l, "Info e rinomina")
         self.rinomina = QLineEdit(opzione("metadati/schema_predefinito", ""))
         self.rinomina.setPlaceholderText(tr("Vuoto: l'ultimo usato"))
@@ -293,6 +310,11 @@ class Opzioni(QDialog):
             if not nome.text().strip():
                 nome.setText(info_libreria(folder)["nome"])
 
+    def _scegli_epub(self):
+        cartella = QFileDialog.getExistingDirectory(self, tr("Dove salvo gli EPUB?"), self.epub_cartella.text())
+        if cartella:
+            self.epub_cartella.setText(cartella)
+
     def inverti(self, campo, edit):
         schema = edit.text()
         if f"<{campo}>" in schema:
@@ -308,6 +330,8 @@ class Opzioni(QDialog):
         scelte = [(n.text().strip(), d.text().strip(), s.text().strip() or SCHEMA_PREDEFINITO)
                   for _r, n, d, s in self.righe[:self.quante.value()] if d.text().strip()]
         manca = [d for _n, d, _s in scelte if not os.path.isdir(d)]
+        if self.epub_fissa.isChecked() and not os.path.isdir(self.epub_cartella.text().strip()):
+            manca.append(self.epub_cartella.text().strip() or tr("(cartella degli EPUB vuota)"))
         if manca:
             QMessageBox.warning(self, tr("Opzioni"), tr("Queste cartelle non esistono:") + "\n" + "\n".join(manca))
             return
@@ -321,6 +345,7 @@ class Opzioni(QDialog):
         cfg.setValue("librerie", [d for _n, d, _s in scelte])
         cfg.setValue("metadati/schema_predefinito", self.rinomina.text().strip())
         cfg.setValue("lavoro/processi", self.processi.value())
+        cfg.setValue("epub/cartella", self.epub_cartella.text().strip())
         for c in self.findChildren(QCheckBox):
             cfg.setValue(c.property("chiave"), c.isChecked())
         for c in self.findChildren(QComboBox):

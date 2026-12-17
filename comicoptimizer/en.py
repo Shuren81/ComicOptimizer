@@ -1066,4 +1066,9 @@ EN = {
     'Apri la cartella': 'Open the folder',
     '{n} fumetti trovati, {m} da sistemare.': '{n} comics found, {m} to fix.',
     'Fatti: {fatti} · saltati: {saltati} · errori: {errori}': 'Done: {fatti} · skipped: {saltati} · errors: {errori}',
+    'EPUB per i lettori': 'EPUB for e-readers',
+    'Salva gli EPUB sempre in questa cartella, senza chiedere': 'Always save EPUBs in this folder, without asking',
+    'Es. la cartella che legge Komga, o il Kobo collegato': 'E.g. the folder Komga reads, or the connected Kobo',
+    '(cartella degli EPUB vuota)': '(EPUB folder empty)',
+    'Cartella:': 'Folder:',
 }

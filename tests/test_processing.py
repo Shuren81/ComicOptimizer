@@ -436,6 +436,8 @@ def window_checks(app, work):
     cartella_epub = os.path.join(work, "epub_out")
     os.makedirs(cartella_epub)
     vero_dir, vero_box = mw.QFileDialog.getExistingDirectory, mw.QMessageBox.exec
+    cfg = mw.QSettings(*mw.config.SETTINGS)
+    prima = {k: cfg.value(k) for k in ("epub/cartella", "epub/cartella_fissa")}   # le impostazioni vere
     mw.QFileDialog.getExistingDirectory = lambda *a: cartella_epub
     riepiloghi = []
     mw.QMessageBox.exec = lambda self: riepiloghi.append(self.text()) or 0
@@ -449,8 +451,19 @@ def window_checks(app, work):
         assert os.listdir(cartella_epub) == ["epub_src.epub"], os.listdir(cartella_epub)
         assert riepiloghi and riepiloghi[0].startswith("1 EPUB"), riepiloghi
         assert mw.QSettings(*mw.config.SETTINGS).value("epub/cartella") == cartella_epub
+        # cartella fissa delle Opzioni: niente domanda
+        mw.QSettings(*mw.config.SETTINGS).setValue("epub/cartella_fissa", True)
+        mw.QFileDialog.getExistingDirectory = lambda *a: (_ for _ in ()).throw(AssertionError("non doveva chiedere"))
+        w.esporta_epub([sorgente])
+        fine = time.monotonic() + 20
+        while w._esportando and time.monotonic() < fine:
+            app.processEvents()
+            time.sleep(0.01)
+        assert sorted(os.listdir(cartella_epub)) == ["epub_src.epub", "epub_src_1.epub"]
     finally:
         mw.QFileDialog.getExistingDirectory, mw.QMessageBox.exec = vero_dir, vero_box
+        for k, v in prima.items():
+            cfg.remove(k) if v is None else cfg.setValue(k, v)
 
     # Unisci: l'elenco si riordina trascinando, e l'unione segue quell'ordine
     from PyQt6.QtCore import Qt

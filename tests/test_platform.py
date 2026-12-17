@@ -115,6 +115,29 @@ def test_installa_mancanti():
     assert QSettings(*SETTINGS).value("ricerca/metron_accesso") == "io:segreta"
     assert Opzioni(w.library).chiavi["metron_accesso"].text() == "io:segreta"
 
+    # sezione EPUB: spenta di partenza; accesa, la cartella si salva e deve esistere
+    prima = {k: QSettings(*SETTINGS).value(k) for k in ("epub/cartella", "epub/cartella_fissa")}
+    QSettings(*SETTINGS).remove("epub/cartella_fissa")
+    o = Opzioni(w.library)
+    assert not o.epub_fissa.isChecked() and not o.epub_cartella.isEnabled()
+    o.epub_fissa.setChecked(True)
+    assert o.epub_cartella.isEnabled()
+    import tempfile
+    from PyQt6.QtWidgets import QMessageBox
+    work = tempfile.gettempdir()
+    avvisi = []
+    vero_avviso = QMessageBox.warning
+    QMessageBox.warning = lambda *a: avvisi.append(a[2])
+    o.epub_cartella.setText(os.path.join(work, "non-esiste"))
+    o.accept()
+    assert avvisi and QSettings(*SETTINGS).value("epub/cartella_fissa", False, type=bool) is False, "cartella che non c'è"
+    o.epub_cartella.setText(work)
+    o.accept()
+    QMessageBox.warning = vero_avviso
+    assert QSettings(*SETTINGS).value("epub/cartella_fissa", False, type=bool) and QSettings(*SETTINGS).value("epub/cartella") == work
+    for k, v in prima.items():
+        QSettings(*SETTINGS).remove(k) if v is None else QSettings(*SETTINGS).setValue(k, v)
+
     # dalla Ricerca online: ✘ e «Inserisci la chiave…» aprono le Opzioni sulla scheda giusta
     from comicoptimizer import metadata_dialog as md
     QSettings(*SETTINGS).setValue("ricerca/fonte", "ComicVine")
