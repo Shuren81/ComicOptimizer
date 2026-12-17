@@ -15,6 +15,7 @@ from PyQt6.QtGui import QCursor, QDesktopServices, QKeySequence, QPainter, QPixm
 from PyQt6.QtWidgets import (
     QApplication,
     QCheckBox,
+    QComboBox,
     QFileDialog,
     QFrame,
     QGridLayout,
@@ -45,7 +46,8 @@ from . import aggiorna, history, segnalazione
 from .dialogs import Benvenuto, HistoryDialog, LogWindow, MergeDialog, StopDialog
 from .metadata_dialog import ConfermaRinomina, MetadataDialog, in_background, info_per_conversione
 from .editor import AdvancedEditor
-from .library import LibraryView, cartelle_vuote, librerie
+from .comicinfo import dalla_cartella
+from .library import LibraryView, cartelle_vuote, info_libreria, libreria_suwayomi, librerie, salva_info
 from .logsetup import LOG_PATH, _qt_log_handler, log
 from . import utils
 from .style import _VisibilityWatcher, set_variant
@@ -954,6 +956,8 @@ class MainWindow(QMainWindow):
         if self._closing:
             return
         outputs, self._job_outputs = self._job_outputs, []
+        # dopo «Salva dati e Converti» con lo spostamento spento: si dice che i file sono rimasti dov'erano
+        fermi = self._fuori_dopo and not (self.library.root and config.opzione("libreria/auto", False))
         if self._fuori_dopo:                          # «Salva dati e Converti»: quelli riusciti escono dalla lista
             self._fuori_dopo = False
             for p in outputs:
@@ -980,6 +984,9 @@ class MainWindow(QMainWindow):
                  tr("Fumetti {verbo}: <b>{fatti}</b> su {totale}", verbo=verb, fatti=s['done'], totale=s['total'])]
         if s['skipped']:
             lines.append(tr("Saltati: {n}", n=s['skipped']))
+        if fermi and s['done']:
+            lines.append(tr("I fumetti sono rimasti nelle loro cartelle: lo spostamento nella libreria è spento "
+                            "(Opzioni → Librerie)."))
         if s['size_before']:
             diff = s['size_before'] - s['size_after']
             perc = diff * 100 / s['size_before']
@@ -1432,15 +1439,87 @@ class MainWindow(QMainWindow):
         """Dopo un'importazione: info e nome di tutta la lista di lavoro (servono a spostarli nella libreria
         dopo la conversione), poi "Avanti" porta alla lista di lavoro."""
         if nuovi:
-            self.rename_cards(nuovi, chiudi="Avanti ▸ Lista di lavoro")
+            capitoli = self._suwayomi(nuovi)
+            if capitoli is not None:                  # None: aperte le Opzioni, si è già ripartiti da capo
+                self.rename_cards(nuovi, chiudi="Avanti ▸ Lista di lavoro", dalla_cartella=capitoli)
 
-    def rename_cards(self, paths, chiudi="Chiudi"):
+    def _chiedi(self, testo, si, no, scelte=None, casella=None):
+        """Domanda con due pulsanti, un menu di librerie (`scelte`: [(nome, cartella)]) e una casella.
+        (sì?, cartella scelta, casella spuntata?). A parte, perché i test la sostituiscono."""
+        box = QMessageBox(QMessageBox.Icon.Question, tr("Suwayomi"), testo, parent=self)
+        menu = None
+        if scelte:
+            menu = QComboBox()
+            for nome, cartella in scelte:
+                menu.addItem(nome, cartella)
+            box.layout().addWidget(menu, box.layout().rowCount(), 0, 1, box.layout().columnCount())
+        if casella:
+            box.setCheckBox(QCheckBox(casella))
+        b_si = box.addButton(si, QMessageBox.ButtonRole.AcceptRole)
+        box.addButton(no, QMessageBox.ButtonRole.RejectRole)
+        box.exec()
+        return (box.clickedButton() is b_si, menu.currentData() if menu else None,
+                bool(box.checkBox() and box.checkBox().isChecked()))
+
+    def _apri_libreria(self, cartella):
+        self.library.scelta.setCurrentIndex(self.library.scelta.findData(cartella))
+
+    def _suwayomi(self, paths):
+        """Quali fumetti importati sono capitoli di Suwayomi (la serie dalla cartella sopra): dipende dalla
+        libreria aperta, dove finiranno, e dai nomi («Chapter 12»). None se si aprono le Opzioni."""
+        capitoli = {p for p in paths if dalla_cartella(p)}
+        normali = [p for p in paths if p not in capitoli]
+        esempio = next(iter(sorted(capitoli)), "")
+        serie = os.path.basename(os.path.dirname(esempio))
+        domanda = tr("Sembrano capitoli scaricati da Suwayomi ({nome}). Prendo la serie dalla cartella sopra "
+                     "(«{serie}»)?", nome=os.path.basename(esempio), serie=serie)
+        si, no = tr("Sì, da Suwayomi"), tr("No, sono fumetti normali")
+        aperta = self.library.root
+        if not (aperta and config.opzione("libreria/auto", False)):    # non finiscono in una libreria
+            return capitoli if capitoli and self._chiedi(domanda, si, no)[0] else set()
+        info = info_libreria(aperta)
+        suwa = [c for c in librerie() if info_libreria(c).get("suwayomi")]
+        if info.get("suwayomi"):
+            altre = [(info_libreria(c)["nome"], c) for c in librerie() if c not in suwa]
+            if normali and altre and not info.get("normali_ok"):
+                cambia, cartella, basta = self._chiedi(
+                    tr("{n} fumetti non sembrano di Suwayomi ({nome}) e finirebbero nella libreria Suwayomi "
+                       "«{libreria}». In quale libreria li metto?", n=len(normali),
+                       nome=os.path.basename(normali[0]), libreria=info["nome"]),
+                    tr("Usa questa libreria"), tr("Tieni «{libreria}»", libreria=info["nome"]), altre,
+                    tr("Non chiedere più per questa libreria"))
+                if cambia:
+                    self._apri_libreria(cartella)
+                elif basta:
+                    salva_info(aperta, normali_ok=True)
+            return capitoli
+        if not capitoli or not self._chiedi(domanda, si, no)[0]:
+            return set()
+        if suwa:
+            passa, cartella, _b = self._chiedi(
+                tr("La libreria aperta «{libreria}» non è una libreria Suwayomi. Passo a:", libreria=info["nome"]),
+                tr("Cambia libreria"), tr("Tieni «{libreria}»", libreria=info["nome"]),
+                [(info_libreria(c)["nome"], c) for c in suwa])
+            if passa:
+                self._apri_libreria(cartella)
+        elif self._chiedi(tr("Non hai librerie Suwayomi: i capitoli finiranno in «{libreria}». Ne crei una? "
+                             "(Opzioni → Librerie, casella «Suwayomi»; i fumetti restano nella lista di lavoro)",
+                             libreria=info["nome"]), tr("Apri le Opzioni"), tr("Continua così"))[0]:
+            self.library.options()
+            self.info_dopo_import(paths)              # da capo, con le librerie nuove
+            return None
+        return capitoli
+
+    def rename_cards(self, paths, chiudi="Chiudi", dalla_cartella=()):
         """Finestra Info e rinomina. I CBZ si salvano da lì; gli altri formati si convertono dopo la
         chiusura, con la catena di "Ripara/Converti CBZ", per scrivere le info."""
         if not self._free():
             return
         batch = history.new_batch()          # tutti i passaggi della finestra sono un'operazione
-        dlg = MetadataDialog(paths, self, on_rename=lambda pairs: self._do_renames(pairs, batch), chiudi=chiudi)
+        # capitoli di Suwayomi: scelti all'importazione, o già in una libreria Suwayomi
+        cartella = set(dalla_cartella) | {p for p in paths if libreria_suwayomi(p)}
+        dlg = MetadataDialog(paths, self, on_rename=lambda pairs: self._do_renames(pairs, batch), chiudi=chiudi,
+                             dalla_cartella=cartella)
         dlg.exec()   # resta aperta per più passaggi: ogni "Rinomina" chiama _do_renames
         if self._closing:                             # chiusa insieme al programma: niente conversioni
             return

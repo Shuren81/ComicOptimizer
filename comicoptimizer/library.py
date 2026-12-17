@@ -309,6 +309,11 @@ def salva_info(cartella, **valori):
         ctypes.windll.kernel32.SetFileAttributesW(path, 0x2)    # su Windows il punto non basta a nasconderlo
 
 
+def libreria_suwayomi(p):
+    """Il fumetto sta in una libreria con la casella Suwayomi (la serie è la cartella sopra il capitolo)?"""
+    return any(in_libreria(p, r) and info_libreria(r).get("suwayomi") for r in librerie())
+
+
 def in_libreria(p, root):
     return _chiave(os.path.abspath(p)).startswith(os.path.join(_chiave(os.path.abspath(root)), ""))
 

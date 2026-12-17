@@ -621,6 +621,33 @@ def test_copertina(app, work, md):
     d.reject()
 
 
+def test_suwayomi(app, work, md):
+    """Suwayomi: <serie>/<capitolo>.cbz. La serie dalla cartella, numero e titolo dal nome."""
+    from comicoptimizer.comicinfo import dalla_cartella
+    serie = os.path.join(work, "One Piece")
+    os.makedirs(serie)
+    a = cbz(os.path.join(serie, "TCB Scans_Chapter 1100.cbz"))
+    b = cbz(os.path.join(serie, "Vol.3 Ch.12 - Romance Dawn.cbz"))
+    c = cbz(os.path.join(serie, "Ha già le info_Chapter 7.cbz"), "<ComicInfo><Series>Altro</Series></ComicInfo>")
+    for nome in ("One Piece 12", "Batman - Year One", "012"):
+        assert dalla_cartella(os.path.join(serie, nome + ".cbz")) == {}, nome
+    d = md.MetadataDialog([a, b])                     # fuori da Suwayomi: niente proposte
+    seleziona(d, 0, 1)
+    assert not d.pending
+    d.reject()
+    d = md.MetadataDialog([a, b, c], dalla_cartella={a, b, c})
+    seleziona(d, 0, 1, 2)
+    assert d.caselle["Series"].text() == ""          # diverse: «Altro» resta com'è
+    rispondi(app)                                     # «Scrivere le modifiche su 2 file?»
+    d.salva()
+    assert attendi(app, lambda: not d.salvataggio_in_corso)
+    ra, rb = xml(a), xml(b)
+    assert (ra.findtext("Series"), ra.findtext("Number")) == ("One Piece", "1100")
+    assert (rb.findtext("Number"), rb.findtext("Volume"), rb.findtext("Title")) == ("12", "3", "Romance Dawn")
+    assert xml(c).findtext("Series") == "Altro" and xml(c).find("Number") is None, "le info scritte non si toccano"
+    d.reject()
+
+
 def main():
     work = tempfile.mkdtemp(prefix="comicopt_metadata_")
     app = QApplication([])
@@ -628,7 +655,7 @@ def main():
         QSettings.setPath(QSettings.Format.NativeFormat, QSettings.Scope.UserScope, os.path.join(work, "cfg"))
         from comicoptimizer import history, metadata_dialog as md
         history.HISTORY_PATH = os.path.join(work, "rinomine.jsonl")   # non il registro vero
-        for prova in (test_finestra, test_altri_formati, test_cartella, test_ricerca, test_copertina, test_catena_e_cronologia):
+        for prova in (test_finestra, test_altri_formati, test_cartella, test_suwayomi, test_ricerca, test_copertina, test_catena_e_cronologia):
             cartella = os.path.join(work, prova.__name__)
             os.makedirs(cartella)
             prova(app, cartella, md)

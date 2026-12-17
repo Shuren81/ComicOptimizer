@@ -35,6 +35,7 @@ from PyQt6.QtWidgets import (
 from .cbz import INFO_FIELDS, file_status, read_comicinfo
 from .comicinfo import (
     CAMPI,
+    dalla_cartella,
     estrai_dal_nome,
     formatta_testo_intelligente,
     nome_da_schema,
@@ -712,7 +713,7 @@ class MetadataDialog(QDialog):
     «Salva dati e Converti ▸» chiude con `da_sistemare` = True (e `converti_webp`): il resto lo fa MainWindow.
     """
 
-    def __init__(self, paths, parent=None, on_rename=None, chiudi="Chiudi"):
+    def __init__(self, paths, parent=None, on_rename=None, chiudi="Chiudi", dalla_cartella=()):
         super().__init__(parent)
         self.setWindowTitle(tr("Info e rinomina"))
         self.testo_chiudi = tr(chiudi)                    # "Avanti ▸ …" quando si apre dopo un'importazione
@@ -721,6 +722,7 @@ class MetadataDialog(QDialog):
         self.paths = sorted(paths, key=lambda p: get_natural_sort_key(os.path.basename(p)))
         self.disco = {}
         self.pending = {}
+        self.dalla_cartella = set(dalla_cartella)   # capitoli di Suwayomi: la serie dalla cartella sopra
         self.conversioni = {}
         self.da_sistemare = False
         self.converti_webp = False
@@ -964,6 +966,11 @@ class MetadataDialog(QDialog):
     def _dati(self, percorso):
         if percorso not in self.disco:
             self.disco[percorso] = leggi_dati(percorso)
+            if percorso in self.dalla_cartella and not self.disco[percorso].get("Series"):
+                # «Chapter 12» senza info: serie dalla cartella, numero dal nome; da salvare come le tue modifiche
+                for campo, valore in dalla_cartella(percorso).items():
+                    if not self.disco[percorso].get(campo):
+                        self.pending.setdefault(percorso, {}).setdefault(campo, valore)
         return self.disco[percorso]
 
     def _leggi(self, campo):

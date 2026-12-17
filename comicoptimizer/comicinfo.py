@@ -222,3 +222,25 @@ def scrivi_cbz(percorso, valori, avanzamento=None, copertina=None):
         raise
     if avanzamento:
         avanzamento(dimensione_dati)
+
+
+# nomi che dicono solo volume e capitolo ("Vol 03", "Ch.12 - Titolo"): la serie è la cartella sopra
+# (Suwayomi scarica in <sorgente>/<serie>/<capitolo>, col gruppo di traduzione davanti: "TCB_Chapter 12")
+_SOLO_NUMERI = re.compile(
+    r"^\s*(?:(?:vol(?:ume)?|tome|tomo|v)\.?\s*(\d+(?:\.\d+)?))?[\s,._-]*"
+    r"(?:(?:ch(?:apter)?|cap(?:itolo)?|ep(?:isode|isodio)?|c|#)\.?\s*(\d+(?:\.\d+)?))?"
+    r"\s*(?:[-:–]\s*(.+?))?\s*$", re.I)
+
+
+def dalla_cartella(percorso):
+    """{Series, Number, Volume, Title} se il nome ha solo volume e capitolo; {} se no."""
+    serie = os.path.basename(os.path.dirname(os.path.abspath(percorso)))
+    nome = os.path.splitext(os.path.basename(percorso))[0] if os.path.isfile(percorso) \
+        else os.path.basename(os.path.normpath(percorso))
+    for prova in (nome, nome.split("_", 1)[-1]):
+        m = _SOLO_NUMERI.match(prova)
+        if serie and m and (m.group(1) or m.group(2)):
+            vol, cap, titolo = m.groups()
+            valori = {"Series": serie, "Number": pulisci_numero(cap or vol), "Volume": vol if cap else "", "Title": titolo or ""}
+            return {k: v for k, v in valori.items() if v}
+    return {}

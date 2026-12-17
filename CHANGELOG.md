@@ -2,6 +2,14 @@
 
 From 3.14 every entry is in English and in Italian. · Dalla 3.14 ogni voce è in inglese e in italiano.
 
+## [3.16.0] — unreleased
+
+- **New:** **Suwayomi** libraries. In *Options → Libraries* each library has a *Suwayomi* box: there, chapters named only by chapter or volume (`Chapter 12`, `TCB Scans_Chapter 1100`, `Vol.3 Ch.12 - Title`) take the series from the folder above (`<source>/<series>/<chapter>`), and number, volume and title from the name. *Info and rename* shows them as changes to save. On import the program asks when the names look like Suwayomi chapters and the open library isn't a Suwayomi one (it offers to switch, or to create one in Options, keeping the comics in the work list), and warns when normal comics would end up in a Suwayomi library (*Don't ask again for this library*).
+- **New:** after *Save info and Convert*, if moving to the library is off, the summary says the comics stayed in their folders.
+
+- **Nuovo:** librerie **Suwayomi**. In *Opzioni → Librerie* ogni libreria ha la casella *Suwayomi*: lì i capitoli con solo capitolo o volume nel nome (`Chapter 12`, `TCB Scans_Chapter 1100`, `Vol.3 Ch.12 - Titolo`) prendono la serie dalla cartella sopra (`<sorgente>/<serie>/<capitolo>`), e numero, volume e titolo dal nome. *Info e rinomina* li mostra come modifiche da salvare. All'importazione il programma chiede quando i nomi sembrano capitoli di Suwayomi e la libreria aperta non è Suwayomi (propone di cambiarla, o di crearne una nelle Opzioni tenendo i fumetti nella lista di lavoro), e avvisa quando fumetti normali finirebbero in una libreria Suwayomi (*Non chiedere più per questa libreria*).
+- **Nuovo:** dopo *Salva dati e Converti*, se lo spostamento nella libreria è spento, il riepilogo dice che i fumetti sono rimasti nelle loro cartelle.
+
 ## [3.15.0] — 2026-12-17
 
 - **New:** **Export EPUB** (in *ACTIONS* and the right-click menu): a fixed-layout EPUB 3 of each CBZ, in a folder you choose, for e-readers (Kobo, Kindle with Send to Kindle, Komga sending to Kobo). Series and number, authors and summary come from the ComicInfo, manga read right to left, WebP pages become JPEG (many readers can't show WebP),. Comics without series, volume or title: it asks whether to write it first (*Info and rename*) or use the file name. The CBZ stays as it is; the EPUB is re-read before it's handed over and never overwrites a file. In *Options → EPUB for e-readers*: a fixed folder (off by default: then it no longer asks where to save), how much to scale the pages down, grayscale pages for black-and-white e-readers, one subfolder per series (Komga).

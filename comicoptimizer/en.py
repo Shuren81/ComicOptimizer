@@ -1080,4 +1080,26 @@ EN = {
         'Grayscale pages (black-and-white e-readers: lighter files)',
     'Una sottocartella per serie (Komga raggruppa le serie per cartella)':
         'One subfolder per series (Komga groups series by folder)',
+    'Suwayomi: la serie è la cartella sopra il capitolo': 'Suwayomi: the series is the folder above the chapter',
+    'Per la cartella dei download di Suwayomi (<sorgente>/<serie>/Chapter 12.cbz): i capitoli prendono la serie dal nome della cartella':
+        "For Suwayomi's download folder (<source>/<series>/Chapter 12.cbz): chapters take the series from the folder name",
+    'Suwayomi': 'Suwayomi',
+    'Sembrano capitoli scaricati da Suwayomi ({nome}). Prendo la serie dalla cartella sopra («{serie}»)?':
+        'These look like chapters downloaded by Suwayomi ({nome}). Take the series from the folder above («{serie}»)?',
+    'Sì, da Suwayomi': 'Yes, from Suwayomi',
+    'No, sono fumetti normali': 'No, they are normal comics',
+    '{n} fumetti non sembrano di Suwayomi ({nome}) e finirebbero nella libreria Suwayomi «{libreria}». In quale libreria li metto?':
+        "{n} comics don't look like Suwayomi chapters ({nome}) and would end up in the Suwayomi library «{libreria}». Which library should they go to?",
+    'Usa questa libreria': 'Use this library',
+    'Tieni «{libreria}»': 'Keep «{libreria}»',
+    'Non chiedere più per questa libreria': "Don't ask again for this library",
+    'La libreria aperta «{libreria}» non è una libreria Suwayomi. Passo a:':
+        'The open library «{libreria}» is not a Suwayomi library. Switch to:',
+    'Cambia libreria': 'Switch library',
+    'Non hai librerie Suwayomi: i capitoli finiranno in «{libreria}». Ne crei una? (Opzioni → Librerie, casella «Suwayomi»; i fumetti restano nella lista di lavoro)':
+        "You have no Suwayomi library: the chapters will go to «{libreria}». Create one? (Options → Libraries, «Suwayomi» box; the comics stay in the work list)",
+    'Apri le Opzioni': 'Open Options',
+    'Continua così': 'Go on like this',
+    'I fumetti sono rimasti nelle loro cartelle: lo spostamento nella libreria è spento (Opzioni → Librerie).':
+        'The comics stayed in their folders: moving them to the library is off (Options → Libraries).',
 }

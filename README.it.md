@@ -2,7 +2,7 @@
 
 [English](README.md) · **Italiano**
 
-### 📚 ComicOptimizer v3.15.0
+### 📚 ComicOptimizer v3.16.0
 
 La soluzione definitiva per la gestione, riparazione e ottimizzazione della tua libreria di fumetti digitali.
 

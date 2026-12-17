@@ -68,6 +68,7 @@ class Opzioni(QDialog):
         self.quante.setToolTip(tr("Es. una per i fumetti italiani, una per i manga, una per gli americani"))
         f.addRow(tr("Quante:"), self.quante)
         self.righe = []                               # (riga, nome, cartella, schema) di ogni libreria
+        self.suwayomi = []                            # la casella Suwayomi di ogni libreria
         for i in range(MAX_LIBRERIE):
             cartella = cartelle[i] if i < len(cartelle) else ""
             info = info_libreria(cartella) if cartella else {"nome": "", "schema": SCHEMA_PREDEFINITO}
@@ -93,6 +94,12 @@ class Opzioni(QDialog):
             g.addWidget(b, 0, 3)
             g.addWidget(QLabel(tr("Cartelle:")), 1, 1, Qt.AlignmentFlag.AlignRight)
             g.addWidget(schema, 1, 2, 1, 2)
+            suwa = QCheckBox(tr("Suwayomi: la serie è la cartella sopra il capitolo"))
+            suwa.setChecked(bool(info.get("suwayomi")))
+            suwa.setToolTip(tr("Per la cartella dei download di Suwayomi (<sorgente>/<serie>/Chapter 12.cbz): "
+                               "i capitoli prendono la serie dal nome della cartella"))
+            g.addWidget(suwa, 2, 2, 1, 2)
+            self.suwayomi.append(suwa)
             g.setColumnStretch(2, 1)
             f.addRow(riga)
             self.righe.append((riga, nome, dove, schema))
@@ -330,27 +337,29 @@ class Opzioni(QDialog):
             set_variant(b, "success" if f"<{campo}>" in edit().text() else "")
 
     def accept(self):
-        scelte = [(n.text().strip(), d.text().strip(), s.text().strip() or SCHEMA_PREDEFINITO)
-                  for _r, n, d, s in self.righe[:self.quante.value()] if d.text().strip()]
-        manca = [d for _n, d, _s in scelte if not os.path.isdir(d)]
+        scelte = [(n.text().strip(), d.text().strip(), s.text().strip() or SCHEMA_PREDEFINITO, sw.isChecked())
+                  for (_r, n, d, s), sw in zip(self.righe[:self.quante.value()], self.suwayomi) if d.text().strip()]
+        manca = [d for _n, d, _s, _sw in scelte if not os.path.isdir(d)]
         if self.epub_fissa.isChecked() and not os.path.isdir(self.epub_cartella.text().strip()):
             manca.append(self.epub_cartella.text().strip() or tr("(cartella degli EPUB vuota)"))
         if manca:
             QMessageBox.warning(self, tr("Opzioni"), tr("Queste cartelle non esistono:") + "\n" + "\n".join(manca))
             return
         try:
-            for nome, cartella, schema in scelte:     # nome e schema viaggiano con la cartella
-                salva_info(cartella, nome=nome or os.path.basename(os.path.normpath(cartella)), schema=schema)
+            for nome, cartella, schema, suwa in scelte:   # nome, schema e Suwayomi viaggiano con la cartella
+                salva_info(cartella, nome=nome or os.path.basename(os.path.normpath(cartella)), schema=schema,
+                           suwayomi=suwa)
         except OSError as e:
             QMessageBox.warning(self, tr("Opzioni"), tr("Non riesco a scrivere nella cartella della libreria:\n{e}", e=e))
             return
         cfg = QSettings(*SETTINGS)
-        cfg.setValue("librerie", [d for _n, d, _s in scelte])
+        cfg.setValue("librerie", [d for _n, d, _s, _sw in scelte])
         cfg.setValue("metadati/schema_predefinito", self.rinomina.text().strip())
         cfg.setValue("lavoro/processi", self.processi.value())
         cfg.setValue("epub/cartella", self.epub_cartella.text().strip())
         for c in self.findChildren(QCheckBox):
-            cfg.setValue(c.property("chiave"), c.isChecked())
+            if c.property("chiave"):                  # le caselle Suwayomi vanno con la libreria, qui sopra
+                cfg.setValue(c.property("chiave"), c.isChecked())
         for c in self.findChildren(QComboBox):
             cfg.setValue(c.property("chiave"), c.currentData())
         for nome, campo in self.chiavi.items():

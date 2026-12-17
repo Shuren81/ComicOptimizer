@@ -500,6 +500,52 @@ def window_checks(app, work):
         for k, v in prima.items():
             cfg.remove(k) if v is None else cfg.setValue(k, v)
 
+    # Suwayomi: chi prende la serie dalla cartella dipende dalla libreria aperta e dalle risposte
+    serie = os.path.join(work, "One Piece")
+    os.makedirs(serie)
+    cap, normale = os.path.join(serie, "TCB_Chapter 3.cbz"), os.path.join(work, "Batman 1.cbz")
+    for f in (cap, normale):
+        open(f, "w").close()
+    norm_lib, suwa_lib = os.path.join(work, "lib_fumetti"), os.path.join(work, "lib_suwa")
+    infos = {norm_lib: {"nome": "Fumetti"}, suwa_lib: {"nome": "Manga", "suwayomi": True}}
+    veri = mw.librerie, mw.info_libreria, mw.salva_info, w._chiedi, w._apri_libreria, w.library.root, w.library.options
+    domande, risposte, aperte, salvate = [], [], [], []
+    mw.librerie = lambda: list(infos)
+    mw.info_libreria = lambda c: infos[c]
+    mw.salva_info = lambda c, **v: salvate.append((c, v))
+    w._chiedi = lambda testo, *a: domande.append(testo) or risposte.pop(0)
+    w._apri_libreria = aperte.append
+    mw.config.SOSTITUZIONI["libreria/auto"] = True
+    try:
+        w.library.root = suwa_lib                     # A: libreria Suwayomi, il normale chiede dove
+        risposte[:] = [(False, None, True)]           # «Tieni», non chiedere più
+        assert w._suwayomi([cap, normale]) == {cap} and "Batman 1.cbz" in domande[-1]
+        assert salvate == [(suwa_lib, {"normali_ok": True})]
+        infos[suwa_lib]["normali_ok"] = True
+        n = len(domande)
+        assert w._suwayomi([cap, normale]) == {cap} and len(domande) == n, "non chiede più"
+        w.library.root = norm_lib                     # B: libreria normale, c'è una Suwayomi: si propone
+        risposte[:] = [(True, None, False), (True, suwa_lib, False)]
+        assert w._suwayomi([cap, normale]) == {cap} and aperte == [suwa_lib]
+        risposte[:] = [(False, None, False)]          # «No, sono fumetti normali»
+        assert w._suwayomi([cap]) == set()
+        assert w._suwayomi([normale]) == set() and not risposte, "nomi normali: nessuna domanda"
+        del infos[suwa_lib]                           # nessuna libreria Suwayomi: Opzioni, poi da capo
+        opzioni, rifatti = [], []
+        w.library.options = lambda: opzioni.append(1)
+        vero_dopo, w.info_dopo_import = w.info_dopo_import, rifatti.append
+        risposte[:] = [(True, None, False), (True, None, False)]
+        assert w._suwayomi([cap]) is None and opzioni and rifatti == [[cap]]
+        w.info_dopo_import = vero_dopo
+        mw.config.SOSTITUZIONI["libreria/auto"] = False   # spostamento spento: solo la domanda sulla serie
+        risposte[:] = [(True, None, False)]
+        n = len(domande)
+        assert w._suwayomi([cap, normale]) == {cap} and len(domande) == n + 1 and "cartella sopra" in domande[-1]
+    finally:
+        mw.librerie, mw.info_libreria, mw.salva_info, w._chiedi, w._apri_libreria, w.library.root, \
+            w.library.options = veri
+        mw.config.SOSTITUZIONI.pop("libreria/auto", None)
+
     # Unisci: l'elenco si riordina trascinando, e l'unione segue quell'ordine
     from PyQt6.QtCore import Qt
     unioni = []
@@ -571,7 +617,7 @@ def window_checks(app, work):
     with zipfile.ZipFile(sciolto, "w") as z:
         z.writestr("001.jpg", b"x")
     aperte = []
-    w.rename_cards = lambda paths, chiudi="": aperte.append(paths)
+    w.rename_cards = lambda paths, chiudi="", **_k: aperte.append(paths)
 
     def trascina_file():
         dati = QMimeData()
