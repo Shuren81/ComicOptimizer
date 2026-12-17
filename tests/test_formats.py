@@ -282,6 +282,9 @@ def test_esporta_epub(work):
         assert max(Image.open(io.BytesIO(z.read(pagine[0]))).size) <= 100
         assert z.read(pagine[2]) == immagine("JPEG", 60)
         ET.fromstring(opf)                                                     # XML valido
+        pagina = z.read("OEBPS/pages/0001.xhtml").decode()
+        ET.fromstring(pagina)
+        assert "max-width:100%" in pagina and "px;height" not in pagina, "si adatta anche a Calibre"
     assert 'page-progression-direction="rtl"' in opf and "pre-paginated" in opf
     assert opf.count("<dc:creator>") == 2, "autori senza doppioni"
     meta = epub_meta(epub)

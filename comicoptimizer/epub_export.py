@@ -121,10 +121,13 @@ def crea_epub(cbz, cartella, lato=0):
                 file = f"{i:04d}{ext}"
                 # le immagini sono già compresse: comprimerle di nuovo fa solo perdere tempo
                 out.writestr(f"OEBPS/images/{file}", dati, compress_type=zipfile.ZIP_STORED)
+                # misure relative: i lettori a pagine fisse (Kobo, Play Books) usano il viewport; quelli che
+                # impaginano come un libro (Calibre) adattano l'immagine alla finestra, proporzioni intatte
                 out.writestr(f"OEBPS/pages/{i:04d}.xhtml", _xhtml(
-                    f"{i}", f'<img src="../images/{file}" alt="" style="width:{w}px;height:{h}px;display:block"/>',
+                    f"{i}", f'<img src="../images/{file}" alt="" width="{w}" height="{h}"/>',
                     f'<meta name="viewport" content="width={w}, height={h}"/>'
-                    f"<style>html,body{{margin:0;padding:0;width:{w}px;height:{h}px}}</style>"))
+                    "<style>html,body{margin:0;padding:0}"
+                    "img{display:block;margin:0 auto;width:auto;height:auto;max-width:100%;max-height:100vh}</style>"))
                 pagine.append((file, "image/jpeg" if ext == ".jpg" else "image/png", w, h))
             out.writestr("OEBPS/content.opf", _opf(info, titolo, pagine, pagine[0][2:]))
             out.writestr("OEBPS/nav.xhtml", _xhtml(titolo, '<nav epub:type="toc"><ol><li>'
