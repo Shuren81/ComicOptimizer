@@ -1064,18 +1064,6 @@ EN = {
     'Non riusciti (dettagli nel log):': 'Failed (details in the log):',
     'Esporta EPUB': 'Export EPUB',
     'Apri la cartella': 'Open the folder',
-    'Ripara e converte i fumetti senza aprire la finestra (per server e cron).':
-        'Repairs and converts comics without opening the window (for servers and cron).',
-    'file o cartelle (le cartelle si leggono con le sottocartelle)':
-        'files or folders (folders are read with their subfolders)',
-    'pagine in WebP (più leggere); senza, i fumetti si riparano in CBZ':
-        'pages in WebP (lighter); without it, comics are repaired as CBZ',
-    'con --webp: rimpicciolisce le pagine più grandi di questo lato (es. 1448 per Kobo Clara); 0 = mai':
-        'with --webp: scales down pages bigger than this side (e.g. 1448 for Kobo Clara); 0 = never',
-    'con --webp: qualità delle pagine (85 = Medio)': 'with --webp: page quality (85 = Medium)',
-    "cancella gli originali dopo la verifica del fumetto nuovo, invece del cestino (che sui server spesso non c'è: lì restano come .bak)":
-        "deletes the originals after the new comic is verified, instead of the trash (often missing on servers: "
-        "there they stay as .bak)",
     '{n} fumetti trovati, {m} da sistemare.': '{n} comics found, {m} to fix.',
     'Fatti: {fatti} · saltati: {saltati} · errori: {errori}': 'Done: {fatti} · skipped: {saltati} · errors: {errori}',
 }

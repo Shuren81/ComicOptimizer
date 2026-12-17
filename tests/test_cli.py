@@ -41,6 +41,8 @@ def test_converti(work):
     assert lancia(work, "--convert", serie, "--webp").returncode == 2, "niente da fare"
     r = lancia(work, "--help")
     assert r.returncode == 0 and "--convert" in r.stdout
+    for parte in ("Safety:", "examples:", "exit codes:", "--delete-originals", "Kobo Clara"):
+        assert parte in r.stdout, parte                                   # aiuto completo, in inglese
     assert lancia(work, "--convert").returncode == 2, "argomenti sbagliati"
 
 
