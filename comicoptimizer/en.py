@@ -235,8 +235,8 @@ EN = {
         '2048 px — iPad 9.7″ (2012-2018), iPad mini, 10″ tablet',
     '1920 px — telefono, monitor Full HD':
         '1920 px — phone, Full HD monitor',
-    'Le pagine più grandi dello schermo su cui leggi vengono rimpicciolite (proporzioni intatte): stessa nitidezza a schermo intero, file molto più leggeri. Scegli il dispositivo più grande che usi; se ingrandisci spesso le pagine, quello sopra. Per un iPad del 2018 (9,7″, 2048×1536): 2048 px. Vale anche per «Esporta EPUB».':
-        'Pages bigger than the screen you read on are scaled down (same proportions): just as sharp full screen, much lighter files. Choose the biggest device you use; if you often zoom into pages, the next one up. For a 2018 iPad (9.7″, 2048×1536): 2048 px. Also used by «Export EPUB».',
+    'Le pagine più grandi dello schermo su cui leggi vengono rimpicciolite (proporzioni intatte): stessa nitidezza a schermo intero, file molto più leggeri. Scegli il dispositivo più grande che usi; se ingrandisci spesso le pagine, quello sopra. Per un iPad del 2018 (9,7″, 2048×1536): 2048 px.':
+        'Pages bigger than the screen you read on are scaled down (same proportions): just as sharp full screen, much lighter files. Choose the biggest device you use; if you often zoom into pages, the next one up. For a 2018 iPad (9.7″, 2048×1536): 2048 px.',
     'Ricomprimi anche le pagine già in WebP':
         'Also recompress pages already in WebP',
     'Cancella gli originali invece di spostarli nel cestino (definitivo, dopo la verifica del CBZ)':
@@ -1071,4 +1071,13 @@ EN = {
     'Es. la cartella che legge Komga, o il Kobo collegato': 'E.g. the folder Komga reads, or the connected Kobo',
     '(cartella degli EPUB vuota)': '(EPUB folder empty)',
     'Cartella:': 'Folder:',
+    '{n} fumetti non hanno le info (serie, numero, autori): sul lettore il titolo sarà il nome del file.':
+        '{n} comics have no info (series, number, authors): on the e-reader the title will be the file name.',
+    'Scrivi le info…': 'Write the info…',
+    'Usa il nome del file': 'Use the file name',
+    'Riduci le pagine:': 'Scale pages down:',
+    'Pagine in scala di grigi (lettori in bianco e nero: file più leggeri)':
+        'Grayscale pages (black-and-white e-readers: lighter files)',
+    'Una sottocartella per serie (Komga raggruppa le serie per cartella)':
+        'One subfolder per series (Komga groups series by folder)',
 }

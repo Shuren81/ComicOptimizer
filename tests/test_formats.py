@@ -290,6 +290,11 @@ def test_esporta_epub(work):
     meta = epub_meta(epub)
     assert (meta["titolo"], meta["num"], meta["sottotitolo"], meta["lingua"]) == ("Star Courier", "4", "Star Courier #4 - Nebula", "it"), meta
     assert crea_epub(cbz, uscita).endswith("Star Courier 004_1.epub"), "mai sovrascrivere"
+    # per i lettori in bianco e nero, in una sottocartella per serie (Komga)
+    grigio = crea_epub(cbz, uscita, grigi=True, per_serie=True)
+    assert grigio == os.path.join(uscita, "Star Courier", "Star Courier 004.epub"), grigio
+    with zipfile.ZipFile(grigio) as z:
+        assert all(Image.open(io.BytesIO(z.read(n))).mode == "L" for n in epub_pages(grigio))
     assert open(cbz, "rb").read() == prima, "il CBZ non si tocca"
     assert not [f for f in os.listdir(uscita) if f.endswith(".part")]
 

@@ -438,28 +438,56 @@ def window_checks(app, work):
     vero_dir, vero_box = mw.QFileDialog.getExistingDirectory, mw.QMessageBox.exec
     cfg = mw.QSettings(*mw.config.SETTINGS)
     prima = {k: cfg.value(k) for k in ("epub/cartella", "epub/cartella_fissa")}   # le impostazioni vere
+    for k in ("epub/lato", "epub/grigi", "epub/per_serie"):
+        prima[k] = cfg.value(k)
+        cfg.remove(k)
     mw.QFileDialog.getExistingDirectory = lambda *a: cartella_epub
-    riepiloghi = []
-    mw.QMessageBox.exec = lambda self: riepiloghi.append(self.text()) or 0
-    try:
-        w.esporta_epub([sorgente])
-        assert w._busy(), "un lavoro alla volta anche durante l'esportazione"
+    riepiloghi, scelta = [], ["Usa il nome del file"]
+
+    def finto_exec(box):                              # il riepilogo si annota; alla domanda si sceglie `scelta`
+        riepiloghi.append(box.text())
+        for b in box.buttons():
+            if b.text() == scelta[0]:
+                b.click()
+        return 0
+    mw.QMessageBox.exec = finto_exec
+
+    def aspetta():
         fine = time.monotonic() + 20
         while w._esportando and time.monotonic() < fine:
             app.processEvents()
             time.sleep(0.01)
+    try:
+        # il fumetto non ha info: si chiede; «Annulla» non fa niente
+        scelta[0] = "Annulla"
+        w.esporta_epub([sorgente])
+        assert not w._esportando and os.listdir(cartella_epub) == [] and "non hanno le info" in riepiloghi[-1]
+        scelta[0] = "Usa il nome del file"
+        w.esporta_epub([sorgente])
+        assert w._busy(), "un lavoro alla volta anche durante l'esportazione"
+        aspetta()
         assert os.listdir(cartella_epub) == ["epub_src.epub"], os.listdir(cartella_epub)
-        assert riepiloghi and riepiloghi[0].startswith("1 EPUB"), riepiloghi
+        assert riepiloghi[-1].startswith("1 EPUB"), riepiloghi
         assert mw.QSettings(*mw.config.SETTINGS).value("epub/cartella") == cartella_epub
         # cartella fissa delle Opzioni: niente domanda
         mw.QSettings(*mw.config.SETTINGS).setValue("epub/cartella_fissa", True)
         mw.QFileDialog.getExistingDirectory = lambda *a: (_ for _ in ()).throw(AssertionError("non doveva chiedere"))
         w.esporta_epub([sorgente])
-        fine = time.monotonic() + 20
-        while w._esportando and time.monotonic() < fine:
-            app.processEvents()
-            time.sleep(0.01)
+        aspetta()
         assert sorted(os.listdir(cartella_epub)) == ["epub_src.epub", "epub_src_1.epub"]
+        # «Scrivi le info…»: Info e rinomina sui fumetti senza info, poi l'EPUB col nome nuovo
+        rinominato = os.path.join(work, "Lupo 1.cbz")
+        os.rename(sorgente, rinominato)
+        aperti = []
+        vero_rename = w.rename_cards
+        w.rename_cards = lambda ps: aperti.append(ps) or type("Dlg", (), {"paths": [rinominato], "da_sistemare": False})
+        scelta[0] = "Scrivi le info…"
+        try:
+            w.esporta_epub([sorgente])
+            aspetta()
+        finally:
+            w.rename_cards = vero_rename
+        assert aperti == [[sorgente]] and "Lupo 1.epub" in os.listdir(cartella_epub)
     finally:
         mw.QFileDialog.getExistingDirectory, mw.QMessageBox.exec = vero_dir, vero_box
         for k, v in prima.items():

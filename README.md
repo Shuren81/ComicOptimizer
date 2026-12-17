@@ -101,7 +101,7 @@ sudo apt install p7zip-full unrar      # Debian: unar instead of unrar
 * **Info and rename:** double click the name on the card, the `F2` key or the "INFO AND RENAME" button. Change the fields (with several files selected, an empty field is left alone), or search online. The pattern builds the name from the fields: the buttons add and remove the placeholders. "Save metadata" writes the ComicInfo.xml; a CBR, a PDF or a folder becomes a CBZ. Renames can be undone from the history.
 * **Searching several comics in a row:** with *Apply automatically…* on, if only one result has the file's series and number its info is applied and the next one starts; it stops only on doubtful cases.
 * **YACReader doesn't show the info?** YACReader reads the ComicInfo.xml only when a comic enters its library, and only if importing info from ComicInfo.xml is on in its settings. Turn it on and have it reread the info (or remove and re-add the comic).
-* **Export EPUB:** in *ACTIONS* or the right-click menu, an EPUB of each CBZ in a folder you choose, for e-readers (Kobo, Kindle with Send to Kindle, Komga sending to Kobo). WebP pages become JPEG, *Options → Read on* scales them down; the CBZ stays as it is.
+* **Export EPUB:** in *ACTIONS* or the right-click menu, an EPUB of each CBZ in a folder you choose, for e-readers (Kobo, Kindle with Send to Kindle, Komga sending to Kobo). WebP pages become JPEG; *Options → EPUB for e-readers* has a fixed folder, page size, grayscale and one subfolder per series. Comics without info: it asks whether to write it first. The CBZ stays as it is.
 * **Command line (Linux):** without the window, for servers and cron:
   ```bash
   ./ComicOptimizer-x86_64.AppImage --convert /comics/new --webp --side 1448 --quality 85

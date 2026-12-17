@@ -14,6 +14,7 @@ from .archives import get_archive_file_list
 from .cbz import read_comicinfo
 from .epub import epub_pages
 from .images import _to_saveable_rgb
+from .utils import clean_filename
 
 
 def destinazione_libera(cartella, cbz):
@@ -25,16 +26,19 @@ def destinazione_libera(cartella, cbz):
     return dest
 
 
-def _pagina(dati, lato):
+def _pagina(dati, lato, grigi=False):
     """(byte, estensione, larghezza, altezza). JPEG e PNG restano come sono se non vanno ridotti;
-    il resto (WebP, GIF, CMYK…) diventa JPEG: molti lettori (Kobo, Kindle) non leggono il WebP."""
+    il resto (WebP, GIF, CMYK…) diventa JPEG: molti lettori (Kobo, Kindle) non leggono il WebP.
+    `grigi`: pagine in scala di grigi, per i lettori in bianco e nero (file più leggeri)."""
     with Image.open(io.BytesIO(dati)) as img:
         w, h = img.size
-        if img.format in ("JPEG", "PNG") and img.mode in ("RGB", "L", "RGBA", "P") \
+        if img.format in ("JPEG", "PNG") and img.mode in (("L",) if grigi else ("RGB", "L", "RGBA", "P")) \
                 and not (lato and max(w, h) > lato):
             return dati, ".jpg" if img.format == "JPEG" else ".png", w, h
         img.load()
         rgb = _to_saveable_rgb(img)
+    if grigi:
+        rgb = rgb.convert("L")
     if lato and max(rgb.size) > lato:
         rgb.thumbnail((lato, lato), Image.Resampling.LANCZOS)
     out = io.BytesIO()
@@ -93,9 +97,10 @@ def _xhtml(titolo, corpo, testa=""):
             f"<head><title>{escape(titolo)}</title>{testa}</head>\n<body>{corpo}</body>\n</html>\n")
 
 
-def crea_epub(cbz, cartella, lato=0):
+def crea_epub(cbz, cartella, lato=0, grigi=False, per_serie=False):
     """Scrive l'EPUB del CBZ in `cartella` e restituisce il percorso. `lato`: le pagine più grandi si
-    rimpiccioliscono (come «Leggi su»). Solleva ValueError se il CBZ non ha pagine o l'EPUB non torna."""
+    rimpiccioliscono; `grigi`: pagine in scala di grigi; `per_serie`: in una sottocartella col nome della
+    serie (Komga raggruppa per cartella). Solleva ValueError se il CBZ non ha pagine o l'EPUB non torna."""
     nomi = get_archive_file_list(cbz)
     if not nomi:
         raise ValueError(f"nessuna pagina in '{os.path.basename(cbz)}'")
@@ -104,6 +109,9 @@ def crea_epub(cbz, cartella, lato=0):
     if info.get("titolo"):
         titolo = info["titolo"] + (f" #{info['num']}" if info.get("num") else "") \
             + (f" - {info['sottotitolo']}" if info.get("sottotitolo") else "")
+    if per_serie and info.get("titolo") and clean_filename(info["titolo"]).strip(". "):
+        cartella = os.path.join(cartella, clean_filename(info["titolo"]).strip(". "))
+        os.makedirs(cartella, exist_ok=True)
     dest = destinazione_libera(cartella, cbz)
     parziale = dest + ".part"
     pagine = []
@@ -117,7 +125,7 @@ def crea_epub(cbz, cartella, lato=0):
                          '<rootfiles><rootfile full-path="OEBPS/content.opf" '
                          'media-type="application/oebps-package+xml"/></rootfiles></container>\n')
             for i, nome in enumerate(nomi, 1):
-                dati, ext, w, h = _pagina(z.read(nome), lato)
+                dati, ext, w, h = _pagina(z.read(nome), lato, grigi)
                 file = f"{i:04d}{ext}"
                 # le immagini sono già compresse: comprimerle di nuovo fa solo perdere tempo
                 out.writestr(f"OEBPS/images/{file}", dati, compress_type=zipfile.ZIP_STORED)

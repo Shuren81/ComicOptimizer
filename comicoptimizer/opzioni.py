@@ -127,7 +127,7 @@ class Opzioni(QDialog):
         aiuto = QLabel(tr("Le pagine più grandi dello schermo su cui leggi vengono rimpicciolite (proporzioni "
                           "intatte): stessa nitidezza a schermo intero, file molto più leggeri. Scegli il "
                           "dispositivo più grande che usi; se ingrandisci spesso le pagine, quello sopra. "
-                          "Per un iPad del 2018 (9,7″, 2048×1536): 2048 px. Vale anche per «Esporta EPUB»."))
+                          "Per un iPad del 2018 (9,7″, 2048×1536): 2048 px."))
         aiuto.setWordWrap(True)
         aiuto.setStyleSheet("color: #aaa; font-size: 11px")
         f.addRow("", aiuto)
@@ -157,6 +157,9 @@ class Opzioni(QDialog):
         # spenta: «Esporta EPUB» chiede ogni volta dove salvare (la cartella qui è l'ultima usata)
         self.epub_fissa.toggled.connect(lambda acceso: (self.epub_cartella.setEnabled(acceso), b_epub.setEnabled(acceso)))
         self.epub_fissa.toggled.emit(self.epub_fissa.isChecked())
+        self._scelta(f, "Riduci le pagine:", WEBP_LATI, "epub/lato", 0)
+        self._casella(f, "Pagine in scala di grigi (lettori in bianco e nero: file più leggeri)", "epub/grigi")
+        self._casella(f, "Una sottocartella per serie (Komga raggruppa le serie per cartella)", "epub/per_serie")
 
         f = self._gruppo(l, "Info e rinomina")
         self.rinomina = QLineEdit(opzione("metadati/schema_predefinito", ""))

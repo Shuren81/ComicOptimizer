@@ -1449,6 +1449,7 @@ class MainWindow(QMainWindow):
             self.show_view(self.library)
         if dlg.da_sistemare:
             self.sistema(dlg.paths, dlg.conversioni, dlg.converti_webp)
+        return dlg
 
     def sistema(self, paths, info, webp):
         """«Salva dati e Converti»: una conversione sola per fumetto (CBZ o WebP, con le info dei file non CBZ
@@ -1644,9 +1645,29 @@ class MainWindow(QMainWindow):
 
     def esporta_epub(self, paths):
         """«Esporta EPUB»: un EPUB di ogni CBZ nella cartella scelta (per Kobo, Kindle, Komga). I CBZ restano."""
+        from .cbz import read_comicinfo
         from .epub_export import crea_epub
         if not paths or not self._free():
             return
+        senza = [p for p in paths if not read_comicinfo(p).get("titolo")]
+        if senza:
+            # senza info il titolo sul lettore sarebbe il nome del file: meglio chiedere
+            box = QMessageBox(QMessageBox.Icon.Question, tr("Esporta EPUB"),
+                              tr("{n} fumetti non hanno le info (serie, numero, autori): sul lettore il titolo "
+                                 "sarà il nome del file.", n=len(senza)), parent=self)
+            box.setInformativeText("\n".join(os.path.basename(p) for p in senza[:8])
+                                   + ("\n…" if len(senza) > 8 else ""))
+            b_info = box.addButton(tr("Scrivi le info…"), QMessageBox.ButtonRole.AcceptRole)
+            b_nome = box.addButton(tr("Usa il nome del file"), QMessageBox.ButtonRole.ActionRole)
+            box.addButton(tr("Annulla"), QMessageBox.ButtonRole.RejectRole)
+            box.exec()
+            if box.clickedButton() is b_info:
+                dlg = self.rename_cards(senza)
+                if dlg is None or dlg.da_sistemare:    # «Salva dati e Converti»: prima finisce quel lavoro
+                    return
+                paths = [p for p in paths if p not in senza] + [p for p in dlg.paths if os.path.exists(p)]
+            elif box.clickedButton() is not b_nome:
+                return
         cfg = QSettings(*config.SETTINGS)
         cartella = cfg.value("epub/cartella", "") or ""
         # cartella fissa delle Opzioni; se non c'è (es. il Kobo staccato) si chiede, partendo da lì
@@ -1657,8 +1678,9 @@ class MainWindow(QMainWindow):
             if not cartella:
                 return
             cfg.setValue("epub/cartella", cartella)
-        lato = config.opzione("webp/lato", 0)
-        log.info(f"Esporta EPUB: {len(paths)} fumetti in '{cartella}', lato={lato}")
+        lato, grigi, per_serie = (config.opzione("epub/lato", 0), config.opzione("epub/grigi", False),
+                                  config.opzione("epub/per_serie", False))
+        log.info(f"Esporta EPUB: {len(paths)} fumetti in '{cartella}', lato={lato}, grigi={grigi}, per serie={per_serie}")
         self._esportando = True
         self.set_working(True, tr("Esporto in EPUB {n} fumetti…", n=len(paths)))
 
@@ -1666,7 +1688,7 @@ class MainWindow(QMainWindow):
             fatti, errori = [], []
             for p in paths:
                 try:
-                    fatti.append(crea_epub(p, cartella, lato))
+                    fatti.append(crea_epub(p, cartella, lato, grigi, per_serie))
                     log.info(f"  EPUB: '{os.path.basename(fatti[-1])}'")
                 except Exception as e:
                     log.warning(f"  EPUB di '{os.path.basename(p)}' non riuscito: {e}")   # nel riepilogo
