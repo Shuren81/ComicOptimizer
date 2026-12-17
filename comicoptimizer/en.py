@@ -1071,8 +1071,8 @@ EN = {
     'Es. la cartella che legge Komga, o il Kobo collegato': 'E.g. the folder Komga reads, or the connected Kobo',
     '(cartella degli EPUB vuota)': '(EPUB folder empty)',
     'Cartella:': 'Folder:',
-    '{n} fumetti non hanno le info (serie, numero, autori): sul lettore il titolo sarà il nome del file.':
-        '{n} comics have no info (series, number, authors): on the e-reader the title will be the file name.',
+    '{n} fumetti non hanno serie, volume o titolo: sul lettore il titolo sarà il nome del file.':
+        '{n} comics have no series, volume or title: on the e-reader the title will be the file name.',
     'Scrivi le info…': 'Write the info…',
     'Usa il nome del file': 'Use the file name',
     'Riduci le pagine:': 'Scale pages down:',

@@ -1646,14 +1646,14 @@ class MainWindow(QMainWindow):
     def esporta_epub(self, paths):
         """«Esporta EPUB»: un EPUB di ogni CBZ nella cartella scelta (per Kobo, Kindle, Komga). I CBZ restano."""
         from .cbz import read_comicinfo
-        from .epub_export import crea_epub
+        from .epub_export import crea_epub, titolo_epub
         if not paths or not self._free():
             return
-        senza = [p for p in paths if not read_comicinfo(p).get("titolo")]
+        senza = [p for p in paths if not titolo_epub(read_comicinfo(p))]
         if senza:
             # senza info il titolo sul lettore sarebbe il nome del file: meglio chiedere
             box = QMessageBox(QMessageBox.Icon.Question, tr("Esporta EPUB"),
-                              tr("{n} fumetti non hanno le info (serie, numero, autori): sul lettore il titolo "
+                              tr("{n} fumetti non hanno serie, volume o titolo: sul lettore il titolo "
                                  "sarà il nome del file.", n=len(senza)), parent=self)
             box.setInformativeText("\n".join(os.path.basename(p) for p in senza[:8])
                                    + ("\n…" if len(senza) > 8 else ""))

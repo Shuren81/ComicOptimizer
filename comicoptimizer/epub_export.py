@@ -97,6 +97,15 @@ def _xhtml(titolo, corpo, testa=""):
             f"<head><title>{escape(titolo)}</title>{testa}</head>\n<body>{corpo}</body>\n</html>\n")
 
 
+def titolo_epub(info):
+    """Il titolo sul lettore da serie, volume e titolo (col numero se c'è); "" se mancano tutti e tre."""
+    if not (info.get("titolo") or info.get("volume") or info.get("sottotitolo")):
+        return ""
+    testa = " ".join(x for x in (info.get("titolo"), info.get("volume") and f"Vol. {info['volume']}",
+                                 info.get("num") and f"#{info['num']}") if x)
+    return " - ".join(x for x in (testa, info.get("sottotitolo")) if x)
+
+
 def crea_epub(cbz, cartella, lato=0, grigi=False, per_serie=False):
     """Scrive l'EPUB del CBZ in `cartella` e restituisce il percorso. `lato`: le pagine più grandi si
     rimpiccioliscono; `grigi`: pagine in scala di grigi; `per_serie`: in una sottocartella col nome della
@@ -105,10 +114,7 @@ def crea_epub(cbz, cartella, lato=0, grigi=False, per_serie=False):
     if not nomi:
         raise ValueError(f"nessuna pagina in '{os.path.basename(cbz)}'")
     info = read_comicinfo(cbz)
-    titolo = os.path.splitext(os.path.basename(cbz))[0]
-    if info.get("titolo"):
-        titolo = info["titolo"] + (f" #{info['num']}" if info.get("num") else "") \
-            + (f" - {info['sottotitolo']}" if info.get("sottotitolo") else "")
+    titolo = titolo_epub(info) or os.path.splitext(os.path.basename(cbz))[0]
     if per_serie and info.get("titolo") and clean_filename(info["titolo"]).strip(". "):
         cartella = os.path.join(cartella, clean_filename(info["titolo"]).strip(". "))
         os.makedirs(cartella, exist_ok=True)

@@ -461,7 +461,7 @@ def window_checks(app, work):
         # il fumetto non ha info: si chiede; «Annulla» non fa niente
         scelta[0] = "Annulla"
         w.esporta_epub([sorgente])
-        assert not w._esportando and os.listdir(cartella_epub) == [] and "non hanno le info" in riepiloghi[-1]
+        assert not w._esportando and os.listdir(cartella_epub) == [] and "non hanno serie" in riepiloghi[-1]
         scelta[0] = "Usa il nome del file"
         w.esporta_epub([sorgente])
         assert w._busy(), "un lavoro alla volta anche durante l'esportazione"
@@ -494,7 +494,7 @@ def window_checks(app, work):
         finally:
             w.rename_cards = vero_rename
         assert aperti == [[sorgente]] and "Lupo 1.epub" in os.listdir(cartella_epub)
-        assert sum("non hanno le info" in r for r in riepiloghi[domande:]) == 2, "ha richiesto"
+        assert sum("non hanno serie" in r for r in riepiloghi[domande:]) == 2, "ha richiesto"
     finally:
         mw.QFileDialog.getExistingDirectory, mw.QMessageBox.exec = vero_dir, vero_box
         for k, v in prima.items():
