@@ -1665,7 +1665,9 @@ class MainWindow(QMainWindow):
                 dlg = self.rename_cards(senza)
                 if dlg is None or dlg.da_sistemare:    # «Salva dati e Converti»: prima finisce quel lavoro
                     return
-                paths = [p for p in paths if p not in senza] + [p for p in dlg.paths if os.path.exists(p)]
+                # da capo: chi ha ancora le info vuote (finestra chiusa senza scriverle) si richiede
+                return self.esporta_epub([p for p in paths if p not in senza]
+                                         + [p for p in dlg.paths if os.path.exists(p)])
             elif box.clickedButton() is not b_nome:
                 return
         cfg = QSettings(*config.SETTINGS)

@@ -480,14 +480,21 @@ def window_checks(app, work):
         os.rename(sorgente, rinominato)
         aperti = []
         vero_rename = w.rename_cards
-        w.rename_cards = lambda ps: aperti.append(ps) or type("Dlg", (), {"paths": [rinominato], "da_sistemare": False})
+
+        def finta_info(ps):                           # chiusa senza scrivere niente: si richiede
+            aperti.append(ps)
+            scelta[0] = "Usa il nome del file"
+            return type("Dlg", (), {"paths": [rinominato], "da_sistemare": False})
+        w.rename_cards = finta_info
         scelta[0] = "Scrivi le info…"
+        domande = len(riepiloghi)
         try:
             w.esporta_epub([sorgente])
             aspetta()
         finally:
             w.rename_cards = vero_rename
         assert aperti == [[sorgente]] and "Lupo 1.epub" in os.listdir(cartella_epub)
+        assert sum("non hanno le info" in r for r in riepiloghi[domande:]) == 2, "ha richiesto"
     finally:
         mw.QFileDialog.getExistingDirectory, mw.QMessageBox.exec = vero_dir, vero_box
         for k, v in prima.items():
