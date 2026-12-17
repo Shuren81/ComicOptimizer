@@ -109,6 +109,17 @@ def tema(app):
 
 
 def main():
+    if len(sys.argv) > 1 and sys.argv[1].startswith("-"):   # riga di comando (--convert…): niente finestra
+        from .cli import main as riga_di_comando
+        if sys.stdout is None:                        # exe di Windows senza console: si legge il log
+            sys.stdout = sys.stderr = open(os.devnull, "w")
+        try:
+            codice = riga_di_comando(sys.argv[1:])
+        except SystemExit as e:                       # --help, o argomenti sbagliati (argparse)
+            codice = e.code if isinstance(e.code, int) else 2
+        logging.shutdown()
+        sys.stdout.flush()
+        os._exit(codice)                              # come alla chiusura della finestra (vedi sotto)
     sys.excepthook = _on_unexpected_error
     # errori nei thread (scansione della libreria, ricerche…): nel log invece che persi su stderr
     threading.excepthook = lambda a: log.critical(f"Errore non previsto nel thread {a.thread.name}: {a.exc_value}",

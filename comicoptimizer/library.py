@@ -804,6 +804,8 @@ class LibraryView(QWidget):
                            lambda w=webp: self.win._free() and self.win.process_paths(paths, w)).setEnabled(bool(paths))
         menu.addAction(tr("Sistema tutti in libreria ({n})", n=len(paths)),   # = Ordina in cartelle, schema della libreria
                        lambda: self.reorder(paths)).setEnabled(bool(paths and self.root))
+        cbz = [p for p in paths if p.lower().endswith(".cbz") and self.results.get(p) != 5]   # 5: danneggiato
+        menu.addAction(tr("Esporta EPUB ({n})", n=len(cbz)), lambda: self.win.esporta_epub(cbz)).setEnabled(bool(cbz))
         doppi = [p for p in paths if self.results.get(p) == 4]
         if doppi:
             menu.addSeparator()

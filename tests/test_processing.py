@@ -424,6 +424,34 @@ def window_checks(app, work):
     assert not w._busy()
     BatchPrepWorker.start = real_start
 
+    # Esporta EPUB: chiede la cartella (e la ricorda), lavora in background, intanto è occupato
+    import io
+    import time
+    from PIL import Image
+    sorgente = os.path.join(work, "epub_src.cbz")
+    pagina = io.BytesIO()
+    Image.new("RGB", (40, 60), (9, 9, 200)).save(pagina, "PNG")
+    with zipfile.ZipFile(sorgente, "w") as z:
+        z.writestr("1.png", pagina.getvalue())
+    cartella_epub = os.path.join(work, "epub_out")
+    os.makedirs(cartella_epub)
+    vero_dir, vero_box = mw.QFileDialog.getExistingDirectory, mw.QMessageBox.exec
+    mw.QFileDialog.getExistingDirectory = lambda *a: cartella_epub
+    riepiloghi = []
+    mw.QMessageBox.exec = lambda self: riepiloghi.append(self.text()) or 0
+    try:
+        w.esporta_epub([sorgente])
+        assert w._busy(), "un lavoro alla volta anche durante l'esportazione"
+        fine = time.monotonic() + 20
+        while w._esportando and time.monotonic() < fine:
+            app.processEvents()
+            time.sleep(0.01)
+        assert os.listdir(cartella_epub) == ["epub_src.epub"], os.listdir(cartella_epub)
+        assert riepiloghi and riepiloghi[0].startswith("1 EPUB"), riepiloghi
+        assert mw.QSettings(*mw.config.SETTINGS).value("epub/cartella") == cartella_epub
+    finally:
+        mw.QFileDialog.getExistingDirectory, mw.QMessageBox.exec = vero_dir, vero_box
+
     # Unisci: l'elenco si riordina trascinando, e l'unione segue quell'ordine
     from PyQt6.QtCore import Qt
     unioni = []

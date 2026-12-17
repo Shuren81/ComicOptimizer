@@ -2,7 +2,7 @@
 
 [English](README.md) · **Italiano**
 
-### 📚 ComicOptimizer v3.14.3
+### 📚 ComicOptimizer v3.15.0
 
 La soluzione definitiva per la gestione, riparazione e ottimizzazione della tua libreria di fumetti digitali.
 
@@ -15,6 +15,8 @@ Sviluppato con passione da **Michele** *"Shuren"* **Bancheri**, ComicOptimizer n
 <img src="docs/schermate/it/info.png" alt="Info e rinomina" width="49%"> <img src="docs/schermate/it/lavoro.png" alt="Lista di lavoro" width="49%">
 
 ### 🆕 Novità
+
+**v3.15: EPUB e riga di comando.** *Esporta EPUB* crea da ogni CBZ un EPUB pronto per i lettori (Kobo, Kindle, Komga), con serie, autori e verso dei manga, e *Leggi su* ora elenca i Kobo e i Kindle. Su un server, `ComicOptimizer --convert CARTELLA --webp` converte senza finestra (vedi *Utilizzo Rapido*). Su Debian i RAR si leggono con `unar`.
 
 **v3.14: in inglese.** Tutto il programma è anche in inglese: al primo avvio si sceglie la lingua (poi in *Opzioni → Lingua*). All'avvio controlla anche che ci siano 7-Zip, unrar e le librerie che servono, e propone di installarle (su Linux con il gestore pacchetti, o spiega dove scaricarle).
 
@@ -98,6 +100,12 @@ sudo apt install p7zip-full unrar      # Debian: unar al posto di unrar
 * **Info e rinomina:** doppio click sul nome nella card, tasto `F2` o il pulsante "INFO E RINOMINA". Cambia i campi (con più file selezionati, un campo vuoto non si tocca), oppure cerca online. Lo schema costruisce il nome dai campi: i bottoni aggiungono e tolgono i segnaposto. "Salva metadati" scrive il ComicInfo.xml; un CBR, un PDF o una cartella diventano CBZ. Le rinomine si annullano dalla cronologia.
 * **Ricerca di più fumetti di fila:** con *Applica da solo…* acceso, se un solo risultato ha la serie e il numero del file le info si applicano e si passa al prossimo; si ferma solo sui casi dubbi.
 * **YACReader non mostra le info?** YACReader legge il ComicInfo.xml solo quando un fumetto entra nella sua libreria, e solo se nelle sue impostazioni è accesa l'importazione delle info da ComicInfo.xml. Accendila e fai rileggere le info (o togli e riaggiungi il fumetto).
+* **Esporta EPUB:** in *AZIONI* o col tasto destro, un EPUB di ogni CBZ nella cartella che scegli, per i lettori (Kobo, Kindle con Send to Kindle, Komga che li manda al Kobo). Le pagine WebP diventano JPEG, *Opzioni → Leggi su* le rimpicciolisce; il CBZ resta com'è.
+* **Riga di comando (Linux):** senza finestra, per server e cron:
+  ```bash
+  ./ComicOptimizer-x86_64.AppImage --convert /fumetti/nuovi --webp --side 1448 --quality 85
+  ```
+  Senza `--webp` i fumetti si riparano soltanto in CBZ. Gli originali vanno nel cestino dopo la verifica del fumetto nuovo; dove il cestino non c'è (spesso sui server) restano come `.bak`, a meno di aggiungere `--delete-originals`. `--help` elenca tutto. Codice di uscita: 0 tutto bene, 1 qualche errore, 2 niente da fare.
 * **Log:** il pulsante "Log" (o il tasto `L`) apre la finestra del log, con filtro per livello, ricerca e pulsante "Salva".
 
 ### 🧩 Struttura del progetto
@@ -112,6 +120,8 @@ comicoptimizer/
   archives.py             lettura, controllo ed estrazione degli archivi
   images.py               preparazione e conversione delle pagine (WebP...)
   cbz.py                  creazione e verifica dei CBZ, ComicInfo.xml
+  epub_export.py          CBZ → EPUB per i lettori (Esporta EPUB)
+  cli.py                  riga di comando (--convert), senza finestra
   workers.py              thread di lavoro (importazione, analisi, elaborazione...)
   style.py                foglio di stile (QSS)
   dialogs.py              finestra di log, interruzione, unione, cronologia, widget generici

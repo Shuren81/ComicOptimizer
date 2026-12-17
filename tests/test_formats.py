@@ -247,6 +247,50 @@ def test_rar_senza_unrar(work, trash):
         utils.find_tool = vero
 
 
+def test_esporta_epub(work):
+    """CBZ → EPUB: pagine in ordine (il WebP diventa JPEG), info e serie, manga da destra, riduzione,
+    mai sovrascrivere, il CBZ intatto."""
+    import io
+    from comicoptimizer.epub import epub_meta, epub_pages
+    from comicoptimizer.epub_export import crea_epub
+
+    def immagine(formato, lato):
+        b = io.BytesIO()
+        Image.new("RGB", (lato, lato * 3 // 2), (10, 200, 90)).save(b, formato)
+        return b.getvalue()
+    cbz = os.path.join(work, "Star Courier 004.cbz")
+    with zipfile.ZipFile(cbz, "w") as z:
+        z.writestr("10.jpg", immagine("JPEG", 60))
+        z.writestr("2.webp", immagine("WEBP", 60))
+        z.writestr("1.png", immagine("PNG", 300))
+        z.writestr("ComicInfo.xml", "<ComicInfo><Series>Star Courier</Series><Number>4</Number><Title>Nebula</Title>"
+                   "<Writer>Ada Rossi, Bo Chen</Writer><Penciller>Bo Chen</Penciller><LanguageISO>it</LanguageISO>"
+                   "<Manga>YesAndRightToLeft</Manga></ComicInfo>")
+    prima = open(cbz, "rb").read()
+    uscita = os.path.join(work, "epub")
+    os.makedirs(uscita)
+    epub = crea_epub(cbz, uscita, lato=100)
+    assert epub == os.path.join(uscita, "Star Courier 004.epub")
+    with zipfile.ZipFile(epub) as z:
+        info = z.infolist()[0]
+        assert info.filename == "mimetype" and info.compress_type == zipfile.ZIP_STORED
+        assert z.read("mimetype") == b"application/epub+zip"
+        opf = z.read("OEBPS/content.opf").decode()
+        pagine = epub_pages(epub)
+        assert pagine == ["OEBPS/images/0001.jpg", "OEBPS/images/0002.jpg", "OEBPS/images/0003.jpg"], pagine
+        # il PNG da 300 px e il WebP diventano JPEG; il JPEG piccolo resta com'era
+        assert max(Image.open(io.BytesIO(z.read(pagine[0]))).size) <= 100
+        assert z.read(pagine[2]) == immagine("JPEG", 60)
+        ET.fromstring(opf)                                                     # XML valido
+    assert 'page-progression-direction="rtl"' in opf and "pre-paginated" in opf
+    assert opf.count("<dc:creator>") == 2, "autori senza doppioni"
+    meta = epub_meta(epub)
+    assert (meta["titolo"], meta["num"], meta["sottotitolo"], meta["lingua"]) == ("Star Courier", "4", "Star Courier #4 - Nebula", "it"), meta
+    assert crea_epub(cbz, uscita).endswith("Star Courier 004_1.epub"), "mai sovrascrivere"
+    assert open(cbz, "rb").read() == prima, "il CBZ non si tocca"
+    assert not [f for f in os.listdir(uscita) if f.endswith(".part")]
+
+
 if __name__ == "__main__":
     app = QApplication([])
     with tempfile.TemporaryDirectory() as work:
@@ -256,4 +300,5 @@ if __name__ == "__main__":
         test_cb7(work, trash)
         test_epub(work, trash)
         test_rar_senza_unrar(work, trash)
+        test_esporta_epub(work)
     print("TUTTO OK")

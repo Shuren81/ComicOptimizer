@@ -127,7 +127,7 @@ class Opzioni(QDialog):
         aiuto = QLabel(tr("Le pagine più grandi dello schermo su cui leggi vengono rimpicciolite (proporzioni "
                           "intatte): stessa nitidezza a schermo intero, file molto più leggeri. Scegli il "
                           "dispositivo più grande che usi; se ingrandisci spesso le pagine, quello sopra. "
-                          "Per un iPad del 2018 (9,7″, 2048×1536): 2048 px."))
+                          "Per un iPad del 2018 (9,7″, 2048×1536): 2048 px. Vale anche per «Esporta EPUB»."))
         aiuto.setWordWrap(True)
         aiuto.setStyleSheet("color: #aaa; font-size: 11px")
         f.addRow("", aiuto)

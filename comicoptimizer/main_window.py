@@ -10,11 +10,12 @@ import sys
 import threading
 from collections import deque
 
-from PyQt6.QtCore import QEvent, QObject, QRect, Qt, QTimer, QUrl
+from PyQt6.QtCore import QEvent, QObject, QRect, QSettings, QStandardPaths, Qt, QTimer, QUrl
 from PyQt6.QtGui import QCursor, QDesktopServices, QKeySequence, QPainter, QPixmap
 from PyQt6.QtWidgets import (
     QApplication,
     QCheckBox,
+    QFileDialog,
     QFrame,
     QGridLayout,
     QHBoxLayout,
@@ -210,6 +211,7 @@ class MainWindow(QMainWindow):
         self._tray           = None    # icona di sistema, creata alla prima notifica
         self._loose_last     = set()   # cartelle con le immagini sciolte dopo le sottocartelle
         self._spostando      = False   # _do_renames al lavoro (lascia girare la finestra fra un file e l'altro)
+        self._esportando     = False   # «Esporta EPUB» in corso
         self._undo_batch     = None    # ultima rinomina ancora annullabile (dalla cronologia su disco)
         self._thumb_queue    = deque() # miniature in attesa: ne girano poche alla volta
         self._thumbs_running = 0
@@ -269,7 +271,7 @@ class MainWindow(QMainWindow):
 
     def _busy(self):
         """True se c'è un lavoro sui file in corso (preparazione, elaborazione, apertura editor)."""
-        if self.current_worker or self._spostando:
+        if self.current_worker or self._spostando or self._esportando:
             return True
         with self._threads_lock:
             return any(isinstance(t, (BatchPrepWorker, LoadingWorker)) for t in self._active_threads)
@@ -1628,6 +1630,8 @@ class MainWindow(QMainWindow):
         for testo, paths, webp in (("Ripara/Converti CBZ", ripara, False), ("Converti WebP", converti, True)):
             menu.addAction(f"{tr(testo)} ({len(paths)})",
                            lambda p=paths, w=webp: self._free() and self.process_paths(p, w)).setEnabled(bool(paths))
+        cbz = [p for p, c in cards.items() if p.lower().endswith(".cbz") and c.status_code != 5]   # 5: danneggiato
+        menu.addAction(tr("Esporta EPUB ({n})", n=len(cbz)), lambda: self.esporta_epub(cbz)).setEnabled(bool(cbz))
         tutti = list(cards)
         menu.addAction(tr("Sistema tutti in libreria ({n})", n=len(tutti)),   # nelle cartelle dello schema, come Sposta in libreria
                        lambda: self.library.reorder(tutti)).setEnabled(bool(tutti and self.library.root))
@@ -1637,6 +1641,49 @@ class MainWindow(QMainWindow):
             menu.addAction(tr("Cestina doppioni ({n})", n=len(doppi)), lambda: self._free() and QMessageBox.question(
                 self, tr("Cestina doppioni"), tr("Spostare nel cestino {n} doppioni?", n=len(doppi)))
                 == QMessageBox.StandardButton.Yes and self.trash_files(doppi))
+
+    def esporta_epub(self, paths):
+        """«Esporta EPUB»: un EPUB di ogni CBZ nella cartella scelta (per Kobo, Kindle, Komga). I CBZ restano."""
+        from .epub_export import crea_epub
+        if not paths or not self._free():
+            return
+        cfg = QSettings(*config.SETTINGS)
+        partenza = cfg.value("epub/cartella", "") or QStandardPaths.writableLocation(
+            QStandardPaths.StandardLocation.DocumentsLocation)
+        cartella = QFileDialog.getExistingDirectory(self, tr("Dove salvo gli EPUB?"), partenza)
+        if not cartella:
+            return
+        cfg.setValue("epub/cartella", cartella)
+        lato = config.opzione("webp/lato", 0)
+        log.info(f"Esporta EPUB: {len(paths)} fumetti in '{cartella}', lato={lato}")
+        self._esportando = True
+        self.set_working(True, tr("Esporto in EPUB {n} fumetti…", n=len(paths)))
+
+        def lavoro():
+            fatti, errori = [], []
+            for p in paths:
+                try:
+                    fatti.append(crea_epub(p, cartella, lato))
+                    log.info(f"  EPUB: '{os.path.basename(fatti[-1])}'")
+                except Exception as e:
+                    log.warning(f"  EPUB di '{os.path.basename(p)}' non riuscito: {e}")   # nel riepilogo
+                    errori.append(os.path.basename(p))
+            return fatti, errori
+
+        def fine(esito, errore):
+            self._esportando = False
+            self.set_working(False)
+            fatti, errori = esito or ([], [str(errore)])
+            testo = tr("{n} EPUB salvati in:\n{cartella}", n=len(fatti), cartella=cartella)
+            if errori:
+                testo += "\n\n" + tr("Non riusciti (dettagli nel log):") + "\n" + "\n".join(errori[:10])
+            box = QMessageBox(QMessageBox.Icon.Information, tr("Esporta EPUB"), testo, parent=self)
+            b_apri = box.addButton(tr("Apri la cartella"), QMessageBox.ButtonRole.AcceptRole)
+            box.addButton(tr("Chiudi"), QMessageBox.ButtonRole.RejectRole)
+            box.exec()
+            if box.clickedButton() is b_apri:
+                QDesktopServices.openUrl(QUrl.fromLocalFile(cartella))
+        in_background(self, lavoro, fine)
 
     def ask_mode(self):
         msg = QMessageBox(self)

@@ -2,7 +2,7 @@
 
 **English** · [Italiano](README.it.md)
 
-### 📚 ComicOptimizer v3.14.3
+### 📚 ComicOptimizer v3.15.0
 
 The complete tool to manage, repair and optimize your digital comic library.
 
@@ -15,6 +15,8 @@ Built with passion by **Michele** *"Shuren"* **Bancheri**, ComicOptimizer was bo
 <img src="docs/schermate/en/info.png" alt="Info and rename" width="49%"> <img src="docs/schermate/en/lavoro.png" alt="Work list" width="49%">
 
 ### 🆕 What's new
+
+**v3.15: EPUB and command line.** *Export EPUB* makes an e-reader-ready EPUB of each CBZ (Kobo, Kindle, Komga), with series, authors and manga direction, and *Read on* now lists Kobo and Kindle e-readers. On a server, `ComicOptimizer --convert FOLDER --webp` converts without the window (see *Quick start*). On Debian, RAR files are read with `unar`.
 
 **v3.14: now in English.** The whole program is also in English: you choose the language at the first start (later in *Options → Language*). At startup it also checks that 7-Zip, unrar and the libraries it needs are there, and offers to install them (on Linux with the package manager, otherwise it tells you where to download them).
 
@@ -99,6 +101,12 @@ sudo apt install p7zip-full unrar      # Debian: unar instead of unrar
 * **Info and rename:** double click the name on the card, the `F2` key or the "INFO AND RENAME" button. Change the fields (with several files selected, an empty field is left alone), or search online. The pattern builds the name from the fields: the buttons add and remove the placeholders. "Save metadata" writes the ComicInfo.xml; a CBR, a PDF or a folder becomes a CBZ. Renames can be undone from the history.
 * **Searching several comics in a row:** with *Apply automatically…* on, if only one result has the file's series and number its info is applied and the next one starts; it stops only on doubtful cases.
 * **YACReader doesn't show the info?** YACReader reads the ComicInfo.xml only when a comic enters its library, and only if importing info from ComicInfo.xml is on in its settings. Turn it on and have it reread the info (or remove and re-add the comic).
+* **Export EPUB:** in *ACTIONS* or the right-click menu, an EPUB of each CBZ in a folder you choose, for e-readers (Kobo, Kindle with Send to Kindle, Komga sending to Kobo). WebP pages become JPEG, *Options → Read on* scales them down; the CBZ stays as it is.
+* **Command line (Linux):** without the window, for servers and cron:
+  ```bash
+  ./ComicOptimizer-x86_64.AppImage --convert /comics/new --webp --side 1448 --quality 85
+  ```
+  Without `--webp` comics are only repaired as CBZ. The originals go to the trash after the new comic is verified; where there is no trash (often on servers) they stay as `.bak`, unless you add `--delete-originals`. `--help` lists everything. Exit code: 0 all fine, 1 some errors, 2 nothing to do.
 * **Log:** the "Log" button (or the `L` key) opens the log window, with a level filter, search and a "Save" button. The log is always in Italian.
 
 ### 🧩 Project structure
@@ -113,6 +121,8 @@ comicoptimizer/
   archives.py             reading, checking and extracting archives
   images.py               preparing and converting pages (WebP...)
   cbz.py                  creating and verifying CBZ files, ComicInfo.xml
+  epub_export.py          CBZ → EPUB for e-readers (Export EPUB)
+  cli.py                  command line (--convert), without the window
   workers.py              worker threads (import, analysis, processing...)
   style.py                style sheet (QSS)
   dialogs.py              log window, stop, merge, history, welcome, language choice, generic widgets

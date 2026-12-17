@@ -235,8 +235,8 @@ EN = {
         '2048 px — iPad 9.7″ (2012-2018), iPad mini, 10″ tablet',
     '1920 px — telefono, monitor Full HD':
         '1920 px — phone, Full HD monitor',
-    'Le pagine più grandi dello schermo su cui leggi vengono rimpicciolite (proporzioni intatte): stessa nitidezza a schermo intero, file molto più leggeri. Scegli il dispositivo più grande che usi; se ingrandisci spesso le pagine, quello sopra. Per un iPad del 2018 (9,7″, 2048×1536): 2048 px.':
-        'Pages bigger than the screen you read on are scaled down (same proportions): just as sharp full screen, much lighter files. Choose the biggest device you use; if you often zoom into pages, the next one up. For a 2018 iPad (9.7″, 2048×1536): 2048 px.',
+    'Le pagine più grandi dello schermo su cui leggi vengono rimpicciolite (proporzioni intatte): stessa nitidezza a schermo intero, file molto più leggeri. Scegli il dispositivo più grande che usi; se ingrandisci spesso le pagine, quello sopra. Per un iPad del 2018 (9,7″, 2048×1536): 2048 px. Vale anche per «Esporta EPUB».':
+        'Pages bigger than the screen you read on are scaled down (same proportions): just as sharp full screen, much lighter files. Choose the biggest device you use; if you often zoom into pages, the next one up. For a 2018 iPad (9.7″, 2048×1536): 2048 px. Also used by «Export EPUB».',
     'Ricomprimi anche le pagine già in WebP':
         'Also recompress pages already in WebP',
     'Cancella gli originali invece di spostarli nel cestino (definitivo, dopo la verifica del CBZ)':
@@ -1051,4 +1051,31 @@ EN = {
         "as the file, its info is applied and the next one starts. Otherwise it stops and you choose.",
     'Chiude la finestra e torna alla Libreria (la lista di lavoro resta)':
         'Closes the window and goes back to the Library (the work list stays)',
+    '2480 px — Kindle Scribe': '2480 px — Kindle Scribe',
+    '1872 px — Kobo Elipsa': '1872 px — Kobo Elipsa',
+    '1680 px — Kobo Libra e Sage, Kindle Paperwhite (2024), Kindle Colorsoft':
+        '1680 px — Kobo Libra and Sage, Kindle Paperwhite (2024), Kindle Colorsoft',
+    '1648 px — Kindle Paperwhite (2021)': '1648 px — Kindle Paperwhite (2021)',
+    '1448 px — Kobo Clara, Kindle (2022 e dopo)': '1448 px — Kobo Clara, Kindle (2022 and later)',
+    'Esporta EPUB ({n})': 'Export EPUB ({n})',
+    'Dove salvo gli EPUB?': 'Where should I save the EPUBs?',
+    'Esporto in EPUB {n} fumetti…': 'Exporting {n} comics to EPUB…',
+    '{n} EPUB salvati in:\n{cartella}': '{n} EPUBs saved in:\n{cartella}',
+    'Non riusciti (dettagli nel log):': 'Failed (details in the log):',
+    'Esporta EPUB': 'Export EPUB',
+    'Apri la cartella': 'Open the folder',
+    'Ripara e converte i fumetti senza aprire la finestra (per server e cron).':
+        'Repairs and converts comics without opening the window (for servers and cron).',
+    'file o cartelle (le cartelle si leggono con le sottocartelle)':
+        'files or folders (folders are read with their subfolders)',
+    'pagine in WebP (più leggere); senza, i fumetti si riparano in CBZ':
+        'pages in WebP (lighter); without it, comics are repaired as CBZ',
+    'con --webp: rimpicciolisce le pagine più grandi di questo lato (es. 1448 per Kobo Clara); 0 = mai':
+        'with --webp: scales down pages bigger than this side (e.g. 1448 for Kobo Clara); 0 = never',
+    'con --webp: qualità delle pagine (85 = Medio)': 'with --webp: page quality (85 = Medium)',
+    "cancella gli originali dopo la verifica del fumetto nuovo, invece del cestino (che sui server spesso non c'è: lì restano come .bak)":
+        "deletes the originals after the new comic is verified, instead of the trash (often missing on servers: "
+        "there they stay as .bak)",
+    '{n} fumetti trovati, {m} da sistemare.': '{n} comics found, {m} to fix.',
+    'Fatti: {fatti} · saltati: {saltati} · errori: {errori}': 'Done: {fatti} · skipped: {saltati} · errors: {errori}',
 }
