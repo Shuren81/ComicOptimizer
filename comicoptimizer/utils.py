@@ -115,10 +115,11 @@ def find_tool(name):
             if base:
                 candidates.append(os.path.join(base, "7-Zip" if name == "7z" else "WinRAR",
                                                "7z.exe" if name == "7z" else "UnRAR.exe"))
+    if name == "7z" and not IS_WIN:
+        candidates.append(shutil.which("7zz"))        # 7-Zip ufficiale (Mac, e Fedora con «7zip») a volte ha solo 7zz
     if IS_MAC:
-        # sul Mac 7-Zip si chiama 7zz; un'app aperta dal Finder non ha Homebrew nel PATH
+        # un'app aperta dal Finder non ha Homebrew nel PATH
         names = [name, "7zz"] if name == "7z" else [name]
-        candidates += [shutil.which(n) for n in names[1:]]
         candidates += [os.path.join(d, n) for d in ("/opt/homebrew/bin", "/usr/local/bin") for n in names]
     path = next((c for c in candidates if c and os.path.isfile(c)), None)
     _TOOL_CACHE[name] = path
@@ -373,7 +374,7 @@ def comando_riavvio():
 
 # nomi dei pacchetti per gestore; l'ordine conta: il primo gestore presente vince
 PACCHETTI = {"apt": {"7z": "p7zip-full", "unrar": "unrar"},
-             "dnf": {"7z": "p7zip-plugins", "unrar": "unar"},   # unrar su Fedora c'è solo con RPM Fusion
+             "dnf": {"7z": "7zip", "unrar": "unar"},   # Fedora 44: p7zip tolto; unrar solo con RPM Fusion
              "pacman": {"7z": "7zip", "unrar": "unrar"}}
 LIBRERIE = {"pymupdf": "pymupdf", "send2trash": "send2trash", "bs4": "beautifulsoup4"}
 

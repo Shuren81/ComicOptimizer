@@ -4,9 +4,9 @@ From 3.14 every entry is in English and in Italian. · Dalla 3.14 ogni voce è i
 
 ## [3.14.3] — 2026-12-17
 
-- **Fixed:** on **Debian** CBR files could not be opened: `unrar` is in non-free (off by default), so installing it failed, and Debian's 7-Zip has no RAR support. Now the program installs `unar` instead (free, reads RAR5 too) and uses it to list, test and extract RAR files when unrar and 7-Zip can't. Fedora also gets `unar`, since `unrar` is only in RPM Fusion there.
+- **Fixed:** on **Debian** CBR files could not be opened: `unrar` is in non-free (off by default), so installing it failed, and Debian's 7-Zip has no RAR support. Now the program installs `unar` instead (free, reads RAR5 too) and uses it to list, test and extract RAR files when unrar and 7-Zip can't. Fedora also gets `unar`, since `unrar` is only in RPM Fusion there. On Fedora 7-Zip is now installed as `7zip` (from Fedora 44 `p7zip` no longer exists), and the program also finds 7-Zip when it is called `7zz`.
 
-- **Corretto:** su **Debian** i CBR non si aprivano: `unrar` sta in non-free (spento di partenza), quindi l'installazione falliva, e il 7-Zip di Debian non legge i RAR. Ora il programma installa invece `unar` (libero, legge anche i RAR5) e lo usa per elencare, controllare ed estrarre i RAR quando unrar e 7-Zip non ce la fanno. Anche su Fedora si installa `unar`, perché lì `unrar` c'è solo con RPM Fusion.
+- **Corretto:** su **Debian** i CBR non si aprivano: `unrar` sta in non-free (spento di partenza), quindi l'installazione falliva, e il 7-Zip di Debian non legge i RAR. Ora il programma installa invece `unar` (libero, legge anche i RAR5) e lo usa per elencare, controllare ed estrarre i RAR quando unrar e 7-Zip non ce la fanno. Anche su Fedora si installa `unar`, perché lì `unrar` c'è solo con RPM Fusion. Su Fedora 7-Zip si installa come `7zip` (da Fedora 44 `p7zip` non c'è più), e il programma trova 7-Zip anche quando si chiama `7zz`.
 
 ## [3.14.2] — 2026-12-16
 

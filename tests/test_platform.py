@@ -31,6 +31,11 @@ def test_find_tool(work):
     bundled = touch_exe(os.path.join(work, "bin", "7z"))
     utils._TOOL_CACHE.clear()
     assert utils.find_tool("7z") == bundled            # quello incluso nell'app ha la precedenza
+    os.remove(bundled)
+    utils.IS_MAC = False
+    utils._TOOL_CACHE.clear()
+    assert utils.find_tool("7z") == brew_7zz, "Linux col 7-Zip ufficiale (Fedora «7zip»): solo 7zz"
+    utils._TOOL_CACHE.clear()
 
 
 def test_log_path(work):
@@ -82,6 +87,7 @@ def test_installa_mancanti():
     # Debian: unrar sta in non-free (spento): si installa unar, libero, che legge anche i RAR5
     assert utils.comandi_installazione(["unrar"], [], c("apt"), lambda n: False) == [["pkexec", "apt", "install", "-y", "unar"]]
     assert utils.comandi_installazione(["unrar"], [], c("dnf")) == [["pkexec", "dnf", "install", "-y", "unar"]]
+    assert utils.comandi_installazione(["7z"], [], c("dnf")) == [["pkexec", "dnf", "install", "-y", "7zip"]], "Fedora 44"
     assert utils.comandi_installazione(["unrar"], [], c("pacman")) == [["pkexec", "pacman", "-S", "--noconfirm", "unrar"]]
     assert utils.comandi_installazione(["7z"], [], c()) is None, "gestore sconosciuto: a mano"
     assert utils.comandi_installazione([], ["send2trash"], c()) == [[sys.executable, "-m", "pip", "install", "send2trash"]]
