@@ -6,9 +6,11 @@ From 3.14 every entry is in English and in Italian. · Dalla 3.14 ogni voce è i
 
 - **Fixed:** *Repair* and *Convert to WebP* from the work list moved the comics into the open library when *Options → Libraries* had automatic moving on: you wanted to convert, and they ended up in the library. Now comics move to the library only after *Save info and Convert* (the option is renamed *After «Save info and Convert», move the comics into the open library*); after a plain conversion they stay where they are, and the summary says so.
 - **Changed:** the Library button *WORK ▸* is now *WORKSHOP ▸*: it opens the work list, where comics are repaired, converted and renamed before going into the library.
+- **Changed:** on the comic cards of the work list, *Fix* is now *Actions*: it opens the same menu as the right click, for that comic only (repair, convert, info, EPUB…), instead of the repair-or-convert question. *Dupe* is now *Duplicate*.
 
 - **Corretto:** *Ripara* e *Converti WebP* dalla lista di lavoro spostavano i fumetti nella libreria aperta quando in *Opzioni → Librerie* lo spostamento automatico era acceso: volevi convertire e finivano in libreria. Ora i fumetti si spostano nella libreria solo dopo *Salva dati e Converti* (l'opzione si chiama *Dopo «Salva dati e Converti», sposta i fumetti nella libreria aperta*); dopo una conversione semplice restano dove sono, e il riepilogo lo dice.
 - **Cambiato:** il pulsante *LAVORO ▸* della Libreria ora si chiama *OFFICINA ▸*: apre la lista di lavoro, dove i fumetti si riparano, si convertono e si rinominano prima di entrare in libreria.
+- **Cambiato:** sulle card della lista di lavoro *Fix* ora è *Azioni*: apre lo stesso menu del tasto destro, solo per quel fumetto (ripara, converti, info, EPUB…), invece della domanda ripara o converti. *Dupe* ora è *Doppione*.
 
 ## [3.16.0] — 2026-12-18
 

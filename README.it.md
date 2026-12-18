@@ -28,7 +28,7 @@ Le versioni precedenti: [CHANGELOG.md](CHANGELOG.md).
 
 ***📚 Libreria***
 
-* **La tua collezione nel programma:** una o più librerie (es. fumetti italiani, manga, comics americani), ognuna con il suo nome, la sua cartella e il suo schema delle cartelle. Albero delle cartelle e miniature (anche di tutte le sottocartelle insieme), con pagine, Info e rinomina, Sistema, Unisci e Cestina dai pulsanti o dal tasto destro.
+* **La tua collezione nel programma:** una o più librerie (es. fumetti italiani, manga, comics americani), ognuna con il suo nome, la sua cartella e il suo schema delle cartelle. Albero delle cartelle e miniature (anche di tutte le sottocartelle insieme), con pagine, Info e rinomina, Azioni, Unisci e Cestina dai pulsanti o dal tasto destro.
 * **Controllo della libreria:** doppioni (anche in cartelle diverse), file danneggiati e fumetti non in WebP. La prima volta legge tutto, poi solo i file nuovi o cambiati; un filtro mostra i problemi di tutta la libreria.
 * **Cartelle in ordine:** fumetti spostati trascinandoli sull'albero, oppure nelle cartelle costruite dalle info (`<Publisher>/<Series>`), anche in automatico dopo la sistemazione. Mai sovrascritture; gli spostamenti si annullano dalla Cronologia.
 

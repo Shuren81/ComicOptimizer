@@ -1104,4 +1104,6 @@ EN = {
         'The comics stayed in their folders: moving them to the library is off (Options → Libraries).',
     'I fumetti sono rimasti nelle loro cartelle: si spostano nella libreria solo con «Salva dati e Converti».':
         'The comics stayed in their folders: they move to the library only with «Save info and Convert».',
+    'Azioni': 'Actions',
+    'Doppione': 'Duplicate',
 }

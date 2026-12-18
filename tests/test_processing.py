@@ -409,13 +409,11 @@ def window_checks(app, work):
     started = []
     real_start = BatchPrepWorker.start
     BatchPrepWorker.start = lambda self: started.append(self)
-    w.ask_mode = lambda: "repair"
     w.current_worker = object()
-    for call in (lambda: w.individual_repair("x"),
-                 w.merge_selected, lambda: w.open_editor("x"), lambda: w.rename_cards(["x"]),
+    for call in (w.merge_selected, lambda: w.open_editor("x"), lambda: w.rename_cards(["x"]),
                  w.trash_selected, lambda: w.confirm_and_trash("x")):
         call()
-    assert started == [] and len(infos) == 6
+    assert started == [] and len(infos) == 5
     w.current_worker = None
     fake_prep = BatchPrepWorker([], False)
     w._add_thread(fake_prep)                          # estrazione in corso (prima dell'elaborazione)
@@ -558,6 +556,22 @@ def window_checks(app, work):
     w.refresh_grid = vero_refresh
     assert ridisegni == [1] and not any(p in w.cards for p in molti), ridisegni
     w.refresh_grid()
+
+    # «Azioni» sulla card: il menu del tasto destro, solo per quella card (anche con altre selezionate)
+    uno, due = (os.path.join(work, n) for n in ("azioni_1.cbz", "azioni_2.cbz"))
+    for f in (uno, due):
+        open(f, "w").close()
+    w.import_files([(uno, 1), (due, 1)])
+    w.cards[due].selected = True
+    voci, vero_menu = [], mw.QMenu.exec
+    mw.QMenu.exec = lambda self, *a: voci.extend(x.text() for x in self.actions())
+    try:
+        assert w.cards[uno].btn_r.text() == "Azioni"
+        w.cards[uno].btn_r.click()
+    finally:
+        mw.QMenu.exec = vero_menu
+    assert w._selected() == [uno] and "Info e rinomina" in voci and not any(v.startswith("Unisci") for v in voci), voci
+    w.togli([uno, due])
 
     # Unisci: l'elenco si riordina trascinando, e l'unione segue quell'ordine
     from PyQt6.QtCore import Qt

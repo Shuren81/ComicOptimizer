@@ -67,7 +67,7 @@ class ComicCard(QFrame):
         btns.setSpacing(2)
         self.btn_e = QPushButton(tr("Edita"))
         self.btn_e.clicked.connect(lambda: self.edit_requested.emit(self.file_path))
-        self.btn_r = QPushButton("Fix")
+        self.btn_r = QPushButton(tr("Azioni"))   # lo stesso menu del tasto destro, solo per questa card
         set_variant(self.btn_r, "primary")
         self.btn_d = QPushButton("X")
         self.btn_d.setFixedWidth(34)
@@ -102,7 +102,7 @@ class ComicCard(QFrame):
             "border-top-left-radius: 13px; border-top-right-radius: 13px;"
         )
         if code == 4:
-            self.btn_r.setText("Dupe")
+            self.btn_r.setText(tr("Doppione"))
             set_variant(self.btn_r, "muted")
             try:
                 self.btn_r.clicked.disconnect()
@@ -110,7 +110,7 @@ class ComicCard(QFrame):
                 pass
             self.btn_r.clicked.connect(lambda: self.trash_requested.emit(self.file_path))
         else:
-            self.btn_r.setText("Fix")
+            self.btn_r.setText(tr("Azioni"))
             set_variant(self.btn_r, "primary")
             try:
                 self.btn_r.clicked.disconnect()

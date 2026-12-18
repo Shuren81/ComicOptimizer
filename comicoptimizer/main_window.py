@@ -1305,7 +1305,7 @@ class MainWindow(QMainWindow):
                 c = ComicCard(p)
                 c.set_pages(count)
                 c.edit_requested.connect(self.open_editor)
-                c.repair_requested.connect(self.individual_repair)
+                c.repair_requested.connect(self._menu_azioni_card)
                 c.remove_requested.connect(self.rem)
                 c.trash_requested.connect(self.confirm_and_trash)
                 c.rename_requested.connect(lambda path: self.rename_cards([path]))
@@ -1383,6 +1383,13 @@ class MainWindow(QMainWindow):
         menu.addAction(tr("Togli dalla lista"), lambda: self.togli(sel))
         menu.addAction(tr("Cestina"), self.trash_selected)
         return menu
+
+    def _menu_azioni_card(self, path):
+        """Pulsante «Azioni» della card: il menu del tasto destro, solo per lei (anche se ne erano selezionate altre)."""
+        card = self.cards.get(path)
+        if card:
+            card.selected = False
+            self._card_menu(card, card.btn_r.mapToGlobal(card.btn_r.rect().bottomLeft()))
 
     def _card_menu(self, card, pos):
         if card and not card.selected:               # tasto destro su una card non selezionata: solo lei
@@ -1796,20 +1803,6 @@ class MainWindow(QMainWindow):
                 QDesktopServices.openUrl(QUrl.fromLocalFile(cartella))
         in_background(self, lavoro, fine)
 
-    def ask_mode(self):
-        msg = QMessageBox(self)
-        msg.setWindowTitle(tr("Ottimizzazione"))
-        msg.setText(tr("Scegli la modalità:"))
-        b_c = msg.addButton(tr("Converti WebP"), QMessageBox.ButtonRole.AcceptRole)
-        b_r = msg.addButton(tr("Ripara/Converti CBZ"), QMessageBox.ButtonRole.ActionRole)
-        msg.addButton(tr("Annulla"),             QMessageBox.ButtonRole.RejectRole)
-        msg.exec()
-        if msg.clickedButton() == b_c:
-            return "convert"
-        if msg.clickedButton() == b_r:
-            return "repair"
-        return "cancel"
-
     def open_editor(self, path):
         if not self._free():
             return
@@ -1835,13 +1828,6 @@ class MainWindow(QMainWindow):
         self._watch_stop(l)
         l.start()
         self._add_thread(l)
-
-    def individual_repair(self, path):
-        if not self._free():
-            return
-        m = self.ask_mode()
-        if m != "cancel":
-            self.process_paths([path], m == "convert")
 
     def process_paths(self, paths, to_webp, extra=None):
         """Sistema/Converti/Salva info: ogni fumetto si estrae subito prima di convertirlo (dentro
