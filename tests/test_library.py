@@ -222,7 +222,7 @@ def test_vista(app, lib):
     assert attendi(app, lambda: c in win.cards)
     assert attendi(app, lambda: info_aperta == [[c]]), "dopo l'importazione: Info e rinomina dei nuovi"
     win.show_view(v)                                   # ← LIBRERIA: la lista resta, e si vede
-    assert v.b_lavoro.isVisibleTo(v) and v.b_lavoro.text() == "LAVORO (1) ▸"
+    assert v.b_lavoro.isVisibleTo(v) and v.b_lavoro.text() == "OFFICINA (1) ▸"
     win.import_paths([c])                              # reimportato: già nella lista, ma Info e rinomina si riapre
     assert attendi(app, lambda: info_aperta == [[c], [c]]), info_aperta
     win.import_paths([b])                              # importato dopo, da solo: Info e rinomina con tutta la lista

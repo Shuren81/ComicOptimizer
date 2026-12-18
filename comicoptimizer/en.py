@@ -365,8 +365,8 @@ EN = {
         'TRASH',
     'Sposta nel cestino i selezionati':
         'Moves the selected comics to the trash',
-    'LAVORO ▸':
-        'WORK ▸',
+    'OFFICINA ▸':
+        'WORKSHOP ▸',
     'Lista di lavoro: i fumetti trascinati lì si convertono o si uniscono\nsenza passare da Info e rinomina':
         'Work list: comics dropped there are converted or merged\nwithout going through Info and rename',
     'SCAFFALE VUOTO (PER ORA)':
@@ -993,8 +993,8 @@ EN = {
         'Stopping, cleaning up temporary files...',
     'Termino il fumetto in corso, poi mi fermo...':
         'Finishing the current comic, then stopping...',
-    'LAVORO ({n}) ▸':
-        'WORK ({n}) ▸',
+    'OFFICINA ({n}) ▸':
+        'WORKSHOP ({n}) ▸',
     'Scansione...':
         'Scanning...',
     'Importazione: {v}/{t}':

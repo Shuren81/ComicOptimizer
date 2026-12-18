@@ -430,7 +430,7 @@ class LibraryView(QWidget):
                 b.clicked.connect(slot)
             actions.addWidget(b)
             self.pulsanti[text] = b
-        self.b_lavoro = QPushButton(tr("LAVORO ▸"))
+        self.b_lavoro = QPushButton(tr("OFFICINA ▸"))
         self.b_lavoro.setMinimumHeight(36)
         self.b_lavoro.setToolTip(tr("Lista di lavoro: i fumetti trascinati lì si convertono o si uniscono\n"
                                     "senza passare da Info e rinomina"))

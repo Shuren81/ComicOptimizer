@@ -622,7 +622,7 @@ def window_checks(app, work):
     assert lib in w.cards and w.cards[lib].status_code == 0
     w.clear_all()
 
-    # LAVORO ▸ apre la lista anche vuota; i fumetti trascinati lì non passano da Info e rinomina.
+    # OFFICINA ▸ apre la lista anche vuota; i fumetti trascinati lì non passano da Info e rinomina.
     # Dopo ← LIBRERIA si torna come prima: trascinati, aprono Info e rinomina
     from PyQt6.QtCore import QMimeData, QPointF, QUrl
     from PyQt6.QtGui import QDropEvent
@@ -644,7 +644,7 @@ def window_checks(app, work):
         assert sciolto in w.cards and w.views.currentWidget() is w.work_tab
     w.library.b_lavoro.click()
     assert w.views.currentWidget() is w.work_tab and not w.cards and w.top_bar_scroll.isVisibleTo(w), "vuota, ma aperta"
-    assert w.library.b_lavoro.text() == "LAVORO ▸"
+    assert w.library.b_lavoro.text() == "OFFICINA ▸"
     trascina_file()
     assert aperte == []
     w.clear_all()
