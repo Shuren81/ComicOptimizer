@@ -16,6 +16,8 @@ Sviluppato con passione da **Michele** *"Shuren"* **Bancheri**, ComicOptimizer n
 
 ### 🆕 Novità
 
+**v3.16: Suwayomi.** Spunta *Suwayomi* su una libreria in *Opzioni → Librerie*: i capitoli che si chiamano solo `Chapter 12` prendono la serie dalla cartella sopra, e all'importazione il programma chiede quando i nomi sembrano capitoli di Suwayomi. Centinaia di fumetti non bloccano più la finestra a fine lavoro.
+
 **v3.15: EPUB e riga di comando.** *Esporta EPUB* crea da ogni CBZ un EPUB pronto per i lettori (Kobo, Kindle, Komga), con serie, autori e verso dei manga, e *Leggi su* ora elenca i Kobo e i Kindle. Su un server, `ComicOptimizer --convert CARTELLA --webp` converte senza finestra (vedi *Utilizzo Rapido*). Su Debian i RAR si leggono con `unar`.
 
 **v3.14: in inglese.** Tutto il programma è anche in inglese: al primo avvio si sceglie la lingua (poi in *Opzioni → Lingua*). All'avvio controlla anche che ci siano 7-Zip, unrar e le librerie che servono, e propone di installarle (su Linux con il gestore pacchetti, o spiega dove scaricarle).

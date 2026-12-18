@@ -16,6 +16,8 @@ Built with passion by **Michele** *"Shuren"* **Bancheri**, ComicOptimizer was bo
 
 ### 🆕 What's new
 
+**v3.16: Suwayomi.** Tick *Suwayomi* on a library in *Options → Libraries*: chapters named only `Chapter 12` take the series from the folder above, and on import the program asks when names look like Suwayomi chapters. Hundreds of comics no longer freeze the window at the end of the work.
+
 **v3.15: EPUB and command line.** *Export EPUB* makes an e-reader-ready EPUB of each CBZ (Kobo, Kindle, Komga), with series, authors and manga direction, and *Read on* now lists Kobo and Kindle e-readers. On a server, `ComicOptimizer --convert FOLDER --webp` converts without the window (see *Quick start*). On Debian, RAR files are read with `unar`.
 
 **v3.14: now in English.** The whole program is also in English: you choose the language at the first start (later in *Options → Language*). At startup it also checks that 7-Zip, unrar and the libraries it needs are there, and offers to install them (on Linux with the package manager, otherwise it tells you where to download them).

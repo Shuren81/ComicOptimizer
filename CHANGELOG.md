@@ -2,7 +2,7 @@
 
 From 3.14 every entry is in English and in Italian. · Dalla 3.14 ogni voce è in inglese e in italiano.
 
-## [3.16.0] — unreleased
+## [3.16.0] — 2026-12-18
 
 - **New:** **Suwayomi** libraries. In *Options → Libraries* each library has a *Suwayomi* box: there, chapters named only by chapter or volume (`Chapter 12`, `TCB Scans_Chapter 1100`, `Vol.3 Ch.12 - Title`) take the series from the folder above (`<source>/<series>/<chapter>`), and number, volume and title from the name. *Info and rename* shows them as changes to save. On import the program asks when the names look like Suwayomi chapters and the open library isn't a Suwayomi one (it offers to switch, or to create one in Options, keeping the comics in the work list), and warns when normal comics would end up in a Suwayomi library (*Don't ask again for this library*).
 - **Fixed:** with hundreds of comics the window froze after the bar reached 100% at the end of *Save info and Convert* (about 25 seconds with 300 comics, minutes with 1000): every converted comic left the list redrawing the whole grid. Now they leave all together, with one redraw; the same for *Remove from the list* and the trash. Comics that leave the list are no longer re-read during the work (fewer stutters on slow disks).
