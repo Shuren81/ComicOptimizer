@@ -546,6 +546,19 @@ def window_checks(app, work):
             w.library.options = veri
         mw.config.SOSTITUZIONI.pop("libreria/auto", None)
 
+    # tanti fumetti fuori dalla lista (fine di «Salva dati e Converti»): la griglia si ridisegna una volta
+    molti = []
+    for i in range(40):
+        molti.append(os.path.join(work, f"molti_{i}.cbz"))
+        open(molti[-1], "w").close()
+    w.import_files([(p, 1) for p in molti])
+    ridisegni, vero_refresh = [], w.refresh_grid
+    w.refresh_grid = lambda: ridisegni.append(1)
+    w.togli(molti + ["non in lista"])
+    w.refresh_grid = vero_refresh
+    assert ridisegni == [1] and not any(p in w.cards for p in molti), ridisegni
+    w.refresh_grid()
+
     # Unisci: l'elenco si riordina trascinando, e l'unione segue quell'ordine
     from PyQt6.QtCore import Qt
     unioni = []

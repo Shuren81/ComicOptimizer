@@ -960,8 +960,7 @@ class MainWindow(QMainWindow):
         fermi = self._fuori_dopo and not (self.library.root and config.opzione("libreria/auto", False))
         if self._fuori_dopo:                          # «Salva dati e Converti»: quelli riusciti escono dalla lista
             self._fuori_dopo = False
-            for p in outputs:
-                self.rem(p)
+            self.togli(outputs)
         self.library.auto_move(outputs)
         self.reset_ui()
         self._refresh_undo()                          # file convertiti: quei nomi non ci sono più
@@ -1283,10 +1282,10 @@ class MainWindow(QMainWindow):
             c.file_path = n
             c.name.setText(os.path.basename(n))
             c.set_status(s)
-            flist = get_archive_file_list(n)
-            c.set_pages(len(flist))
             self.cards[n] = c
-            self.load_t(n)
+            if not (self._fuori_dopo and s in (2, 3)):    # quelli che escono dalla lista non si rileggono
+                c.set_pages(len(get_archive_file_list(n)))
+                self.load_t(n)
 
     def import_files(self, paths):
         self.set_working(False)
@@ -1376,7 +1375,7 @@ class MainWindow(QMainWindow):
         if self.library.root:
             menu.addAction(tr("Sposta in libreria"), lambda: self.library.reorder(sel))
         menu.addSeparator()
-        menu.addAction(tr("Togli dalla lista"), lambda: [self.rem(p) for p in sel])
+        menu.addAction(tr("Togli dalla lista"), lambda: self.togli(sel))
         menu.addAction(tr("Cestina"), self.trash_selected)
         return menu
 
@@ -1539,8 +1538,7 @@ class MainWindow(QMainWindow):
         # come «Converti WebP» senza selezione: un fumetto già in WebP (3) non si ricomprime
         lavoro = [p for p in paths if p in info or stati[p] not in (1, 3) or (webp and stati[p] != 3)]
         pronti = [p for p in paths if p not in lavoro]
-        for p in pronti:
-            self.rem(p)
+        self.togli(pronti)
         self.library.auto_move(pronti)
         if lavoro:
             log.info(f"Salva dati e Converti: {len(lavoro)} fumetti, {len(info)} con le info, webp={webp}")
@@ -1668,19 +1666,21 @@ class MainWindow(QMainWindow):
             QMessageBox.information(self, tr("Spostamento"), tr("Spostati {n} fumetti.", n=len(done)))
         return done
 
-    def trash_file(self, p):
+    def trash_file(self, p, togli=True):
         """Sposta nel cestino; se non si può il file resta dov'è. True se spostato."""
         log.info(f"Cestino: '{os.path.basename(p)}'")
         if _trash_file_cross_platform(p):
             log.info("  → spostato nel cestino con successo.")
-            self.rem(p)
+            if togli:
+                self.rem(p)
             return True
         log.error(f"  → non spostato nel cestino, resta al suo posto: '{p}'")
         return False
 
     def trash_files(self, paths):
         """Più file: un solo messaggio per quelli che non si sono potuti spostare."""
-        failed = [p for p in paths if not self.trash_file(p)]
+        failed = [p for p in paths if not self.trash_file(p, togli=False)]
+        self.togli([p for p in paths if p not in failed])
         if failed:
             names = "\n".join(os.path.basename(p) for p in failed[:8])
             more = "\n" + tr("… e altri {n}", n=len(failed) - 8) if len(failed) > 8 else ""
@@ -1966,8 +1966,15 @@ class MainWindow(QMainWindow):
         self._fit_height()   # la riga dei pulsanti può essere appena ricomparsa
 
     def rem(self, p):
-        if p in self.cards:
-            self._via(self.cards.pop(p))
+        self.togli([p])
+
+    def togli(self, paths):
+        """Fuori dalla lista, poi la griglia si ridisegna una volta sola: un ridisegno per card, con 300
+        fumetti a fine «Salva dati e Converti», fermava l'interfaccia per mezzo minuto."""
+        via = [self.cards.pop(p) for p in paths if p in self.cards]
+        for c in via:
+            self._via(c)
+        if via:
             self.refresh_grid()
 
     @staticmethod
