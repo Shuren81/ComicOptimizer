@@ -284,6 +284,21 @@ def test_vista(app, lib):
     finally:
         QMessageBox.exec = vero_box
     assert c not in win.cards and b not in win.cards and not win._fuori_dopo
+    # «Converti WebP» o «Ripara» dal menu: convertono e basta, anche con lo spostamento acceso
+    from comicoptimizer import config
+    fuori = shutil.copy(c, os.path.join(os.path.dirname(lib), "Fuori 01.cbz"))   # fuori dalla libreria
+    config.SOSTITUZIONI["libreria/auto"] = True
+    testi = []
+    QMessageBox.exec = lambda self: testi.append(self.text()) or 0
+    try:
+        win._job_outputs = [fuori]
+        win._on_job_done(riepilogo)
+    finally:
+        QMessageBox.exec = vero_box
+        config.SOSTITUZIONI.pop("libreria/auto")
+    assert os.path.exists(fuori), "niente spostamento fuori da «Salva dati e Converti»"
+    assert any("solo con «Salva dati e Converti»" in t for t in testi), testi
+    os.remove(fuori)
     app.processEvents()
     from comicoptimizer.card import ComicCard
     sole = [w for w in app.topLevelWidgets() if isinstance(w, ComicCard) and w.isVisible()]

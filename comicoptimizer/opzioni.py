@@ -107,7 +107,7 @@ class Opzioni(QDialog):
         f.addRow("", self._tasti(lambda: self._schema_attivo, CAMPI_CARTELLE, sottocartella=True))
         self.quante.valueChanged.connect(self._mostra_righe)
         self._mostra_righe()
-        self.auto = self._casella(f, "Sposta i fumetti sistemati nella lista di lavoro nella libreria aperta",
+        self.auto = self._casella(f, "Dopo «Salva dati e Converti», sposta i fumetti nella libreria aperta",
                                   "libreria/auto")
         self.avvio = self._casella(f, "Controlla la libreria all'avvio (solo i file cambiati)",
                                    "libreria/controllo_avvio", True)

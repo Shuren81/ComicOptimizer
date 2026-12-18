@@ -47,7 +47,8 @@ from .dialogs import Benvenuto, HistoryDialog, LogWindow, MergeDialog, StopDialo
 from .metadata_dialog import ConfermaRinomina, MetadataDialog, in_background, info_per_conversione
 from .editor import AdvancedEditor
 from .comicinfo import dalla_cartella
-from .library import LibraryView, cartelle_vuote, info_libreria, libreria_suwayomi, librerie, salva_info
+from .library import (LibraryView, cartelle_vuote, in_libreria, info_libreria, libreria_suwayomi, librerie,
+                      salva_info)
 from .logsetup import LOG_PATH, _qt_log_handler, log
 from . import utils
 from .style import _VisibilityWatcher, set_variant
@@ -956,12 +957,12 @@ class MainWindow(QMainWindow):
         if self._closing:
             return
         outputs, self._job_outputs = self._job_outputs, []
-        # dopo «Salva dati e Converti» con lo spostamento spento: si dice che i file sono rimasti dov'erano
-        fermi = self._fuori_dopo and not (self.library.root and config.opzione("libreria/auto", False))
-        if self._fuori_dopo:                          # «Salva dati e Converti»: quelli riusciti escono dalla lista
-            self._fuori_dopo = False
+        # nella libreria solo dopo «Salva dati e Converti»: «Ripara» e «Converti WebP» convertono e basta
+        sposta = config.opzione("libreria/auto", False) and bool(self.library.root)
+        dopo_info, self._fuori_dopo = self._fuori_dopo, False
+        if dopo_info:                                 # «Salva dati e Converti»: quelli riusciti escono dalla lista
             self.togli(outputs)
-        self.library.auto_move(outputs)
+            self.library.auto_move(outputs)
         self.reset_ui()
         self._refresh_undo()                          # file convertiti: quei nomi non ci sono più
         self.run_analysis(True)
@@ -983,9 +984,13 @@ class MainWindow(QMainWindow):
                  tr("Fumetti {verbo}: <b>{fatti}</b> su {totale}", verbo=verb, fatti=s['done'], totale=s['total'])]
         if s['skipped']:
             lines.append(tr("Saltati: {n}", n=s['skipped']))
-        if fermi and s['done']:
+        if s['done'] and dopo_info and not sposta:
             lines.append(tr("I fumetti sono rimasti nelle loro cartelle: lo spostamento nella libreria è spento "
                             "(Opzioni → Librerie)."))
+        elif s['done'] and not dopo_info and sposta and any(
+                not any(in_libreria(p, r) for r in librerie()) for p in outputs):
+            lines.append(tr("I fumetti sono rimasti nelle loro cartelle: si spostano nella libreria solo con "
+                            "«Salva dati e Converti»."))
         if s['size_before']:
             diff = s['size_before'] - s['size_after']
             perc = diff * 100 / s['size_before']

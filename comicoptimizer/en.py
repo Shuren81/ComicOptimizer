@@ -189,8 +189,8 @@ EN = {
         'Folders for Sort into folders and automatic moving: ComicInfo.xml fields between < >, subfolders separated by /.\nEmpty fields disappear; a comic with none of those fields stays where it is.',
     'Cartelle:':
         'Folders:',
-    'Sposta i fumetti sistemati nella lista di lavoro nella libreria aperta':
-        'Move the comics fixed in the work list into the open library',
+    'Dopo «Salva dati e Converti», sposta i fumetti nella libreria aperta':
+        'After «Save info and Convert», move the comics into the open library',
     "Controlla la libreria all'avvio (solo i file cambiati)":
         'Check the library at startup (changed files only)',
     'Controlla ora':
@@ -1102,4 +1102,6 @@ EN = {
     'Continua così': 'Go on like this',
     'I fumetti sono rimasti nelle loro cartelle: lo spostamento nella libreria è spento (Opzioni → Librerie).':
         'The comics stayed in their folders: moving them to the library is off (Options → Libraries).',
+    'I fumetti sono rimasti nelle loro cartelle: si spostano nella libreria solo con «Salva dati e Converti».':
+        'The comics stayed in their folders: they move to the library only with «Save info and Convert».',
 }

@@ -2,6 +2,12 @@
 
 From 3.14 every entry is in English and in Italian. · Dalla 3.14 ogni voce è in inglese e in italiano.
 
+## [3.16.1] — 2026-12-18
+
+- **Fixed:** *Repair* and *Convert to WebP* from the work list moved the comics into the open library when *Options → Libraries* had automatic moving on: you wanted to convert, and they ended up in the library. Now comics move to the library only after *Save info and Convert* (the option is renamed *After «Save info and Convert», move the comics into the open library*); after a plain conversion they stay where they are, and the summary says so.
+
+- **Corretto:** *Ripara* e *Converti WebP* dalla lista di lavoro spostavano i fumetti nella libreria aperta quando in *Opzioni → Librerie* lo spostamento automatico era acceso: volevi convertire e finivano in libreria. Ora i fumetti si spostano nella libreria solo dopo *Salva dati e Converti* (l'opzione si chiama *Dopo «Salva dati e Converti», sposta i fumetti nella libreria aperta*); dopo una conversione semplice restano dove sono, e il riepilogo lo dice.
+
 ## [3.16.0] — 2026-12-18
 
 - **New:** **Suwayomi** libraries. In *Options → Libraries* each library has a *Suwayomi* box: there, chapters named only by chapter or volume (`Chapter 12`, `TCB Scans_Chapter 1100`, `Vol.3 Ch.12 - Title`) take the series from the folder above (`<source>/<series>/<chapter>`), and number, volume and title from the name. *Info and rename* shows them as changes to save. On import the program asks when the names look like Suwayomi chapters and the open library isn't a Suwayomi one (it offers to switch, or to create one in Options, keeping the comics in the work list), and warns when normal comics would end up in a Suwayomi library (*Don't ask again for this library*).
