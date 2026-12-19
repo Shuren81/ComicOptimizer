@@ -344,6 +344,32 @@ class TestRicercaPerTitolo(unittest.TestCase):
         self.assertFalse(ricerca.passa_filtro("batman hush", etichetta))
         self.assertTrue(ricerca.passa_filtro("citta", "La Città"))
 
+    def test_ordine_serie_prima_senza_parentesi(self):
+        """Link della serie Flash con gli albi di Conan rimasti in memoria: "Flash 04" vuole Flash #4 in cima,
+        anche con numero e titolo di Flash #1 rimasti nei campi ("il" pareggiava Conan il Barbaro)."""
+        def albo(serie, n, extra=" (Panini Comics)"):
+            et = f"{serie} # {n}{extra}"
+            return {"etichetta": et, "campi": ricerca.cb_analizza_etichetta(et)}
+        risultati = ([albo("CONAN IL BARBARO", n) for n in (1, 4, 9, 17)]
+                     + [albo("Flash", n, "") for n in (1, 4, 9, 17)] + [albo("ABSOLUTE FLASH", 4)])
+        nome = "Flash 04 (Panini 2020-09-17) [c2c Aule] 1.0"
+        numero = ricerca.numero_dal_nome(nome, "1")
+        self.assertEqual(numero, "4")
+        testo = f"{nome} Flash 1 Il ritorno dei Nemici!"
+        ordinati = [r["etichetta"] for r in ricerca.ordina_per_parole(risultati, testo, numero)]
+        self.assertEqual(ordinati[:4], ["Flash # 4", "Flash # 1", "Flash # 9", "Flash # 17"])
+        self.assertTrue(all("CONAN" in e for e in ordinati[-4:]))
+        # l'editore fra parentesi non fa vincere un'altra serie; l'anno sì, a parità: Batman (2016) prima di (2011)
+        self.assertEqual(ricerca.parole_utili("Batman (DC Comics) [c2c] il"), {"batman"})
+        cv = [{"etichetta": e, "campi": {}} for e in ("Batman #25 (2011)", "Batman #25 (2016)")]
+        self.assertEqual(ricerca.ordina_per_parole(cv, "Batman 025 (2016)", "25")[0]["etichetta"], "Batman #25 (2016)")
+        # numero: "v2" è il volume, gli anni solo se non c'è altro, il campo vale se il nome lo contiene
+        self.assertEqual(ricerca.numero_dal_nome("Conan_il_barbaro_v2_19_01_Panini_2023"), "19")
+        self.assertEqual(ricerca.numero_dal_nome("Batman 2016 025", "25"), "25")
+        self.assertEqual(ricerca.numero_dal_nome("Spider-Man 2099 01"), "1")
+        self.assertEqual(ricerca.numero_dal_nome("Senza numero", "7"), "7")
+        self.assertEqual(ricerca.titolo_da_nome(nome), "Flash 04")
+
     def test_ordine_per_parole_in_comune_senza_scartare(self):
         risultati = [{"etichetta": e} for e in ("Altro albo", "Batman: Hush (DC)", "Batman: L'ultimo cavaliere (DC)")]
         ordinati = ricerca.ordina_per_parole(risultati, "Batman - L'ultimo cavaliere")

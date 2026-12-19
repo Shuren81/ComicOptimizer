@@ -2,6 +2,14 @@
 
 From 3.14 every entry is in English and in Italian. · Dalla 3.14 ogni voce è in inglese e in italiano.
 
+## [3.16.2] — 2026-12-19
+
+- **Fixed:** online search results were sometimes sorted badly: with a whole series pasted as a link and another series still in memory, *Conan the Barbarian #1* could rank above *Flash #4* for «Flash 04». Now the series comes first (a result whose series is all in the file name or in the Series field), then the comic's number, taken from the file name even if the Number field holds another one. Words in brackets, like «(Panini Comics)», and articles and prepositions («il», «di», «the», «of»…) no longer count: this applies to every source, ComicVine included. The year still breaks ties.
+- **Changed:** the search box starts without the scan version: «Flash 04 (Panini) [c2c] 1.0» searches «Flash 04». The log records, at DEBUG level, what each search was sorted by.
+
+- **Corretto:** i risultati della ricerca online a volte erano ordinati male: con una serie intera incollata come link e un'altra serie ancora in memoria, *Conan il Barbaro #1* poteva finire sopra *Flash #4* per «Flash 04». Ora conta prima la serie (un risultato la cui serie sta tutta nel nome del file o nel campo Series), poi il numero del fumetto, preso dal nome del file anche se nel campo Number ce n'è un altro. Non contano più le parole tra parentesi, come «(Panini Comics)», né articoli e preposizioni («il», «di», «the», «of»…): vale per tutte le fonti, ComicVine compreso. L'anno decide ancora a parità.
+- **Cambiato:** la casella di ricerca parte senza la versione della scansione: «Flash 04 (Panini) [c2c] 1.0» cerca «Flash 04». Il log registra, a livello DEBUG, con cosa è stata ordinata ogni ricerca.
+
 ## [3.16.1] — 2026-12-18
 
 - **Fixed:** *Repair* and *Convert to WebP* from the work list moved the comics into the open library when *Options → Libraries* had automatic moving on: you wanted to convert, and they ended up in the library. Now comics move to the library only after *Save info and Convert* (the option is renamed *After «Save info and Convert», move the comics into the open library*); after a plain conversion they stay where they are, and the summary says so.

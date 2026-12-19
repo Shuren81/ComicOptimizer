@@ -57,6 +57,7 @@ from .ricerca import (
     parole,
     passa_filtro,
     richiesta_bytes,
+    numero_dal_nome,
     titolo_da_nome,
 )
 from .style import set_variant
@@ -243,10 +244,11 @@ class SearchDialog(QDialog):
             self.numero = f"{dal_nome[1]} ({dal_nome[2]})"
         self.serie_iniziale = self.serie or " ".join(
             nome_file.replace("#", " ").replace("_", " ").replace("-", " ").replace(".", " ").split())
-        # il numero del fumetto (dal campo, se no il primo del nome): fra gli albi della stessa serie va in cima
-        primo = re.search(r"\d+", nome_file)
-        self.numero_file = pulisci_numero(valori.get("Number", "")) or (str(int(primo.group())) if primo else "")
+        # il numero del fumetto (dal nome del file, se no dal campo): fra gli albi della stessa serie va in cima.
+        # Prima il nome: un numero sbagliato rimasto nel campo non deve spostare l'ordine
+        self.numero_file = numero_dal_nome(nome_file, pulisci_numero(valori.get("Number", "")))
         self.testo_file = senza_zeri(" ".join((nome_file, self.serie, self.numero, valori.get("Title", ""))))
+        log.debug(f"Ricerca: ordino per «{self.testo_file}», numero {self.numero_file or '-'}")
         self.risultati, self.visibili = [], []
         self.copertine = {}
         self.in_download = set()

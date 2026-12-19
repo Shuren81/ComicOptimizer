@@ -392,7 +392,8 @@ def test_ricerca(app, work, md):
     # il numero del fumetto, per mettere in cima il suo albo fra quelli della serie
     nome = "Dark_Universe_03_Mondo_putrido_2_Lion_2013_07_c2c_DCP_Italia_1_0"
     assert md.SearchDialog(nome, {}, d).numero_file == "3"
-    assert md.SearchDialog(nome, {"Number": "04"}, d).numero_file == "4", "il campo vince sul nome"
+    assert md.SearchDialog(nome, {"Number": "07"}, d).numero_file == "7", "il campo vince se è nel nome"
+    assert md.SearchDialog(nome, {"Number": "04"}, d).numero_file == "3", "un campo che il nome smentisce no"
 
     # «Applica da solo»: solo in sequenza, solo se un solo risultato ha serie e numero del file, e coi dettagli
     s = md.SearchDialog("Barbara Gordon - Breakout 008 (2026) (digital)", {}, d, "2 di 13")

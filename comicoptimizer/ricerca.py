@@ -130,23 +130,53 @@ def passa_filtro(filtro, etichetta):
     return all(parola in testo for parola in parole(filtro))
 
 
+# parole che non distinguono una serie da un'altra: "Conan il Barbaro" e "Flash" non pareggiano per un "il"
+_VUOTE = {"il", "lo", "la", "i", "gli", "le", "l", "un", "uno", "una", "di", "da", "del", "della", "dei", "delle",
+          "e", "ed", "a", "in", "con", "per", "the", "of", "and", "an", "de", "du", "des", "les", "el", "los", "y"}
+
+
+def parole_utili(testo):
+    """Le parole che contano per riconoscere un fumetto: senza quelle tra parentesi, come "(Panini Comics)",
+    "(2016)", "[c2c Aule]", uguali in quasi tutti i risultati, e senza articoli e preposizioni."""
+    return {p for p in parole(re.sub(r"[(\[].*?[)\]]", " ", testo)) if p not in _VUOTE}
+
+
 def ordina_per_parole(risultati, testo, numero=""):
-    """Prima chi ha più parole del nome in comune con la ricerca, poi il `numero` del fumetto, poi più numeri:
-    cercando "Absolute Superman 25", "Absolute Superman #24" viene prima di "Absolute Batman #25"."""
-    cercate = set(parole(testo))
+    """Prima i risultati la cui serie sta tutta nella ricerca, poi chi ha più parole in comune, poi il `numero`
+    del fumetto, poi più numeri: cercando "Absolute Superman 25", "Absolute Superman #24" viene prima di
+    "Absolute Batman #25"; per "Flash 04", "Flash #4" prima di "Conan il Barbaro #4"."""
+    cercate = parole_utili(testo)
+    anni_cercati = set(re.findall(r"\b(?:19|20)\d\d\b", testo))   # fra parentesi, ma distinguono Batman (2016) da (2011)
 
     def chiave(r):
-        comuni = cercate & set(parole(r["etichetta"]))
+        campi = r.get("campi") or {}
+        serie = parole_utili(campi.get("Series") or r["etichetta"].split("#")[0])
+        comuni = cercate & parole_utili(r["etichetta"])
         numeri = sum(p.isdigit() for p in comuni)
-        return -(len(comuni) - numeri), bool(numero) and r["campi"].get("Number") != numero, -numeri
+        anni = len(anni_cercati & set(re.findall(r"\b(?:19|20)\d\d\b", r["etichetta"])))
+        return (not (serie and serie <= cercate), -(len(comuni) - numeri),
+                bool(numero) and campi.get("Number") != numero, -numeri, -anni)
     return sorted(risultati, key=chiave)
 
 
 def titolo_da_nome(nome):
-    """Da "Batman - L'ultimo cavaliere (2020)" a "L'ultimo cavaliere": il sito non trova il nome intero."""
+    """Da "Batman - L'ultimo cavaliere (2020)" a "L'ultimo cavaliere": il sito non trova il nome intero.
+    Senza la versione della scansione in fondo: "Flash 04 (Panini) [c2c] 1.0" → "Flash 04"."""
     nome = re.sub(r"[(\[].*?[)\]]", " ", nome.replace("_", " "))
+    nome = " ".join(re.sub(r"(\d)\s+\d+\.\d+\s*$", r"\1", nome.strip()).split())
     con_lettere = [p.strip() for p in re.split(r"\s+-\s+", nome) if re.search(r"[^\W\d_]", p)]
     return con_lettere[-1] if con_lettere else nome.strip()
+
+
+def numero_dal_nome(nome, campo=""):
+    """Il numero del fumetto nel nome del file, fuori dalle parentesi: "Flash 04 (Panini 2020) 1.0" → "4",
+    "Conan_v2_19" → "19" ("v2" è il volume, "1.0" la versione). Il `campo` Number vale se è nel nome
+    ("Batman 2016 025" col campo 25); un campo che il nome smentisce no. Anni solo se non c'è altro."""
+    testo = re.sub(r"[(\[].*?[)\]]", " ", nome.replace("_", " "))
+    numeri = [str(int(n)) for n in re.findall(r"(?<![\w.])#?(\d+)(?![\w.])", testo)]
+    if campo in numeri or not numeri:
+        return campo
+    return next((n for n in numeri if not re.fullmatch(r"(19|20)\d\d", n)), numeri[0])
 
 
 def separa_numero(query):
