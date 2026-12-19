@@ -343,6 +343,8 @@ EN = {
         'Damaged',
     'Senza info (ComicInfo)':
         'Without info (ComicInfo)',
+    'senza info (ComicInfo)':
+        'without info (ComicInfo)',
     'Libreria da mostrare (si aggiungono in Opzioni)':
         'Library to show (add them in Options)',
     '⌂ Tutta la libreria':

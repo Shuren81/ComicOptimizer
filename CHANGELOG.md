@@ -2,6 +2,12 @@
 
 From 3.14 every entry is in English and in Italian. · Dalla 3.14 ogni voce è in inglese e in italiano.
 
+## [3.17.1] — 2026-12-19
+
+- **New:** in the Library grid, comics that have their info (ComicInfo.xml) show a green ✓ badge in the top right corner of the cover, so the ones still to do stand out at a glance. The others say «without info (ComicInfo)» in their tooltip. Comics not yet checked and damaged ones have no badge.
+
+- **Nuovo:** nella griglia della Libreria i fumetti che hanno le info (ComicInfo.xml) mostrano un bollino verde ✓ in alto a destra della copertina: quelli ancora da fare si riconoscono a colpo d'occhio. Gli altri lo dicono nel tooltip: «senza info (ComicInfo)». I fumetti non ancora controllati e quelli danneggiati non hanno il bollino.
+
 ## [3.17.0] — 2026-12-19
 
 - **New:** *ACTIONS → Convert to grayscale* (Library, work list, card menu): every page of the chosen comics becomes black and white, color pages too, for e-ink readers. Each page keeps its format; same safety rules as *Repair* (new CBZ checked, then the original to the trash); nothing is moved into the library.

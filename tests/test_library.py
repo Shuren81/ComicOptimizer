@@ -435,6 +435,8 @@ def test_controllo(app, lib):
     assert v.paths == [c] and "danneggiato" in v.list.item(0).toolTip()
     v.filtro.setCurrentIndex(4)                        # sani e senza ComicInfo (doppioni e rotti a parte)
     assert v.paths == [a, e], v.paths
+    assert "senza info (ComicInfo)" in v.list.item(0).toolTip()
+    assert v._ha_info(a) is False and v._ha_info(c) is None and v._ha_info("/non/controllato.cbz") is None
 
     # ricerca per nome: dalla cartella principale in tutta la libreria, altrimenti nella cartella aperta
     v.filtro.setCurrentIndex(0)
@@ -464,6 +466,13 @@ def test_icona_fissa(app, _work):
         pix.fill()
         icona = icona_fissa(pix)
         assert icona.availableSizes() == [QSize(THUMB_W * 2, THUMB_H * 2)], (w, h, icona.availableSizes())
+    # bollino verde in alto a destra della copertina solo con le info
+    pix = QPixmap(280, 420)
+    pix.fill()
+    angolo = lambda info: icona_fissa(pix, info).pixmap(THUMB_W * 2, THUMB_H * 2).toImage()
+    verdi = lambda img: sum(img.pixelColor(x, y).name() == "#2e7d32"
+                            for x in range(img.width() // 2, img.width()) for y in range(img.height() // 2))
+    assert verdi(angolo(True)) > 100 and verdi(angolo(False)) == 0
 
 
 def test_doppioni_e_indice(app, work):

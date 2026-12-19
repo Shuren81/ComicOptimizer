@@ -7,8 +7,8 @@ import os
 from collections import deque
 from concurrent.futures import FIRST_COMPLETED, ThreadPoolExecutor, wait
 
-from PyQt6.QtCore import QDir, QEvent, QMimeData, QModelIndex, QSettings, QSize, QStandardPaths, Qt, QTimer, QUrl, pyqtSignal
-from PyQt6.QtGui import QBrush, QColor, QDesktopServices, QIcon, QImage, QPainter, QPixmap
+from PyQt6.QtCore import QDir, QEvent, QMimeData, QModelIndex, QPoint, QSettings, QSize, QStandardPaths, Qt, QTimer, QUrl, pyqtSignal
+from PyQt6.QtGui import QBrush, QColor, QDesktopServices, QIcon, QImage, QPainter, QPen, QPixmap, QPolygon
 from PyQt6.QtWidgets import (
     QAbstractItemView,
     QCheckBox,
@@ -69,14 +69,26 @@ def save_thumb(p, data):
     return QPixmap.fromImage(img)
 
 
-def icona_fissa(pix):
+def icona_fissa(pix, info=False):
     """Icona di misura fissa (copertina in basso al centro, il resto trasparente): con copertine di
-    proporzioni diverse le scritte sotto restavano a altezze diverse e venivano tagliate."""
+    proporzioni diverse le scritte sotto restavano a altezze diverse e venivano tagliate.
+    Con `info` un bollino verde ✓ in alto a destra della copertina: ha il ComicInfo."""
     tela = QPixmap(THUMB_W * 2, THUMB_H * 2)
     tela.fill(Qt.GlobalColor.transparent)
     pix = pix.scaled(tela.size(), Qt.AspectRatioMode.KeepAspectRatio, Qt.TransformationMode.SmoothTransformation)
     p = QPainter(tela)
-    p.drawPixmap((tela.width() - pix.width()) // 2, tela.height() - pix.height(), pix)
+    x, y = (tela.width() - pix.width()) // 2, tela.height() - pix.height()
+    p.drawPixmap(x, y, pix)
+    if info:
+        d = tela.width() // 5
+        p.setRenderHint(QPainter.RenderHint.Antialiasing)
+        p.setPen(QPen(QColor("white"), 3))
+        p.setBrush(QColor("#2e7d32"))
+        p.drawEllipse(x + pix.width() - d - 6, y + 6, d, d)
+        p.setPen(QPen(QColor("white"), d // 7))
+        cx, cy = x + pix.width() - d - 6, y + 6
+        p.drawPolyline(QPolygon([QPoint(cx + d * 27 // 100, cy + d // 2), QPoint(cx + d * 43 // 100, cy + d * 67 // 100),
+                                 QPoint(cx + d * 73 // 100, cy + d * 33 // 100)]))
     p.end()
     return QIcon(tela)
 
@@ -648,10 +660,12 @@ class LibraryView(QWidget):
             testo = tr(testo) if testo else ""
             if p in self.dupe_of:
                 testo += tr(" di «{nome}»", nome=os.path.basename(self.dupe_of[p]))
+            if self._ha_info(p) is False:
+                testo += ("\n" if testo else "") + tr("senza info (ComicInfo)")
             item.setToolTip(p + (f"\n{testo}" if testo else ""))
             if colore:
                 item.setForeground(QBrush(QColor(colore)))
-            item.setIcon(icona_fissa(self._cached_thumb(p) or self._placeholder))
+            item.setIcon(icona_fissa(self._cached_thumb(p) or self._placeholder, self._ha_info(p)))
             self.list.addItem(item)
             self._elementi[p] = item
         # niente da mostrare (non per un filtro o una ricerca): il disegno e due righe su cosa fare
@@ -682,13 +696,19 @@ class LibraryView(QWidget):
             self._running.add(w)
             w.start()
 
+    def _ha_info(self, p):
+        """True/False dall'ultimo controllo; None se non ancora controllato (niente bollino, niente avviso)."""
+        if p not in self.results or self.results[p] == 5:
+            return None
+        return bool(workers._ANALYSIS_CACHE.get(p, (0,) * 6)[4])
+
     def _thumb_done(self, p, data):
         pix = save_thumb(p, data)
         if pix is None:
             return
         item = self._elementi.get(p)
         if item is not None:
-            item.setIcon(icona_fissa(pix))
+            item.setIcon(icona_fissa(pix, self._ha_info(p)))
 
     # --- controllo della libreria ---
 
