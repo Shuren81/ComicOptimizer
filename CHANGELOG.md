@@ -5,8 +5,10 @@ From 3.14 every entry is in English and in Italian. · Dalla 3.14 ogni voce è i
 ## [3.17.1] — 2026-12-19
 
 - **New:** in the Library grid, comics that have their info (ComicInfo.xml) show a green ✓ badge in the top right corner of the cover, so the ones still to do stand out at a glance. The others say «without info (ComicInfo)» in their tooltip. Comics not yet checked and damaged ones have no badge.
+- **Changed:** when an online search fails, the log now records the source, the search and the error shown in the warning.
 
 - **Nuovo:** nella griglia della Libreria i fumetti che hanno le info (ComicInfo.xml) mostrano un bollino verde ✓ in alto a destra della copertina: quelli ancora da fare si riconoscono a colpo d'occhio. Gli altri lo dicono nel tooltip: «senza info (ComicInfo)». I fumetti non ancora controllati e quelli danneggiati non hanno il bollino.
+- **Cambiato:** quando una ricerca online non riesce, il log ora scrive la fonte, la ricerca e l'errore mostrato nell'avviso.
 
 ## [3.17.0] — 2026-12-19
 

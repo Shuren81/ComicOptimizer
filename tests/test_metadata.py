@@ -2,6 +2,7 @@
 
     venv/bin/python tests/test_metadata.py
 """
+import logging
 import os
 import shutil
 import sys
@@ -369,8 +370,16 @@ def test_ricerca(app, work, md):
     md.FONTI_RICERCA["Finta"]["cerca"] = rotta
     s2 = md.SearchDialog("ricerca", {}, d)
     QTimer.singleShot(200, lambda: app.activeModalWidget().accept())
-    s2.cerca()
-    assert attendi(app, lambda: s2.b_cerca.isEnabled())
+    righe = []
+    presa = logging.Handler()
+    presa.emit = lambda r: righe.append(r.getMessage())
+    logging.getLogger().addHandler(presa)
+    try:
+        s2.cerca()
+        assert attendi(app, lambda: s2.b_cerca.isEnabled())
+    finally:
+        logging.getLogger().removeHandler(presa)
+    assert any("Finta" in r and "«ricerca»" in r and "sito giù" in r for r in righe), "l'errore va nel log"
 
     # Applica riempie i campi come una tua modifica
     md.SearchDialog.exec = lambda self: setattr(self, "scelti", {"Series": "Robin", "Fuori": "x"}) or 1

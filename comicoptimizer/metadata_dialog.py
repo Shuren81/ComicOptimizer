@@ -579,6 +579,7 @@ class SearchDialog(QDialog):
             self.stato.setText("")
             if errore:
                 testo = str(errore) if isinstance(errore, ErroreRicerca) else tr("Errore imprevisto: {e}", e=errore)
+                log.warning(f"Ricerca su {nome} per «{query}» non riuscita: {errore!r}")
                 QMessageBox.warning(self, tr("Errore {fonte}", fonte=nome), testo)
                 return
             if not esito:
