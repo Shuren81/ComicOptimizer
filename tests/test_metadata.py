@@ -230,7 +230,7 @@ def test_finestra(app, work, md):
 
 
 def test_altri_formati(app, work, md):
-    """Un file che non è un CBZ non si tocca: le info aspettano «Salva dati e Converti», la finestra resta aperta."""
+    """Un file che non è un CBZ non si tocca: le info aspettano «Salva dati, converti e sposta», la finestra resta aperta."""
     rar = os.path.join(work, "finto.cbr")
     with open(rar, "wb") as f:
         f.write(b"Rar!\x1a\x07\x00altro")
@@ -243,7 +243,7 @@ def test_altri_formati(app, work, md):
     info = md.info_per_conversione(d.conversioni[rar])
     assert info["titolo"] == "Serie Rar" and info["autore"] == "Autore" and info["manga"] is False
     assert open(rar, "rb").read().startswith(b"Rar!") and not d.pending and d.result() == 0
-    assert d.caselle["Series"].text() == "Serie Rar" and "Salva dati e Converti" in d.stato.text()
+    assert d.caselle["Series"].text() == "Serie Rar" and "Salva dati, converti e sposta" in d.stato.text()
 
     # rinomina prima della conversione: le info seguono il file, il contenuto resta quello
     d.schema.setEditText("<Series>")
@@ -251,7 +251,7 @@ def test_altri_formati(app, work, md):
     nuovo = os.path.join(work, "Serie Rar.cbr")
     assert list(d.conversioni) == [nuovo] and open(nuovo, "rb").read().startswith(b"Rar!")
 
-    # chiudere senza convertire lo chiede (le info andrebbero perse); «Salva dati e Converti» chiude e basta
+    # chiudere senza convertire lo chiede (le info andrebbero perse); «Salva dati, converti e sposta» chiude e basta
     rispondi(app, si=False)
     d.reject()
     assert d.result() == 0 and not d.da_sistemare
@@ -263,7 +263,7 @@ def test_altri_formati(app, work, md):
 
     assert md.MetadataDialog([nuovo]).chk_webp.text() == "✘ Non in WebP", "spento di serie"
 
-    # con modifiche non salvate «Salva dati e Converti» prima salva, poi converte
+    # con modifiche non salvate «Salva dati, converti e sposta» prima salva, poi converte
     d = md.MetadataDialog([nuovo])
     scrivi(d, "Writer", "Salvato al volo")
     d.converti()

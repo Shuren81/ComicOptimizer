@@ -220,7 +220,7 @@ class MainWindow(QMainWindow):
         self._thumbs_running = 0
         self._grid_cols      = 0       # colonne attuali della griglia
         self._job_outputs    = []      # CBZ prodotti dal lavoro in corso
-        self._fuori_dopo     = False   # lavoro di «Salva dati e Converti»: alla fine i fumetti escono dalla lista
+        self._fuori_dopo     = False   # lavoro di «Salva dati, converti e sposta»: alla fine i fumetti escono dalla lista
         self._log_window = LogWindow(self)
         self._proposta_log   = False   # l'invio del log si propone al primo errore, una volta per sessione
         self._solo_lavoro    = False   # lista di lavoro aperta con OFFICINA (vedi show_view)
@@ -957,10 +957,10 @@ class MainWindow(QMainWindow):
         if self._closing:
             return
         outputs, self._job_outputs = self._job_outputs, []
-        # nella libreria solo dopo «Salva dati e Converti»: «Ripara» e «Converti WebP» convertono e basta
+        # nella libreria solo dopo «Salva dati, converti e sposta»: «Ripara» e «Converti WebP» convertono e basta
         sposta = config.opzione("libreria/auto", False) and bool(self.library.root)
         dopo_info, self._fuori_dopo = self._fuori_dopo, False
-        if dopo_info:                                 # «Salva dati e Converti»: quelli riusciti escono dalla lista
+        if dopo_info:                                 # «Salva dati, converti e sposta»: quelli riusciti escono dalla lista
             self.togli(outputs)
             self.library.auto_move(outputs)
         self.reset_ui()
@@ -990,7 +990,7 @@ class MainWindow(QMainWindow):
         elif s['done'] and not dopo_info and sposta and any(
                 not any(in_libreria(p, r) for r in librerie()) for p in outputs):
             lines.append(tr("I fumetti sono rimasti nelle loro cartelle: si spostano nella libreria solo con "
-                            "«Salva dati e Converti»."))
+                            "«Salva dati, converti e sposta»."))
         if s['size_before']:
             diff = s['size_before'] - s['size_after']
             perc = diff * 100 / s['size_before']
@@ -1542,7 +1542,7 @@ class MainWindow(QMainWindow):
         return dlg
 
     def sistema(self, paths, info, webp):
-        """«Salva dati e Converti»: una conversione sola per fumetto (CBZ o WebP, con le info dei file non CBZ
+        """«Salva dati, converti e sposta»: una conversione sola per fumetto (CBZ o WebP, con le info dei file non CBZ
         e il nome già scelto), poi nella libreria e fuori dalla lista. Un CBZ già a posto (o già in WebP) si
         sposta e basta."""
         paths = [p for p in paths if os.path.exists(p)]
@@ -1553,7 +1553,7 @@ class MainWindow(QMainWindow):
         self.togli(pronti)
         self.library.auto_move(pronti)
         if lavoro:
-            log.info(f"Salva dati e Converti: {len(lavoro)} fumetti, {len(info)} con le info, webp={webp}")
+            log.info(f"Salva dati, converti e sposta: {len(lavoro)} fumetti, {len(info)} con le info, webp={webp}")
             self._fuori_dopo = True
             self.process_paths(lavoro, webp, lambda p: {'info': info_per_conversione(info[p]), 'info_job': True}
                                if p in info else {})
@@ -1754,7 +1754,7 @@ class MainWindow(QMainWindow):
             box.exec()
             if box.clickedButton() is b_info:
                 dlg = self.rename_cards(senza)
-                if dlg is None or dlg.da_sistemare:    # «Salva dati e Converti»: prima finisce quel lavoro
+                if dlg is None or dlg.da_sistemare:    # «Salva dati, converti e sposta»: prima finisce quel lavoro
                     return
                 # da capo: chi ha ancora le info vuote (finestra chiusa senza scriverle) si richiede
                 return self.esporta_epub([p for p in paths if p not in senza]
@@ -1961,7 +1961,7 @@ class MainWindow(QMainWindow):
 
     def togli(self, paths):
         """Fuori dalla lista, poi la griglia si ridisegna una volta sola: un ridisegno per card, con 300
-        fumetti a fine «Salva dati e Converti», fermava l'interfaccia per mezzo minuto."""
+        fumetti a fine «Salva dati, converti e sposta», fermava l'interfaccia per mezzo minuto."""
         via = [self.cards.pop(p) for p in paths if p in self.cards]
         for c in via:
             self._via(c)
@@ -1971,7 +1971,7 @@ class MainWindow(QMainWindow):
     @staticmethod
     def _via(card):
         # hide() esplicito: la griglia rimette le card con un «mostra» che Qt esegue dopo; su una card
-        # già tolta (senza genitore) la aprirebbe come finestra a sé (viste a fine «Salva dati e Converti»)
+        # già tolta (senza genitore) la aprirebbe come finestra a sé (viste a fine «Salva dati, converti e sposta»)
         card.hide()
         card.deleteLater()
 
@@ -2013,7 +2013,7 @@ class MainWindow(QMainWindow):
         iw.progress.connect(lambda v, t: self.set_working(True, tr("Importazione: {v}/{t}", v=v, t=t), v, t))
         iw.finished.connect(lambda p, s: (self._discard_thread(iw), self._show_skipped(s), self.import_files(p),
                                           # tutta la lista, non solo gli ultimi: file trascinati uno alla volta
-                                          # finiscono nello stesso giro di «Salva dati e Converti»
+                                          # finiscono nello stesso giro di «Salva dati, converti e sposta»
                                           self.info_dopo_import(list(self.cards) if info and any(q in self.cards
                                                                                          for q, _n in p) else [])))
         self._watch_stop(iw)

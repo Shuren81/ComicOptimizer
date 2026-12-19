@@ -712,7 +712,7 @@ class MetadataDialog(QDialog):
     file, finché non si salva. Con più file selezionati i campi vuoti e diversi non si toccano.
     on_rename(coppie) rinomina sul disco e restituisce le coppie riuscite.
     I file non CBZ salvati vanno in `conversioni` = {percorso: valori}: le info si scrivono convertendoli.
-    «Salva dati e Converti ▸» chiude con `da_sistemare` = True (e `converti_webp`): il resto lo fa MainWindow.
+    «Salva dati, converti e sposta ▸» chiude con `da_sistemare` = True (e `converti_webp`): il resto lo fa MainWindow.
     """
 
     def __init__(self, paths, parent=None, on_rename=None, chiudi="Chiudi", dalla_cartella=()):
@@ -729,7 +729,7 @@ class MetadataDialog(QDialog):
         self.da_sistemare = False
         self.converti_webp = False
         self.alla_libreria = False   # «Chiudi» dopo un'importazione: si torna alla Libreria, la lista resta
-        self._converti_dopo = False  # «Salva dati e Converti» aspetta la fine del salvataggio
+        self._converti_dopo = False  # «Salva dati, converti e sposta» aspetta la fine del salvataggio
         self.copertine_nuove = {}    # percorso → byte della copertina presa dalla ricerca online
         self.toccati = set()         # campi cambiati da te nella selezione corrente
         self.automatici = set()      # riempiti dal programma: contano solo quando salvi
@@ -942,7 +942,7 @@ class MetadataDialog(QDialog):
         self.chk_webp.setChecked(_settings().value("metadati/webp", False, type=bool))
         self.chk_webp.toggled.emit(self.chk_webp.isChecked())
         self.chk_webp.setToolTip(tr("Acceso: i fumetti diventano WebP (molto più leggeri). Spento: CBZ come sono"))
-        self.b_converti = QPushButton(tr("Salva dati e Converti ▸"))
+        self.b_converti = QPushButton(tr("Salva dati, converti e sposta ▸"))
         set_variant(self.b_converti, "accent")
         self.b_converti.setAutoDefault(False)
         self.b_converti.setToolTip(tr("Salva le info, poi una conversione sola per fumetto: CBZ (o WebP) con le info e "
@@ -1347,15 +1347,15 @@ class MetadataDialog(QDialog):
                 f"{os.path.basename(p)}: {e}" for p, e in problemi.items()))
         self.stato.setText(tr("Salvati {n} file.", n=len(cbz) - len(problemi)))
         if conversioni:
-            # un file non CBZ prende le info solo convertendolo: si scrivono con «Salva dati e Converti ▸»
+            # un file non CBZ prende le info solo convertendolo: si scrivono con «Salva dati, converti e sposta ▸»
             for p, completi in conversioni.items():
                 self.conversioni[p] = completi
                 self.disco[p] = completi              # nella finestra si vedono come salvate
                 self.pending.pop(p, None)
-            self.stato.setText(self.stato.text() + tr(" Le info di {n} file non CBZ si scrivono con «Salva dati e Converti ▸».",
+            self.stato.setText(self.stato.text() + tr(" Le info di {n} file non CBZ si scrivono con «Salva dati, converti e sposta ▸».",
                                                      n=len(conversioni)))
         self._carica()
-        if self._converti_dopo:                       # «Salva dati e Converti»: salvato, ora si converte
+        if self._converti_dopo:                       # «Salva dati, converti e sposta»: salvato, ora si converte
             self._converti_dopo = False
             if not problemi:
                 self.converti()
@@ -1440,7 +1440,7 @@ class MetadataDialog(QDialog):
         if da_salvare and QMessageBox.question(
                 self, tr("Info e rinomina"),
                 tr("Ci sono modifiche non salvate su {n} file.\nChiudere comunque?", n=len(da_salvare))
-                + ("\n\n" + tr("Le info dei file non CBZ si scrivono solo con «Salva dati e Converti ▸».")
+                + ("\n\n" + tr("Le info dei file non CBZ si scrivono solo con «Salva dati, converti e sposta ▸».")
                    if self.conversioni else "")
         ) != QMessageBox.StandardButton.Yes:
             return

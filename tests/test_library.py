@@ -255,7 +255,7 @@ def test_vista(app, lib):
     assert win.btn_move.isVisibleTo(win)
     win.show_view(v)
     assert win.views.currentWidget() is v and c in win.cards, "← LIBRERIA non svuota la lista"
-    # «Salva dati e Converti»: un CBZ già a posto esce subito dalla lista, senza conversione
+    # «Salva dati, converti e sposta»: un CBZ già a posto esce subito dalla lista, senza conversione
     win.sistema([c], {}, False)
     assert c not in win.cards and win.current_worker is None and not win._fuori_dopo
     # con WebP acceso, un fumetto già in WebP non si riconverte: esce dalla lista e basta
@@ -296,8 +296,8 @@ def test_vista(app, lib):
     finally:
         QMessageBox.exec = vero_box
         config.SOSTITUZIONI.pop("libreria/auto")
-    assert os.path.exists(fuori), "niente spostamento fuori da «Salva dati e Converti»"
-    assert any("solo con «Salva dati e Converti»" in t for t in testi), testi
+    assert os.path.exists(fuori), "niente spostamento fuori da «Salva dati, converti e sposta»"
+    assert any("solo con «Salva dati, converti e sposta»" in t for t in testi), testi
     os.remove(fuori)
     app.processEvents()
     from comicoptimizer.card import ComicCard

@@ -544,7 +544,7 @@ def window_checks(app, work):
             w.library.options = veri
         mw.config.SOSTITUZIONI.pop("libreria/auto", None)
 
-    # tanti fumetti fuori dalla lista (fine di «Salva dati e Converti»): la griglia si ridisegna una volta
+    # tanti fumetti fuori dalla lista (fine di «Salva dati, converti e sposta»): la griglia si ridisegna una volta
     molti = []
     for i in range(40):
         molti.append(os.path.join(work, f"molti_{i}.cbz"))

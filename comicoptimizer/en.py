@@ -189,8 +189,8 @@ EN = {
         'Folders for Sort into folders and automatic moving: ComicInfo.xml fields between < >, subfolders separated by /.\nEmpty fields disappear; a comic with none of those fields stays where it is.',
     'Cartelle:':
         'Folders:',
-    'Dopo «Salva dati e Converti», sposta i fumetti nella libreria aperta':
-        'After «Save info and Convert», move the comics into the open library',
+    '«Salva dati, converti e sposta» mette i fumetti nella libreria aperta':
+        '«Save info, convert and move» puts the comics into the open library',
     "Controlla la libreria all'avvio (solo i file cambiati)":
         'Check the library at startup (changed files only)',
     'Controlla ora':
@@ -643,8 +643,8 @@ EN = {
         '✘ Not to WebP',
     'Acceso: i fumetti diventano WebP (molto più leggeri). Spento: CBZ come sono':
         'On: the comics become WebP (much lighter). Off: CBZ as they are',
-    'Salva dati e Converti ▸':
-        'Save info and Convert ▸',
+    'Salva dati, converti e sposta ▸':
+        'Save info, convert and move ▸',
     'Salva le info, poi una conversione sola per fumetto: CBZ (o WebP) con le info e il nome scelti, poi nella libreria; i fumetti sistemati escono dalla lista di lavoro':
         'Saves the info, then one conversion per comic: CBZ (or WebP) with the chosen info and name, then into the library; the comics done leave the work list',
     'Estrazione':
@@ -689,8 +689,8 @@ EN = {
         'Saving {n} files...',
     'Salvati {n} file.':
         'Saved {n} files.',
-    ' Le info di {n} file non CBZ si scrivono con «Salva dati e Converti ▸».':
-        ' The info of {n} non-CBZ files is written with «Save info and Convert ▸».',
+    ' Le info di {n} file non CBZ si scrivono con «Salva dati, converti e sposta ▸».':
+        ' The info of {n} non-CBZ files is written with «Save info, convert and move ▸».',
     '{nome}: il nome risultante è vuoto.':
         '{nome}: the resulting name is empty.',
     'Inserisci uno schema di rinomina.':
@@ -701,8 +701,8 @@ EN = {
         'Renamed {n} files.',
     'Ci sono modifiche non salvate su {n} file.\nChiudere comunque?':
         'There are unsaved changes on {n} files.\nClose anyway?',
-    'Le info dei file non CBZ si scrivono solo con «Salva dati e Converti ▸».':
-        'The info of non-CBZ files is only written with «Save info and Convert ▸».',
+    'Le info dei file non CBZ si scrivono solo con «Salva dati, converti e sposta ▸».':
+        'The info of non-CBZ files is only written with «Save info, convert and move ▸».',
     'Avanti ▸ Lista di lavoro':
         'Next ▸ Work list',
     'Clicca sulle card o trascina il mouse per selezionarle':
@@ -1102,8 +1102,8 @@ EN = {
     'Continua così': 'Go on like this',
     'I fumetti sono rimasti nelle loro cartelle: lo spostamento nella libreria è spento (Opzioni → Librerie).':
         'The comics stayed in their folders: moving them to the library is off (Options → Libraries).',
-    'I fumetti sono rimasti nelle loro cartelle: si spostano nella libreria solo con «Salva dati e Converti».':
-        'The comics stayed in their folders: they move to the library only with «Save info and Convert».',
+    'I fumetti sono rimasti nelle loro cartelle: si spostano nella libreria solo con «Salva dati, converti e sposta».':
+        'The comics stayed in their folders: they move to the library only with «Save info, convert and move».',
     'Azioni': 'Actions',
     'Doppione': 'Duplicate',
 }

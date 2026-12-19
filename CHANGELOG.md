@@ -2,6 +2,12 @@
 
 From 3.14 every entry is in English and in Italian. · Dalla 3.14 ogni voce è in inglese e in italiano.
 
+## [3.16.3] — 2026-12-19
+
+- **Changed:** the *Save info and Convert ▸* button in *Info and rename* is now *Save info, convert and move ▸*: it also moves the comics into the open library (if *Options → Libraries* allows it). The option is now *«Save info, convert and move» puts the comics into the open library*.
+
+- **Cambiato:** il pulsante *Salva dati e Converti ▸* di *Info e rinomina* ora si chiama *Salva dati, converti e sposta ▸*: sposta anche i fumetti nella libreria aperta (se *Opzioni → Librerie* lo permette). L'opzione ora è *«Salva dati, converti e sposta» mette i fumetti nella libreria aperta*.
+
 ## [3.16.2] — 2026-12-19
 
 - **Fixed:** online search results were sometimes sorted badly: with a whole series pasted as a link and another series still in memory, *Conan the Barbarian #1* could rank above *Flash #4* for «Flash 04». Now the series comes first (a result whose series is all in the file name or in the Series field), then the comic's number, taken from the file name even if the Number field holds another one. Words in brackets, like «(Panini Comics)», and articles and prepositions («il», «di», «the», «of»…) no longer count: this applies to every source, ComicVine included. The year still breaks ties.
