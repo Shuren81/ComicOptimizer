@@ -3,7 +3,7 @@
 import os
 import shutil
 
-from PIL import Image
+from PIL import Image, ImageChops
 
 from .config import WEBP_MAX_SIDE, WEBP_QUALITY, opzione
 
@@ -35,22 +35,69 @@ def _to_saveable_rgb(img):
         return bg
     return img.convert("RGB")   # CMYK, YCbCr, LAB, P, ...
 
+def e_grigia(img):
+    """Pagina a colori che in realtà è in bianco e nero (R=G=B, come i JPEG a colori dei manga)?
+    Tollera il rumore del JPEG; prima un controllo sulla miniatura, poi su tutta la pagina."""
+    if img.mode == "L":
+        return True
+    for prova in (img.resize((max(1, img.width // 8), max(1, img.height // 8))), img):
+        r, g, b = prova.convert("RGB").split()
+        storto = ImageChops.lighter(ImageChops.difference(r, g), ImageChops.difference(g, b)).histogram()
+        if sum(storto[13:]) > prova.width * prova.height / 1000:   # più di un pixel su mille colorato
+            return False
+    return True
+
+
+def _da_ingrigire(src, grigi):
+    """grigi 1: solo le pagine in bianco e nero (opzione); 2: tutte (AZIONI → Converti in scala di grigi)."""
+    try:
+        with Image.open(src) as img:
+            img.load()
+            rgb = _to_saveable_rgb(img)
+            return rgb.mode != "L" and (grigi == 2 or e_grigia(rgb))
+    except Exception:
+        return False
+
+
+def _salva_grigia(src, dst_base, src_ext, quality, forzata):
+    """Senza WebP: la pagina in grigio nel suo formato (PNG se non è JPEG/PNG/WebP). Solo se pesa meno,
+    o se è richiesta per tutte le pagine. Restituisce il file scritto o None."""
+    formato = {".jpg": "JPEG", ".jpeg": "JPEG", ".png": "PNG", ".webp": "WEBP"}.get(src_ext)
+    dst = dst_base + (src_ext if formato else ".png")
+    try:
+        with Image.open(src) as img:
+            img.load()
+            grigia = _to_saveable_rgb(img).convert("L")
+        grigia.save(dst, formato or "PNG", **({"quality": 90} if formato == "JPEG" else
+                                               {"quality": quality} if formato == "WEBP" else {}))
+    except Exception:
+        return None
+    if not forzata and os.path.getsize(dst) >= os.path.getsize(src):
+        os.remove(dst)
+        return None
+    return dst
+
+
 def _prepare_page(job):
     """
-    job = (sorgente, destinazione_senza_estensione, to_webp, qualità[, lato_massimo, ricomprimi_webp])
-    lato_massimo 0 = dimensione originale.
+    job = (sorgente, destinazione_senza_estensione, to_webp, qualità[, lato_massimo, ricomprimi_webp, grigi])
+    lato_massimo 0 = dimensione originale. grigi: 0 no, 1 le pagine in bianco e nero, 2 tutte.
     Restituisce (file_scritto, nota). La nota spiega perché una pagina è stata
     lasciata nel formato originale (None se tutto normale).
     Una pagina problematica NON fa più fallire l'intero fumetto.
     """
-    src, dst_base, to_webp, quality, max_side, redo = (*job, 0, False)[:6]
+    src, dst_base, to_webp, quality, max_side, redo, grigi = (*job, 0, False, 0)[:7]
     src_ext = os.path.splitext(src)[1].lower() or ".jpg"
     keep = dst_base + src_ext
+    grigio = bool(grigi) and _da_ingrigire(src, grigi)
 
     if not to_webp:
+        fatta = grigio and _salva_grigia(src, dst_base, src_ext, quality, grigi == 2)
+        if fatta:
+            return fatta, None
         shutil.copy2(src, keep)
         return keep, None
-    if src_ext == ".webp" and not redo:
+    if src_ext == ".webp" and not redo and not grigio:
         try:
             with Image.open(src) as img:
                 fits = not max_side or max(img.size) <= max_side
@@ -68,13 +115,15 @@ def _prepare_page(job):
                 return keep, "troppo grande per WebP"
             img.load()
             rgb = _to_saveable_rgb(img)
+            if grigio:
+                rgb = rgb.convert("L")
             ridotta = bool(max_side and max(rgb.size) > max_side)
             if ridotta:
                 rgb.thumbnail((max_side, max_side), Image.Resampling.LANCZOS)
             rgb.save(dst, "WEBP", quality=quality, method=4)
         # convertita pesa di più (pagina già molto compressa): resta com'era, il fumetto non deve crescere.
         # Non se è stata rimpicciolita apposta ("Leggi su"). Il CBZ risulta comunque convertito (commento)
-        if not ridotta and os.path.getsize(dst) > os.path.getsize(src):
+        if not ridotta and grigi != 2 and os.path.getsize(dst) > os.path.getsize(src):
             os.remove(dst)
             shutil.copy2(src, keep)
             return keep, "più leggera nel formato originale"

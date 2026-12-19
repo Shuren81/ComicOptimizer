@@ -417,7 +417,8 @@ class LibraryView(QWidget):
                 ("INFO E RINOMINA", self.rename, None, "Metadati (ComicInfo.xml), ricerca online e rinomina"),
                 ("AZIONI", None, "primary", "Ripara, converti in WebP, cestina i doppioni:\n"
                                               "sui selezionati, o su tutti i fumetti mostrati"),
-                ("ORDINA IN CARTELLE", self.reorder, None,
+                ("ORDINA IN CARTELLE", lambda: self.ordina_da_pulsante(self.pulsanti["ORDINA IN CARTELLE"],
+                                                                      self.selected()), None,
                  "Sposta i selezionati nelle cartelle dello schema (es. Editore/Serie) lette dalle info;\n"
                  "si annulla dalla Cronologia"),
                 ("CESTINA", self.trash, "danger", "Sposta nel cestino i selezionati")):
@@ -807,8 +808,9 @@ class LibraryView(QWidget):
         for testo, webp in (("Ripara/Converti CBZ", False), ("Converti WebP", True)):
             menu.addAction(f"{tr(testo)} ({len(paths)})",
                            lambda w=webp: self.win._free() and self.win.process_paths(paths, w)).setEnabled(bool(paths))
-        menu.addAction(tr("Sistema tutti in libreria ({n})", n=len(paths)),   # = Ordina in cartelle, schema della libreria
-                       lambda: self.reorder(paths)).setEnabled(bool(paths and self.root))
+        menu.addAction(tr("Converti in scala di grigi ({n})", n=len(paths)),
+                       lambda: self.win.converti_grigi(paths)).setEnabled(bool(paths))
+        self.voci_librerie(menu, tr("Sistema tutti in libreria ({n})", n=len(paths)), paths)   # = Ordina in cartelle
         cbz = [p for p in paths if p.lower().endswith(".cbz") and self.results.get(p) != 5]   # 5: danneggiato
         menu.addAction(tr("Esporta EPUB ({n})", n=len(cbz)), lambda: self.win.esporta_epub(cbz)).setEnabled(bool(cbz))
         doppi = [p for p in paths if self.results.get(p) == 4]
@@ -824,24 +826,57 @@ class LibraryView(QWidget):
                 ) == QMessageBox.StandardButton.Yes:
             self.win.trash_files(doppi)
 
-    def reorder(self, sel=None):
-        """Sposta i fumetti (i selezionati della Libreria, o quelli della lista di lavoro) nelle cartelle
-        dello schema dentro la libreria, con conferma; si annulla dalla Cronologia."""
-        sel = sel or self.selected()
-        if not sel or not self.root or not self.win._free():
+    def voci_librerie(self, menu, testo, paths):
+        """«Ordina in cartelle»: con una libreria sola una voce; con più librerie un sottomenu, prima quella
+        aperta, poi le altre (i fumetti vanno nelle cartelle dello schema di quella scelta)."""
+        if not self._altre_librerie():
+            menu.addAction(testo, lambda: self.reorder(paths)).setEnabled(bool(paths and self.root))
             return
-        piano, senza_info = piano_spostamenti(self.root, self.schema(), sel)
+        sotto = menu.addMenu(testo)
+        sotto.setEnabled(bool(paths))
+        self._riempi_librerie(sotto, paths)
+
+    def _altre_librerie(self):
+        return [r for r in librerie() if self.root and os.path.normcase(r) != os.path.normcase(self.root)]
+
+    def _riempi_librerie(self, menu, paths):
+        menu.addAction(tr("{nome} (libreria aperta)", nome=info_libreria(self.root)["nome"]), lambda: self.reorder(paths))
+        menu.addSeparator()
+        for r in self._altre_librerie():
+            menu.addAction(info_libreria(r)["nome"], lambda r=r: self.reorder(paths, r))
+
+    def ordina_da_pulsante(self, pulsante, paths):
+        """Pulsanti ORDINA IN CARTELLE / SPOSTA IN LIBRERIA: con una libreria sola si ordina subito,
+        con più librerie si sceglie dove, dal menu sotto il pulsante."""
+        if not paths or not self._altre_librerie():
+            self.reorder(paths)
+            return
+        menu = QMenu(pulsante)
+        self._riempi_librerie(menu, paths)
+        menu.exec(pulsante.mapToGlobal(pulsante.rect().bottomLeft()))
+
+    def reorder(self, sel=None, root=None):
+        """Sposta i fumetti (i selezionati della Libreria, o quelli della lista di lavoro) nelle cartelle
+        dello schema dentro la libreria (quella aperta, o `root`), con conferma; si annulla dalla Cronologia."""
+        sel = sel or self.selected()
+        root = root or self.root
+        if not sel or not root or not self.win._free():
+            return
+        if not os.path.isdir(root):                   # disco della libreria non collegato
+            QMessageBox.warning(self, tr("Libreria"), tr("La cartella della libreria non c'è: {cartella}", cartella=root))
+            return
+        piano, senza_info = piano_spostamenti(root, info_libreria(root)["schema"], sel)
         if piano and ConfermaRinomina(piano, self, tr("Riordina dalle info"), tr("Spostare {n} fumetti?", n=len(piano)),
                                       tr("Sposta")).exec():
             self.win._do_renames(piano, history.new_batch())
             self.win._refresh_undo()
-        self._avvisa_senza_info(senza_info, "" if piano else tr("Niente da spostare."))
+        self._avvisa_senza_info(senza_info, "" if piano else tr("Niente da spostare."), info_libreria(root)["schema"])
 
     def auto_move(self, paths):
         """A fine lavoro: i CBZ sistemati fuori dalle librerie finiscono in quella aperta, nelle cartelle
-        del suo schema."""
+        del suo schema. Restituisce {vecchio: nuovo} di quelli spostati (per il rapporto)."""
         if not (self.root and opzione("libreria/auto", False)):
-            return
+            return {}
         fuori = [p for p in paths if os.path.exists(p)
                  and not any(in_libreria(p, r) for r in librerie() + [self.root])]
         piano, senza_info = piano_spostamenti(self.root, self.schema(), fuori)
@@ -850,13 +885,14 @@ class LibraryView(QWidget):
             self.win._do_renames(piano, history.new_batch())
             self.win._refresh_undo()
         self._avvisa_senza_info(senza_info)
+        return {vecchio: nuovo for vecchio, nuovo in piano if os.path.exists(nuovo)}
 
-    def _avvisa_senza_info(self, senza_info, altrimenti=""):
+    def _avvisa_senza_info(self, senza_info, altrimenti="", schema=None):
         if senza_info:
             nomi = "\n".join(os.path.basename(p) for p in senza_info[:8])
             QMessageBox.information(self, tr("Libreria"), tr("{n} fumetti non hanno le info dello schema "
                                                              "«{schema}» e restano dove sono:\n{nomi}",
-                                                             n=len(senza_info), schema=self.schema(), nomi=nomi))
+                                                             n=len(senza_info), schema=schema or self.schema(), nomi=nomi))
         elif altrimenti:
             QMessageBox.information(self, tr("Libreria"), altrimenti)
 
@@ -878,7 +914,7 @@ class LibraryView(QWidget):
             menu.addSeparator()
             if len(sel) > 1:
                 menu.addAction(tr("Unisci"), lambda: self.win.merge_paths(sel))
-            menu.addAction(tr("Ordina in cartelle"), self.reorder)
+            self.voci_librerie(menu, tr("Ordina in cartelle"), sel)
             menu.addSeparator()
             menu.addAction(tr("Cestina"), self.trash)
             menu.addAction(tr("Apri la cartella del fumetto"), lambda: apri_cartella(os.path.dirname(sel[0])))

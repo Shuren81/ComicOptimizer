@@ -138,6 +138,14 @@ def test_installa_mancanti():
     for k, v in prima.items():
         QSettings(*SETTINGS).remove(k) if v is None else QSettings(*SETTINGS).setValue(k, v)
 
+    # schermo basso (offscreen: 800×600, come un secondo monitor piccolo): le Opzioni ci stanno, e scorrono
+    o = Opzioni(w.library)
+    o.show()
+    schermo = o.screen().availableGeometry()
+    assert o.frameGeometry().height() <= schermo.height() and o.y() >= schermo.top(), (o.frameGeometry(), schermo)
+    assert o._scorri.verticalScrollBar().maximum() > 0, "il resto si raggiunge scorrendo"
+    o.reject()
+
     # dalla Ricerca online: ✘ e «Inserisci la chiave…» aprono le Opzioni sulla scheda giusta
     from comicoptimizer import metadata_dialog as md
     QSettings(*SETTINGS).setValue("ricerca/fonte", "ComicVine")

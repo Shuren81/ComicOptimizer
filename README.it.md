@@ -2,7 +2,7 @@
 
 [English](README.md) · **Italiano**
 
-### 📚 ComicOptimizer v3.16.3
+### 📚 ComicOptimizer v3.17.0
 
 La soluzione definitiva per la gestione, riparazione e ottimizzazione della tua libreria di fumetti digitali.
 
@@ -15,6 +15,8 @@ Sviluppato con passione da **Michele** *"Shuren"* **Bancheri**, ComicOptimizer n
 <img src="docs/schermate/it/info.png" alt="Info e rinomina" width="49%"> <img src="docs/schermate/it/lavoro.png" alt="Lista di lavoro" width="49%">
 
 ### 🆕 Novità
+
+**v3.17: scala di grigi, librerie, rapporti.** *AZIONI → Converti in scala di grigi* rende in bianco e nero tutte le pagine (per i lettori e-ink), e nelle *Opzioni* le pagine in bianco e nero salvate a colori si possono salvare in scala di grigi, più leggere. *Ordina in cartelle* (tasto destro nella Libreria) ora sposta i fumetti anche in un'altra libreria, con il suo schema di cartelle. Il riepilogo di fine lavoro ha *Salva rapporto…* (un JSON con ogni fumetto e il suo SHA-256). Dalla riga di comando: `--output-dir` lascia intatti gli originali, `--manifest` scrive lo stesso rapporto, e gli archivi rovinati che hanno perso pagine escono con codice 3.
 
 **v3.16: Suwayomi.** Spunta *Suwayomi* su una libreria in *Opzioni → Librerie*: i capitoli che si chiamano solo `Chapter 12` prendono la serie dalla cartella sopra, e all'importazione il programma chiede quando i nomi sembrano capitoli di Suwayomi. Centinaia di fumetti non bloccano più la finestra a fine lavoro.
 
@@ -107,7 +109,7 @@ sudo apt install p7zip-full unrar      # Debian: unar al posto di unrar
   ```bash
   ./ComicOptimizer-x86_64.AppImage --convert /fumetti/nuovi --webp --side 1448 --quality 85
   ```
-  Senza `--webp` i fumetti si riparano soltanto in CBZ. Gli originali vanno nel cestino dopo la verifica del fumetto nuovo; dove il cestino non c'è (spesso sui server) restano come `.bak`, a meno di aggiungere `--delete-originals`. `--help` elenca tutto. Codice di uscita: 0 tutto bene, 1 qualche errore, 2 niente da fare.
+  Senza `--webp` i fumetti si riparano soltanto in CBZ. Gli originali vanno nel cestino dopo la verifica del fumetto nuovo; dove il cestino non c'è (spesso sui server) restano come `.bak`, a meno di aggiungere `--delete-originals`. Con `--output-dir CARTELLA` i file nuovi vanno lì (con le stesse sottocartelle) e gli originali non si toccano; `--manifest FILE.json` scrive un rapporto di ogni fumetto (esito, pagine, dimensione, SHA-256); `--grayscale` salva in scala di grigi le pagine in bianco e nero. `--help` elenca tutto. Codice di uscita: 0 tutto bene, 1 qualche errore, 2 niente da fare, 3 alcuni archivi rovinati hanno perso pagine (originali conservati).
 * **Log:** il pulsante "Log" (o il tasto `L`) apre la finestra del log, con filtro per livello, ricerca e pulsante "Salva".
 
 ### 🧩 Struttura del progetto

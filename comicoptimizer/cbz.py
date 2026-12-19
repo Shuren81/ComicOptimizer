@@ -1,6 +1,7 @@
 """Creazione e verifica dei CBZ, ComicInfo.xml."""
 
 import os
+import re
 import xml.etree.ElementTree as ET
 import zipfile
 
@@ -134,6 +135,36 @@ def cbz_status(path):
             return 3
         imgs = [n for n in z.namelist() if is_page_file(n)]
         return 3 if imgs and all(n.lower().endswith('.webp') for n in imgs) else 1
+
+def gia_convertito(path, webp, qualita, lato, grigi, ricomprimi):
+    """Rifare la conversione non migliorerebbe niente? Lo dice il commento dello ZIP, dove dalla 3.17 si
+    scrivono i parametri ("ComicOptimizer 3.17.0 webp q=85 lato=2388 grigi=0"): qualità uguale o più bassa,
+    lato uguale o più piccolo (rifarla più grande non ridà i dettagli). Senza parametri (CBZ di prima):
+    solo se le pagine sono tutte WebP, stanno nel lato e «Ricomprimi» è spento.
+    `webp` False: «Converti in scala di grigi» (grigi 2), già fatta se il commento dice grigi=2."""
+    try:
+        with zipfile.ZipFile(path) as z:
+            commento = (z.comment or b"").decode(errors="ignore")
+            fatti = {k: int(v) for k, v in re.findall(r"\b(q|lato|grigi)=(\d+)", commento)} \
+                if commento.startswith("ComicOptimizer") else {}
+            if not webp:
+                return fatti.get("grigi", 0) >= 2
+            if "q" in fatti:
+                return (fatti["q"] <= qualita and fatti.get("grigi", 0) >= grigi
+                        and (not lato or 0 < fatti.get("lato", 0) <= lato))
+            pagine = [n for n in z.namelist() if is_page_file(n)]
+            if ricomprimi or grigi or not pagine or not all(n.lower().endswith(".webp") for n in pagine):
+                return False
+            if lato:
+                from PIL import Image
+                for n in pagine:
+                    with z.open(n) as f, Image.open(f) as img:   # solo l'intestazione
+                        if max(img.size) > lato:
+                            return False
+            return True
+    except Exception:
+        return False
+
 
 def file_status(path):
     """

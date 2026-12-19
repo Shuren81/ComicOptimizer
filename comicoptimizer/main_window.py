@@ -8,6 +8,7 @@ import shutil
 import subprocess
 import sys
 import threading
+import time
 from collections import deque
 
 from PyQt6.QtCore import QEvent, QObject, QRect, QSettings, QStandardPaths, Qt, QTimer, QUrl
@@ -666,7 +667,7 @@ class MainWindow(QMainWindow):
         self.btn_move.setToolTip(tr("Sposta i selezionati nella libreria, nelle cartelle dello schema "
                                     "(es. Editore/Serie) lette dalle info; si annulla dalla Cronologia"))
         self.btn_move.setVisible(False)
-        self.btn_move.clicked.connect(lambda: self.library.reorder(self._selected()))
+        self.btn_move.clicked.connect(lambda: self.library.ordina_da_pulsante(self.btn_move, self._selected()))
 
 
         top_bar.setSpacing(8)
@@ -962,7 +963,9 @@ class MainWindow(QMainWindow):
         dopo_info, self._fuori_dopo = self._fuori_dopo, False
         if dopo_info:                                 # «Salva dati, converti e sposta»: quelli riusciti escono dalla lista
             self.togli(outputs)
-            self.library.auto_move(outputs)
+            spostati = self.library.auto_move(outputs)
+            for riga in s.get('fumetti', []):         # il rapporto indica dove sono finiti
+                riga['nuovo'] = spostati.get(riga.get('nuovo'), riga.get('nuovo'))
         self.reset_ui()
         self._refresh_undo()                          # file convertiti: quei nomi non ci sono più
         self.run_analysis(True)
@@ -975,7 +978,8 @@ class MainWindow(QMainWindow):
         else:
             icon, title = QMessageBox.Icon.Information, tr("Lavoro completato")
 
-        verb = tr({"webp": "convertiti in WebP", "info": "salvati con le info"}.get(s['mode'], "riparati"))
+        verb = tr({"webp": "convertiti in WebP", "info": "salvati con le info",
+                   "grigi": "convertiti in scala di grigi"}.get(s['mode'], "riparati"))
         short = tr("{fatti} di {totale} fumetti {verbo}", fatti=s['done'], totale=s['total'], verbo=verb)
         if n_err:
             short += tr(", {n} con errori", n=n_err)
@@ -984,6 +988,8 @@ class MainWindow(QMainWindow):
                  tr("Fumetti {verbo}: <b>{fatti}</b> su {totale}", verbo=verb, fatti=s['done'], totale=s['total'])]
         if s['skipped']:
             lines.append(tr("Saltati: {n}", n=s['skipped']))
+        if s.get('gia_fatti'):
+            lines.append(tr("Già fatti con questi parametri, lasciati com'erano: {n}", n=s['gia_fatti']))
         if s['done'] and dopo_info and not sposta:
             lines.append(tr("I fumetti sono rimasti nelle loro cartelle: lo spostamento nella libreria è spento "
                             "(Opzioni → Librerie)."))
@@ -1029,7 +1035,34 @@ class MainWindow(QMainWindow):
         box.setIcon(icon)
         box.setWindowTitle(title)
         box.setText("<br>".join(lines))
+        box.addButton(QMessageBox.StandardButton.Ok)
+        rapporto = box.addButton(tr("Salva rapporto…"), QMessageBox.ButtonRole.ActionRole) if s.get('fumetti') else None
         box.exec()
+        if rapporto and box.clickedButton() is rapporto:
+            self.salva_rapporto(s)
+
+    def salva_rapporto(self, s):
+        """«Salva rapporto…»: lo stesso JSON di --manifest, dove sceglie l'utente (SHA-256 in un thread:
+        con centinaia di fumetti grossi ci vuole un po')."""
+        from .metadata_dialog import in_background
+        from .rapporto import crea_rapporto, scrivi_rapporto
+        nome = f"ComicOptimizer-{time.strftime('%Y-%m-%d-%H%M')}.json"
+        percorso, _ = QFileDialog.getSaveFileName(self, tr("Salva rapporto…"),
+                                                  os.path.join(QStandardPaths.writableLocation(
+                                                      QStandardPaths.StandardLocation.DocumentsLocation), nome),
+                                                  "JSON (*.json)")
+        if not percorso:
+            return
+        self.status_msg.setText(tr("Scrivo il rapporto…"))
+
+        def fatto(_esito, errore):
+            if errore:
+                log.error(f"Rapporto non scritto: {errore}")
+                QMessageBox.warning(self, tr("Salva rapporto…"), tr("Rapporto non scritto: {errore}", errore=errore))
+            else:
+                log.info(f"Rapporto scritto: '{percorso}'")
+                self.status_msg.setText(tr("Rapporto scritto: {nome}", nome=os.path.basename(percorso)))
+        in_background(self, lambda: scrivi_rapporto(percorso, crea_rapporto(s)), fatto)
 
     def _notify_system(self, title, body, ok=True):
         """Notifica del sistema operativo + suono (non blocca l'interfaccia)."""
@@ -1722,17 +1755,28 @@ class MainWindow(QMainWindow):
         for testo, paths, webp in (("Ripara/Converti CBZ", ripara, False), ("Converti WebP", converti, True)):
             menu.addAction(f"{tr(testo)} ({len(paths)})",
                            lambda p=paths, w=webp: self._free() and self.process_paths(p, w)).setEnabled(bool(paths))
+        grigi = list(cards) if sel else [p for p, c in cards.items() if c.status_code not in (4, 5)]
+        menu.addAction(tr("Converti in scala di grigi ({n})", n=len(grigi)),
+                       lambda: self.converti_grigi(grigi)).setEnabled(bool(grigi))
         cbz = [p for p, c in cards.items() if p.lower().endswith(".cbz") and c.status_code != 5]   # 5: danneggiato
         menu.addAction(tr("Esporta EPUB ({n})", n=len(cbz)), lambda: self.esporta_epub(cbz)).setEnabled(bool(cbz))
         tutti = list(cards)
-        menu.addAction(tr("Sistema tutti in libreria ({n})", n=len(tutti)),   # nelle cartelle dello schema, come Sposta in libreria
-                       lambda: self.library.reorder(tutti)).setEnabled(bool(tutti and self.library.root))
+        self.library.voci_librerie(menu, tr("Sistema tutti in libreria ({n})", n=len(tutti)), tutti)
         doppi = [p for p, c in cards.items() if c.status_code == 4]
         if doppi:
             menu.addSeparator()
             menu.addAction(tr("Cestina doppioni ({n})", n=len(doppi)), lambda: self._free() and QMessageBox.question(
                 self, tr("Cestina doppioni"), tr("Spostare nel cestino {n} doppioni?", n=len(doppi)))
                 == QMessageBox.StandardButton.Yes and self.trash_files(doppi))
+
+    def converti_grigi(self, paths):
+        """«Converti in scala di grigi»: tutte le pagine in grigio (lettori e-ink), nel loro formato,
+        con le solite garanzie (CBZ verificato, poi l'originale nel cestino). Non sposta nella libreria."""
+        if paths and self._free() and QMessageBox.question(
+                self, tr("Scala di grigi"), tr("Tutte le pagine di {n} fumetti diventano in bianco e nero, "
+                                               "anche quelle a colori. Continuare?", n=len(paths))
+                ) == QMessageBox.StandardButton.Yes:
+            self.process_paths(paths, False, extra=lambda p: {'grigi': True})
 
     def esporta_epub(self, paths):
         """«Esporta EPUB»: un EPUB di ogni CBZ nella cartella scelta (per Kobo, Kindle, Komga). I CBZ restano."""

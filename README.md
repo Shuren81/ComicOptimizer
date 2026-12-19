@@ -2,7 +2,7 @@
 
 **English** · [Italiano](README.it.md)
 
-### 📚 ComicOptimizer v3.16.3
+### 📚 ComicOptimizer v3.17.0
 
 The complete tool to manage, repair and optimize your digital comic library.
 
@@ -15,6 +15,8 @@ Built with passion by **Michele** *"Shuren"* **Bancheri**, ComicOptimizer was bo
 <img src="docs/schermate/en/info.png" alt="Info and rename" width="49%"> <img src="docs/schermate/en/lavoro.png" alt="Work list" width="49%">
 
 ### 🆕 What's new
+
+**v3.17: grayscale, libraries, reports.** *ACTIONS → Convert to grayscale* turns every page black and white (for e-ink readers), and in *Options* black-and-white pages saved in color can be stored in grayscale, lighter. *Sort into folders* (right click in the Library) can now move comics into another library, with its folder pattern. The end-of-work summary has *Save report…* (a JSON with every comic and its SHA-256). On the command line: `--output-dir` leaves the originals untouched, `--manifest` writes the same report, and damaged archives that lost pages end with exit code 3.
 
 **v3.16: Suwayomi.** Tick *Suwayomi* on a library in *Options → Libraries*: chapters named only `Chapter 12` take the series from the folder above, and on import the program asks when names look like Suwayomi chapters. Hundreds of comics no longer freeze the window at the end of the work.
 
@@ -108,7 +110,7 @@ sudo apt install p7zip-full unrar      # Debian: unar instead of unrar
   ```bash
   ./ComicOptimizer-x86_64.AppImage --convert /comics/new --webp --side 1448 --quality 85
   ```
-  Without `--webp` comics are only repaired as CBZ. The originals go to the trash after the new comic is verified; where there is no trash (often on servers) they stay as `.bak`, unless you add `--delete-originals`. `--help` lists everything. Exit code: 0 all fine, 1 some errors, 2 nothing to do.
+  Without `--webp` comics are only repaired as CBZ. The originals go to the trash after the new comic is verified; where there is no trash (often on servers) they stay as `.bak`, unless you add `--delete-originals`. With `--output-dir FOLDER` the new files go there (same subfolders) and the originals are not touched; `--manifest FILE.json` writes a report of every comic (result, pages, size, SHA-256); `--grayscale` stores black-and-white pages in grayscale. `--help` lists everything. Exit code: 0 all fine, 1 some errors, 2 nothing to do, 3 some damaged archives lost pages (originals kept).
 * **Log:** the "Log" button (or the `L` key) opens the log window, with a level filter, search and a "Save" button. The log is always in Italian.
 
 ### 🧩 Project structure

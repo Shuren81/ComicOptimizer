@@ -7,6 +7,7 @@ from PyQt6.QtGui import QDesktopServices
 from PyQt6.QtWidgets import (
     QCheckBox,
     QComboBox,
+    QApplication,
     QDialog,
     QDialogButtonBox,
     QFileDialog,
@@ -18,6 +19,7 @@ from PyQt6.QtWidgets import (
     QLineEdit,
     QMessageBox,
     QPushButton,
+    QScrollArea,
     QSpinBox,
     QTabWidget,
     QVBoxLayout,
@@ -46,8 +48,14 @@ class Opzioni(QDialog):
         principale = QVBoxLayout(self)
         self.schede = QTabWidget()
         principale.addWidget(self.schede)
-        generali = QWidget()
-        self.schede.addTab(generali, tr("Generali"))
+        generali = self._generali = QWidget()
+        # dentro uno scorrimento: su uno schermo basso (secondo monitor) la finestra non esce dallo schermo
+        self._scorri = QScrollArea()
+        self._scorri.setWidget(generali)
+        self._scorri.setWidgetResizable(True)
+        self._scorri.setFrameShape(QScrollArea.Shape.NoFrame)
+        self._scorri.setHorizontalScrollBarPolicy(Qt.ScrollBarPolicy.ScrollBarAlwaysOff)
+        self.schede.addTab(self._scorri, tr("Generali"))
         l = QVBoxLayout(generali)
         self.bottoni = {}                             # (campo di schema) → tasto: verde se c'è
 
@@ -139,6 +147,8 @@ class Opzioni(QDialog):
         aiuto.setStyleSheet("color: #aaa; font-size: 11px")
         f.addRow("", aiuto)
         self.ricomprimi = self._casella(f, "Ricomprimi anche le pagine già in WebP", "webp/ricomprimi")
+        self.grigi = self._casella(f, "Salva in scala di grigi le pagine in bianco e nero (più leggere), "
+                                      "anche riparando", "lavoro/grigi")
         self.cancella = self._casella(f, "Cancella gli originali invece di spostarli nel cestino "
                                          "(definitivo, dopo la verifica del CBZ)", "lavoro/cancella_originali")
         self.processi = QSpinBox()
@@ -285,7 +295,13 @@ class Opzioni(QDialog):
             riga.setVisible(i < self.quante.value())
         if self.isVisible():                          # all'apertura la misura Qt, col tema già applicato
             self.layout().activate()                  # la finestra cresce (o cala) con le righe
-            self.resize(self.width(), self.sizeHint().height())
+            g = self._generali.sizeHint()
+            self._scorri.setMinimumWidth(g.width() + self._scorri.verticalScrollBar().sizeHint().width())
+            voluta = self.sizeHint().height() - self._scorri.sizeHint().height() + g.height()
+            schermo = (self.screen() or QApplication.primaryScreen()).availableGeometry()
+            self.resize(self.width(), min(voluta, schermo.height() - 40))   # mai più alta dello schermo
+            if self.y() < schermo.top() or self.frameGeometry().bottom() > schermo.bottom():
+                self.move(self.x(), schermo.top() + max(0, (schermo.height() - self.frameGeometry().height()) // 2))
 
     def _attiva(self, schema):
         """I tasti dei campi delle cartelle valgono per lo schema dove si è cliccato per ultimo."""

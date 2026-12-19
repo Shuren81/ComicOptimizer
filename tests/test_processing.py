@@ -39,6 +39,21 @@ def main(work):
     scritto, _ = _prepare_page((grande, out("g4"), True, WEBP_QUALITY, 2000, False))
     assert open(scritto, "rb").read() == open(grande, "rb").read(), "entra nel lato: copiato"
 
+    # scala di grigi: 1 = solo le pagine in bianco e nero salvate a colori, 2 = tutte (AZIONI)
+    from comicoptimizer.images import e_grigia
+    grigia, colori = out("grigia.png"), out("colori.png")
+    Image.radial_gradient("L").resize((600, 900)).convert("RGB").save(grigia)
+    pagina = Image.radial_gradient("L").resize((600, 900)).convert("RGB")
+    pagina.paste((200, 30, 30), (50, 50, 200, 200))
+    pagina.save(colori)
+    assert e_grigia(Image.open(grigia)) and not e_grigia(Image.open(colori))
+    modo = lambda job: Image.open(_prepare_page(job)[0]).mode
+    assert modo((grigia, out("s0"), False, WEBP_QUALITY, 0, False, 0)) == "RGB", "spenta: com'era"
+    assert modo((grigia, out("s1"), False, WEBP_QUALITY, 0, False, 1)) == "L", "b/n salvata a colori: grigia"
+    assert modo((colori, out("s2"), False, WEBP_QUALITY, 0, False, 1)) == "RGB", "un po' di colore: resta"
+    assert modo((colori, out("s3"), False, WEBP_QUALITY, 0, False, 2)) == "L", "AZIONI: tutte grigie"
+    assert e_grigia(Image.open(_prepare_page((colori, out("s4"), True, WEBP_QUALITY, 0, False, 2))[0])), "anche in WebP"
+
     from PIL import Image
     import pymupdf
     from PyQt6.QtWidgets import QApplication
@@ -303,6 +318,70 @@ def main(work):
     with zipfile.ZipFile(rotto) as z:
         assert z.namelist() == ["0001.png", "0002.png"], z.namelist()
 
+    # «Converti in scala di grigi»: tutte le pagine grigie, stesse pagine, ComicInfo conservato;
+    # il riepilogo ha una riga per fumetto (per «Salva rapporto…»)
+    gd = os.path.join(work, "grigi")
+    os.makedirs(gd)
+    src = cbz(os.path.join(gd, "Colori.cbz"), [R, G, B], CI)
+    pronti = []
+    bw = workers.BatchPrepWorker([src], False, ())
+    bw.ready.connect(lambda t, m: pronti.extend(t))
+    bw.run()
+    pronti[0]["grigi"] = True
+    summ = []
+    pw = workers.ProcessingWorker(pronti, to_webp=False)
+    pw.job_done.connect(summ.append)
+    pw.run()
+    with zipfile.ZipFile(src) as z:
+        pagine = [n for n in z.namelist() if n.endswith(".png")]
+        assert len(pagine) == 3 and "ComicInfo.xml" in z.namelist(), z.namelist()
+        assert all(Image.open(z.open(n)).mode == "L" for n in pagine)
+    riga = summ[0]["fumetti"][0]
+    assert riga["esito"] == "ok" and riga["pagine_scritte"] == 3 and riga["nuovo"] == src, riga
+    assert summ[0]["mode"] == "grigi", "il riepilogo dice «convertiti in scala di grigi», non «riparati»"
+    # già in grigio: la seconda volta si salta (il commento dello ZIP lo dice)
+    prima = open(src, "rb").read()
+    pw = workers.ProcessingWorker([{"src": src, "lazy": True, "pages": 3, "grigi": True}], to_webp=False)
+    summ = []
+    pw.job_done.connect(summ.append)
+    pw.run()
+    assert summ[0]["gia_fatti"] == 1 and open(src, "rb").read() == prima, summ[0]
+
+    # WebP: i parametri vanno nel commento; con gli stessi (o qualità più alta, lato più grande) si salta,
+    # con un lato più piccolo si rifà. I CBZ di prima (senza parametri): come prima, salvo tutti WebP nel lato
+    from comicoptimizer import config
+    from comicoptimizer.cbz import gia_convertito
+    wd = os.path.join(work, "giafatti")
+    os.makedirs(wd)
+    w = cbz(os.path.join(wd, "W.cbz"), [R, G])
+    config.SOSTITUZIONI.update({"webp/qualita": 80, "webp/lato": 1000, "webp/ricomprimi": False, "lavoro/grigi": False})
+    try:
+        def webp_di(p):
+            summ = []
+            pw = workers.ProcessingWorker([{"src": p, "lazy": True, "pages": 2}], to_webp=True)
+            pw.job_done.connect(summ.append)
+            pw.run()
+            return summ[0]
+        assert webp_di(w)["done"] == 1
+        assert b"webp q=80 lato=1000 grigi=0" in zipfile.ZipFile(w).comment
+        prima = open(w, "rb").read()
+        assert webp_di(w)["gia_fatti"] == 1 and open(w, "rb").read() == prima, "stessi parametri: saltato"
+        assert gia_convertito(w, True, 90, 2000, 0, False), "qualità più alta o lato più grande: non migliora"
+        assert not gia_convertito(w, True, 70, 1000, 0, False), "qualità più bassa: si rifà"
+        assert not gia_convertito(w, True, 80, 500, 0, False), "lato più piccolo: si rifà"
+        assert not gia_convertito(w, True, 80, 1000, 1, False), "pagine b/n in grigio accese dopo: si rifà"
+        vecchio = os.path.join(wd, "Vecchio.cbz")
+        with zipfile.ZipFile(w) as z, zipfile.ZipFile(vecchio, "w") as v:
+            for n in z.namelist():
+                v.writestr(n, z.read(n))
+            v.comment = b"ComicOptimizer 3.16.0 webp"
+        assert gia_convertito(vecchio, True, 80, 1000, 0, False), "di prima, tutto WebP nel lato: saltato"
+        assert not gia_convertito(vecchio, True, 80, 1000, 0, True), "con Ricomprimi acceso: si rifà (opzione A)"
+        assert not gia_convertito(vecchio, True, 80, 10, 0, False), "pagine più grandi del lato: si rifà"
+    finally:
+        for k in ("webp/qualita", "webp/lato", "webp/ricomprimi", "lavoro/grigi"):
+            config.SOSTITUZIONI.pop(k, None)
+
     # --- audit: errori che prima bloccavano l'app o rovinavano un fumetto
     au = os.path.join(work, "audit")
     os.makedirs(au)
@@ -404,6 +483,31 @@ def window_checks(app, work):
     mw.QMessageBox.information = lambda *a: infos.append(a[-1])
     w = mw.MainWindow()
     w.show()
+
+    # «Converti in scala di grigi»: chiede conferma, poi un lavoro con 'grigi' su ogni fumetto
+    lavori, vera_domanda, vero_lavoro = [], mw.QMessageBox.question, w.process_paths
+    w.process_paths = lambda p, webp, extra=None: lavori.append((p, webp, extra("x")))
+    mw.QMessageBox.question = lambda *a: mw.QMessageBox.StandardButton.No
+    w.converti_grigi(["a.cbz"])
+    mw.QMessageBox.question = lambda *a: mw.QMessageBox.StandardButton.Yes
+    w.converti_grigi(["a.cbz"])
+    assert lavori == [(["a.cbz"], False, {"grigi": True})], lavori
+    mw.QMessageBox.question, w.process_paths = vera_domanda, vero_lavoro
+    # «Salva rapporto…»: il JSON dove sceglie l'utente, con lo SHA-256 del file nuovo
+    import json
+    nuovo = os.path.join(work, "Nuovo.cbz")
+    open(nuovo, "wb").write(b"abc")
+    dove = os.path.join(work, "rapporto.json")
+    vero_dialogo = mw.QFileDialog.getSaveFileName
+    mw.QFileDialog.getSaveFileName = lambda *a, **k: (dove, "")
+    w.salva_rapporto({"fumetti": [{"originale": "x.cbr", "nuovo": nuovo, "esito": "ok"}]})
+    mw.QFileDialog.getSaveFileName = vero_dialogo
+    from time import monotonic
+    fine = monotonic() + 10
+    while not os.path.exists(dove) and monotonic() < fine:
+        app.processEvents()
+    j = json.load(open(dove))
+    assert j["totali"]["ok"] == 1 and j["fumetti"][0]["sha256"].startswith("ba7816bf"), j
 
     # un lavoro alla volta: con un lavoro in corso, Fix/Edita/Unisci/Rinomina/Cestina aspettano
     started = []

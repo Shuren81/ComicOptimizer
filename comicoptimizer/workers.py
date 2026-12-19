@@ -26,7 +26,7 @@ from .archives import (
     get_archive_signature,
     has_comicinfo,
 )
-from .cbz import CBZ_MARK, build_comicinfo, file_status, verify_cbz
+from .cbz import CBZ_MARK, build_comicinfo, file_status, gia_convertito, verify_cbz
 from .epub import epub_meta, epub_problem
 from .config import opzione
 from .images import _prepare_page, webp_quality
@@ -379,6 +379,7 @@ class ProcessingWorker(QThread):
                                         # (unione: anche extra_srcs, extra_tmps, dest, title;
                                         #  finestra Info: info, dest)
         self.to_webp = to_webp
+        self.tieni_recuperati = False   # riga di comando: chi ha perso pagine non sostituisce l'originale
         self._is_running = True
         self._stop_after_current = False
         self._mutex = QMutex()
@@ -404,9 +405,12 @@ class ProcessingWorker(QThread):
     def run(self):
         summary = {
             'mode': 'webp' if self.to_webp else (
-                'info' if self.tasks and all(t.get('info_job') for t in self.tasks) else 'repair'),
+                'info' if self.tasks and all(t.get('info_job') for t in self.tasks) else
+                'grigi' if self.tasks and all(t.get('grigi') for t in self.tasks) else 'repair'),
             'total': len(self.tasks), 'done': 0, 'skipped': 0,
             'errors': [], 'pages_kept': 0, 'recuperati': [],
+            'fumetti': [],                     # una riga per fumetto, per il rapporto (rapporto.py)
+            'gia_fatti': 0,                    # già convertiti con questi parametri: saltati
             'size_before': 0, 'size_after': 0,
             'page_size': None,                 # (prima, dopo) della pagina più grande, per il riepilogo
             'aborted': False, 'start': time.time(),
@@ -481,16 +485,42 @@ class ProcessingWorker(QThread):
                         kill_tools(tid)
                 prep.shutdown(wait=True, cancel_futures=True)   # poi run() pulisce i temporanei
 
+    def _parametri(self, grigi):
+        """Per il commento dello ZIP: con quali parametri è stato fatto (gia_convertito li rilegge).
+        shortcut: q= anche se le pagine già WebP sono state copiate (Ricomprimi spento), non ricompresse."""
+        if self.to_webp:
+            return f"webp q={webp_quality()} lato={opzione('webp/lato', 0)} grigi={grigi}"
+        return "repair" + (f" grigi={grigi}" if grigi else "")
+
+    def _gia_fatto(self, task):
+        """Un fumetto già convertito con questi parametri (o più stretti) si salta: rifarlo toglierebbe
+        solo qualità. Mai quelli con info, unioni o pagine scelte nell'editor."""
+        if not task.get('lazy') or any(task.get(k) for k in ('info', 'dest', 'extra_srcs', 'title', 'edited')):
+            return False
+        if not (self.to_webp or task.get('grigi')):
+            return False
+        grigi = 2 if task.get('grigi') else (1 if opzione("lavoro/grigi", False) else 0)
+        return gia_convertito(task['src'], self.to_webp, webp_quality(), opzione("webp/lato", 0), grigi,
+                              opzione("webp/ricomprimi", False))
+
     def _task_loop(self, pool, summary, prep):
         processed, future, curr_p = set(), {}, 0
+        gia = {id(t) for t in self.tasks if self._gia_fatto(t)}
         for k, task in enumerate(self.tasks):
             if not self._is_running or self._stop_after_current:
                 log.info("ProcessingWorker: interrotto dall'utente.")
                 summary['aborted'] = True
                 break
+            if id(task) in gia:
+                log.info(f"Già fatto con questi parametri, saltato: '{os.path.basename(task['src'])}'")
+                summary['gia_fatti'] += 1
+                summary['fumetti'].append({'originale': task['src'], 'esito': 'gia_a_posto'})
+                curr_p += task.get('pages', 0)
+                self.progress_val.emit(curr_p)
+                continue
             if task.get('lazy'):
                 for nxt in self.tasks[k:k + self.PREFETCH + 1]:
-                    if nxt.get('lazy') and id(nxt) not in future:
+                    if nxt.get('lazy') and id(nxt) not in future and id(nxt) not in gia:
                         future[id(nxt)] = prep.submit(self._prepare_lazy, nxt)
                 self.status_msg.emit(tr("Estrazione: {nome}", nome=os.path.basename(task['src'])))
                 if not future.pop(id(task)).result():
@@ -498,6 +528,8 @@ class ProcessingWorker(QThread):
                         summary['aborted'] = True
                         break
                     summary['errors'].append((os.path.basename(task['src']), tr("estrazione non riuscita")))
+                    summary['fumetti'].append({'originale': task['src'], 'esito': 'errore',
+                                               'errore': "estrazione non riuscita"})
                     curr_p += task.get('pages', 0)
                     self.progress_val.emit(curr_p)
                     continue
@@ -505,6 +537,14 @@ class ProcessingWorker(QThread):
             srcs     = [orig_p] + task.get('extra_srcs', [])
             img_list = task['images']
             final_p  = task.get('dest') or cbz_target(orig_p)
+            if task.get('recuperato') and self.tieni_recuperati:
+                task['tieni_originale'] = True        # riga di comando: pagine perse, l'originale resta
+            if task.get('tieni_originale') and (os.path.exists(final_p) or final_p in processed):
+                base, ext = os.path.splitext(final_p)   # mai sopra a un file che c'è (nemmeno l'originale)
+                c = 1
+                while os.path.exists(f"{base}_{c}{ext}") or f"{base}_{c}{ext}" in processed:
+                    c += 1
+                final_p = f"{base}_{c}{ext}"
             log.info(f"Elaborazione: '{os.path.basename(orig_p)}' "
                      f"({len(img_list)} immagini) → '{os.path.basename(final_p)}'")
 
@@ -527,6 +567,7 @@ class ProcessingWorker(QThread):
                     curr_p += len(img_list)
                     self.progress_val.emit(curr_p)
                     summary['skipped'] += 1
+                    summary['fumetti'].append({'originale': orig_p, 'esito': 'saltato'})
                     self.file_finished.emit(orig_p, orig_p, 4)
                     continue
                 if self._permission_result == 'rename':
@@ -540,6 +581,7 @@ class ProcessingWorker(QThread):
             processed.add(final_p)
             out      = make_temp_dir()
             tmp_zip  = final_p + ".tmp"
+            os.makedirs(os.path.dirname(final_p) or ".", exist_ok=True)   # --output-dir: sottocartelle nuove
             start_p  = curr_p
             size_before = sum(path_size(s) for s in srcs if os.path.exists(s))
 
@@ -554,7 +596,8 @@ class ProcessingWorker(QThread):
             try:
                 if not img_list:                      # es. editor con tutte le pagine tolte
                     raise RuntimeError(tr("nessuna pagina: il fumetto non viene sostituito"))
-                pages = self._build_pages(pool, img_list, out, orig_p, start_p, summary)
+                grigi = 2 if task.get('grigi') else (1 if opzione("lavoro/grigi", False) else 0)
+                pages = self._build_pages(pool, img_list, out, orig_p, start_p, summary, grigi)
                 if pages is None:
                     log.info("ProcessingWorker: abort_now() ricevuto.")
                     summary['aborted'] = True
@@ -570,21 +613,25 @@ class ProcessingWorker(QThread):
                                    build_comicinfo(ci, len(pages), task.get('edited', False),
                                                    task.get('title'), task.get('info')))
                         log.info("  ComicInfo.xml " + ("con le info nuove" if task.get('info') else "conservato"))
-                    mode = "webp" if self.to_webp else "repair"
-                    z.comment = f"{CBZ_MARK} {mode}".encode()
+                    z.comment = f"{CBZ_MARK} {self._parametri(grigi)}".encode()
 
                 verify_cbz(tmp_zip, len(pages))
-                self._commit(srcs, final_p, tmp_zip)
+                self._commit(srcs, final_p, tmp_zip, task.get('tieni_originale'))
                 remember(final_p)
 
                 size_after = os.path.getsize(final_p)
                 summary['done'] += 1
                 summary['size_before'] += size_before
                 summary['size_after']  += size_after
-                result_label = "CONVERTITO (WebP)" if self.to_webp else "RIPARATO"
+                result_label = ("CONVERTITO (WebP)" if self.to_webp else
+                                "IN SCALA DI GRIGI" if task.get('grigi') else "RIPARATO")
                 if task.get('recuperato'):
                     result_label = f"RECUPERATO ({task['recuperato']})"
                     summary['recuperati'].append((os.path.basename(orig_p), task['recuperato']))
+                summary['fumetti'].append({
+                    'originale': orig_p, 'nuovo': final_p, 'esito': 'recuperato' if task.get('recuperato') else 'ok',
+                    'pagine_attese': task.get('pagine_attese', len(img_list)), 'pagine_scritte': len(pages),
+                    'byte': size_after})
                 log.info(f"  ✓ {result_label}: '{os.path.basename(final_p)}' — "
                          f"{fmt_size(size_before)} → {fmt_size(size_after)}")
                 for s in srcs:
@@ -594,6 +641,7 @@ class ProcessingWorker(QThread):
                 log.error(f"  ✗ Errore elaborazione '{os.path.basename(orig_p)}': {e} "
                           f"— originale NON modificato")
                 summary['errors'].append((os.path.basename(orig_p), str(e)))
+                summary['fumetti'].append({'originale': orig_p, 'esito': 'errore', 'errore': str(e)})
             finally:
                 curr_p = start_p + len(img_list)
                 self.progress_val.emit(curr_p)
@@ -606,11 +654,11 @@ class ProcessingWorker(QThread):
                 for tmp_src in _task_tmps(task):
                     shutil.rmtree(tmp_src, ignore_errors=True)
 
-    def _build_pages(self, pool, img_list, out, orig_p, start_p, summary):
+    def _build_pages(self, pool, img_list, out, orig_p, start_p, summary, grigi=0):
         """Prepara le pagine numerate 0001, 0002... Restituisce None se interrotto."""
         n    = len(img_list)
         name = os.path.basename(orig_p)
-        extra = (webp_quality(), opzione("webp/lato", 0), opzione("webp/ricomprimi", False))
+        extra = (webp_quality(), opzione("webp/lato", 0), opzione("webp/ricomprimi", False), grigi)
         jobs = [(src, os.path.join(out, f"{i + 1:04d}"), self.to_webp, *extra)
                 for i, src in enumerate(img_list)]
         results = [None] * n
@@ -654,8 +702,14 @@ class ProcessingWorker(QThread):
                 summary['page_size'] = (before, after)
         return [r[0] for r in results]
 
-    def _commit(self, srcs, final_p, tmp_zip):
-        """Il nuovo CBZ è già verificato: ora si possono toccare i file originali."""
+    def _commit(self, srcs, final_p, tmp_zip, tieni_originale=False):
+        """Il nuovo CBZ è già verificato: ora si possono toccare i file originali.
+        `tieni_originale` (riga di comando: --output-dir, pagine perse): gli originali restano dove sono."""
+        if tieni_originale:
+            if os.path.exists(final_p):               # il nome libero l'ha già scelto _task_loop
+                raise RuntimeError(f"'{final_p}' esiste già")
+            os.replace(tmp_zip, final_p)
+            return
         if os.path.exists(final_p):
             # file che verrà sostituito (originale .cbz o "Sovrascrivi"): nel cestino,
             # oppure, se il cestino non c'è, messo da parte con un nome .bak (mai perso)
@@ -941,6 +995,7 @@ def _archive_task(p, tmp, on_page, recupera=False):
         if ok == "recuperato":
             # un RAR troncato spesso non dà l'elenco delle pagine (expected 0): solo quante ne sono uscite
             task['recuperato'] = f"{len(extracted)}" + (f"/{expected}" if expected >= len(extracted) else "") + " pagine"
+            task['pagine_attese'] = expected if expected >= len(extracted) else None   # None: non si sa
             log.warning(f"  ⚠ Recuperato da un archivio rovinato: {task['recuperato']}")
         if p.lower().endswith('.epub') and not comicinfo:
             info = {k: v for k, v in epub_meta(p).items() if v}

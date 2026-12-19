@@ -245,7 +245,7 @@ def test_vista(app, lib):
     from PyQt6.QtCore import QPoint
     from PyQt6.QtGui import QContextMenuEvent
     menu_aperti = []
-    vero_exec, QMenu.exec = QMenu.exec, lambda self, *a: menu_aperti.append([x.text() for x in self.actions()])
+    vero_exec, QMenu.exec = QMenu.__dict__["exec"], lambda self, *a: menu_aperti.append([x.text() for x in self.actions()])
     try:
         win.refresh_grid()
         app.sendEvent(win.cards[c], QContextMenuEvent(QContextMenuEvent.Reason.Mouse, QPoint(5, 5)))
@@ -624,7 +624,8 @@ def test_sposta(app, work):
     assert righe1 >= o.righe[0][0].sizeHint().height(), "aperta con una libreria: la riga non è schiacciata"
     alta = o.height()
     o.quante.setValue(2)
-    assert o.righe[1][0].isVisibleTo(o) and o.height() > alta, "la finestra si allunga con la riga nuova"
+    assert o.righe[1][0].isVisibleTo(o) and (o.height() > alta or o._scorri.verticalScrollBar().maximum() > 0), \
+        "la finestra si allunga con la riga nuova (o, già alta quanto lo schermo, scorre)"
     o.righe[1][1].setText("Manga")
     o.righe[1][2].setText(manga)
     o.righe[1][3].setText("<Writer>")
@@ -711,7 +712,11 @@ def test_sposta(app, work):
     win.import_files([(a, 1)])
     win.cards[a].selected = True
     win._update_sel_buttons()
+    from PyQt6.QtWidgets import QMenu as _QMenu
+    vero_exec = _QMenu.__dict__["exec"]
+    _QMenu.exec = lambda self, *a: self.actions()[0].trigger()   # due librerie: dal menu, quella aperta
     win.btn_move.click()
+    _QMenu.exec = vero_exec
     spostato = os.path.join(lib, "DC Comics", "Batman", "Batman 01_1.cbz")
     assert os.path.exists(spostato) and spostato in win.cards and a not in win.cards
     # durante uno spostamento il programma è occupato: niente altri lavori sugli stessi file
@@ -761,11 +766,16 @@ def test_sposta(app, work):
     m = QMenu()
     win._riempi_azioni(m)
     voce = next(x for x in m.actions() if x.text().startswith("Sistema tutti in libreria"))
+    # due librerie: un sottomenu, prima quella aperta, poi le altre
+    sotto = [x.text() for x in voce.menu().actions()]
+    assert sotto == ["Comics (libreria aperta)", "", "Manga"], sotto
     ordinati, vero_reorder = [], v.reorder
-    v.reorder = ordinati.append
-    voce.trigger()
+    v.reorder = lambda *x: ordinati.append(x)
+    voce.menu().actions()[0].trigger()
+    voce.menu().actions()[2].trigger()
     v.reorder = vero_reorder
-    assert voce.text() == f"Sistema tutti in libreria ({len(win.cards)})" and ordinati == [list(win.cards)]
+    assert voce.text() == f"Sistema tutti in libreria ({len(win.cards)})"
+    assert ordinati == [(list(win.cards),), (list(win.cards), manga)], ordinati
     radice, v.root = v.root, ""
     m = QMenu()
     win._riempi_azioni(m)
@@ -778,7 +788,25 @@ def test_sposta(app, work):
     v.list.item(0).setSelected(True)
     assert v.selected() == [dentro]
     v.reorder()
-    assert os.path.exists(os.path.join(lib, "DC Comics", "Batman", "Batman 02.cbz")) and not os.path.exists(dentro)
+    batman2 = os.path.join(lib, "DC Comics", "Batman", "Batman 02.cbz")
+    assert os.path.exists(batman2) and not os.path.exists(dentro)
+
+    # Ordina in cartelle ▸ Manga: nell'altra libreria, con il suo schema (<Writer>); si annulla dalla Cronologia
+    scritto = con_info(os.path.join(lib, "Akira 01.cbz"),
+                       "<ComicInfo><Series>Akira</Series><Writer>Otomo</Writer></ComicInfo>")
+    v.reorder([scritto, batman2], manga)
+    in_manga = os.path.join(manga, "Otomo", "Akira 01.cbz")
+    assert os.path.exists(in_manga) and not os.path.exists(scritto)
+    assert attendi(app, lambda: scritto not in v.paths, 5), "esce dalla griglia della libreria aperta"
+    assert os.path.exists(batman2) and "Batman 02.cbz" in avvisi[-1], "senza Writer resta, e lo dice"
+    win.undo_batch(history.batches()[0])
+    assert os.path.exists(scritto) and not os.path.exists(in_manga)
+    # il pulsante ORDINA IN CARTELLE: con più librerie apre lo stesso menu, sotto il pulsante
+    voci, vero_exec = [], _QMenu.__dict__["exec"]
+    _QMenu.exec = lambda self, *a: voci.append([x.text() for x in self.actions()])
+    v.ordina_da_pulsante(v.pulsanti["ORDINA IN CARTELLE"], [scritto])
+    _QMenu.exec = vero_exec
+    assert voci == [["Comics (libreria aperta)", "", "Manga"]], voci
     v.stop()
     win.close()
 

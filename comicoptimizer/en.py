@@ -239,6 +239,28 @@ EN = {
         'Pages bigger than the screen you read on are scaled down (same proportions): just as sharp full screen, much lighter files. Choose the biggest device you use; if you often zoom into pages, the next one up. For a 2018 iPad (9.7″, 2048×1536): 2048 px.',
     'Ricomprimi anche le pagine già in WebP':
         'Also recompress pages already in WebP',
+    'Salva in scala di grigi le pagine in bianco e nero (più leggere), anche riparando':
+        'Save black-and-white pages in grayscale (lighter), also when repairing',
+    "pagine perse, salvate {pagine}; l'originale resta":
+        'pages lost, saved {pagine}; the original stays',
+    'Salva rapporto…':
+        'Save report…',
+    'Scrivo il rapporto…':
+        'Writing the report…',
+    'Rapporto non scritto: {errore}':
+        'Report not written: {errore}',
+    'Rapporto scritto: {nome}':
+        'Report written: {nome}',
+    '{nome} (libreria aperta)':
+        '{nome} (open library)',
+    "La cartella della libreria non c'è: {cartella}":
+        'The library folder is missing: {cartella}',
+    'Converti in scala di grigi ({n})':
+        'Convert to grayscale ({n})',
+    'Scala di grigi':
+        'Grayscale',
+    'Tutte le pagine di {n} fumetti diventano in bianco e nero, anche quelle a colori. Continuare?':
+        'Every page of {n} comics becomes black and white, color pages too. Continue?',
     'Cancella gli originali invece di spostarli nel cestino (definitivo, dopo la verifica del CBZ)':
         'Delete the originals instead of moving them to the trash (permanent, after the CBZ is verified)',
     'Tutti meno uno':
@@ -853,6 +875,10 @@ EN = {
         'converted to WebP',
     'salvati con le info':
         'saved with the info',
+    "Già fatti con questi parametri, lasciati com'erano: {n}":
+        'Already done with these settings, left as they were: {n}',
+    'convertiti in scala di grigi':
+        'converted to grayscale',
     'riparati':
         'repaired',
     '{fatti} di {totale} fumetti {verbo}':
