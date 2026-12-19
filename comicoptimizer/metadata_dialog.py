@@ -949,6 +949,12 @@ class MetadataDialog(QDialog):
         self.b_converti.setToolTip(tr("Salva le info, poi una conversione sola per fumetto: CBZ (o WebP) con le info e "
                                       "il nome scelti, poi nella libreria; i fumetti sistemati escono dalla lista di lavoro"))
         self.b_converti.clicked.connect(self.converti)
+        from .library import in_libreria, librerie
+        if self.paths and all(any(in_libreria(p, r) for r in librerie()) for p in self.paths):
+            # già in libreria: auto_move non li sposta, il nome non deve prometterlo
+            self.b_converti.setText(tr("Salva dati e converti ▸"))
+            self.b_converti.setToolTip(tr("Salva le info, poi una conversione sola per fumetto: CBZ (o WebP) con le info "
+                                          "e il nome scelti; restano dove sono nella libreria"))
         riga = QHBoxLayout()
         riga.addWidget(self.chk_webp)
         riga.addWidget(self.b_converti, 3)

@@ -2,6 +2,12 @@
 
 From 3.14 every entry is in English and in Italian. · Dalla 3.14 ogni voce è in inglese e in italiano.
 
+## [3.17.2] — 2026-12-19
+
+- **Changed:** *Info and rename* opened on comics already in a library shows *Save info and convert ▸*: those comics are not moved, so the button no longer says «and move».
+
+- **Cambiato:** *Info e rinomina* aperta su fumetti già in una libreria mostra *Salva dati e converti ▸*: quei fumetti non si spostano, quindi il pulsante non dice più «e sposta».
+
 ## [3.17.1] — 2026-12-19
 
 - **New:** in the Library grid, comics that have their info (ComicInfo.xml) show a green ✓ badge in the top right corner of the cover, so the ones still to do stand out at a glance. The others say «without info (ComicInfo)» in their tooltip. Comics not yet checked and damaged ones have no badge.

@@ -667,6 +667,10 @@ EN = {
         '✘ Not to WebP',
     'Acceso: i fumetti diventano WebP (molto più leggeri). Spento: CBZ come sono':
         'On: the comics become WebP (much lighter). Off: CBZ as they are',
+    'Salva dati e converti ▸':
+        'Save info and convert ▸',
+    'Salva le info, poi una conversione sola per fumetto: CBZ (o WebP) con le info e il nome scelti; restano dove sono nella libreria':
+        'Saves the info, then one conversion per comic: CBZ (or WebP) with the chosen info and name; they stay where they are in the library',
     'Salva dati, converti e sposta ▸':
         'Save info, convert and move ▸',
     'Salva le info, poi una conversione sola per fumetto: CBZ (o WebP) con le info e il nome scelti, poi nella libreria; i fumetti sistemati escono dalla lista di lavoro':

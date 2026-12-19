@@ -263,6 +263,16 @@ def test_altri_formati(app, work, md):
     QSettings(*md.SETTINGS).remove("metadati/webp")
 
     assert md.MetadataDialog([nuovo]).chk_webp.text() == "✘ Non in WebP", "spento di serie"
+    # già in una libreria: non si sposta, il pulsante non lo promette
+    cfg = QSettings(*md.SETTINGS)
+    prima = cfg.value("librerie")
+    cfg.setValue("librerie", [os.path.dirname(nuovo)])
+    try:
+        assert md.MetadataDialog([nuovo]).b_converti.text() == "Salva dati e converti ▸"
+        cfg.setValue("librerie", [os.path.join(os.path.dirname(nuovo), "altra")])
+        assert md.MetadataDialog([nuovo]).b_converti.text() == "Salva dati, converti e sposta ▸"
+    finally:
+        cfg.setValue("librerie", prima) if prima is not None else cfg.remove("librerie")
 
     # con modifiche non salvate «Salva dati, converti e sposta» prima salva, poi converte
     d = md.MetadataDialog([nuovo])
