@@ -7,8 +7,8 @@ import os
 from collections import deque
 from concurrent.futures import FIRST_COMPLETED, ThreadPoolExecutor, wait
 
-from PyQt6.QtCore import QDir, QEvent, QMimeData, QModelIndex, QPoint, QSettings, QSize, QStandardPaths, Qt, QTimer, QUrl, pyqtSignal
-from PyQt6.QtGui import QBrush, QColor, QDesktopServices, QIcon, QImage, QPainter, QPen, QPixmap, QPolygon
+from PyQt6.QtCore import QDir, QEvent, QMimeData, QModelIndex, QPoint, QRect, QSettings, QSize, QStandardPaths, Qt, QTimer, QUrl, pyqtSignal
+from PyQt6.QtGui import QBrush, QColor, QDesktopServices, QFont, QIcon, QImage, QPainter, QPen, QPixmap, QPolygon
 from PyQt6.QtWidgets import (
     QAbstractItemView,
     QCheckBox,
@@ -69,16 +69,30 @@ def save_thumb(p, data):
     return QPixmap.fromImage(img)
 
 
-def icona_fissa(pix, info=False):
+def icona_fissa(pix, info=False, pagine=0):
     """Icona di misura fissa (copertina in basso al centro, il resto trasparente): con copertine di
     proporzioni diverse le scritte sotto restavano a altezze diverse e venivano tagliate.
-    Con `info` un bollino verde ✓ in alto a destra della copertina: ha il ComicInfo."""
+    Con `info` un bollino verde ✓ in alto a destra della copertina: ha il ComicInfo.
+    Con `pagine` la fascia azzurra «N PAGINE» a metà copertina, come sulle card di OFFICINA."""
     tela = QPixmap(THUMB_W * 2, THUMB_H * 2)
     tela.fill(Qt.GlobalColor.transparent)
     pix = pix.scaled(tela.size(), Qt.AspectRatioMode.KeepAspectRatio, Qt.TransformationMode.SmoothTransformation)
     p = QPainter(tela)
     x, y = (tela.width() - pix.width()) // 2, tela.height() - pix.height()
     p.drawPixmap(x, y, pix)
+    if pagine:
+        alta = tela.height() // 10
+        fascia = QRect(x, y + (pix.height() - alta) // 2, pix.width(), alta)
+        p.fillRect(fascia, QColor(0, 229, 255, 180))
+        p.setPen(QColor("white"))
+        p.drawLine(fascia.topLeft(), fascia.topRight())
+        p.drawLine(fascia.bottomLeft(), fascia.bottomRight())
+        carattere = p.font()
+        carattere.setPixelSize(alta * 11 // 24)
+        carattere.setWeight(QFont.Weight.Black)
+        p.setFont(carattere)
+        p.setPen(QColor("black"))
+        p.drawText(fascia, Qt.AlignmentFlag.AlignCenter, tr("{n} PAGINE", n=pagine))
     if info:
         d = tela.width() // 5
         p.setRenderHint(QPainter.RenderHint.Antialiasing)
@@ -364,6 +378,7 @@ class LibraryView(QWidget):
         self.folder = self.root
         self.paths = []
         self.results = {}                             # stato di ogni fumetto, dall'ultimo controllo
+        self._contatore = None                        # thread che conta le pagine dei fumetti mostrati
         self.scanned_roots = []                       # librerie dell'ultimo controllo
         self.dupe_of = {}                             # doppione → il file che si tiene
         self.scanner = None
@@ -665,12 +680,13 @@ class LibraryView(QWidget):
             item.setToolTip(p + (f"\n{testo}" if testo else ""))
             if colore:
                 item.setForeground(QBrush(QColor(colore)))
-            item.setIcon(icona_fissa(self._cached_thumb(p) or self._placeholder, self._ha_info(p)))
+            item.setIcon(self._icona(p))
             self.list.addItem(item)
             self._elementi[p] = item
         # niente da mostrare (non per un filtro o una ricerca): il disegno e due righe su cosa fare
         self.griglia.setCurrentWidget(self.vuota if not (paths or stati or parole) else self.list)
         self._next_thumbs()
+        self._conta_pagine([p for p in paths if workers.pagine_note(p) is None])
 
     def _cached_thumb(self, p):
         try:
@@ -696,6 +712,29 @@ class LibraryView(QWidget):
             self._running.add(w)
             w.start()
 
+    def _icona(self, p, pix=None):
+        return icona_fissa(pix or self._cached_thumb(p) or self._placeholder, self._ha_info(p),
+                           workers.pagine_note(p) or 0)
+
+    def _conta_pagine(self, paths):
+        """Le pagine dei fumetti mostrati che non sono ancora state contate, in un thread; poi si salvano."""
+        if self._contatore:
+            self._contatore.requestInterruption()
+            workers.tieni_fino_alla_fine(self._contatore)
+            self._contatore = None
+        if not paths:
+            return
+        c = self._contatore = workers.ContaPagine(paths)
+        c.contate.connect(self._pagine_contate)
+        c.finished.connect(lambda c=c: (workers.salva_pagine(), workers.tieni_fino_alla_fine(c)))
+        c.start()
+
+    def _pagine_contate(self, p, n):
+        workers.ricorda_pagine(p, n)
+        item = self._elementi.get(p)
+        if item is not None:
+            item.setIcon(self._icona(p))
+
     def _ha_info(self, p):
         """True/False dall'ultimo controllo; None se non ancora controllato (niente bollino, niente avviso)."""
         if p not in self.results or self.results[p] == 5:
@@ -708,7 +747,7 @@ class LibraryView(QWidget):
             return
         item = self._elementi.get(p)
         if item is not None:
-            item.setIcon(icona_fissa(pix, self._ha_info(p)))
+            item.setIcon(self._icona(p, pix))
 
     # --- controllo della libreria ---
 
@@ -798,6 +837,9 @@ class LibraryView(QWidget):
         self._queue.clear()
         for w in list(self._running):
             w.wait(2000)
+        if self._contatore:
+            self._contatore.requestInterruption()
+            self._contatore.wait(5000)
 
     # --- azioni (quelle della finestra principale) ---
 
@@ -844,7 +886,7 @@ class LibraryView(QWidget):
                                                  "Di ogni gruppo resta la copia con le info (ComicInfo), poi quella "
                                                  "col nome più corto.", n=len(doppi))
                 ) == QMessageBox.StandardButton.Yes:
-            self.win.trash_files(doppi)
+            self.win.cestina_doppioni(doppi)
 
     def voci_librerie(self, menu, testo, paths):
         """«Ordina in cartelle»: con una libreria sola una voce; con più librerie un sottomenu, prima quella

@@ -1735,6 +1735,21 @@ class MainWindow(QMainWindow):
                    "(es. disco di rete) o il file non è accessibile.\n"
                    "Sono rimasti al loro posto, niente è stato cancellato.", n=len(failed)) + f"\n\n{names}{more}")
         self.reset_ui()
+        return [p for p in paths if p not in failed]
+
+    def cestina_doppioni(self, doppi):
+        """I doppioni nel cestino: una riga nel log per ognuno (con la copia che resta) e un avviso alla fine."""
+        tenuti = self.library.dupe_of
+        for p in doppi:
+            log.info(f"Doppione nel cestino: '{p}'" + (f" (resta '{tenuti[p]}')" if p in tenuti else ""))
+        spostati = self.trash_files(doppi)
+        if spostati:
+            nomi = "\n".join(os.path.basename(p) for p in spostati[:8])
+            altri = "\n" + tr("… e altri {n}", n=len(spostati) - 8) if len(spostati) > 8 else ""
+            QMessageBox.information(self, tr("Cestina doppioni"),
+                                    tr("{n} doppioni spostati nel cestino: se serve si recuperano da lì.",
+                                       n=len(spostati)) + f"\n\n{nomi}{altri}")
+        return spostati
 
     def trash_selected(self):
         if not self._free():
@@ -1767,7 +1782,7 @@ class MainWindow(QMainWindow):
             menu.addSeparator()
             menu.addAction(tr("Cestina doppioni ({n})", n=len(doppi)), lambda: self._free() and QMessageBox.question(
                 self, tr("Cestina doppioni"), tr("Spostare nel cestino {n} doppioni?", n=len(doppi)))
-                == QMessageBox.StandardButton.Yes and self.trash_files(doppi))
+                == QMessageBox.StandardButton.Yes and self.cestina_doppioni(doppi))
 
     def converti_grigi(self, paths):
         """«Converti in scala di grigi»: tutte le pagine in grigio (lettori e-ink), nel loro formato,

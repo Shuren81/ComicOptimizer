@@ -231,6 +231,73 @@ def save_index():
         log.warning(f"Indice della libreria non salvato: {e}")
 
 
+PAGINE = {}    # percorso → [dimensione, data, pagine]: le pagine scritte sulle copertine della Libreria
+_pagine_lette = []
+
+
+def _pagine_path():
+    return os.path.join(os.path.dirname(_index_path()), "pagine.json")
+
+
+def pagine_note(p):
+    """Le pagine di un fumetto già contate; None se mai contate o se il file è cambiato."""
+    if not _pagine_lette:
+        _pagine_lette.append(True)
+        try:
+            with open(_pagine_path(), encoding="utf-8") as f:
+                PAGINE.update(json.load(f))
+        except (OSError, ValueError) as e:
+            if not isinstance(e, FileNotFoundError):
+                log.warning(f"Pagine della libreria non lette: {e}")
+    try:
+        st = os.stat(p)
+    except OSError:
+        return None
+    v = PAGINE.get(p)
+    return v[2] if isinstance(v, list) and len(v) == 3 and v[:2] == [st.st_size, st.st_mtime_ns] else None
+
+
+def ricorda_pagine(p, n):
+    try:
+        st = os.stat(p)
+    except OSError:
+        return
+    PAGINE[p] = [st.st_size, st.st_mtime_ns, n]
+
+
+def salva_pagine():
+    """Come save_index: .tmp poi sostituzione; via i file spariti, non quelli di un disco staccato."""
+    data = {p: v for p, v in list(PAGINE.items()) if os.path.exists(p) or not os.path.isdir(os.path.dirname(p))}
+    tmp = _pagine_path() + ".tmp"
+    try:
+        with open(tmp, "w", encoding="utf-8") as f:
+            json.dump(data, f, ensure_ascii=False)
+        os.replace(tmp, _pagine_path())
+    except OSError as e:
+        log.warning(f"Pagine della libreria non salvate: {e}")
+
+
+class ContaPagine(QThread):
+    """Conta le pagine dei fumetti mostrati nella Libreria (solo l'elenco dell'archivio, una volta per file)."""
+    contate = pyqtSignal(str, int)
+
+    def __init__(self, paths):
+        super().__init__()
+        self.paths = paths
+
+    def run(self):
+        for p in self.paths:
+            if self.isInterruptionRequested():
+                return
+            try:
+                n = len(get_archive_file_list(p))
+            except Exception as e:                    # un archivio rotto: niente numero, si va avanti
+                log.debug(f"Pagine non contate '{p}': {e}")
+                continue
+            if n:
+                self.contate.emit(p, n)
+
+
 def _short_sig(p):
     """Impronta corta (si confronta solo per uguaglianza): l'elenco delle dimensioni peserebbe troppo."""
     sig = get_archive_signature(p)

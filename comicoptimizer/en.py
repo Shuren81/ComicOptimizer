@@ -439,6 +439,8 @@ EN = {
         'Convert WebP',
     'Sistema tutti in libreria ({n})':
         'Put them all in the library ({n})',
+    '{n} doppioni spostati nel cestino: se serve si recuperano da lì.':
+        '{n} duplicates moved to the trash: you can restore them from there if needed.',
     'Cestina doppioni':
         'Trash duplicates',
     'Spostare nel cestino {n} doppioni?\nDi ogni gruppo resta la copia con le info (ComicInfo), poi quella col nome più corto.':

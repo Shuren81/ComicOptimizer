@@ -66,6 +66,19 @@ def test_vista(app, lib):
     v._thumb_done(os.path.join(lib, "Altro.cbz"), bytes(buf.data()))   # non in griglia: niente
     dopo = [v.list.item(i).icon().cacheKey() for i in range(2)]
     assert dopo[0] == prima[0] and dopo[1] != prima[1], "la miniatura va solo sul suo fumetto"
+    # pagine contate in un thread, una volta per file, poi salvate (non si riaprono gli archivi)
+    from comicoptimizer import workers
+    fine = time.monotonic() + 10
+    while workers.pagine_note(b) is None and time.monotonic() < fine:
+        app.processEvents()
+        time.sleep(0.02)
+    assert workers.pagine_note(a) == 1 and workers.pagine_note(b) == 1
+    v._contatore.wait(5000)
+    app.processEvents()
+    assert os.path.exists(workers._pagine_path())
+    workers.PAGINE.clear()
+    workers._pagine_lette.clear()
+    assert workers.pagine_note(b) == 1, "riletto dal file salvato"
     v.go_root()
     assert v.folder == lib and v.paths == [], "⌂ torna alla cartella principale"
     from PyQt6.QtCore import Qt
@@ -278,11 +291,11 @@ def test_vista(app, lib):
     riepilogo = {'mode': 'repair', 'total': 1, 'done': 1, 'skipped': 0, 'errors': [], 'pages_kept': 0,
                  'recuperati': [], 'size_before': 0, 'size_after': 0, 'page_size': None, 'aborted': False,
                  'start': 0, 'elapsed': 0}
-    vero_box, QMessageBox.exec = QMessageBox.exec, lambda self: 0
+    QMessageBox.exec = lambda self: 0               # tolto con del: rimettere QMessageBox.exec lo romperebbe
     try:
         win._on_job_done(riepilogo)
     finally:
-        QMessageBox.exec = vero_box
+        del QMessageBox.exec
     assert c not in win.cards and b not in win.cards and not win._fuori_dopo
     # «Converti WebP» o «Ripara» dal menu: convertono e basta, anche con lo spostamento acceso
     from comicoptimizer import config
@@ -294,7 +307,7 @@ def test_vista(app, lib):
         win._job_outputs = [fuori]
         win._on_job_done(riepilogo)
     finally:
-        QMessageBox.exec = vero_box
+        del QMessageBox.exec
         config.SOSTITUZIONI.pop("libreria/auto")
     assert os.path.exists(fuori), "niente spostamento fuori da «Salva dati, converti e sposta»"
     assert any("solo con «Salva dati, converti e sposta»" in t for t in testi), testi
@@ -410,12 +423,24 @@ def test_controllo(app, lib):
     v._riempi_azioni(m)
     voce = next(a for a in m.actions() if a.text().startswith("Cestina doppioni"))
     assert voce.text() == "Cestina doppioni (1)"
+    import logging
     cestinati, vera_domanda, vero_cestino = [], QMessageBox.question, win.trash_files
+    vero_info, avvisi, righe = QMessageBox.information, [], []
     QMessageBox.question = staticmethod(lambda *a, **k: QMessageBox.StandardButton.Yes)
-    win.trash_files = cestinati.extend
-    voce.trigger()
-    QMessageBox.question, win.trash_files = vera_domanda, vero_cestino
+    QMessageBox.information = staticmethod(lambda *a, **k: avvisi.append(a[2]))
+    win.trash_files = lambda ps: cestinati.extend(ps) or list(ps)
+    presa = logging.Handler()
+    presa.emit = lambda r: righe.append(r.getMessage())
+    logging.getLogger().addHandler(presa)
+    try:
+        voce.trigger()
+    finally:
+        logging.getLogger().removeHandler(presa)
+        QMessageBox.question, win.trash_files, QMessageBox.information = vera_domanda, vero_cestino, vero_info
     assert cestinati == [b], cestinati
+    # log e avviso: quale file è andato nel cestino e quale resta
+    assert any("Doppione nel cestino" in r and b in r and a in r for r in righe), righe
+    assert avvisi and "1 doppioni spostati nel cestino" in avvisi[0] and os.path.basename(b) in avvisi[0], avvisi
     # catena: d è doppione di b, che è doppione di a. b compare una volta sola (si cestinava due volte)
     d = shutil.copy(a, os.path.join(os.path.dirname(a), "Batman 01 (Digital).cbz"))
     v.results, v.dupe_of = {**res, d: 4}, {b: a, d: b}
@@ -461,6 +486,13 @@ def test_icona_fissa(app, _work):
     from PyQt6.QtCore import QSize
     from PyQt6.QtGui import QPixmap
     from comicoptimizer.library import THUMB_H, THUMB_W, icona_fissa
+    # la fascia azzurra delle pagine a metà copertina
+    pix = QPixmap(280, 420)
+    pix.fill()
+    azzurri = lambda img: sum(img.pixelColor(img.width() // 2, y).blue() > 200 and img.pixelColor(img.width() // 2, y).red() < 120
+                              for y in range(img.height()))
+    tela = lambda n: icona_fissa(pix, False, n).pixmap(THUMB_W * 2, THUMB_H * 2).toImage()
+    assert azzurri(tela(0)) == 0 and azzurri(tela(24)) > 10
     for w, h in ((400, 300), (100, 400), (280, 420)):
         pix = QPixmap(w, h)
         pix.fill()

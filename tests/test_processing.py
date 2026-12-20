@@ -537,7 +537,7 @@ def window_checks(app, work):
         z.writestr("1.png", pagina.getvalue())
     cartella_epub = os.path.join(work, "epub_out")
     os.makedirs(cartella_epub)
-    vero_dir, vero_box = mw.QFileDialog.getExistingDirectory, mw.QMessageBox.exec
+    vero_dir = mw.QFileDialog.getExistingDirectory
     cfg = mw.QSettings(*mw.config.SETTINGS)
     prima = {k: cfg.value(k) for k in ("epub/cartella", "epub/cartella_fissa")}   # le impostazioni vere
     for k in ("epub/lato", "epub/grigi", "epub/per_serie"):
@@ -598,7 +598,9 @@ def window_checks(app, work):
         assert aperti == [[sorgente]] and "Lupo 1.epub" in os.listdir(cartella_epub)
         assert sum("non hanno serie" in r for r in riepiloghi[domande:]) == 2, "ha richiesto"
     finally:
-        mw.QFileDialog.getExistingDirectory, mw.QMessageBox.exec = vero_dir, vero_box
+        mw.QFileDialog.getExistingDirectory = vero_dir
+        if "exec" in vars(mw.QMessageBox):         # con del: rimettere QMessageBox.exec lo romperebbe
+            del mw.QMessageBox.exec
         for k, v in prima.items():
             cfg.remove(k) if v is None else cfg.setValue(k, v)
 

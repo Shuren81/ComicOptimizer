@@ -2,6 +2,18 @@
 
 From 3.14 every entry is in English and in Italian. · Dalla 3.14 ogni voce è in inglese e in italiano.
 
+## [3.18.0] — 2026-12-20
+
+- **New:** the Library grid shows the page count on every cover («N PAGES»), like the WORKSHOP cards. Pages are counted once per file in the background and saved, so archives are not opened again.
+- **New:** ComicsBox suggests the *StoryArc* of an issue from its subtitle, for anthology series where different stories share one numbering: «Crisis on Infinite Earths, pt 3» → «Crisis on Infinite Earths», «The Witcher: …» → «The Witcher». Only when the subtitle looks like a saga (pt/part/vol./no. with a number, or a colon); you can always change it.
+- **New:** *Trash duplicates* writes in the log every duplicate moved to the trash, with the copy that is kept, and at the end says how many went to the trash (they can be restored from there).
+- **Changed:** ComicsBox pages that no longer change (issue pages, full pages of a series) stay saved on disk without expiry; only searches, the first page and the last, incomplete page of a series are checked again after a day, to find new issues. A 300-issue series pasted as a link costs 2 requests instead of 7 or more. Searches typed differently («Flash 04», «flash 4») reuse the same saved page.
+
+- **Nuovo:** la griglia della Libreria mostra il numero di pagine su ogni copertina («N PAGINE»), come le card di OFFICINA. Le pagine si contano una volta per file, in sottofondo, e si salvano: gli archivi non si riaprono.
+- **Nuovo:** ComicsBox propone la *StoryArc* di un albo dal suo sottotitolo, per le serie antologiche dove storie diverse condividono la numerazione: «Crisis on Infinite Earths, pt 3» → «Crisis on Infinite Earths», «The Witcher: …» → «The Witcher». Solo quando il sottotitolo sembra una saga (pt/parte/vol./n. con un numero, o i due punti); si può sempre cambiare.
+- **Nuovo:** *Cestina doppioni* scrive nel log ogni doppione mandato nel cestino, con la copia che resta, e alla fine dice quanti sono finiti nel cestino (si recuperano da lì).
+- **Cambiato:** le pagine di ComicsBox che non cambiano più (schede degli albi, pagine piene di una serie) restano salvate sul disco senza scadenza; dopo un giorno si ricontrollano solo le ricerche, la prima pagina e l'ultima, incompleta, di una serie, per trovare i numeri nuovi. Una serie da 300 albi incollata come link costa 2 richieste invece di 7 o più. Le ricerche scritte in modo diverso («Flash 04», «flash 4») riusano la stessa pagina salvata.
+
 ## [3.17.2] — 2026-12-19
 
 - **Changed:** *Info and rename* opened on comics already in a library shows *Save info and convert ▸*: those comics are not moved, so the button no longer says «and move».

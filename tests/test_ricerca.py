@@ -67,6 +67,14 @@ class TestComicsBox(unittest.TestCase):
         self.assertEqual(campi["Writer"], "Anna Rossi")
         self.assertEqual(campi["Penciller"], "Bruno Bianchi")
         self.assertEqual(campi["Summary"], "Una trama.")
+        self.assertEqual(campi["StoryArc"], "", "un titolo qualunque non è una saga")
+
+    def test_saga_per_le_antologie(self):
+        for titolo, saga in (("Crisis on Infinite Earths, pt 3", "Crisis on Infinite Earths"),
+                             ("The Witcher: La casa di vetro", "The Witcher"), ("The Weird, pt 1", "The Weird"),
+                             ("Haunt vol. 2", "Haunt"), ("Storia dell'universo DC", ""), ("Giusto", ""),
+                             ("La storia di Dylan Dog", ""), ("Batman n. 12", "Batman")):
+            self.assertEqual(ricerca.cb_saga(titolo), saga, titolo)
 
     def test_link_alla_scheda_all_inizio_del_summary(self):
         url = "https://www.comicsbox.it/albo/DD_001"
@@ -107,6 +115,32 @@ class TestComicsBox(unittest.TestCase):
             with mock.patch.object(ricerca.time, "time", return_value=ricerca.time.time() + ricerca.CB_SCADENZA + 1):
                 ricerca.cb_scarica("http://x/3")          # scaduta: si riscarica
             self.assertEqual(richiesta.call_count, 2)
+
+    def test_pagine_stabili_non_scadono(self):
+        """Schede degli albi e pagine piene di una serie restano; prima pagina, ultima incompleta e ricerche scadono."""
+        piena = "".join(f'<a href="/albo/FLASH_R_{n:03d}">{n}</a>' for n in range(51, 101))
+        corta = "".join(f'<a href="/albo/FLASH_R_{n:03d}">{n}</a>' for n in range(101, 129))
+        pagine = {"https://www.comicsbox.it/albo/FLASH_R_004": "<title>Flash # 4</title>",
+                  "https://www.comicsbox.it/serie.php?serie=FLASH_R&limite=50": piena,
+                  "https://www.comicsbox.it/serie.php?serie=FLASH_R&limite=100": corta,
+                  "https://www.comicsbox.it/serie/FLASH_R": piena}
+        with mock.patch.object(ricerca, "richiesta_bytes", side_effect=lambda url, *_a: pagine[url].encode()) as rb:
+            for url in pagine:
+                ricerca.cb_scarica(url)
+            ricerca.cb_pagine.clear()
+            with mock.patch.object(ricerca.time, "time", return_value=ricerca.time.time() + 30 * 24 * 3600):
+                for url in pagine:
+                    ricerca.cb_scarica(url)
+        riscaricate = [c.args[0] for c in rb.call_args_list[len(pagine):]]
+        self.assertEqual(riscaricate, ["https://www.comicsbox.it/serie.php?serie=FLASH_R&limite=100",
+                                       "https://www.comicsbox.it/serie/FLASH_R"])
+
+    def test_ricerca_scritta_in_modi_diversi(self):
+        chiesti = []
+        with mock.patch.object(ricerca, "cb_scarica", side_effect=lambda url: chiesti.append(url) or ""):
+            for q in ("Flash 04", "flash 4", "FLASH  4"):
+                ricerca.cb_cerca("", q)
+        self.assertEqual(len(set(chiesti)), 2, chiesti)   # «flash 4» e «flash»: sempre le stesse due pagine
 
 
 class TestComicsBoxLink(unittest.TestCase):
@@ -173,10 +207,10 @@ class TestComicsBoxRiprova(unittest.TestCase):
 
         def sito(url):
             chiesti.append(urllib.parse.unquote(url.split("stringa=")[1].split("&")[0]))
-            return albo if chiesti[-1] == "Absolute Batman 1" else "<html></html>"
+            return albo if chiesti[-1] == "absolute batman 1" else "<html></html>"
         with mock.patch.object(ricerca, "cb_scarica", side_effect=sito):
             risultati = ricerca.cb_cerca("", "Absolute Batman 1 Un Nuovo Inizio")
-        self.assertEqual(chiesti, ["Absolute Batman 1 Un Nuovo Inizio", "Absolute Batman 1"])
+        self.assertEqual(chiesti, ["absolute batman 1 un nuovo inizio", "absolute batman 1"])
         self.assertEqual(risultati[0]["campi"]["Series"], "ABSOLUTE BATMAN")
         chiesti.clear()
         with mock.patch.object(ricerca, "cb_scarica", side_effect=lambda url: chiesti.append(url) or ""):
@@ -194,7 +228,7 @@ class TestComicsBoxSerie(unittest.TestCase):
                              f'<a href="/albo/ABSBATITA_{n:03d}">Absolute Batman # {n}</a>' for n in range(1, 12))
         serie_html += '<a href="/albo/ALTRA_001">Altra serie # 1</a>'
         # come il sito vero: "Absolute Batman 2" non trova niente, "Absolute Batman" trova la serie
-        pagine = {"stringa=Absolute%20Batman%202": "", "search.php": ricerca_html, "serie/ABSBATITA": serie_html,
+        pagine = {"stringa=absolute%20batman%202": "", "search.php": ricerca_html, "serie/ABSBATITA": serie_html,
                   "albo/ABSBATITA_002": "<title>Absolute Batman # 2 :: ComicsBox</title>"}
         with mock.patch.object(ricerca, "cb_scarica",
                                side_effect=lambda url: next(v for k, v in pagine.items() if k in url)):

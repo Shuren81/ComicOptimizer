@@ -510,7 +510,17 @@ cb_pagine_serie = {}  # link di una serie: {"fatte", "totale"} pagine di albi le
 
 
 CB_CACHE = os.path.join(os.path.dirname(os.path.abspath(LOG_PATH)), "comicsbox.sqlite")
-CB_SCADENZA = 14 * 24 * 3600   # poi si riscarica: le serie in corso hanno numeri nuovi
+CB_SCADENZA = 24 * 3600   # ricerche, prima e ultima pagina di una serie: possono avere numeri nuovi
+CB_PER_PAGINA = 50        # albi in una pagina di una serie; quelle piene non cambiano più
+
+
+def cb_stabile(url, pagina):
+    """Una scheda di un albo, o una pagina piena di una serie dopo la prima: non cambiano più, non scadono.
+    Gli albi sono in ordine crescente, i numeri nuovi finiscono nell'ultima pagina (incompleta)."""
+    if "/albo/" in url or "albo.php" in url:
+        return True
+    codice = re.search(r"serie\.php\?serie=([^&]+)&(?:amp;)?limite=", url)
+    return bool(codice) and len(set(re.findall(rf"/albo/{re.escape(codice.group(1))}_\w+", pagina))) >= CB_PER_PAGINA
 
 
 def _cb_cache(url, pagina=None):
@@ -521,9 +531,11 @@ def _cb_cache(url, pagina=None):
             if pagina is not None:
                 db.execute("REPLACE INTO pagine VALUES (?, ?, ?)", (url, time.time(), zlib.compress(pagina.encode())))
                 return pagina
-            riga = db.execute("SELECT html FROM pagine WHERE url = ? AND quando > ?",
-                              (url, time.time() - CB_SCADENZA)).fetchone()
-            return zlib.decompress(riga[0]).decode() if riga else None
+            riga = db.execute("SELECT html, quando FROM pagine WHERE url = ?", (url,)).fetchone()
+            if not riga:
+                return None
+            salvata = zlib.decompress(riga[0]).decode()
+            return salvata if riga[1] > time.time() - CB_SCADENZA or cb_stabile(url, salvata) else None
     except (sqlite3.Error, zlib.error) as e:
         log.warning(f"ComicsBox: cache non disponibile ({e})")
         return None
@@ -621,8 +633,10 @@ def cb_cerca(_chiave, query):
     numero = re.match(r"^(.*?\d+)\b", query)
     prove = [query] + ([numero.group(1)] if numero else []) + [re.sub(r"\s*#?\d+.*$", "", query)]
     for testo in dict.fromkeys(t.strip() for t in prove if t.strip()):   # senza doppioni, in ordine
+        # «Flash 04», «flash 4» e «FLASH  4» sono la stessa richiesta: una sola pagina in cache
+        uguale = " ".join(re.sub(r"\b0+(\d)", r"\1", testo).lower().split())
         risultati = cb_analizza_pagina(
-            cb_scarica(f"{CB_SITO}search.php?stringa={urllib.parse.quote(testo)}&criterio=ita"), testo)
+            cb_scarica(f"{CB_SITO}search.php?stringa={urllib.parse.quote(uguale)}&criterio=ita"), testo)
         if risultati:   # in ordine col numero cercato, anche se l'ha trovata la ricerca della sola serie
             return cb_con_albi(risultati, numero.group(1) if numero else query, query)
     return []
@@ -701,6 +715,16 @@ def cb_copertina(zuppa, selettore):
     return CB_SITO + elemento["src"].lstrip("/") if elemento and elemento.get("src") else None
 
 
+def cb_saga(titolo):
+    """La saga di un albo di una serie antologica, da proporre in StoryArc: «Crisis on Infinite Earths, pt 3»
+    → «Crisis on Infinite Earths», «The Witcher: La casa di vetro» → «The Witcher». "" se il titolo
+    non ha segni di saga (pt/parte/vol./n. con un numero, o «:»): un titolo qualunque non è una saga."""
+    m = (re.match(r"(.+?)\s*:\s+\S", titolo)
+         or re.match(r"(.+?)[\s,.\-–]*\b(?:pt|parte|part|vol|volume|n|no|libro|book|cap|capitolo)\.?\s*\d+\b",
+                     titolo, re.IGNORECASE))
+    return m.group(1).strip(" ,.-–") if m else ""
+
+
 def cb_campi_albo(zuppa):
     scrittori, disegnatori = [], []
     for a in zuppa.select(".alboita_dettagli a[href^='/autore/']"):
@@ -711,9 +735,11 @@ def cb_campi_albo(zuppa):
         if re.search(r"\bart|pencil|disegn", ruolo):
             disegnatori.append(nome)
     anno = re.search(r"\d{4}", cb_testo(zuppa, "#data_issue"))
+    titolo = cb_testo(zuppa, "#subtitolo_issue").lstrip("| ") or cb_testo(zuppa, ".titolo_storia")
     return {
             "Series": cb_testo(zuppa, "#intestazione h1").split("#")[0].strip(),
-            "Title": cb_testo(zuppa, "#subtitolo_issue").lstrip("| ") or cb_testo(zuppa, ".titolo_storia"),
+            "Title": titolo,
+            "StoryArc": cb_saga(titolo),
             "Year": anno.group() if anno else "",
             "Publisher": cb_testo(zuppa, "#editore_issue"),
             "Writer": ", ".join(unici(scrittori)),
