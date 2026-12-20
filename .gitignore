@@ -11,6 +11,7 @@ comicoptimizer.log
 comicoptimizer.log.*
 rinomine.jsonl
 libreria.json
+pagine.json
 
 # Bot dei log: token e chat (tools/embed_bot.py), MAI nel repository
 comicoptimizer/_bot_data.py
