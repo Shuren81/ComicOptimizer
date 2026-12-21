@@ -261,6 +261,7 @@ class TestComicsBoxLink(unittest.TestCase):
             ricerca.cb_scarica("http://x/pausa1")
             ricerca.cb_scarica("http://x/pausa2")
             ricerca.cb_scarica("http://x/pausa1")              # già letta: niente richiesta, niente attesa
+        ricerca._cb_ultima[0] = 0.0     # l'orologio finto segnava 1000 s: a PC appena acceso gli altri test aspettavano
         self.assertEqual(attese, [4.0])
 
 

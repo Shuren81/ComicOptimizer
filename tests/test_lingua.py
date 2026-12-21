@@ -91,6 +91,17 @@ def test_finestre_in_inglese():
                     ConfermaRinomina([("a", "b")], w), LogWindow(w), StopDialog(w), MergeDialog(["a", "b"], w),
                     HistoryDialog(w, lambda *_: None)]
         italiano = sorted({t for f in finestre for t in testi_visibili(f) if ITALIANO.search(t)})
+        # dalla ricerca: Opzioni aperte sulla scheda «Ricerca online», che in inglese ha un altro nome (era un crash)
+        aperta = []
+        vero_exec, Opzioni.exec = Opzioni.__dict__.get("exec"), lambda d: aperta.append(d.schede.tabText(d.schede.currentIndex())) or 0
+        try:
+            w.library.options(scheda="Ricerca online")
+        finally:
+            if vero_exec is None:
+                del Opzioni.exec
+            else:
+                Opzioni.exec = vero_exec
+        assert aperta == ["Online search"], aperta
         for f in finestre[1:]:
             f.close()
         w._closing = True

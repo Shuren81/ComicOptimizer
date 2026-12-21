@@ -553,7 +553,9 @@ class LibraryView(QWidget):
         from .opzioni import Opzioni                  # qui: opzioni.py usa le funzioni di questo file
         dlg = Opzioni(self)
         if scheda:                                    # es. "Ricerca online", dalla finestra di ricerca
-            dlg.schede.setCurrentIndex(next(i for i in range(dlg.schede.count()) if dlg.schede.tabText(i) == scheda))
+            # il titolo della scheda è tradotto: in inglese «Ricerca online» non c'era e si andava in crash
+            dlg.schede.setCurrentIndex(next((i for i in range(dlg.schede.count()) if dlg.schede.tabText(i) == tr(scheda)),
+                                            dlg.schede.currentIndex()))
         if dlg.exec():
             self.set_thumb_size()
             tutte = librerie()

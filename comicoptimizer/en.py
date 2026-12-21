@@ -1168,4 +1168,12 @@ EN = {
         'ComicsBox refused: trying again in {s} s.',
     '📥 Schede degli albi: {fatte} di {totale}. Quelle già salvate sono subito pronte; il download va avanti solo con questa finestra aperta.':
         '📥 Issue pages: {fatte} of {totale}. Those already saved are ready at once; the download goes on only while this window is open.',
+    '(generale)':
+        '(general)',
+    '«{nome}» esiste già':
+        '«{nome}» already exists',
+    '{n}/{attese} pagine':
+        '{n}/{attese} pages',
+    '{n} pagine':
+        '{n} pages',
 }

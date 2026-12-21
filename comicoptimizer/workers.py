@@ -496,7 +496,7 @@ class ProcessingWorker(QThread):
             self._run_tasks(pool, summary)
         except Exception as e:
             log.error(f"ProcessingWorker: errore imprevisto: {e}", exc_info=True)
-            summary['errors'].append(("(generale)", str(e)))
+            summary['errors'].append((tr("(generale)"), str(e)))
         finally:
             if pool:
                 pool.shutdown(wait=True, cancel_futures=True)
@@ -774,7 +774,7 @@ class ProcessingWorker(QThread):
         `tieni_originale` (riga di comando: --output-dir, pagine perse): gli originali restano dove sono."""
         if tieni_originale:
             if os.path.exists(final_p):               # il nome libero l'ha già scelto _task_loop
-                raise RuntimeError(f"'{final_p}' esiste già")
+                raise RuntimeError(tr("«{nome}» esiste già", nome=final_p))
             os.replace(tmp_zip, final_p)
             return
         if os.path.exists(final_p):
@@ -1061,7 +1061,9 @@ def _archive_task(p, tmp, on_page, recupera=False):
         task = {'src': p, 'images': extracted, 'tmp': tmp, 'comicinfo': comicinfo, 'edited': False}
         if ok == "recuperato":
             # un RAR troncato spesso non dà l'elenco delle pagine (expected 0): solo quante ne sono uscite
-            task['recuperato'] = f"{len(extracted)}" + (f"/{expected}" if expected >= len(extracted) else "") + " pagine"
+            # si mostra nel riepilogo: tradotto (il log lo scrive com'è)
+            task['recuperato'] = (tr("{n}/{attese} pagine", n=len(extracted), attese=expected) if expected >= len(extracted)
+                                  else tr("{n} pagine", n=len(extracted)))
             task['pagine_attese'] = expected if expected >= len(extracted) else None   # None: non si sa
             log.warning(f"  ⚠ Recuperato da un archivio rovinato: {task['recuperato']}")
         if p.lower().endswith('.epub') and not comicinfo:
