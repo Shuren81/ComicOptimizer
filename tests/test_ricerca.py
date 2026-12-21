@@ -12,6 +12,7 @@ from comicoptimizer import ricerca
 from bs4 import BeautifulSoup
 
 ricerca.CB_CACHE = os.path.join(tempfile.mkdtemp(), "comicsbox.sqlite")   # mai la cache vera
+ricerca.CB_PAUSA = 0                                                       # test veloci (vedi test_pausa_fra_le_richieste)
 
 RISULTATI = """
 <a href="/serie/ALTRA">ALTRA DYLAN DOG (X)</a>
@@ -196,6 +197,27 @@ class TestComicsBoxLink(unittest.TestCase):
                                ('<a href="/serie/MVNWCOL_P">MARVEL</a>' if "search.php" in url else pagine.get(url, ""))):
             ricerca.cb_cerca("", "Marvel")
         self.assertFalse([u for u in chiesti if "limite=" in u], chiesti)
+        # ComicsBox rifiuta la seconda pagina: gli albi letti restano, la finestra sa che la serie è incompleta
+        def rifiuta(url):
+            if "limite=50" in url:
+                raise ricerca.ErroreRicerca("troppe richieste", 429)
+            return pagine[url]
+        with mock.patch.object(ricerca, "cb_scarica", side_effect=rifiuta):
+            risultati = ricerca.cb_cerca("", "https://www.comicsbox.it/serie/MVNWCOL_P")
+        self.assertEqual([r["campi"].get("Number") for r in risultati if "/albo/" in r["grezzo"]["url"]], ["1"])
+        self.assertEqual(ricerca.cb_pagine_serie, {"fatte": 1, "totale": 3, "interrotta": True})
+
+    def test_pausa_fra_le_richieste(self):
+        """Fra due richieste al sito almeno CB_PAUSA secondi; dalla cache nessuna attesa."""
+        attese = []
+        with mock.patch.object(ricerca, "CB_PAUSA", 4), mock.patch.object(ricerca, "richiesta_bytes", return_value=b"x"), \
+                mock.patch.object(ricerca.time, "monotonic", return_value=1000.0), \
+                mock.patch.object(ricerca.time, "sleep", side_effect=attese.append):
+            ricerca._cb_ultima[0] = 0.0
+            ricerca.cb_scarica("http://x/pausa1")
+            ricerca.cb_scarica("http://x/pausa2")
+            ricerca.cb_scarica("http://x/pausa1")              # già letta: niente richiesta, niente attesa
+        self.assertEqual(attese, [4.0])
 
 
 class TestComicsBoxRiprova(unittest.TestCase):
@@ -400,6 +422,7 @@ class TestRicercaPerTitolo(unittest.TestCase):
         # numero: "v2" è il volume, gli anni solo se non c'è altro, il campo vale se il nome lo contiene
         self.assertEqual(ricerca.numero_dal_nome("Conan_il_barbaro_v2_19_01_Panini_2023"), "19")
         self.assertEqual(ricerca.numero_dal_nome("Batman 2016 025", "25"), "25")
+        self.assertEqual(ricerca.numero_dal_nome("100% Marvel 157 Marvel Season One Dottor Strange"), "157")
         self.assertEqual(ricerca.numero_dal_nome("Spider-Man 2099 01"), "1")
         self.assertEqual(ricerca.numero_dal_nome("Senza numero", "7"), "7")
         self.assertEqual(ricerca.titolo_da_nome(nome), "Flash 04")

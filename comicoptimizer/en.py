@@ -603,6 +603,8 @@ EN = {
         'Type something to search for.',
     'Errore imprevisto: {e}':
         'Unexpected error: {e}',
+    'Lette {fatte} pagine della serie su {totale}: ComicsBox limita le richieste. Le pagine lette restano salvate: ripremi Cerca fra un minuto per le altre.':
+        'Read {fatte} of {totale} pages of the series: ComicsBox limits requests. The pages read stay saved: press Search again in a minute for the others.',
     'Errore {fonte}':
         '{fonte} error',
     'Risultati':

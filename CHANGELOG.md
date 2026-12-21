@@ -2,6 +2,16 @@
 
 From 3.14 every entry is in English and in Italian. · Dalla 3.14 ogni voce è in inglese e in italiano.
 
+## [3.18.1] — 2026-12-21
+
+- **Fixed:** with a ComicsBox series link, when the site refused the next pages the window showed only the first 50 issues without saying why. Now it says how many pages of the series were read and to press *Search* again in a minute: the pages already read stay saved.
+- **Changed:** ComicsBox requests are spaced a few seconds apart, so long series are refused less often.
+- **Fixed:** a number followed by «%» in the file name is not the issue number: «100% Marvel 157» puts issue 157 first, not 100.
+
+- **Corretto:** con il link di una serie di ComicsBox, quando il sito rifiutava le pagine dopo la prima la finestra mostrava solo i primi 50 albi senza dire perché. Ora dice quante pagine della serie sono state lette e di ripremere *Cerca* fra un minuto: le pagine già lette restano salvate.
+- **Cambiato:** le richieste a ComicsBox sono distanziate di qualche secondo, così le serie lunghe vengono rifiutate meno spesso.
+- **Corretto:** un numero seguito da «%» nel nome del file non è il numero dell'albo: «100% Marvel 157» mette in cima il 157, non il 100.
+
 ## [3.18.0] — 2026-12-20
 
 - **New:** the Library grid shows the page count on every cover («N PAGES»), like the WORKSHOP cards. Pages are counted once per file in the background and saved, so archives are not opened again.

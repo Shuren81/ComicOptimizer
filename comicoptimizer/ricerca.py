@@ -173,7 +173,7 @@ def numero_dal_nome(nome, campo=""):
     "Conan_v2_19" → "19" ("v2" è il volume, "1.0" la versione). Il `campo` Number vale se è nel nome
     ("Batman 2016 025" col campo 25); un campo che il nome smentisce no. Anni solo se non c'è altro."""
     testo = re.sub(r"[(\[].*?[)\]]", " ", nome.replace("_", " "))
-    numeri = [str(int(n)) for n in re.findall(r"(?<![\w.])#?(\d+)(?![\w.])", testo)]
+    numeri = [str(int(n)) for n in re.findall(r"(?<![\w.])#?(\d+)(?![\w.%])", testo)]   # «100% Marvel»: nome
     if campo in numeri or not numeri:
         return campo
     return next((n for n in numeri if not re.fullmatch(r"(19|20)\d\d", n)), numeri[0])
@@ -506,7 +506,8 @@ CB_INTESTAZIONI = {
 cb_blocco = threading.Lock()
 cb_pagine = {}
 cb_memoria = {}  # tutti i risultati trovati finché il programma è aperto, per riusarli sui file dopo
-cb_pagine_serie = {}  # link di una serie: {"fatte", "totale"} pagine di albi lette, lo mostra la finestra di ricerca
+cb_pagine_serie = {}  # link di una serie: {"fatte", "totale"} pagine di albi lette, lo mostra la finestra di ricerca;
+#                       "interrotta" se ComicsBox ha rifiutato le altre
 
 
 CB_CACHE = os.path.join(os.path.dirname(os.path.abspath(LOG_PATH)), "comicsbox.sqlite")
@@ -541,6 +542,20 @@ def _cb_cache(url, pagina=None):
         return None
 
 
+CB_PAUSA = 4              # secondi fra due richieste al sito: troppo ravvicinate rispondono 429
+_cb_ultima = [0.0]
+
+
+def _cb_richiesta(url):
+    attesa = _cb_ultima[0] + CB_PAUSA - time.monotonic()
+    if attesa > 0:
+        time.sleep(attesa)
+    try:
+        return richiesta_bytes(url, CB_INTESTAZIONI).decode("utf-8", "ignore")
+    finally:
+        _cb_ultima[0] = time.monotonic()
+
+
 def cb_scarica(url):
     # ComicsBox risponde 429 già dopo poche ricerche ravvicinate: una richiesta alla volta,
     # mai due volte la stessa pagina (anche fra un avvio e l'altro) e attesa prima di arrendersi
@@ -550,7 +565,7 @@ def cb_scarica(url):
         if url not in cb_pagine:
             for attesa in (15, 30, None):
                 try:
-                    cb_pagine[url] = richiesta_bytes(url, CB_INTESTAZIONI).decode("utf-8", "ignore")
+                    cb_pagine[url] = _cb_richiesta(url)
                     break
                 except ErroreRicerca as e:
                     if e.codice != 429:
@@ -684,6 +699,8 @@ def cb_con_albi(risultati, query, nome="", tutte_le_pagine=False):
                 pagina = cb_scarica(indirizzo)
             except ErroreRicerca as e:                # troppe richieste: intanto i risultati già trovati
                 log.warning(f"ComicsBox: albi di '{serie['etichetta']}' non letti: {e}")
+                if tutte_le_pagine:                   # la finestra avvisa che la serie è incompleta
+                    cb_pagine_serie.update(fatte=fatte, totale=max(len(indirizzi), fatte + 1), interrotta=True)
                 break
             if tutte_le_pagine and indirizzo is indirizzi[0]:
                 # la prima pagina ha i link alle altre, fino a «Last»: serie.php?serie=CODICE&limite=750

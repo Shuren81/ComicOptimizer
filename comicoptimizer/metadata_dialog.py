@@ -594,6 +594,10 @@ class SearchDialog(QDialog):
             self.risultati.extend(esito)
             self._filtra()
             self._primo()
+            if nome == "ComicsBox" and cb_pagine_serie.get("interrotta"):
+                self.stato.setText(tr("Lette {fatte} pagine della serie su {totale}: ComicsBox limita le richieste. "
+                                      "Le pagine lette restano salvate: ripremi Cerca fra un minuto per le altre.",
+                                      fatte=cb_pagine_serie["fatte"], totale=cb_pagine_serie["totale"]))
             self.da_solo = self._sicuro()
             self._prova_da_solo()
 
