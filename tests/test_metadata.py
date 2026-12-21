@@ -668,6 +668,50 @@ def test_suwayomi(app, work, md):
     d.reject()
 
 
+def test_caselle_comicsbox(app, work, md):
+    """«Insisti» e «Scarica le schede»: solo con ComicsBox, avviso dei rischi la prima volta (Annulla la rispegne,
+    «Non mostrare più» lo toglie); il download parte dagli albi della serie letta dal link; chiudere ferma tutto."""
+    from comicoptimizer import ricerca
+    QSettings(*md.SETTINGS).setValue("ricerca/fonte", "ComicsBox")
+    s = md.SearchDialog("Flash 4", {})
+    assert not s.insisti.isHidden() and not s.schede.isHidden()
+    avvisi = []
+    md.QMessageBox.exec = lambda box: avvisi.append(box.text()) or md.QMessageBox.StandardButton.Cancel
+    try:
+        s.insisti.setChecked(True)
+        assert not s.insisti.isChecked() and not ricerca.cb_insisti.is_set() and "30 secondi" in avvisi[-1]
+        md.QMessageBox.exec = lambda box: (avvisi.append(box.text()), box.checkBox().setChecked(True),
+                                           md.QMessageBox.StandardButton.Ok)[2]
+        s.insisti.setChecked(True)
+        assert s.insisti.isChecked() and ricerca.cb_insisti.is_set()
+        s.insisti.setChecked(False)
+        s.insisti.setChecked(True)                        # «Non mostrare più»: niente avviso
+        assert len(avvisi) == 2, avvisi
+        # schede: dagli albi della serie del link, in un thread, con Stop
+        chiesti = []
+        ricerca.cb_pagine_serie.update(codice="FLASH_R", totale=1, fatte=1)
+        s.risultati[:] = [{"etichetta": f"Flash # {n}", "campi": {}, "note": [],
+                           "grezzo": {"url": f"https://www.comicsbox.it/albo/FLASH_R_{n:03d}"}} for n in (1, 2)]
+        s.risultati.append({"etichetta": "Altro", "campi": {}, "note": [], "grezzo": {"url": "https://www.comicsbox.it/albo/ALTRO_001"}})
+        vero_scarica = ricerca.cb_scarica
+        ricerca.cb_scarica = lambda url, insisti=None: chiesti.append((url, insisti)) or ""
+        try:
+            s.schede.setChecked(True)
+            assert "quarto d'ora" in avvisi[-1]
+            assert attendi(app, lambda: not s._scaricando)
+        finally:
+            ricerca.cb_scarica = vero_scarica
+        assert [u for u, _i in chiesti] == [r["grezzo"]["url"] for r in s.risultati[:2]] and all(i for _u, i in chiesti)
+        assert "2 di 2" in s.stato.text(), s.stato.text()
+    finally:
+        del md.QMessageBox.exec                       # con del: rimetterlo lo romperebbe
+        ricerca.cb_pagine_serie.clear()
+    s.reject()
+    assert ricerca.cb_ferma.is_set() and not ricerca.cb_insisti.is_set(), "chiusa: niente attese né download"
+    ricerca.cb_ferma.clear()
+    QSettings(*md.SETTINGS).setValue("ricerca/fonte", "Finta")
+
+
 def main():
     work = tempfile.mkdtemp(prefix="comicopt_metadata_")
     app = QApplication([])
@@ -675,7 +719,8 @@ def main():
         QSettings.setPath(QSettings.Format.NativeFormat, QSettings.Scope.UserScope, os.path.join(work, "cfg"))
         from comicoptimizer import history, metadata_dialog as md
         history.HISTORY_PATH = os.path.join(work, "rinomine.jsonl")   # non il registro vero
-        for prova in (test_finestra, test_altri_formati, test_cartella, test_suwayomi, test_ricerca, test_copertina, test_catena_e_cronologia):
+        for prova in (test_finestra, test_altri_formati, test_cartella, test_suwayomi, test_ricerca, test_copertina, test_catena_e_cronologia,
+                      test_caselle_comicsbox):
             cartella = os.path.join(work, prova.__name__)
             os.makedirs(cartella)
             prova(app, cartella, md)

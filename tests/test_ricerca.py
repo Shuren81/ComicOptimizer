@@ -190,7 +190,7 @@ class TestComicsBoxLink(unittest.TestCase):
             risultati = ricerca.cb_cerca("", "https://www.comicsbox.it/serie/MVNWCOL_P")
         numeri = sorted(r["campi"].get("Number") for r in risultati if "/albo/" in r["grezzo"]["url"])
         self.assertEqual(numeri, ["1", "101", "51"])
-        self.assertEqual(ricerca.cb_pagine_serie, {"fatte": 3, "totale": 3})   # per il riquadro della finestra
+        self.assertEqual(ricerca.cb_pagine_serie, {"fatte": 3, "totale": 3, "codice": "MVNWCOL_P"})   # per il riquadro della finestra
         # una ricerca normale legge solo la prima pagina della serie (limite di richieste del sito)
         chiesti = []
         with mock.patch.object(ricerca, "cb_scarica", side_effect=lambda url: chiesti.append(url) or
@@ -205,7 +205,51 @@ class TestComicsBoxLink(unittest.TestCase):
         with mock.patch.object(ricerca, "cb_scarica", side_effect=rifiuta):
             risultati = ricerca.cb_cerca("", "https://www.comicsbox.it/serie/MVNWCOL_P")
         self.assertEqual([r["campi"].get("Number") for r in risultati if "/albo/" in r["grezzo"]["url"]], ["1"])
-        self.assertEqual(ricerca.cb_pagine_serie, {"fatte": 1, "totale": 3, "interrotta": True})
+        self.assertEqual(ricerca.cb_pagine_serie, {"fatte": 1, "totale": 3, "codice": "MVNWCOL_P", "interrotta": True})
+
+    def test_insisti_fino_alla_fine(self):
+        """Con «Insisti» non ci si arrende: 30 s, 45 s, 30 s… finché risponde; chiudere la finestra ferma."""
+        risposte = [None, None, None, b"finalmente"]     # None: rifiuto (429)
+
+        def sito(*_a):
+            r = risposte.pop(0)
+            return r if r else errore_429()
+        attese = []
+        with mock.patch.object(ricerca, "richiesta_bytes", side_effect=sito), \
+                mock.patch.object(ricerca.cb_ferma, "wait", side_effect=attese.append):
+            self.assertEqual(ricerca.cb_scarica("http://x/insisti", insisti=True), "finalmente")
+        self.assertEqual(attese, [30, 45, 30])
+        # fermato (finestra chiusa): niente altre richieste
+        ricerca.cb_ferma.set()
+        try:
+            with mock.patch.object(ricerca, "richiesta_bytes", side_effect=errore_429) as richiesta:
+                with self.assertRaises(ricerca.ErroreRicerca):
+                    ricerca.cb_scarica("http://x/insisti2", insisti=True)
+            self.assertEqual(richiesta.call_count, 0)
+        finally:
+            ricerca.cb_ferma.clear()
+
+    def test_scarica_tutte_le_schede(self):
+        """Le schede una alla volta: una mancante (404) non ferma le altre, quelle già salvate non costano."""
+        chiesti = []
+
+        def sito(url, *_a):
+            chiesti.append(url)
+            if url.endswith("_002"):
+                raise ricerca.ErroreRicerca("non trovata", 404)
+            return b"scheda"
+        urls = [f"http://x/albo/S_{n:03d}" for n in (1, 2, 3)]
+        with mock.patch.object(ricerca, "richiesta_bytes", side_effect=sito):
+            self.assertEqual(ricerca.cb_scarica_schede(urls), 3)
+            ricerca.cb_pagine.clear()                     # riaperto: dal disco
+            self.assertEqual(ricerca.cb_scarica_schede(urls), 3)
+        self.assertEqual(chiesti, urls + [urls[1]], "solo la mancante si richiede")
+        self.assertEqual(ricerca.cb_schede, {"fatte": 3, "totale": 3})
+        ricerca.cb_ferma.set()                            # Stop: non parte nemmeno
+        try:
+            self.assertEqual(ricerca.cb_scarica_schede(["http://x/albo/S_009"]), 0)
+        finally:
+            ricerca.cb_ferma.clear()
 
     def test_pausa_fra_le_richieste(self):
         """Fra due richieste al sito almeno CB_PAUSA secondi; dalla cache nessuna attesa."""

@@ -2,6 +2,16 @@
 
 From 3.14 every entry is in English and in Italian. · Dalla 3.14 ogni voce è in inglese e in italiano.
 
+## [3.19.0] — 2026-12-21
+
+- **New:** *Keep trying until the whole series is read* in the ComicsBox search: when the site refuses, the program waits 30 seconds, then 45, then 30… and tries again until the series is complete, instead of giving up after two attempts. The series box shows «trying again in N s». It stops when you close the search window.
+- **New:** *Also download the page of every issue in the series*: after a series pasted as a link, the page of each issue (creators, plot) is downloaded and saved, with the same waits, so applying the info to the whole series afterwards is immediate. Progress «Issue pages 37 of 190» with a *Stop* button; it goes on only while the search window is open and resumes from the missing pages next time.
+- Both boxes are shown only for ComicsBox and remembered; the first time you turn one on, a warning explains the risks (a long time, and ComicsBox could block your address for a while), with *Don't show this warning again*.
+
+- **Nuovo:** *Insisti fino alla fine della serie* nella ricerca su ComicsBox: quando il sito rifiuta, il programma aspetta 30 secondi, poi 45, poi 30… e riprova finché la serie non è completa, invece di arrendersi dopo due tentativi. Il riquadro della serie mostra «riprovo fra N s». Si ferma chiudendo la finestra di ricerca.
+- **Nuovo:** *Scarica anche le schede di tutti gli albi della serie*: dopo una serie incollata come link si scarica e si salva la scheda di ogni albo (autori, trama), con le stesse attese, così poi applicare le info a tutta la serie è immediato. Avanzamento «Schede 37 di 190» con il pulsante *Stop*; va avanti solo con la finestra di ricerca aperta e la volta dopo riparte dalle schede mancanti.
+- Le due caselle si vedono solo con ComicsBox e restano ricordate; la prima volta che se ne accende una, un avviso spiega i rischi (tanto tempo, e ComicsBox potrebbe bloccare il tuo indirizzo per un po'), con *Non mostrare più questo avviso*.
+
 ## [3.18.1] — 2026-12-21
 
 - **Fixed:** with a ComicsBox series link, when the site refused the next pages the window showed only the first 50 issues without saying why. Now it says how many pages of the series were read and to press *Search* again in a minute: the pages already read stay saved.

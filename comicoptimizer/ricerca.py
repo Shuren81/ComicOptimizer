@@ -1,5 +1,6 @@
 """Fonti di ricerca online: ComicVine, MyAnimeList e ComicsBox. Nessuna dipendenza dall'interfaccia."""
 import html
+import itertools
 import json
 import os
 import re
@@ -556,14 +557,25 @@ def _cb_richiesta(url):
         _cb_ultima[0] = time.monotonic()
 
 
-def cb_scarica(url):
+CB_ATTESE_INSISTI = (30, 45)  # «Insisti»: dopo ogni rifiuto si aspetta 30 s, poi 45, poi 30…
+cb_insisti = threading.Event()  # acceso dalla finestra di ricerca (casella «Insisti fino alla fine della serie»)
+cb_ferma = threading.Event()    # chiudere la finestra (o Stop) interrompe le attese e i download
+cb_attesa = {}                  # {"fino": monotonic, "url"}: la finestra mostra «riprovo fra 30 s»
+
+
+def cb_scarica(url, insisti=None):
     # ComicsBox risponde 429 già dopo poche ricerche ravvicinate: una richiesta alla volta,
-    # mai due volte la stessa pagina (anche fra un avvio e l'altro) e attesa prima di arrendersi
+    # mai due volte la stessa pagina (anche fra un avvio e l'altro) e attesa prima di arrendersi.
+    # Con `insisti` (o la casella) non ci si arrende: 30 s, 45 s, 30 s… finché risponde o si ferma
+    insisti = cb_insisti.is_set() if insisti is None else insisti
     with cb_blocco:
         if url not in cb_pagine and (salvata := _cb_cache(url)) is not None:
             cb_pagine[url] = salvata
         if url not in cb_pagine:
-            for attesa in (15, 30, None):
+            attese = itertools.cycle(CB_ATTESE_INSISTI) if insisti else iter((15, 30, None))
+            for attesa in attese:
+                if insisti and cb_ferma.is_set():
+                    raise ErroreRicerca(tr("Download fermato."), 429)
                 try:
                     cb_pagine[url] = _cb_richiesta(url)
                     break
@@ -572,9 +584,37 @@ def cb_scarica(url):
                         raise
                     if attesa is None:
                         raise ErroreRicerca(tr("ComicsBox limita le richieste troppo ravvicinate. Riprova tra un minuto."), 429)
-                    time.sleep(attesa)
+                    if not insisti:
+                        time.sleep(attesa)
+                        continue
+                    log.info(f"ComicsBox ha rifiutato, riprovo fra {attesa} s: {url}")
+                    cb_attesa.update(fino=time.monotonic() + attesa, url=url)
+                    try:
+                        cb_ferma.wait(attesa)
+                    finally:
+                        cb_attesa.clear()
             _cb_cache(url, cb_pagine[url])
         return cb_pagine[url]
+
+
+cb_schede = {}  # «Scarica le schede di tutti gli albi»: {"fatte", "totale"} per la finestra
+
+
+def cb_scarica_schede(urls):
+    """Le schede di tutti gli albi, una alla volta e insistendo; quelle già salvate non costano niente.
+    Si ferma con cb_ferma; restituisce quante sono state lette."""
+    cb_schede.update(fatte=0, totale=len(urls))
+    for n, url in enumerate(urls):
+        if cb_ferma.is_set():
+            break
+        try:
+            cb_scarica(url, insisti=True)
+        except ErroreRicerca as e:
+            if cb_ferma.is_set():
+                break
+            log.warning(f"ComicsBox: scheda non letta {url}: {e}")   # es. 404: si va avanti
+        cb_schede["fatte"] = n + 1
+    return cb_schede["fatte"]
 
 
 def cb_analizza_etichetta(testo):
@@ -708,7 +748,7 @@ def cb_con_albi(risultati, query, nome="", tutte_le_pagine=False):
                                                  pagina)), default=0)
                 indirizzi += [f"{CB_SITO}serie.php?serie={codice}&limite={n}" for n in range(50, ultima + 1, 50)]
             if tutte_le_pagine:
-                cb_pagine_serie.update(fatte=fatte + 1, totale=len(indirizzi))
+                cb_pagine_serie.update(fatte=fatte + 1, totale=len(indirizzi), codice=codice)
             for albo in cb_analizza_pagina(pagina, query, solo=f"/albo/{codice}_"):
                 if albo["grezzo"]["url"] not in visti:
                     visti.add(albo["grezzo"]["url"])

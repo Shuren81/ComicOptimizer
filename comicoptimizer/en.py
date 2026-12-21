@@ -1142,4 +1142,30 @@ EN = {
         'The comics stayed in their folders: they move to the library only with «Save info, convert and move».',
     'Azioni': 'Actions',
     'Doppione': 'Duplicate',
+    'Download fermato.':
+        'Download stopped.',
+    'Stop':
+        'Stop',
+    'Ferma il download: le schede già scaricate restano salvate':
+        'Stops the download: the pages already downloaded stay saved',
+    'Insisti fino alla fine della serie (a ogni rifiuto aspetta 30 o 45 secondi)':
+        'Keep trying until the whole series is read (waits 30 or 45 seconds after each refusal)',
+    'Scarica anche le schede di tutti gli albi della serie (molto lento)':
+        'Also download the page of every issue in the series (very slow)',
+    'Dopo una serie incollata come link: autori e trama di ogni albo, salvati sul disco.\nPoi applicare le info a tutta la serie è immediato.':
+        'After a series pasted as a link: creators and plot of every issue, saved on disk.\nThen applying the info to the whole series is immediate.',
+    'Quando ComicsBox rifiuta le richieste il programma non si arrende: aspetta 30 secondi, poi 45, e riprova finché la serie non è completa.\n\nPuò volerci molto tempo, e insistere a lungo potrebbe far bloccare il tuo indirizzo da ComicsBox per più tempo. Si ferma chiudendo la finestra di ricerca.':
+        'When ComicsBox refuses requests the program does not give up: it waits 30 seconds, then 45, and tries again until the series is complete.\n\nIt can take a long time, and insisting for long could get your address blocked by ComicsBox for longer. It stops when you close the search window.',
+    "Dopo una serie incollata come link il programma scarica la scheda di ogni albo (autori, trama): almeno 4 secondi l'una, e 30 o 45 secondi di attesa a ogni rifiuto. Per 200 albi ci vuole almeno un quarto d'ora, spesso di più.\n\nTante richieste di fila potrebbero far bloccare il tuo indirizzo da ComicsBox per un po'. Le schede scaricate restano salvate; il download va avanti solo con la finestra di ricerca aperta (Stop o chiuderla lo fermano).":
+        'After a series pasted as a link the program downloads the page of every issue (creators, plot): at least 4 seconds each, and 30 or 45 seconds of waiting after each refusal. 200 issues take at least a quarter of an hour, often more.\n\nMany requests in a row could get your address blocked by ComicsBox for a while. The downloaded pages stay saved; the download goes on only while the search window is open (Stop or closing it stops it).',
+    'ComicsBox':
+        'ComicsBox',
+    'Schede degli albi scaricate: {fatte} di {totale}.':
+        'Issue pages downloaded: {fatte} of {totale}.',
+    'Download delle schede fermato: {fatte} di {totale}, quelle scaricate restano salvate.':
+        'Issue page download stopped: {fatte} of {totale}, the downloaded ones stay saved.',
+    'ComicsBox ha rifiutato: riprovo fra {s} s.':
+        'ComicsBox refused: trying again in {s} s.',
+    '📥 Schede degli albi: {fatte} di {totale}. Quelle già salvate sono subito pronte; il download va avanti solo con questa finestra aperta.':
+        '📥 Issue pages: {fatte} of {totale}. Those already saved are ready at once; the download goes on only while this window is open.',
 }

@@ -51,7 +51,12 @@ from .ricerca import (
     FONTE_PREDEFINITA,
     FONTI_RICERCA,
     ErroreRicerca,
+    cb_attesa,
+    cb_ferma,
+    cb_insisti,
     cb_pagine_serie,
+    cb_scarica_schede,
+    cb_schede,
     numero_e_anno,
     ordina_per_parole,
     parole,
@@ -256,6 +261,8 @@ class SearchDialog(QDialog):
         self.id_ricerca = 0
         self.inizio = 0
         self.nome_ricerca = ""
+        self._scaricando = False                      # «Scarica le schede di tutti gli albi» in corso
+        cb_ferma.clear()
 
         principale = QHBoxLayout(self)
         sinistra, destra = QVBoxLayout(), QVBoxLayout()
@@ -309,7 +316,12 @@ class SearchDialog(QDialog):
         self.barra_serie = QProgressBar()
         self.barra_serie.setTextVisible(False)
         self.barra_serie.setFixedHeight(8)
-        for w in (self.banner_serie, self.barra_serie):
+        self.b_stop_schede = QPushButton(tr("Stop"))
+        set_variant(self.b_stop_schede, "danger")
+        self.b_stop_schede.setAutoDefault(False)
+        self.b_stop_schede.setToolTip(tr("Ferma il download: le schede già scaricate restano salvate"))
+        self.b_stop_schede.clicked.connect(cb_ferma.set)
+        for w in (self.banner_serie, self.barra_serie, self.b_stop_schede):
             w.hide()
             sinistra.addWidget(w)
         sinistra.addWidget(QLabel(tr("Filtra i risultati:")))
@@ -346,6 +358,15 @@ class SearchDialog(QDialog):
         self.auto.toggled.connect(lambda acceso: _settings().setValue("ricerca/auto", acceso))
         self.auto.setVisible(self.in_sequenza)
         sinistra.addWidget(self.auto)
+        # solo ComicsBox: il sito rifiuta le richieste ravvicinate. Accese, avvisano dei rischi
+        self.insisti = QCheckBox(tr("Insisti fino alla fine della serie (a ogni rifiuto aspetta 30 o 45 secondi)"))
+        self.schede = QCheckBox(tr("Scarica anche le schede di tutti gli albi della serie (molto lento)"))
+        self.schede.setToolTip(tr("Dopo una serie incollata come link: autori e trama di ogni albo, salvati sul disco.\n"
+                                  "Poi applicare le info a tutta la serie è immediato."))
+        for casella, chiave in ((self.insisti, "insisti"), (self.schede, "schede")):
+            casella.setChecked(_settings().value(f"ricerca/cb_{chiave}", False, type=bool))
+            casella.toggled.connect(lambda acceso, c=chiave, w=casella: self._casella_comicsbox(c, w, acceso))
+            sinistra.addWidget(casella)
 
         self.copertina = QLabel(tr("Nessuna copertina"))
         self.copertina.setFixedSize(180, 230)
@@ -360,6 +381,9 @@ class SearchDialog(QDialog):
         self.timer = QTimer(self)
         self.timer.setInterval(500)
         self.timer.timeout.connect(self._aggiorna_timer)
+        self.timer_schede = QTimer(self)
+        self.timer_schede.setInterval(500)
+        self.timer_schede.timeout.connect(self._aggiorna_schede)
         self.combo_fonte.currentTextChanged.connect(self._cambio_fonte)
         self.filtro.textChanged.connect(self._filtra)
         self.lista.currentRowChanged.connect(self._seleziona)
@@ -369,9 +393,88 @@ class SearchDialog(QDialog):
         self.lista.itemDoubleClicked.connect(lambda _item: self.applica())
         self._prepara_fonte()
         self.query.setFocus()
+        QTimer.singleShot(0, self._scarica_schede)   # serie già letta in una ricerca prima: si riprende da lì
 
     def fonte(self):
         return FONTI_RICERCA[self.combo_fonte.currentText()]
+
+    def done(self, esito):
+        cb_ferma.set()                                # niente attese né download dopo la chiusura
+        cb_insisti.clear()
+        super().done(esito)
+
+    def _casella_comicsbox(self, chiave, casella, acceso):
+        """Accesa la prima volta: un avviso con i rischi (con «Non mostrare più»); Annulla la rispegne."""
+        if acceso and not _settings().value(f"ricerca/avviso_{chiave}_visto", False, type=bool):
+            testo = (tr("Quando ComicsBox rifiuta le richieste il programma non si arrende: aspetta 30 secondi, poi 45, "
+                        "e riprova finché la serie non è completa.\n\nPuò volerci molto tempo, e insistere a lungo "
+                        "potrebbe far bloccare il tuo indirizzo da ComicsBox per più tempo. Si ferma chiudendo la "
+                        "finestra di ricerca.") if chiave == "insisti" else
+                     tr("Dopo una serie incollata come link il programma scarica la scheda di ogni albo (autori, "
+                        "trama): almeno 4 secondi l'una, e 30 o 45 secondi di attesa a ogni rifiuto. Per 200 albi "
+                        "ci vuole almeno un quarto d'ora, spesso di più.\n\nTante richieste di fila potrebbero far "
+                        "bloccare il tuo indirizzo da ComicsBox per un po'. Le schede scaricate restano salvate; il "
+                        "download va avanti solo con la finestra di ricerca aperta (Stop o chiuderla lo fermano)."))
+            box = QMessageBox(QMessageBox.Icon.Warning, tr("ComicsBox"), testo,
+                              QMessageBox.StandardButton.Ok | QMessageBox.StandardButton.Cancel, self)
+            non_piu = QCheckBox(tr("Non mostrare più questo avviso"))
+            box.setCheckBox(non_piu)
+            if box.exec() != QMessageBox.StandardButton.Ok:
+                casella.blockSignals(True)
+                casella.setChecked(False)
+                casella.blockSignals(False)
+                return
+            if non_piu.isChecked():
+                _settings().setValue(f"ricerca/avviso_{chiave}_visto", True)
+        _settings().setValue(f"ricerca/cb_{chiave}", acceso)
+        if chiave == "insisti":
+            (cb_insisti.set if acceso else cb_insisti.clear)()
+        elif acceso:
+            self._scarica_schede()
+        elif self._scaricando:
+            cb_ferma.set()
+
+    def _scarica_schede(self):
+        """Le schede di tutti gli albi della serie letta dal link (casella accesa, finestra aperta)."""
+        codice = cb_pagine_serie.get("codice")
+        if self._scaricando or not (codice and self.schede.isChecked() and self.combo_fonte.currentText() == "ComicsBox"):
+            return
+        urls = [r["grezzo"]["url"] for r in self.risultati if f"/albo/{codice}_" in r["grezzo"].get("url", "")]
+        if not urls:
+            return
+        self._scaricando = True
+        cb_ferma.clear()
+        cb_schede.update(fatte=0, totale=len(urls))
+        self._aggiorna_schede()
+        self.timer_schede.start()
+        log.info(f"ComicsBox: scarico le schede di {len(urls)} albi della serie {codice}")
+
+        def fine(esito, errore):
+            self._scaricando = False
+            self.timer_schede.stop()
+            self._nascondi_banner_serie()
+            fatte = cb_schede.get("fatte", 0)
+            log.info(f"ComicsBox: schede della serie {codice}: {fatte} di {len(urls)}")
+            self.stato.setText(tr("Schede degli albi scaricate: {fatte} di {totale}.", fatte=fatte, totale=len(urls))
+                               if fatte >= len(urls) else
+                               tr("Download delle schede fermato: {fatte} di {totale}, quelle scaricate restano salvate.",
+                                  fatte=fatte, totale=len(urls)))
+
+        in_background(self, lambda: cb_scarica_schede(urls), fine)
+
+    def _riprovo_fra(self):
+        rimasti = int(cb_attesa.get("fino", 0) - time.monotonic()) + 1
+        return "\n" + tr("ComicsBox ha rifiutato: riprovo fra {s} s.", s=rimasti) if rimasti > 0 else ""
+
+    def _aggiorna_schede(self):
+        fatte, totale = cb_schede.get("fatte", 0), cb_schede.get("totale", 0)
+        self.banner_serie.setText(tr("📥 Schede degli albi: {fatte} di {totale}. Quelle già salvate sono subito pronte; "
+                                     "il download va avanti solo con questa finestra aperta.", fatte=fatte, totale=totale)
+                                  + self._riprovo_fra())
+        self.barra_serie.setRange(0, max(totale, 1))
+        self.barra_serie.setValue(fatte)
+        for w in (self.banner_serie, self.barra_serie, self.b_stop_schede):
+            w.show()
 
     def _salta(self):
         self.saltato = True
@@ -383,6 +486,11 @@ class SearchDialog(QDialog):
 
     def _prepara_fonte(self):
         f = self.fonte()
+        su_comicsbox = self.combo_fonte.currentText() == "ComicsBox"
+        self.insisti.setVisible(su_comicsbox)
+        self.schede.setVisible(su_comicsbox)
+        if not su_comicsbox and self._scaricando:
+            cb_ferma.set()
         self.aiuto.setText(tr(f["aiuto"]))
         self._stato_chiave()
         if f.get("memoria") is not None and not self.serie:
@@ -537,15 +645,18 @@ class SearchDialog(QDialog):
                 "📚 Serie lunga: circa {albi} albi su {pagine} pagine di ComicsBox. Leggo la pagina {pagina} di "
                 "{pagine}{puntini}\nCi vuole un po' perché il sito accetta poche richieste alla volta, non perché "
                 "è lento. La prossima volta sarà subito pronta.",
-                albi=totale * 50, pagine=totale, pagina=min(fatte + 1, totale), puntini=puntini))
+                albi=totale * 50, pagine=totale, pagina=min(fatte + 1, totale), puntini=puntini) + self._riprovo_fra())
             self.barra_serie.setRange(0, totale)
             self.barra_serie.setValue(fatte)
             self.banner_serie.show()
             self.barra_serie.show()
 
     def _nascondi_banner_serie(self):
+        if self._scaricando:                          # il riquadro ora è del download delle schede
+            return
         self.banner_serie.hide()
         self.barra_serie.hide()
+        self.b_stop_schede.hide()
 
     def cerca(self):
         if not self.b_cerca.isEnabled():
@@ -563,6 +674,8 @@ class SearchDialog(QDialog):
         _settings().setValue("ricerca/fonte", nome)
         self._svuota()
         cb_pagine_serie.clear()
+        cb_ferma.clear()
+        (cb_insisti.set if nome == "ComicsBox" and self.insisti.isChecked() else cb_insisti.clear)()
         self.id_ricerca += 1
         mio_id = self.id_ricerca
         self.inizio, self.nome_ricerca = time.monotonic(), nome
@@ -598,6 +711,7 @@ class SearchDialog(QDialog):
                 self.stato.setText(tr("Lette {fatte} pagine della serie su {totale}: ComicsBox limita le richieste. "
                                       "Le pagine lette restano salvate: ripremi Cerca fra un minuto per le altre.",
                                       fatte=cb_pagine_serie["fatte"], totale=cb_pagine_serie["totale"]))
+            self._scarica_schede()
             self.da_solo = self._sicuro()
             self._prova_da_solo()
 
