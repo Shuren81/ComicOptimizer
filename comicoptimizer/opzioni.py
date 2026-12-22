@@ -214,7 +214,7 @@ class Opzioni(QDialog):
         scheda = QWidget()
         self.schede.addTab(scheda, tr("Ricerca online"))
         g = QGridLayout(scheda)
-        self.chiavi = {}                              # chiave_config → campo
+        self.chiavi = {}                              # chiave_config → campi: [chiave] oppure [utente, password]
         cfg = QSettings(*SETTINGS)
         for riga, (nome, f) in enumerate(FONTI_RICERCA.items()):
             titolo = QLabel(f"<b>{nome}</b>")
@@ -226,13 +226,23 @@ class Opzioni(QDialog):
             colonna.addWidget(aiuto)
             g.addLayout(colonna, riga, 0)
             if f["chiave_config"]:
-                campo = QLineEdit(cfg.value(f"ricerca/{f['chiave_config']}", "") or "")
-                campo.setPlaceholderText(tr(f["etichetta_chiave"]).rstrip(":"))
-                if "password" in f["etichetta_chiave"]:
-                    campo.setEchoMode(QLineEdit.EchoMode.PasswordEchoOnEdit)
-                campo.setMinimumWidth(260)
-                self.chiavi[f["chiave_config"]] = campo
-                g.addWidget(campo, riga, 1)
+                valore = cfg.value(f"ricerca/{f['chiave_config']}", "") or ""
+                if f.get("account"):                  # salvato come "utente:password"; senza utente è un token
+                    utente, due_punti, password = valore.partition(":")
+                    campi = [QLineEdit(utente if due_punti else ""), QLineEdit(password if due_punti else valore)]
+                    campi[0].setPlaceholderText(tr("Utente (facoltativo)") if f.get("chiave_facoltativa") else tr("Utente"))
+                    campi[1].setPlaceholderText(tr("Password"))
+                    campi[1].setEchoMode(QLineEdit.EchoMode.Password)
+                else:
+                    campi = [QLineEdit(valore)]
+                    campi[0].setPlaceholderText(tr(f["etichetta_chiave"]).rstrip(":"))
+                self.chiavi[f["chiave_config"]] = campi
+                colonna = QVBoxLayout()
+                for campo in campi:
+                    campo.setAccessibleName(f"{nome}: {campo.placeholderText()}")
+                    campo.setMinimumWidth(260)
+                    colonna.addWidget(campo)
+                g.addLayout(colonna, riga, 1)
             else:
                 g.addWidget(QLabel(tr("Nessuna chiave da inserire")), riga, 1)
             sito = QPushButton(tr("Apri il sito"))
@@ -380,9 +390,11 @@ class Opzioni(QDialog):
                 cfg.setValue(c.property("chiave"), c.isChecked())
         for c in self.findChildren(QComboBox):
             cfg.setValue(c.property("chiave"), c.currentData())
-        for nome, campo in self.chiavi.items():
-            if campo.text().strip() != (cfg.value(f"ricerca/{nome}", "") or ""):
-                salva_chiave(nome, campo.text().strip())  # file leggibile solo da te
+        for nome, campi in self.chiavi.items():
+            testi = [c.text().strip() for c in campi]
+            valore = ":".join(testi) if testi[0] else testi[-1]
+            if valore != (cfg.value(f"ricerca/{nome}", "") or ""):
+                salva_chiave(nome, valore)            # file leggibile solo da te
         super().accept()
         if self.lingua.currentData() != attiva():     # salvata qui sopra con le altre scelte
             self._riavvio_per_lingua()

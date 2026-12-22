@@ -529,16 +529,20 @@ DE = {
         'Manga: Handlung auf Englisch, Autoren und Figuren',
     'Fumetti pubblicati in Italia: comicsbox.it (puoi anche incollare il link di un albo o di una serie)':
         'In Italien erschienene Comics: comicsbox.it (du kannst auch den Link zu einem Heft oder einer Serie einfügen)',
-    'Metron (utente:password):':
-        'Metron (Benutzer:Passwort):',
-    'Account gratuito su metron.cloud: scrivi utente:password (o un token)':
-        'Kostenloses Konto auf metron.cloud: Gib Benutzer:Passwort ein (oder ein Token)',
-    "Database internazionale: prima le edizioni del paese della tua lingua (comics.org). Con un account gratuito, scritto come utente:password, 2000 richieste al giorno invece di 30 all'ora":
-        'Internationale Datenbank: zuerst die Ausgaben aus dem Land deiner Sprache (comics.org). Mit einem kostenlosen Konto, geschrieben als Benutzer:Passwort, 2000 Anfragen pro Tag statt 30 pro Stunde',
-    'Facoltativo (utente:password):':
-        'Optional (Benutzer:Passwort):',
-    'Per Grand Comics Database scrivi utente:password nelle Opzioni, o lascia vuoto.':
-        'Für Grand Comics Database gib in den Optionen Benutzer:Passwort ein oder lass das Feld leer.',
+    'Metron (utente e password):':
+        'Metron (Benutzer und Passwort):',
+    'Account gratuito su metron.cloud (se usi un token, scrivilo solo nel campo Password)':
+        'Kostenloses Konto auf metron.cloud (ein Token nur in das Feld Passwort eintragen)',
+    "Database internazionale: prima le edizioni del paese della tua lingua (comics.org). Con un account gratuito 2000 richieste al giorno invece di 30 all'ora":
+        'Internationale Datenbank: zuerst die Ausgaben aus dem Land deiner Sprache (comics.org). Mit einem kostenlosen Konto 2000 Anfragen pro Tag statt 30 pro Stunde',
+    'Utente':
+        'Benutzer',
+    'Utente (facoltativo)':
+        'Benutzer (optional)',
+    'Password':
+        'Passwort',
+    'Per Grand Comics Database scrivi utente e password nelle Opzioni, o lascia vuoti i due campi.':
+        'Für Grand Comics Database gib in den Optionen Benutzer und Passwort ein oder lass beide Felder leer.',
     'Grand Comics Database non riconosce utente o password: controllali nelle Opzioni.':
         'Grand Comics Database erkennt Benutzer oder Passwort nicht: Prüfe sie in den Optionen.',
     'Con un account gratuito (Opzioni → Ricerca online) il limite è molto più alto.':

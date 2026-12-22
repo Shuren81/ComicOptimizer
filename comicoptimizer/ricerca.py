@@ -851,7 +851,7 @@ def _gcd_json(url, chiave="", in_cache=True):
     if salvata:
         return json.loads(salvata)
     if chiave and ":" not in chiave:
-        raise ErroreRicerca(tr("Per Grand Comics Database scrivi utente:password nelle Opzioni, o lascia vuoto."))
+        raise ErroreRicerca(tr("Per Grand Comics Database scrivi utente e password nelle Opzioni, o lascia vuoti i due campi."))
     try:
         dati = richiesta_json(url, _mt_intestazioni(chiave) if chiave else None)
     except ErroreRicerca as e:
@@ -1177,8 +1177,9 @@ FONTI_RICERCA = {
         },
         "Metron": {
                 "chiave_config": "metron_accesso",
-                "etichetta_chiave": "Metron (utente:password):",
-                "aiuto": "Account gratuito su metron.cloud: scrivi utente:password (o un token)",
+                "account": True,
+                "etichetta_chiave": "Metron (utente e password):",
+                "aiuto": "Account gratuito su metron.cloud (se usi un token, scrivilo solo nel campo Password)",
                 "url_aiuto": "https://metron.cloud/accounts/signup/",
                 "cerca": mt_cerca,
                 "dettagli": mt_dettagli,
@@ -1188,9 +1189,9 @@ FONTI_RICERCA = {
         "Grand Comics Database": {
                 "chiave_config": "gcd_accesso",
                 "chiave_facoltativa": True,
-                "etichetta_chiave": "Facoltativo (utente:password):",
+                "account": True,
                 "aiuto": "Database internazionale: prima le edizioni del paese della tua lingua (comics.org). Con un account "
-                         "gratuito, scritto come utente:password, 2000 richieste al giorno invece di 30 all'ora",
+                         "gratuito 2000 richieste al giorno invece di 30 all'ora",
                 "url_aiuto": "https://www.comics.org/accounts/register/",
                 "cerca": gcd_cerca,
                 "dettagli": gcd_dettagli,

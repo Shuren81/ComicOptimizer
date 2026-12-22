@@ -529,16 +529,20 @@ FR = {
         'Mangas\xa0: résumé en anglais, auteurs et personnages',
     'Fumetti pubblicati in Italia: comicsbox.it (puoi anche incollare il link di un albo o di una serie)':
         "BD publiées en Italie\xa0: comicsbox.it (vous pouvez aussi coller le lien d'un numéro ou d'une série)",
-    'Metron (utente:password):':
-        'Metron (utilisateur:mot de passe)\xa0:',
-    'Account gratuito su metron.cloud: scrivi utente:password (o un token)':
-        'Compte gratuit sur metron.cloud\xa0: saisissez utilisateur:mot de passe (ou un jeton)',
-    "Database internazionale: prima le edizioni del paese della tua lingua (comics.org). Con un account gratuito, scritto come utente:password, 2000 richieste al giorno invece di 30 all'ora":
-        "Base de données internationale : d'abord les éditions du pays de votre langue (comics.org). Avec un compte gratuit, écrit sous la forme utilisateur:mot de passe, 2000 requêtes par jour au lieu de 30 par heure",
-    'Facoltativo (utente:password):':
-        'Facultatif (utilisateur:mot de passe) :',
-    'Per Grand Comics Database scrivi utente:password nelle Opzioni, o lascia vuoto.':
-        'Pour Grand Comics Database, écrivez utilisateur:mot de passe dans les Options, ou laissez vide.',
+    'Metron (utente e password):':
+        'Metron (utilisateur et mot de passe)\xa0:',
+    'Account gratuito su metron.cloud (se usi un token, scrivilo solo nel campo Password)':
+        'Compte gratuit sur metron.cloud (si vous utilisez un jeton, saisissez-le uniquement dans le champ Mot de passe)',
+    "Database internazionale: prima le edizioni del paese della tua lingua (comics.org). Con un account gratuito 2000 richieste al giorno invece di 30 all'ora":
+        "Base de données internationale : d'abord les éditions du pays de votre langue (comics.org). Avec un compte gratuit, 2000 requêtes par jour au lieu de 30 par heure",
+    'Utente':
+        'Utilisateur',
+    'Utente (facoltativo)':
+        'Utilisateur (facultatif)',
+    'Password':
+        'Mot de passe',
+    'Per Grand Comics Database scrivi utente e password nelle Opzioni, o lascia vuoti i due campi.':
+        'Pour Grand Comics Database, saisissez utilisateur et mot de passe dans les Options, ou laissez les deux champs vides.',
     'Grand Comics Database non riconosce utente o password: controllali nelle Opzioni.':
         "Grand Comics Database ne reconnaît pas l'utilisateur ou le mot de passe : vérifiez-les dans les Options.",
     'Con un account gratuito (Opzioni → Ricerca online) il limite è molto più alto.':

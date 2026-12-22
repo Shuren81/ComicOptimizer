@@ -529,16 +529,20 @@ EN = {
         'Manga: plot in English, authors and characters',
     'Fumetti pubblicati in Italia: comicsbox.it (puoi anche incollare il link di un albo o di una serie)':
         'Comics published in Italy: comicsbox.it (you can also paste the link of an issue or a series)',
-    'Metron (utente:password):':
-        'Metron (user:password):',
-    'Account gratuito su metron.cloud: scrivi utente:password (o un token)':
-        'Free account at metron.cloud: type user:password (or a token)',
-    "Database internazionale: prima le edizioni del paese della tua lingua (comics.org). Con un account gratuito, scritto come utente:password, 2000 richieste al giorno invece di 30 all'ora":
-        "International database: editions from your language's country first (comics.org). With a free account, written as user:password, 2000 requests a day instead of 30 an hour",
-    'Facoltativo (utente:password):':
-        'Optional (user:password):',
-    'Per Grand Comics Database scrivi utente:password nelle Opzioni, o lascia vuoto.':
-        'For Grand Comics Database write user:password in the Options, or leave it empty.',
+    'Metron (utente e password):':
+        'Metron (user and password):',
+    'Account gratuito su metron.cloud (se usi un token, scrivilo solo nel campo Password)':
+        'Free account at metron.cloud (if you use a token, put it in the Password field only)',
+    "Database internazionale: prima le edizioni del paese della tua lingua (comics.org). Con un account gratuito 2000 richieste al giorno invece di 30 all'ora":
+        "International database: editions from your language's country first (comics.org). With a free account, 2000 requests a day instead of 30 an hour",
+    'Utente':
+        'User',
+    'Utente (facoltativo)':
+        'User (optional)',
+    'Password':
+        'Password',
+    'Per Grand Comics Database scrivi utente e password nelle Opzioni, o lascia vuoti i due campi.':
+        'For Grand Comics Database enter user and password in the Options, or leave both fields empty.',
     'Grand Comics Database non riconosce utente o password: controllali nelle Opzioni.':
         'Grand Comics Database does not recognize the user or password: check them in the Options.',
     'Con un account gratuito (Opzioni → Ricerca online) il limite è molto più alto.':

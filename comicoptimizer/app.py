@@ -99,6 +99,7 @@ def tema(app):
     dark_palette.setColor(QPalette.ColorRole.ToolTipBase,     Qt.GlobalColor.white)
     dark_palette.setColor(QPalette.ColorRole.ToolTipText,     Qt.GlobalColor.white)
     dark_palette.setColor(QPalette.ColorRole.Text,            Qt.GlobalColor.white)
+    dark_palette.setColor(QPalette.ColorRole.PlaceholderText, QColor(150, 150, 150))   # se manca, nero su nero
     dark_palette.setColor(QPalette.ColorRole.Button,          QColor(45, 45, 45))
     dark_palette.setColor(QPalette.ColorRole.ButtonText,      Qt.GlobalColor.white)
     dark_palette.setColor(QPalette.ColorRole.BrightText,      Qt.GlobalColor.red)

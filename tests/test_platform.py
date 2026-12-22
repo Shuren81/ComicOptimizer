@@ -110,10 +110,17 @@ def test_installa_mancanti():
     from comicoptimizer.ricerca import FONTI_RICERCA
     assert [o.schede.tabText(i) for i in range(o.schede.count())] == ["Generali", "Ricerca online"]
     assert set(o.chiavi) == {f["chiave_config"] for f in FONTI_RICERCA.values() if f["chiave_config"]}
-    o.chiavi["metron_accesso"].setText("  io:segreta ")
-    o.accept()
-    assert QSettings(*SETTINGS).value("ricerca/metron_accesso") == "io:segreta"
-    assert Opzioni(w.library).chiavi["metron_accesso"].text() == "io:segreta"
+    assert len(o.chiavi["comicvine_api_key"]) == 1 and len(o.chiavi["gcd_accesso"]) == 2
+    # utente e password in due campi, salvati come "utente:password"; senza utente è un token
+    for scritti, salvato in ((("  io ", " segre:ta "), "io:segre:ta"), (("", "un-token"), "un-token"), (("", ""), "")):
+        o = Opzioni(w.library)
+        for campo, testo in zip(o.chiavi["metron_accesso"], scritti):
+            campo.setText(testo)
+        o.accept()
+        assert (QSettings(*SETTINGS).value("ricerca/metron_accesso") or "") == salvato
+        campi = Opzioni(w.library).chiavi["metron_accesso"]
+        assert [c.text() for c in campi] == [t.strip() for t in scritti]
+        assert campi[1].echoMode() == campi[1].EchoMode.Password
 
     # sezione EPUB: spenta di partenza; accesa, la cartella si salva e deve esistere
     prima = {k: QSettings(*SETTINGS).value(k) for k in ("epub/cartella", "epub/cartella_fissa")}
