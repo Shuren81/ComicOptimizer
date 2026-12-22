@@ -6,11 +6,13 @@ From 3.14 every entry is in English and in Italian. · Dalla 3.14 ogni voce è i
 
 - **New:** the program is also in **Brazilian Portuguese, Spanish, French and German**, besides Italian and English. The language is chosen at the first start (the system's one is already highlighted) and later in *Options → Language*; a text missing in a language is shown in English.
 - **New:** the standard buttons and windows (Yes, No, Cancel, choosing files) follow the chosen language too.
+- The README is in all six languages too, with up-to-date screenshots.
 - The *Language* field in *Info and rename* also accepts «Português», «Español», «Français» and «Deutsch».
 - **Fixed:** in English, the button in the *Rename history* said «Cancel» instead of «Undo»; «No cover» in *Info and rename* was still in Italian.
 
 - **Nuovo:** il programma è anche in **portoghese brasiliano, spagnolo, francese e tedesco**, oltre a italiano e inglese. La lingua si sceglie al primo avvio (quella del sistema è già evidenziata) e poi in *Opzioni → Lingua*; un testo che manca in una lingua si vede in inglese.
 - **Nuovo:** anche i pulsanti e le finestre standard (Sì, No, Annulla, scelta dei file) seguono la lingua scelta.
+- Anche il README è in tutte e sei le lingue, con le schermate aggiornate.
 - Il campo *Lingua* in *Info e rinomina* accetta anche «Português», «Español», «Français» e «Deutsch».
 - **Corretto:** in inglese il pulsante della *Cronologia rinomine* diceva «Cancel» invece di «Undo»; «Nessuna copertina» in *Info e rinomina* restava in italiano.
 

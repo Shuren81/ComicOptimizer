@@ -44,9 +44,29 @@ def test_tradotti():
         assert set(testi) == set(EN), (codice, set(testi) ^ set(EN))
         for it, altro in testi.items():
             assert segnaposto(it) == segnaposto(altro), (codice, it)
+            assert not re.search(r"&(?!\w+;)", altro), (codice, it)   # su un pulsante Qt la & sparisce
             tag = re.compile(r"</?(?:b|i|a|br)\b[^>]*>")
             assert sorted(tag.findall(it)) == sorted(tag.findall(altro)), (codice, it)
             assert it[:1].isspace() == altro[:1].isspace() and it[-1:].isspace() == altro[-1:].isspace(), (codice, it)
+
+
+def test_readme():
+    """Un README per lingua: stessa versione, stesse sezioni, link e schermate che esistono."""
+    from comicoptimizer.config import APP_VERSION
+    radice = os.path.dirname(CARTELLA)
+    nomi = ["README.md"] + [f"README.{c}.md" for c in ("it", "pt-BR", "es", "fr", "de")]
+    sezioni = {}
+    for nome in nomi:
+        testo = open(os.path.join(radice, nome), encoding="utf-8").read()
+        assert f"### 📚 ComicOptimizer v{APP_VERSION}\n" in testo, nome
+        titoli = re.findall(r"^(#+) (\S+) (.+)$", testo, re.M)
+        sezioni[nome] = [(livello, icona) for livello, icona, _t in titoli]
+        ancore = {"#-" + t.lower().replace(" ", "-") for _l, _i, t in titoli}
+        link = re.findall(r"\]\(([^)]+)\)", testo) + re.findall(r'src="([^"]+)"', testo)
+        for l in link:
+            assert l.startswith("http") or l in ancore or os.path.exists(os.path.join(radice, l)), (nome, l)
+        assert all(f"({altro})" in testo for altro in nomi if altro != nome), nome
+    assert all(s == sezioni["README.md"] for s in sezioni.values()), sezioni
 
 
 def test_brasiliano_non_europeo():
@@ -193,6 +213,7 @@ if __name__ == "__main__":
         QSettings.setPath(QSettings.Format.NativeFormat, QSettings.Scope.UserScope, work)
         test_tr()
         test_tradotti()
+        test_readme()
         test_brasiliano_non_europeo()
         test_finestre_nelle_altre_lingue()
         test_scelta_lingua()

@@ -832,7 +832,7 @@ DE = {
     'Novità v{versione}':
         'Neu in v{versione}',
     'Info e donazioni':
-        'Info & Spenden',
+        'Info und Spenden',
     'Aggiorna app':
         'App-Update',
     '🕘 Rinomine':

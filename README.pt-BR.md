@@ -1,0 +1,197 @@
+![ComicOptimizer](comicoptimizer_banner.png)
+
+[English](README.md) · [Italiano](README.it.md) · **Português (Brasil)** · [Español](README.es.md) · [Français](README.fr.md) · [Deutsch](README.de.md)
+
+### 📚 ComicOptimizer v4.0.0
+
+A ferramenta completa para organizar, reparar e otimizar a sua biblioteca de quadrinhos digitais.
+
+Criado com paixão por **Michele** *"Shuren"* **Bancheri**, o ComicOptimizer nasceu para transformar coleções bagunçadas e pesadas em bibliotecas leves, padronizadas e prontas para qualquer leitor.
+
+**⬇️ [Baixe a versão mais recente](https://github.com/Shuren81/ComicOptimizer/releases/latest)**: zip para Windows ou AppImage para Linux ([como instalar](#-baixar)).
+
+![Biblioteca](docs/schermate/pt_BR/libreria.png)
+
+<img src="docs/schermate/pt_BR/info.png" alt="Informações e renomear" width="49%"> <img src="docs/schermate/pt_BR/lavoro.png" alt="Lista de trabalho" width="49%">
+
+### 🆕 Novidades
+
+**v4.0: seis idiomas.** Além de italiano e inglês, o programa agora está em português brasileiro, espanhol, francês e alemão: escolha na primeira abertura ou em *Configurações → Idioma*. Alguma tradução soa estranha? Abra uma issue.
+
+**v3.18–3.19: a biblioteca num relance, um ComicsBox mais esperto.** Na grade da Biblioteca, cada capa mostra o número de páginas, e um ✓ verde marca os quadrinhos que já têm as informações (ComicInfo.xml): os que faltam aparecem na hora. As páginas lidas do ComicsBox ficam guardadas no disco (as fichas das edições e as páginas completas das séries não expiram), as solicitações são espaçadas e o programa avisa quando parou no meio; na janela de busca você pode mandar *insistir até o fim da série* e *baixar as fichas de todas as edições*, e assim uma série de 300 edições é aplicada de uma só vez. Para as séries antológicas (por exemplo, 100% Panini), ele sugere o *StoryArc* (“The Witcher”), para encontrar as edições de uma mesma saga. Os duplicados enviados para a lixeira são registrados no log e contados em um aviso.
+
+**v3.17: escala de cinza, bibliotecas, relatórios.** *AÇÕES → Converter para escala de cinza* deixa todas as páginas em preto e branco (para leitores e-ink), e em *Configurações* as páginas em preto e branco salvas em cores podem ser salvas em escala de cinza, mais leves. *Organizar em pastas* (botão direito na Biblioteca) agora também move os quadrinhos para outra biblioteca, com o modelo de pastas dela. O resumo de fim de trabalho tem *Salvar relatório…* (um JSON com cada quadrinho e o seu SHA-256). Na linha de comando: `--output-dir` deixa os originais intactos, `--manifest` grava o mesmo relatório, e os arquivos danificados que perderam páginas terminam com código de saída 3.
+
+**v3.16: Suwayomi.** Marque *Suwayomi* em uma biblioteca, em *Configurações → Bibliotecas*: os capítulos que se chamam apenas `Chapter 12` pegam a série da pasta acima e, na importação, o programa pergunta quando os nomes parecem capítulos do Suwayomi. Centenas de quadrinhos não travam mais a janela no fim do trabalho.
+
+**v3.15: EPUB e linha de comando.** *Exportar EPUB* cria, para cada CBZ, um EPUB pronto para leitores de e-books (Kobo, Kindle, Komga), com série, autores e sentido de leitura dos mangás, e *Ler em* agora lista os Kobo e os Kindle. Em um servidor, `ComicOptimizer --convert PASTA --webp` converte sem abrir a janela (veja *Guia rápido*). No Debian, os arquivos RAR são lidos com o `unar`.
+
+**v3.14: em inglês.** Todo o programa também está em inglês: o idioma é escolhido na primeira abertura (depois, em *Configurações → Idioma*). Ao abrir, ele também verifica se o 7-Zip, o unrar e as bibliotecas necessárias estão presentes e se oferece para instalá-los (no Linux, com o gerenciador de pacotes; nos outros casos, explica onde baixá-los).
+
+Versões anteriores: [CHANGELOG.md](CHANGELOG.md) (em inglês e italiano).
+
+### ✨ Principais recursos
+
+***📚 Biblioteca***
+
+* **A sua coleção dentro do programa:** uma ou mais bibliotecas (por exemplo, quadrinhos nacionais, mangás, quadrinhos americanos), cada uma com o seu nome, a sua pasta e o seu modelo de pastas. Árvore de pastas e miniaturas (também de todas as subpastas juntas) com o número de páginas e um ✓ verde nos quadrinhos que têm as informações, com páginas, Informações e renomear, Ações, Mesclar e Lixeira nos botões ou no menu do botão direito.
+* **Verificação da biblioteca:** duplicados (mesmo em pastas diferentes), arquivos danificados e quadrinhos que não estão em WebP. Na primeira vez ele lê tudo; depois, só os arquivos novos ou alterados. Um filtro mostra os problemas de toda a biblioteca.
+* **Pastas em ordem:** quadrinhos movidos arrastando-os para a árvore, ou para pastas criadas a partir das informações (`<Publisher>/<Series>`), também automaticamente depois do trabalho. Nada é sobrescrito, e as movimentações podem ser desfeitas pelo Histórico.
+
+***🛠️ Padronização universal***
+
+* **Conversão total:** importe arquivos .pdf, .cbr, .rar, .zip, .cb7, .7z e .epub (de quadrinhos) e transforme-os no padrão .cbz. Os arquivos com senha ou DRM, e os EPUB só de texto, são indicados em uma mensagem em vez de sumirem.
+* **Otimização WebP:** reduza drasticamente o tamanho da coleção sem sacrificar a qualidade visual. Em Configurações, escolha a qualidade e o dispositivo em que você lê: as páginas maiores que a tela dele são reduzidas.
+* **Limpeza dos arquivos:** arquivos inúteis como .DS_Store, __MACOSX ou temporários são removidos automaticamente.
+
+### 🧠 Inteligência e controle
+
+* **Análise de duplicados:** arquivos com o mesmo nome (por exemplo, .cbr e .cbz) e arquivos com conteúdo idêntico (mesmo número de páginas e mesmas dimensões das imagens) são reconhecidos como duplicados, mesmo com nomes diferentes. A análise começa sozinha quando você adiciona os arquivos.
+* **Editor avançado:** um editor visual integrado para reordenar páginas, excluir digitalizações ruins ou adicionar novas imagens a um arquivo existente. Clique duas vezes em uma página para vê-la ampliada.
+* **Pastas de imagens:** uma pasta que contém só imagens (também em subpastas) vira um único quadrinho, com as páginas em ordem natural.
+* **Mesclar quadrinhos:** vários quadrinhos selecionados viram um único CBZ, com o nome e o destino que você escolher.
+* **Informações e renomear:** metadados e nome de um ou mais quadrinhos em uma só janela, com busca on-line, prévia e sem sobrescrever nada.
+* **Integração com o sistema:** os duplicados e os originais substituídos vão para a lixeira do sistema (send2trash, com o gio trash como reserva no Linux).
+* **Seis idiomas:** italiano, inglês, português brasileiro, espanhol, francês e alemão; o idioma é escolhido na primeira abertura e pode ser mudado em Configurações.
+
+### 📥 Baixar
+
+Baixe na página de [Releases](https://github.com/Shuren81/ComicOptimizer/releases).
+
+#### 🪟 Windows
+
+Baixe o arquivo **ComicOptimizer-…-windows.zip**, extraia a pasta INTEIRA e abra o `ComicOptimizer.exe`. O 7-Zip já está incluído; não é preciso instalar mais nada.
+
+Na primeira abertura, o Windows pode mostrar o aviso “O Windows protegeu o computador”, porque o executável não é assinado: clique em **Mais informações → Executar assim mesmo**.
+
+No Windows, o log fica em `%LOCALAPPDATA%\ComicOptimizer\comicoptimizer.log`.
+
+#### 🐧 Linux (AppImage)
+
+Baixe a AppImage na página de [Releases](https://github.com/Shuren81/ComicOptimizer/releases) (ou compile no seu computador com `bash tools/build_appimage.sh`, veja abaixo). Ela se atualiza sozinha com o botão *Atualizar o aplicativo*. Para abri-la:
+
+```bash
+./ComicOptimizer-*.AppImage
+```
+
+Para ler arquivos RAR são necessários `p7zip-full` e `unrar`: ao abrir, o programa se oferece para instalá-los. No Debian, onde o `unrar` está em non-free, ele instala o `unar` (livre, também lê RAR5).
+
+O log da AppImage fica em `~/.local/state/ComicOptimizer/comicoptimizer.log`.
+
+A versão para Windows é compilada automaticamente pelo GitHub Actions (`.github/workflows/build.yml`) a cada nova Release.
+
+### 📦 Instalação e requisitos (Linux / a partir do código-fonte)
+
+Para abrir o programa bastam o PyQt6 e o Pillow, a partir da pasta do projeto:
+
+```bash
+pip install -r requirements.txt
+```
+
+(ou só `pip install PyQt6 Pillow`). A cada abertura o programa verifica o resto: se faltarem o 7-Zip ou o unrar (para ler os arquivos compactados e os RAR) ou as bibliotecas Python `pymupdf`, `send2trash` e `beautifulsoup4`, ele se oferece para instalá-los (no Linux com apt, dnf ou pacman, pedindo a sua senha); caso contrário, explica como fazer. Também dá para fazer isso em *Configurações → Programas externos*. Manualmente, no Ubuntu/Mint:
+
+```bash
+sudo apt install p7zip-full unrar      # Debian: unar em vez de unrar
+```
+
+### 🛠️ Guia rápido
+
+* **Abertura:** execute `python3 main.py` na pasta do projeto. Na primeira vez ele pergunta o idioma.
+* **Biblioteca:** a janela abre na sua biblioteca (as bibliotecas são adicionadas em *Configurações*, e o menu no alto alterna entre elas). À esquerda, a árvore de pastas; à direita, as miniaturas; *⌂ Biblioteca inteira* volta à pasta principal. Seleção clássica: um clique escolhe só aquele quadrinho, Ctrl+clique adiciona ou remove, Shift+clique seleciona um intervalo, arrastar no espaço vazio desenha um retângulo; clique duplo para ver as páginas; *📂 Abrir pasta* (ou o botão direito) abre a pasta no gerenciador de arquivos. *AÇÕES* (Reparar/Converter para CBZ, Converter para WebP, Colocar todos na biblioteca, Mover duplicados para a lixeira) trabalha com os quadrinhos selecionados ou com todos os que aparecem. Arraste os quadrinhos para uma pasta da árvore para movê-los. Em *Configurações*, *Verificar agora* refaz a verificação rápida (arquivos íntegros, duplicados, WebP, ComicInfo) e *Verificação completa* também lê cada página; o menu de filtros mostra os problemas (os duplicados ao lado do arquivo que é mantido). O campo *Buscar pelo nome* filtra o que você vê; na pasta principal, busca em toda a biblioteca.
+* **Configurações:** pasta e modelo de pastas da biblioteca, movimentação automática, qualidade WebP, “Ler em” (redução das páginas para o seu dispositivo), recompressão das páginas WebP, originais excluídos ou na lixeira, processos, modelo de renomeação, verificação ao abrir, tamanho das miniaturas e idioma.
+* **Importação:** arraste arquivos ou pastas para qualquer ponto da janela: *Informações e renomear* abre com todos os quadrinhos da lista de trabalho (também os arrastados antes, um de cada vez). Preencha as informações, renomeie, e depois *Salvar informações, converter e mover ▸* os converte (para CBZ ou WebP), move para a biblioteca e tira da lista; já *Avançar* mostra a lista de trabalho sem converter (reimportar arquivos que já estão na lista abre Informações e renomear do mesmo jeito). Ao voltar para a Biblioteca, a lista continua lá: o botão *OFICINA (N)* leva você de volta. O X na lista de trabalho volta para a Biblioteca; na Biblioteca, fecha o programa inteiro, perguntando antes sobre alterações não salvas e trabalhos em andamento (*← BIBLIOTECA* volta para a biblioteca, que reaparece sozinha quando a lista fica vazia). Os arquivos com extensões não suportadas não são importados. Uma pasta só de imagens vira um quadrinho: as páginas seguem a ordem natural, primeiro as imagens da pasta e depois as das subpastas (se houver as duas, o programa pergunta se as imagens soltas vão antes ou depois). Nas pastas mistas (imagens mais arquivos compactados ou PDF), só os arquivos compactados e os PDF são importados.
+* **Análise:** é feita automaticamente. Cada quadrinho mostra o seu estado: a corrigir, ok, reparado, convertido, duplicado ou danificado.
+* **Seleção:** clique nos cartões para selecioná-los ou arraste o mouse pela grade para selecionar vários com um retângulo (com Ctrl, o retângulo os remove; perto da borda a grade rola sozinha). Shift+clique seleciona um intervalo, “Selecionar tudo” ou `Ctrl+A` seleciona todos; com uma seleção o botão vira “Limpar seleção” (ou `Esc`). Com uma seleção aparecem “Renomear”, “Mover para a biblioteca” e “Lixeira”, e com pelo menos dois quadrinhos também “Mesclar”; “AÇÕES” (Reparar/Converter para CBZ, Converter para WebP, Colocar todos na biblioteca, Mover duplicados para a lixeira) trabalha com os selecionados ou com todos os quadrinhos adequados da lista. O botão direito em um cartão mostra as mesmas ações.
+* **Só converter ou mesclar:** na Biblioteca, *OFICINA ▸* abre a lista de trabalho, mesmo vazia: os quadrinhos arrastados para lá não passam por *Informações e renomear* e ficam prontos para converter ou mesclar (como no antigo ComicOptimizer).
+* **Mesclar:** “Mesclar” parte da ordem natural dos nomes; arraste os quadrinhos na lista para mudá-la (o primeiro fornece a capa); uma marca escolhe de qual manter as informações, e passando o mouse sobre um quadrinho você as vê. Escolha o nome e o destino, e depois “Mesclar” ou “Mesclar e converter” (WebP). Os originais só vão para a lixeira depois que o novo CBZ é verificado.
+* **Otimização:** escolha se quer reparar os arquivos (números de página uniformes e conversão para .CBZ) ou converter as páginas para WebP para economizar espaço.
+* **Ordem das páginas:** em cada arquivo você pode mudar a ordem das páginas, adicionar novas e/ou remover algumas. Os números das páginas são ajustados. Clique duas vezes em uma página para vê-la ampliada (setas ← → ou botões ◀ ▶ para navegar, Esc para fechar). As páginas novas entram no fim: **lembre-se de movê-las à mão para a posição desejada**.
+* **Informações e renomear:** clique duplo no nome no cartão, tecla `F2` ou o botão “INFORMAÇÕES E RENOMEAR”. Altere os campos (com vários arquivos selecionados, um campo vazio não é tocado) ou busque on-line. O modelo monta o nome a partir dos campos: os botões adicionam e removem os marcadores. “Salvar metadados” grava o ComicInfo.xml; um CBR, um PDF ou uma pasta vira CBZ. As renomeações podem ser desfeitas pelo histórico.
+* **Buscar vários quadrinhos em sequência:** com *Aplicar automaticamente…* ligado, se um só resultado tiver a série e o número do arquivo, as informações são aplicadas e o próximo começa; ele só para nos casos duvidosos.
+* **O YACReader não mostra as informações?** O YACReader só lê o ComicInfo.xml quando um quadrinho entra na biblioteca dele, e só se a importação das informações do ComicInfo.xml estiver ligada nas configurações dele. Ligue-a e faça-o reler as informações (ou remova e adicione o quadrinho de novo).
+* **Exportar EPUB:** em *AÇÕES* ou no botão direito, um EPUB de cada CBZ na pasta que você escolher, para leitores de e-books (Kobo, Kindle com o Send to Kindle, Komga que envia ao Kobo). As páginas WebP viram JPEG; *Configurações → EPUB para leitores de e-books* tem pasta fixa, tamanho das páginas, escala de cinza e uma subpasta por série. Para os quadrinhos sem informações, ele pergunta se você quer preenchê-las antes. O CBZ fica como está.
+* **Linha de comando (Linux):** sem janela, para servidores e cron:
+  ```bash
+  ./ComicOptimizer-x86_64.AppImage --convert /quadrinhos/novos --webp --side 1448 --quality 85
+  ```
+  Sem `--webp`, os quadrinhos são só reparados em CBZ. Os originais vão para a lixeira depois que o novo quadrinho é verificado; onde não há lixeira (comum em servidores), eles ficam como `.bak`, a menos que você adicione `--delete-originals`. Com `--output-dir PASTA`, os arquivos novos vão para lá (com as mesmas subpastas) e os originais não são tocados; `--manifest ARQUIVO.json` grava um relatório de cada quadrinho (resultado, páginas, tamanho, SHA-256); `--grayscale` salva em escala de cinza as páginas em preto e branco. `--help` lista tudo. Código de saída: 0 tudo certo, 1 alguns erros, 2 nada a fazer, 3 alguns arquivos danificados perderam páginas (originais mantidos).
+* **Log:** o botão “Log” (ou a tecla `L`) abre a janela do log, com filtro por nível, busca e o botão “Salvar”. O log é sempre em italiano.
+
+### 🧩 Estrutura do projeto
+
+```
+main.py                   ponto de entrada
+comicoptimizer/
+  config.py               versão, constantes, caminhos (APP_VERSION é alterada aqui)
+  logsetup.py             log em arquivo, console e janela do log
+  utils.py                lixeira, 7z/unrar, nomes, pastas temporárias, formatação, dependências
+  pdf.py                  suporte a PDF (PyMuPDF)
+  archives.py             leitura, verificação e extração dos arquivos compactados
+  images.py               preparação e conversão das páginas (WebP...)
+  cbz.py                  criação e verificação dos CBZ, ComicInfo.xml
+  epub_export.py          CBZ → EPUB para leitores de e-books (Exportar EPUB)
+  cli.py                  linha de comando (--convert), sem janela
+  workers.py              threads de trabalho (importação, análise, processamento...)
+  style.py                folha de estilo (QSS)
+  dialogs.py              janela do log, parada, mesclagem, histórico, boas-vindas, escolha do idioma, widgets genéricos
+  metadata_dialog.py      janela Informações e renomear, busca on-line
+  comicinfo.py            leitura e gravação do ComicInfo.xml, nomes a partir dos modelos
+  ricerca.py              fontes de busca: ComicVine, MyAnimeList, AniList, ComicsBox, Metron, GCD
+  card.py                 cartão de um quadrinho na grade
+  editor.py               editor avançado das páginas
+  library.py              Biblioteca: árvore, miniaturas, verificação, movimentação para pastas
+  opzioni.py              janela Configurações (bibliotecas, conversão WebP, Informações e renomear, idioma)
+  aggiorna.py             verificação da versão no GitHub e atualização da AppImage
+  lingua.py               idioma da interface: tr(), a lista dos idiomas
+  en.py, pt_br.py, es.py, fr.py, de.py   as traduções, um arquivo por idioma
+  main_window.py          janela principal
+  app.py                  inicialização do aplicativo Qt, escolha do idioma na primeira abertura
+tests/                    testes automáticos, um por área (venv/bin/python tests/test_library.py, test_lingua.py, ...)
+tools/make_banner.py      gera o banner (comicoptimizer_banner.png)
+tools/make_drop_art.py    gera o desenho da lista vazia (comicoptimizer_drop.png)
+tools/build_appimage.sh   compila a AppImage no seu computador
+tools/build_windows.ps1   compila o exe para Windows no seu computador
+tools/build_macos.sh      compila o aplicativo para macOS (DMG) em um Mac
+.github/workflows/        compilação automática para Windows, quando uma Release é publicada
+```
+
+O código e os comentários estão em italiano: no código, os textos italianos são as chaves, e cada arquivo de idioma (`en.py`, `pt_br.py`, `es.py`, `fr.py`, `de.py`) os associa ao seu idioma. Para um idioma novo: o arquivo dele, mais uma entrada em `LINGUE` e uma em `TESTI` (`lingua.py`).
+
+**Compilar no seu computador** (sem o GitHub):
+
+* **AppImage (Linux):** na pasta do projeto, com o `venv` pronto: `bash tools/build_appimage.sh`. Na primeira vez ele baixa o `appimagetool`. O resultado é `ComicOptimizer-v<versão>-x86_64.AppImage`. Uma AppImage compilada em um sistema recente só abre em sistemas iguais ou mais novos.
+* **Windows:** é preciso um PC com Windows, Python 3.12 (de python.org, com "Add python.exe to PATH") e 7-Zip (de 7-zip.org). No PowerShell, na pasta do projeto: `powershell -ExecutionPolicy Bypass -File tools\build_windows.ps1`. O resultado é `ComicOptimizer-v<versão>-windows.zip` (o exe também está em `dist\ComicOptimizer`).
+* **macOS:** é preciso um Mac com Python 3.12 (instalador de python.org) e o 7-Zip para macOS: baixe o arquivo "macOS" em [7-zip.org](https://www.7-zip.org/download.html) e extraia-o em `tools/7zip-mac/` (deve conter `7zz` e `License.txt`; o 7-Zip também lê RAR, `unrar` não é necessário). No Terminal, na pasta do projeto: `bash tools/build_macos.sh`. O resultado é `ComicOptimizer-v<versão>-macos-<arm64|x86_64>.dmg`: o aplicativo funciona nos Macs com o mesmo processador (Apple Silicon ou Intel) daquele que o compilou. Ele não é assinado: em outro Mac, abra-o na primeira vez com **botão direito → Abrir**. O log fica em `~/Library/Logs/ComicOptimizer`.
+
+O script para Windows usa as mesmas opções da compilação automática no GitHub (`.github/workflows/build.yml`).
+
+### 🛡️ Privacidade e segurança
+
+**100% local:** nenhum dado ou imagem é enviado a servidores externos. Tudo acontece no seu PC. A única exceção, e só se você a usar: a *Busca on-line* (janela Informações e renomear) envia à fonte escolhida (ComicVine, MyAnimeList, AniList, ComicsBox, Metron ou Grand Comics Database) **o texto que você vê e confirma**, com a sua chave de API se a fonte exigir uma, e baixa as fichas e as capas (as páginas do ComicsBox ficam em um cache local, `comicsbox.sqlite`, ao lado do log: fichas das edições e páginas completas das séries para sempre, buscas e a página mais recente de uma série por um dia). Nunca os arquivos nem o caminho deles. Sem abri-la, o programa não usa a internet. Uma segunda exceção, também só se você quiser: depois de um erro, o programa pode oferecer o envio do log ao desenvolvedor (ao bot dele no Telegram; o log contém os nomes de quadrinhos e pastas, nunca os quadrinhos, e a sua pasta pessoal vira `~`). Ele só é enviado se você clicar em *Enviar*, e com *Mostrar o que será enviado* você vê antes todo o conteúdo. Desative em *Configurações → Log*.
+
+**Resiliência:** se você interromper um trabalho, os seus arquivos originais continuam intactos: eles só vão para a lixeira depois que o novo arquivo é criado e verificado. Se a lixeira não estiver disponível (por exemplo, em um disco de rede), o original fica onde está: nada é excluído de forma definitiva, a menos que você escolha isso em Configurações (e, mesmo assim, só depois da verificação do novo CBZ). As pastas temporárias são sempre limpas.
+
+### ✍️ Nota do autor
+
+“O ComicOptimizer nasceu para colocar ordem no caos digital.
+
+Um agradecimento especial à minha esposa, a escritora [Keyla Damaer](https://keyladamaer.com/), pelo apoio constante.”
+
+### 🤖 Agradecimentos à IA
+
+Este projeto foi escrito com a ajuda da inteligência artificial, e não há nada a esconder:
+
+* **Gemini** ajudou nas primeiras versões, respondendo a perguntas existenciais sobre código às três da manhã.
+* **Claude** (Anthropic) escreveu, reescreveu e testou boa parte do código a partir da 2.6: correções, conversão WebP em vários núcleos, PDFs mais rápidos, a nova interface, as versões para Windows e Linux, a divisão em módulos e as traduções. Também apagou um recurso inteiro sem reclamar, quando mudamos de ideia.
+
+As ideias, as decisões e os testes são do Michele: a IA escreve o código e, de vez em quando, dá uma sugestão.
+
+### ☕ Apoie o projeto
+
+O ComicOptimizer é gratuito. Se ele for útil para você, pode apoiá-lo com [GitHub Sponsors](https://github.com/sponsors/Shuren81), [PayPal](https://www.paypal.com/paypalme/michelebancheri) ou [Ko-fi](https://ko-fi.com/shuren81).
+
+### 📜 Licença
+
+[GNU GPL versão 3](LICENSE): você pode usar, estudar, modificar e redistribuir o ComicOptimizer, sob a mesma licença. Ele é oferecido como está, sem garantia.
+
+***Feito com ❤️ para quem coleciona quadrinhos.***

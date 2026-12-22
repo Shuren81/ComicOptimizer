@@ -1,8 +1,8 @@
 """Schermate per il README, su una libreria inventata (mai quella vera). Uso:
 
-    venv/bin/python tools/schermate.py it   (oppure en)
+    venv/bin/python tools/schermate.py it   (oppure en, pt_BR, es, fr, de)
 
-Scrive docs/schermate/{it,en}/libreria.png, lavoro.png, info.png.
+Scrive docs/schermate/<lingua>/libreria.png, lavoro.png, info.png.
 """
 import os
 import shutil
@@ -13,7 +13,7 @@ import zipfile
 
 QUI = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, QUI)
-SCHERMO = os.path.join(tempfile.gettempdir(), "comicopt_schermo.json")
+SCHERMO = os.path.join(tempfile.gettempdir(), f"comicopt_schermo_{os.getpid()}.json")
 with open(SCHERMO, "w") as f:   # schermo finto grande: la finestra si adatta allo schermo
     f.write('{"screens": [{"name": "s", "x": 0, "y": 0, "width": 1600, "height": 1000, "logicalDpi": 96}]}')
 os.environ["QT_QPA_PLATFORM"] = "offscreen:configfile=" + SCHERMO
@@ -91,7 +91,8 @@ def main():
         lib = os.path.join(work, "Fumetti")
         for editore, serie, (alto, basso) in SERIE:
             for n in range(1, 4):
-                cbz(os.path.join(lib, editore, serie, f"{serie} {n:02d} (2025).cbz"), editore, serie, n, alto, basso)
+                cbz(os.path.join(lib, editore, serie, f"{serie} {n:02d} (2025).cbz"), editore, serie, n, alto, basso,
+                    info=serie != "Star Courier")   # una serie senza bollino ✓
         nuovi = [cbz(os.path.join(work, "Scaricati", f"{s.lower().replace(' ', '_')}_{n}.cbz"), "", s, n, a, b, info=False)
                  for s, n, a, b in NUOVI]
 
@@ -102,6 +103,11 @@ def main():
         v.set_root(lib)
         v.chk_sub.setChecked(True)
         attendi(app, 3)
+        from comicoptimizer.config import SETTINGS
+        QSettings(*SETTINGS).setValue("librerie", [lib])
+        v.report = lambda: None   # niente riepilogo: bloccherebbe lo script
+        v.scan()                  # il bollino ✓ arriva dal controllo
+        attendi(app, 2)
         v.tree.expandAll()   # dopo: le cartelle si caricano in sottofondo
         attendi(app, 1)
         win.grab().save(os.path.join(uscita, "libreria.png"))
@@ -121,6 +127,7 @@ def main():
         print("Schermate in", uscita)
     finally:
         shutil.rmtree(work, ignore_errors=True)
+        os.remove(SCHERMO)
 
 
 if __name__ == "__main__":
