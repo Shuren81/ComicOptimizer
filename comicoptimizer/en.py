@@ -136,7 +136,7 @@ EN = {
     'Cronologia rinomine':
         'Rename history',
     'Le ultime 50 rinomine, anche di quando il programma era stato chiuso. "Annulla" rimette i nomi di prima, senza mai sovrascrivere; i file spostati o convertiti nel frattempo vengono saltati.':
-        'The last 50 renames, including those from earlier sessions. "Cancel" puts the old names back, never overwriting; files moved or converted in the meantime are skipped.',
+        'The last 50 renames, including those from earlier sessions. "Undo" puts the old names back, never overwriting; files moved or converted in the meantime are skipped.',
     'Quando':
         'When',
     'File':
@@ -147,6 +147,8 @@ EN = {
         'Status',
     'Chiudi':
         'Close',
+    'Annulla [rinomina]':
+        'Undo',
     'già annullata':
         'already undone',
     'annullabile ({n})':
@@ -1176,4 +1178,6 @@ EN = {
         '{n}/{attese} pages',
     '{n} pagine':
         '{n} pages',
+    'Errore':
+        'Error',
 }

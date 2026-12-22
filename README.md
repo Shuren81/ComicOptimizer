@@ -2,7 +2,7 @@
 
 **English** · [Italiano](README.it.md)
 
-### 📚 ComicOptimizer v3.19.0
+### 📚 ComicOptimizer v4.0.0
 
 The complete tool to manage, repair and optimize your digital comic library.
 
@@ -15,6 +15,8 @@ Built with passion by **Michele** *"Shuren"* **Bancheri**, ComicOptimizer was bo
 <img src="docs/schermate/en/info.png" alt="Info and rename" width="49%"> <img src="docs/schermate/en/lavoro.png" alt="Work list" width="49%">
 
 ### 🆕 What's new
+
+**v4.0: six languages.** Besides Italian and English, the program is now in Brazilian Portuguese, Spanish, French and German: choose at the first start or in *Options → Language*. Found a clumsy translation? Open an issue.
 
 **v3.18–3.19: the library at a glance, a smarter ComicsBox.** In the Library grid every cover shows its page count, and a green ✓ marks the comics that already have their info (ComicInfo.xml), so the ones still to do stand out. ComicsBox keeps the pages it has read on disk (issue pages and full series pages never expire), spaces its requests and says when it stopped halfway; in the search window you can tell it to *keep trying until the whole series is read* and to *download the page of every issue*, so a 300-issue series is then applied in one go. For anthology series (e.g. 100% Panini) it suggests the *StoryArc* («The Witcher»), to find the issues of one saga. Duplicates sent to the trash are written in the log and counted in a message.
 
@@ -50,7 +52,7 @@ Earlier versions: [CHANGELOG.md](CHANGELOG.md).
 * **Merging comics:** several selected comics become a single CBZ, with the name and destination of your choice.
 * **Info and rename:** metadata and name of one or more comics in a single window, with online search, preview and no overwriting.
 * **System integration:** duplicates and replaced originals go to the system trash (send2trash, with gio trash as a fallback on Linux).
-* **Italian and English:** the interface language is chosen at the first start and can be changed in Options.
+* **Six languages:** Italian, English, Brazilian Portuguese, Spanish, French and German; the interface language is chosen at the first start and can be changed in Options.
 
 ### 📥 Download
 
@@ -140,7 +142,8 @@ comicoptimizer/
   library.py              Library: tree, thumbnails, check, moves into folders
   opzioni.py              Options window (libraries, WebP conversion, Info and rename, language)
   aggiorna.py             version check on GitHub and AppImage update
-  lingua.py, en.py        interface language: tr() and the English translations
+  lingua.py               interface language: tr(), the list of languages
+  en.py, pt_br.py, es.py, fr.py, de.py   the translations, one file per language
   main_window.py          main window
   app.py                  Qt application startup, language choice at the first start
 tests/                    automated tests, one per area (venv/bin/python tests/test_library.py, test_lingua.py, ...)
@@ -152,7 +155,7 @@ tools/build_macos.sh      builds the macOS app (DMG) on a Mac
 .github/workflows/        automatic Windows build, when a Release is published
 ```
 
-The code and its comments are in Italian: in the code the Italian texts are the keys, and `en.py` maps them to English.
+The code and its comments are in Italian: in the code the Italian texts are the keys, and each language file (`en.py`, `pt_br.py`, `es.py`, `fr.py`, `de.py`) maps them to its language. For a new language: its file, plus one entry in `LINGUE` and one in `TESTI` (`lingua.py`).
 
 **Building locally** (without GitHub):
 

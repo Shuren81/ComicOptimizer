@@ -172,7 +172,7 @@ class VistaCopertina(QScrollArea):
 
     def imposta(self, immagine, testo=""):
         self.originale = immagine
-        self.etichetta.setText(testo)
+        self.etichetta.setText(tr(testo) if testo else "")
         self._disegna()
 
     def zoom(self, fattore):

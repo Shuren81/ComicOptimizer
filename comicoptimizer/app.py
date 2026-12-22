@@ -173,6 +173,7 @@ def main():
         lingua.salva(scegli.scelta)
         lingua.imposta(scegli.scelta)
         log.info(f"Lingua scelta: {scegli.scelta}")
+    lingua.traduci_qt(app)
 
     try:
         win = MainWindow()

@@ -2,6 +2,18 @@
 
 From 3.14 every entry is in English and in Italian. · Dalla 3.14 ogni voce è in inglese e in italiano.
 
+## [4.0.0] — 2026-12-22
+
+- **New:** the program is also in **Brazilian Portuguese, Spanish, French and German**, besides Italian and English. The language is chosen at the first start (the system's one is already highlighted) and later in *Options → Language*; a text missing in a language is shown in English.
+- **New:** the standard buttons and windows (Yes, No, Cancel, choosing files) follow the chosen language too.
+- The *Language* field in *Info and rename* also accepts «Português», «Español», «Français» and «Deutsch».
+- **Fixed:** in English, the button in the *Rename history* said «Cancel» instead of «Undo»; «No cover» in *Info and rename* was still in Italian.
+
+- **Nuovo:** il programma è anche in **portoghese brasiliano, spagnolo, francese e tedesco**, oltre a italiano e inglese. La lingua si sceglie al primo avvio (quella del sistema è già evidenziata) e poi in *Opzioni → Lingua*; un testo che manca in una lingua si vede in inglese.
+- **Nuovo:** anche i pulsanti e le finestre standard (Sì, No, Annulla, scelta dei file) seguono la lingua scelta.
+- Il campo *Lingua* in *Info e rinomina* accetta anche «Português», «Español», «Français» e «Deutsch».
+- **Corretto:** in inglese il pulsante della *Cronologia rinomine* diceva «Cancel» invece di «Undo»; «Nessuna copertina» in *Info e rinomina* restava in italiano.
+
 ## [3.19.0] — 2026-12-21
 
 - **New:** *Keep trying until the whole series is read* in the ComicsBox search: when the site refuses, the program waits 30 seconds, then 45, then 30… and tries again until the series is complete, instead of giving up after two attempts. The series box shows «trying again in N s». It stops when you close the search window.

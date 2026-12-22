@@ -1,5 +1,5 @@
-"""Test dell'inglese: ogni tr("…") ha la sua traduzione, con gli stessi {segnaposto}, e le finestre in
-inglese non mostrano testi italiani. Uso:
+"""Test delle lingue: ogni tr("…") ha la sua traduzione, con gli stessi {segnaposto}, e le finestre in
+ogni lingua non mostrano testi italiani. Uso:
 
     QT_QPA_PLATFORM=offscreen venv/bin/python tests/test_lingua.py
 """
@@ -24,7 +24,7 @@ def segnaposto(testo):
 def test_tradotti():
     mancanti, diversi = [], []
     for nome in sorted(os.listdir(CARTELLA)):
-        if not nome.endswith(".py") or nome == "en.py":
+        if not nome.endswith(".py") or nome in ("en.py", "pt_br.py", "es.py", "fr.py", "de.py"):
             continue
         albero = ast.parse(open(os.path.join(CARTELLA, nome), encoding="utf-8").read())
         for n in ast.walk(albero):
@@ -37,8 +37,24 @@ def test_tradotti():
                     diversi.append(f"{nome}:{n.lineno}: {testo[:70]!r}")
     assert not mancanti, "senza traduzione:\n" + "\n".join(mancanti)
     assert not diversi, "segnaposto diversi:\n" + "\n".join(diversi)
-    for it, en in EN.items():
-        assert segnaposto(it) == segnaposto(en), it
+    assert set(lingua.TESTI) == set(lingua.LINGUE)
+    for codice, testi in lingua.TESTI.items():
+        if codice == "it":
+            continue
+        assert set(testi) == set(EN), (codice, set(testi) ^ set(EN))
+        for it, altro in testi.items():
+            assert segnaposto(it) == segnaposto(altro), (codice, it)
+            tag = re.compile(r"</?(?:b|i|a|br)\b[^>]*>")
+            assert sorted(tag.findall(it)) == sorted(tag.findall(altro)), (codice, it)
+            assert it[:1].isspace() == altro[:1].isspace() and it[-1:].isspace() == altro[-1:].isspace(), (codice, it)
+
+
+def test_brasiliano_non_europeo():
+    """Il glossario: parole del portoghese europeo che in Brasile non si usano."""
+    europeo = re.compile(r"\b(ficheiros?|ecrãs?|guardar|aplicaç(ão|ões)|telemóvel|registo|banda desenhada|utilizador)\b"
+                         r"|\ba (carregar|procurar|verificar|extrair)\b(?=…|\.\.\.)", re.I)
+    trovati = [t for t in lingua.TESTI["pt_BR"].values() if europeo.search(t)]
+    assert not trovati, trovati
 
 
 def test_tr():
@@ -47,13 +63,23 @@ def test_tr():
     try:
         assert lingua.tr("Spostati {n} fumetti.", n=3) == "Moved 3 comics."
         assert lingua.tr("testo che non c'è") == "testo che non c'è"
+        lingua.imposta("de")
+        assert lingua.tr("Spostati {n} fumetti.", n=3) == "3 Comics verschoben."
+        tolto = lingua.TESTI["de"].pop("Annulla")       # non tradotto: in inglese, non in italiano
+        try:
+            assert lingua.tr("Annulla") == "Cancel"
+        finally:
+            lingua.TESTI["de"]["Annulla"] = tolto
+        lingua.imposta("it")
+        assert lingua.tr("Annulla [rinomina]") == "Annulla"
     finally:
         lingua.imposta("it")
 
 
-# parole che in un testo inglese non ci sono
+# parole che nelle altre lingue non ci sono (tranne quelle in COMUNI)
 ITALIANO = re.compile(r"\b(il|della|delle|nel|nella|sono|non|una|gli|anche|questo|cartella|fumett[io]|lavorando|"
-                      r"pagine|libreria|cestino|rinomina|salva|sposta|chiudi|annulla|cerca)\b", re.I)
+                      r"pagine|copertina|nessun[ao]?|libreria|cestino|rinomina|salva|sposta|chiudi|annulla|cerca)\b", re.I)
+COMUNI = {"pt_BR": {"salva"}, "es": {"una"}, "fr": {"il", "non"}}
 
 
 def testi_visibili(w):
@@ -76,10 +102,16 @@ def testi_visibili(w):
     return [re.sub(r"<[^>]+>", " ", t) for t in testi if t]
 
 
-def test_finestre_in_inglese():
+def test_finestre_nelle_altre_lingue():
+    for codice in lingua.LINGUE:
+        if codice != "it":
+            finestre_in(codice)
+
+
+def finestre_in(codice):
     from PyQt6.QtWidgets import QApplication
     app = QApplication.instance() or QApplication(sys.argv)
-    lingua.imposta("en")
+    lingua.imposta(codice)
     try:
         from comicoptimizer.main_window import MainWindow
         from comicoptimizer.metadata_dialog import MetadataDialog
@@ -90,7 +122,8 @@ def test_finestre_in_inglese():
         finestre = [w, MetadataDialog([], w), Opzioni(w.library), Benvenuto(w), SearchDialog("x", {}, w),
                     ConfermaRinomina([("a", "b")], w), LogWindow(w), StopDialog(w), MergeDialog(["a", "b"], w),
                     HistoryDialog(w, lambda *_: None)]
-        italiano = sorted({t for f in finestre for t in testi_visibili(f) if ITALIANO.search(t)})
+        italiano = sorted({t for f in finestre for t in testi_visibili(f)
+                           if {p.lower() for p in ITALIANO.findall(t)} - COMUNI.get(codice, set())})
         # dalla ricerca: Opzioni aperte sulla scheda «Ricerca online», che in inglese ha un altro nome (era un crash)
         aperta = []
         vero_exec, Opzioni.exec = Opzioni.__dict__.get("exec"), lambda d: aperta.append(d.schede.tabText(d.schede.currentIndex())) or 0
@@ -101,7 +134,7 @@ def test_finestre_in_inglese():
                 del Opzioni.exec
             else:
                 Opzioni.exec = vero_exec
-        assert aperta == ["Online search"], aperta
+        assert aperta == [lingua.tr("Ricerca online")], aperta
         for f in finestre[1:]:
             f.close()
         w._closing = True
@@ -109,19 +142,26 @@ def test_finestre_in_inglese():
         app.processEvents()
     finally:
         lingua.imposta("it")
-    assert not italiano, "testi ancora in italiano:\n" + "\n".join(italiano)
+    assert not italiano, f"{codice}: testi ancora in italiano:\n" + "\n".join(italiano)
 
 
 def test_scelta_lingua():
     """Primo avvio: la lingua del sistema è già evidenziata, un click sceglie. Nelle Opzioni si salva
     «lingua» e si propone il riavvio."""
-    from PyQt6.QtCore import QSettings
+    from PyQt6.QtCore import QLocale, QSettings
     from PyQt6.QtWidgets import QApplication, QMessageBox, QPushButton
     from comicoptimizer import opzioni
     from comicoptimizer.config import SETTINGS
     from comicoptimizer.dialogs import ScegliLingua
     from comicoptimizer.main_window import MainWindow
     QApplication.instance() or QApplication(sys.argv)
+    vera = QLocale.system
+    try:
+        for sistema, attesa in (("pt_BR", "pt_BR"), ("pt_PT", "pt_BR"), ("de_AT", "de"), ("it_CH", "it"), ("ja_JP", "en")):
+            QLocale.system = staticmethod(lambda s=sistema: QLocale(s))
+            assert lingua.lingua_di_sistema() == attesa, sistema
+    finally:
+        QLocale.system = vera
     d = ScegliLingua("en")
     pulsanti = {b.text(): b for b in d.findChildren(QPushButton)}
     assert pulsanti["English"].isDefault() and not pulsanti["Italiano"].isDefault()
@@ -153,6 +193,7 @@ if __name__ == "__main__":
         QSettings.setPath(QSettings.Format.NativeFormat, QSettings.Scope.UserScope, work)
         test_tr()
         test_tradotti()
-        test_finestre_in_inglese()
+        test_brasiliano_non_europeo()
+        test_finestre_nelle_altre_lingue()
         test_scelta_lingua()
     print("OK")

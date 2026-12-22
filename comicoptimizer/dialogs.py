@@ -10,6 +10,7 @@ from PyQt6.QtWidgets import (
     QCheckBox,
     QDialog,
     QFileDialog,
+    QGridLayout,
     QHeaderView,
     QHBoxLayout,
     QLabel,
@@ -64,7 +65,7 @@ class LogWindow(QDialog):
         btn_clear.clicked.connect(self._clear)
 
         btn_save = QPushButton(tr("Salva"))
-        btn_save.setFixedWidth(80)
+        btn_save.setMinimumWidth(80)
         btn_save.clicked.connect(self._save)
 
         from .segnalazione import InviaLog, puo_inviare   # qui: segnalazione usa i dialoghi di metadata_dialog
@@ -332,7 +333,7 @@ class HistoryDialog(QDialog):
         self.table.verticalHeader().setVisible(False)
         self.table.setEditTriggers(QAbstractItemView.EditTrigger.NoEditTriggers)
         self.table.setSelectionMode(QAbstractItemView.SelectionMode.NoSelection)
-        for c, w in enumerate((140, 45, 0, 150, 90)):
+        for c, w in enumerate((140, 60, 0, 170, 110)):
             self.table.setColumnWidth(c, w)
         # "Esempio" prende lo spazio libero: "Stato" e "Annulla" restano sempre in vista
         self.table.horizontalHeader().setSectionResizeMode(2, QHeaderView.ResizeMode.Stretch)
@@ -362,7 +363,7 @@ class HistoryDialog(QDialog):
                 item.setToolTip("\n".join(f"{os.path.basename(o)} → {os.path.basename(n)}"
                                            for o, n in op["pairs"][:30]) if c == 2 else text)
                 self.table.setItem(i, c, item)
-            btn = QPushButton(tr("Annulla"))
+            btn = QPushButton(tr("Annulla [rinomina]"))
             btn.setProperty("sz", "small")
             set_variant(btn, "danger")
             btn.setEnabled(bool(alive))
@@ -387,25 +388,26 @@ DONAZIONI = (("❤ GitHub Sponsors", "https://github.com/sponsors/Shuren81"),
 
 
 class ScegliLingua(QDialog):
-    """Primo avvio: la lingua, in tutte e due le lingue (non c'è ancora una lingua scelta)."""
+    """Primo avvio: la lingua, con la domanda in ognuna (non c'è ancora una lingua scelta)."""
 
     def __init__(self, preferita="it"):
         super().__init__()
         self.setWindowTitle("ComicOptimizer — Lingua / Language")
         self.scelta = preferita                       # chiusa con la X: quella del sistema
         l = QVBoxLayout(self)
-        domanda = QLabel("<b>Scegli la lingua</b><br>Choose your language")
+        domanda = QLabel("<b>Scegli la lingua</b> · Choose your language<br>Escolha o idioma · Elige el idioma<br>"
+                         "Choisissez la langue · Sprache wählen")
         domanda.setAlignment(Qt.AlignmentFlag.AlignCenter)
         l.addWidget(domanda)
-        riga = QHBoxLayout()
-        for codice, nome in LINGUE.items():
+        griglia = QGridLayout()
+        for i, (codice, nome) in enumerate(LINGUE.items()):
             b = QPushButton(nome)
             b.setMinimumSize(160, 48)
             b.setDefault(codice == preferita)
             set_variant(b, "primary" if codice == preferita else "")
             b.clicked.connect(lambda _c, c=codice: (setattr(self, "scelta", c), self.accept()))
-            riga.addWidget(b)
-        l.addLayout(riga)
+            griglia.addWidget(b, i // 2, i % 2)
+        l.addLayout(griglia)
         nota = QLabel("Si cambia poi nelle Opzioni · You can change it later in Options")
         nota.setStyleSheet("color: #aaa;")
         nota.setAlignment(Qt.AlignmentFlag.AlignCenter)

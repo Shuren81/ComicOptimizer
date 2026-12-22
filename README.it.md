@@ -2,7 +2,7 @@
 
 [English](README.md) · **Italiano**
 
-### 📚 ComicOptimizer v3.19.0
+### 📚 ComicOptimizer v4.0.0
 
 La soluzione definitiva per la gestione, riparazione e ottimizzazione della tua libreria di fumetti digitali.
 
@@ -15,6 +15,8 @@ Sviluppato con passione da **Michele** *"Shuren"* **Bancheri**, ComicOptimizer n
 <img src="docs/schermate/it/info.png" alt="Info e rinomina" width="49%"> <img src="docs/schermate/it/lavoro.png" alt="Lista di lavoro" width="49%">
 
 ### 🆕 Novità
+
+**v4.0: sei lingue.** Oltre che in italiano e inglese, il programma è ora in portoghese brasiliano, spagnolo, francese e tedesco: si sceglie al primo avvio o in *Opzioni → Lingua*. Una traduzione suona male? Apri una segnalazione.
 
 **v3.18–3.19: la libreria a colpo d'occhio, ComicsBox più furbo.** Nella griglia della Libreria ogni copertina mostra il numero di pagine, e un bollino verde ✓ segna i fumetti che hanno già le info (ComicInfo.xml): quelli da fare si riconoscono subito. ComicsBox tiene sul disco le pagine lette (schede degli albi e pagine piene delle serie non scadono), distanzia le richieste e dice quando si è fermato a metà; nella finestra di ricerca puoi dirgli di *insistere fino alla fine della serie* e di *scaricare le schede di tutti gli albi*, così poi una serie da 300 albi si applica tutta di fila. Per le serie antologiche (es. 100% Panini) propone la *StoryArc* («The Witcher»), per ritrovare gli albi di una stessa saga. I doppioni mandati nel cestino finiscono nel log e un avviso dice quanti sono.
 
@@ -50,6 +52,7 @@ Le versioni precedenti: [CHANGELOG.md](CHANGELOG.md).
 * **Unione di fumetti:** più fumetti selezionati diventano un unico CBZ, con nome e destinazione a scelta.
 * **Info e rinomina:** metadati e nome di uno o più fumetti in una finestra sola, con ricerca online, anteprima e nessuna sovrascrittura.
 * **Integrazione di Sistema:** Duplicati e originali sostituiti finiscono nel cestino di sistema (send2trash, con gio trash come riserva su Linux).
+* **Sei lingue:** italiano, inglese, portoghese brasiliano, spagnolo, francese e tedesco; si sceglie al primo avvio e si cambia nelle Opzioni.
 
 ### 📥 Download
 
@@ -141,7 +144,8 @@ comicoptimizer/
   aggiorna.py             controllo della versione su GitHub e aggiornamento dell'AppImage
   main_window.py          finestra principale
   app.py                  avvio dell'applicazione Qt, scelta della lingua al primo avvio
-  lingua.py, en.py        lingua dell'interfaccia: tr() e le traduzioni inglesi
+  lingua.py               lingua dell'interfaccia: tr(), l'elenco delle lingue
+  en.py, pt_br.py, es.py, fr.py, de.py   le traduzioni, un file per lingua
 tests/                    test automatici, uno per area (venv/bin/python tests/test_library.py, test_processing.py, ...)
 tools/make_banner.py      genera il banner (comicoptimizer_banner.png)
 tools/make_drop_art.py    genera il disegno della lista vuota (comicoptimizer_drop.png)

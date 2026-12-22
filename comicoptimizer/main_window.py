@@ -1883,7 +1883,7 @@ class MainWindow(QMainWindow):
 
         l.finished.connect(done)
         l.error.connect(lambda m: (self._discard_thread(l), self.set_working(False),
-                                   QMessageBox.warning(self, "Errore", m)))
+                                   QMessageBox.warning(self, tr("Errore"), m)))
         self._watch_stop(l)
         l.start()
         self._add_thread(l)
