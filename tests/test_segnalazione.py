@@ -3,8 +3,10 @@
     QT_QPA_PLATFORM=offscreen venv/bin/python tests/test_segnalazione.py
 """
 import os
+import re
 import sys
 import tempfile
+import time
 import types
 import urllib.error
 
@@ -70,6 +72,9 @@ def test_invia():
         segnalazione.invia("riga del log è qui")
         r = inviate[0]
         assert r.full_url == f"https://api.telegram.org/bot{TOKEN}/sendDocument"
+        nome = re.search(rb'filename="ComicOptimizer_(\d{4}-\d\d-\d\d_\d\d-\d\d-\d\d)_v([\d.]+)\.log"', r.data)
+        assert nome and nome[2].decode() == segnalazione.APP_VERSION, "data, ora e versione nel nome del file"
+        assert abs(time.mktime(time.strptime(nome[1].decode(), "%Y-%m-%d_%H-%M-%S")) - time.time()) < 60
         assert CHAT.encode() in r.data and "riga del log è qui".encode() in r.data
 
         def rifiuta(r, **k):

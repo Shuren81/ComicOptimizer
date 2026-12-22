@@ -10,6 +10,7 @@ import base64
 import json
 import os
 import platform
+import time
 import urllib.error
 import urllib.request
 import uuid
@@ -65,10 +66,12 @@ def invia(testo):
     """Manda il testo come file. Solleva RuntimeError se non arriva (mai con il token nel messaggio)."""
     token, chat = _bot()
     confine = uuid.uuid4().hex
+    # data e ora di chi invia, le stesse delle righe del log: in ordine di nome sono in ordine di tempo
+    nome_file = f"ComicOptimizer_{time.strftime('%Y-%m-%d_%H-%M-%S')}_v{APP_VERSION}.log"
     parti = []
     for nome, valore in (("chat_id", chat), ("caption", f"ComicOptimizer {APP_VERSION}: log")):
         parti.append(f'--{confine}\r\nContent-Disposition: form-data; name="{nome}"\r\n\r\n{valore}\r\n'.encode())
-    parti.append(f'--{confine}\r\nContent-Disposition: form-data; name="document"; filename="comicoptimizer.log"\r\n'
+    parti.append(f'--{confine}\r\nContent-Disposition: form-data; name="document"; filename="{nome_file}"\r\n'
                  f'Content-Type: text/plain; charset=utf-8\r\n\r\n'.encode() + testo.encode("utf-8") + b"\r\n")
     parti.append(f"--{confine}--\r\n".encode())
     richiesta = urllib.request.Request(TELEGRAM_URL.format(token=token), data=b"".join(parti),

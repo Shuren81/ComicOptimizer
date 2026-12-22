@@ -6,9 +6,11 @@ From 3.14 every entry is in English and in Italian. · Dalla 3.14 ogni voce è i
 
 - **Improved:** all the texts were reviewed in English, Brazilian Portuguese, Spanish, French and German: about 360 corrections, with more natural sentences, consistent terms and shorter buttons.
 - **Fixed:** the notice before the full check named a button that does not exist («Stop check»): it is «Stop».
+- The log sent to the developer has date, time and version in its file name.
 
 - **Migliorato:** riletti tutti i testi in inglese, portoghese brasiliano, spagnolo, francese e tedesco: circa 360 correzioni, con frasi più naturali, termini coerenti e pulsanti più corti.
 - **Corretto:** l'avviso prima del controllo completo nominava un pulsante che non esiste («Ferma controllo»): si chiama «Ferma».
+- Il log inviato allo sviluppatore ha data, ora e versione nel nome del file.
 
 ## [4.0.0] — 2026-12-22
 
