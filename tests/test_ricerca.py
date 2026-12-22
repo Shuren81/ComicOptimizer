@@ -1,5 +1,6 @@
 """Controlli sulle fonti di ricerca, senza rete e senza aprire finestre: python3 -m unittest"""
 import os
+import re
 import sys
 import tempfile
 import unittest
@@ -8,7 +9,7 @@ from unittest import mock
 
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 
-from comicoptimizer import ricerca
+from comicoptimizer import lingua, ricerca
 from bs4 import BeautifulSoup
 
 ricerca.CB_CACHE = os.path.join(tempfile.mkdtemp(), "comicsbox.sqlite")   # mai la cache vera
@@ -340,28 +341,67 @@ class TestComicsBoxSerie(unittest.TestCase):
 
 class TestGcdMetron(unittest.TestCase):
 
-    def test_gcd_numero_italiane_prima(self):
-        serie = {"results": [
-                {"name": "Dylan Dog", "country": "hr", "year_began": 2002,
-                 "issue_descriptors": ["100 - Noćni lov"], "active_issues": ["http://g/hr100"]},
-                {"name": "Dylan Dog", "country": "it", "year_began": 1986,
-                 "issue_descriptors": ["99", "100 - La storia di Dylan Dog", "100 [variante]"],
-                 "active_issues": ["http://g/99", "http://g/100", "http://g/100v"]}]}
-        with mock.patch.object(ricerca, "richiesta_json", return_value=serie) as rj:
+    def setUp(self):
+        self.lingua = lingua.attiva()
+        lingua.imposta("it")
+        ricerca.CB_CACHE = os.path.join(tempfile.mkdtemp(), "comicsbox.sqlite")   # ogni test con la sua cache
+
+    def tearDown(self):
+        lingua.imposta(self.lingua)
+
+    @staticmethod
+    def _gcd(chiamate, paesi=("it", "de")):
+        """Finto comics.org: tre serie nel paese chiesto (o in tutti), gli albi di ognuna."""
+        def risponde(url, *_a):
+            chiamate.append(url)
+            if "v2/series/" in url:
+                paese = re.search(r"country=(\w+)", url)
+                if paese and paese.group(1) not in paesi:
+                    return {"results": []}
+                return {"results": [
+                    {"id": 1, "name": "Dylan Dog Color Fest", "country": "it", "year_began": 2007, "issue_count": 50},
+                    {"id": 2, "name": "Dylan Dog", "country": "it", "year_began": 1980, "issue_count": 4},
+                    {"id": 3, "name": "Dylan Dog", "country": "it", "year_began": 1986, "issue_count": 400,
+                     "publisher": {"name": "Sergio Bonelli Editore"}}]}
+            if "series/3/" in url:
+                return {"issue_descriptors": ["99", "100 - La storia di Dylan Dog", "100 [variante]"],
+                        "active_issues": ["http://g/99", "http://g/100", "http://g/100v"]}
+            return {"issue_descriptors": ["1"], "active_issues": ["http://g/altro1"]}
+        return risponde
+
+    def test_gcd_paese_della_lingua(self):
+        chiamate = []
+        with mock.patch.object(ricerca, "richiesta_json", side_effect=self._gcd(chiamate)):
             risultati = ricerca.gcd_cerca("", "Dylan Dog 100 (1995)")
-        self.assertIn("series/name/dylan%20dog/", rj.call_args.args[0])
-        self.assertEqual([r["grezzo"]["url"] for r in risultati], ["http://g/100", "http://g/hr100"])
+            self.assertIn("search=dylan+dog&country=it", chiamate[0])
+            self.assertIn("series/3/", chiamate[1])               # la serie lunga prima di quella da 4 albi
+            quante = len(chiamate)
+            ricerca.gcd_cerca("", "Dylan Dog 99")                 # stessa serie: tutto dalla cache
+            self.assertEqual(len(chiamate), quante)
+            lingua.imposta("fr")                                  # niente in Francia: si cerca in tutti i paesi
+            self.assertTrue(ricerca.gcd_cerca("", "Dylan Dog"))
+            self.assertIn("country=fr", chiamate[-2])
+            self.assertNotIn("country=", chiamate[-1])
+        self.assertEqual([r["grezzo"]["url"] for r in risultati], ["http://g/100"])
         self.assertEqual(risultati[0]["campi"]["Title"], "La storia di Dylan Dog")
-        albo = {"series_name": "Dylan Dog (1986 series)", "number": "100", "key_date": "1995-01-00",
-                "indicia_publisher": "Sergio Bonelli Editore", "cover": "http://g/c.jpg", "story_set": [
+        albo = {"series_name": "Dylan Dog (1986 series)", "number": "100 (170)", "key_date": "1995-01-00",
+                "indicia_publisher": "Sergio Bonelli Editore", "cover_url": "http://g/c.jpg?verify=1", "story_set": [
                     {"type": "cover", "pencils": "Angelo Stano (signed)"},
-                    {"type": "comic story", "title": "La storia di Dylan Dog", "script": "Tiziano Sclavi (credited)",
+                    {"type": "comic story", "title": "La storia di Dylan Dog", "script": "Tiziano Sclavi (credited); Ralph Kruhm (credited) (Übersetzung)",
                      "pencils": "Angelo Stano; ?", "characters": "Dylan Dog; Groucho [Marx]", "synopsis": "Trama."}]}
         with mock.patch.object(ricerca, "richiesta_json", return_value=albo):
             campi = ricerca.gcd_dettagli("", risultati[0])
         self.assertEqual((campi["Series"], campi["Year"], campi["Writer"], campi["Penciller"], campi["Characters"]),
                          ("Dylan Dog", "1995", "Tiziano Sclavi", "Angelo Stano", "Dylan Dog, Groucho"))
-        self.assertEqual(risultati[0]["copertina"], "http://g/c.jpg")
+        self.assertEqual(risultati[0]["copertina"], "http://g/c.jpg?verify=1")
+        self.assertEqual((campi["Publisher"], campi["Number"]), ("Sergio Bonelli Editore", "100"))
+
+    def test_gcd_limite_richieste(self):
+        rifiuto = ricerca.ErroreRicerca("HTTP 429:\nRequest was throttled. Expected available in 1500 seconds.", codice=429)
+        with mock.patch.object(ricerca, "richiesta_json", side_effect=rifiuto):
+            with self.assertRaises(ricerca.ErroreRicerca) as e:
+                ricerca.gcd_cerca("", "Dylan Dog 1")
+        self.assertIn("26 minuti", str(e.exception))
 
     def test_metron_accesso_e_campi(self):
         elenco = {"results": [{"id": 7, "issue": "Batman (2016) #1", "number": "1", "cover_date": "2016-08-01",
@@ -382,6 +422,64 @@ class TestGcdMetron(unittest.TestCase):
             campi = ricerca.mt_dettagli("io:segreta", risultati[0])
         self.assertEqual((campi["Title"], campi["Writer"], campi["Penciller"], campi["StoryArc"]),
                          ("I Am Gotham, Part One", "Tom King", "David Finch", "I Am Gotham"))
+
+
+class TestMangaTradotti(unittest.TestCase):
+
+    def setUp(self):
+        self.lingua = lingua.attiva()
+
+    def tearDown(self):
+        lingua.imposta(self.lingua)
+
+    def test_mangadex_titolo_e_trama_nella_lingua(self):
+        voce = {"id": "abc", "attributes": {
+                    "title": {"ja-ro": "Shingeki no Kyojin"}, "year": 2009, "lastVolume": "34", "tags": [],
+                    "altTitles": [{"en": "Attack on Titan"}, {"de": "Angriff auf Titan"}, {"fr": "L'attaque des titans"}],
+                    "description": {"en": "Plot", "fr": "Eren rêve.\n\n---\n**Links:**\n- [Wiki](http://w)"}},
+                "relationships": [{"type": "author", "attributes": {"name": "Isayama Hajime (諫山創)"}},
+                                  {"type": "cover_art", "attributes": {"fileName": "c.jpg"}}]}
+        with mock.patch.object(ricerca, "richiesta_json", return_value={"data": [voce]}):
+            lingua.imposta("fr")
+            campi = ricerca.md_cerca("", "L'Attaque des Titans")[0]["campi"]
+            self.assertEqual((campi["Series"], campi["Summary"], campi["Writer"], campi["Count"]),
+                             ("L'attaque des titans", "Eren rêve.", "Isayama Hajime", "34"))
+            lingua.imposta("de")                       # titolo tradotto dagli utenti: vince quello cercato
+            r = ricerca.md_cerca("", "Attack on Titan")[0]
+            self.assertEqual((r["campi"]["Series"], r["campi"]["Summary"]), ("Attack on Titan", "Plot"))
+            self.assertEqual(r["copertina"], "https://uploads.mangadex.org/covers/abc/c.jpg.512.jpg")
+
+    def test_mangadex_col_nome_del_programma(self):
+        with mock.patch.object(ricerca.urllib.request, "urlopen", side_effect=TimeoutError) as apre:
+            for url in ("https://api.mangadex.org/manga", "https://www.comics.org/api/"):
+                with self.assertRaises(ricerca.ErroreRicerca):
+                    ricerca.richiesta_bytes(url)
+        nomi = [c.args[0].get_header("User-agent") for c in apre.call_args_list]
+        self.assertTrue(nomi[0].startswith("ComicOptimizer/") and nomi[1].startswith("Mozilla/"), nomi)
+
+    def test_manga_passion_volume(self):
+        autori = [{"contributor": {"name": "Eiichiro Oda"}, "role": n} for n in (0, 1)]
+        edizioni = [{"id": 9, "title": "One Piece (eBook)", "format": 5, "numVolumes": 113, "publishers": [], "sources": []},
+                    {"id": 87, "title": "One Piece", "format": 0, "numVolumes": 113, "cover": "http://m/s.jpg",
+                     "publishers": [{"name": "Carlsen Manga!"}], "sources": [{"contributors": autori}]}]
+        pieni = [{"id": n, "number": n, "year": 2001} for n in range(1, 100)]
+        def risponde(url, *_a):
+            if "editions?" in url:
+                return edizioni
+            if "/volumes/500" in url:
+                return {"description": "<p>Ruffy…</p>"}
+            if "page=1" in url:
+                return [{"id": 400, "number": 101, "lastNumber": 112}] + pieni
+            return [{"id": 400, "number": 101, "lastNumber": 112}, {"id": 500, "number": 101, "title": "Titel", "year": 2022}]
+        with mock.patch.object(ricerca, "richiesta_json", side_effect=risponde):
+            trovati = ricerca.mp_cerca("", "One Piece 101")
+            r = trovati[0]
+            self.assertEqual(r["grezzo"]["volume"], 500)          # seconda pagina, e non il cofanetto 101-112
+            self.assertEqual((r["campi"]["Series"], r["campi"]["Number"], r["campi"]["Title"], r["campi"]["Year"],
+                              r["campi"]["Publisher"], r["campi"]["Writer"]),
+                             ("One Piece", "101", "Titel", "2022", "Carlsen Manga!", "Eiichiro Oda"))
+            self.assertEqual(ricerca.mp_dettagli("", r), {"Summary": "Ruffy…"})
+            self.assertEqual(len(ricerca.mp_cerca("", "One Piece")), 1)   # l'eBook è un doppione
 
 
 class TestAniList(unittest.TestCase):

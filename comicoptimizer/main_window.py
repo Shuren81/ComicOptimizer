@@ -1262,7 +1262,7 @@ class MainWindow(QMainWindow):
         msg = tr("<b>Informativa sulla Privacy (100% Locale)</b><br><br><b>Sicurezza Integrale: I tuoi file non lasciano mai il PC.</b><br><br>"
                "La riservatezza dei tuoi dati e della tua collezione è la nostra priorità assoluta. ComicOptimizer è progettato secondo il principio della privacy-by-design.<br><br>"
                "<b>Unica eccezione, solo se la usi tu:</b> la <i>Ricerca online</i>, nella finestra Info e rinomina, "
-               "invia alla fonte scelta (ComicVine, MyAnimeList, AniList o ComicsBox) <b>il testo che vedi e "
+               "invia alla fonte scelta (ComicVine, MyAnimeList, AniList, ComicsBox, Metron, Grand Comics Database, MangaDex, Manga Passion) <b>il testo che vedi e "
                "confermi</b>, con la tua chiave API se la fonte ne chiede una, e ne scarica schede e copertine. "
                "Mai i file o il percorso. Senza aprire quella ricerca l'app non usa Internet.<br><br>"
                "<b>Invio del log, solo se lo scegli tu:</b> dopo un errore il programma può proporti di mandare "

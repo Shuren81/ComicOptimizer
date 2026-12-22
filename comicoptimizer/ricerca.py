@@ -15,9 +15,10 @@ import urllib.parse
 import urllib.request
 import zlib
 
+from .config import APP_VERSION
 from .comicinfo import pulisci_numero, togli_maiuscole
 from .logsetup import LOG_PATH, log
-from .lingua import tr
+from .lingua import attiva, tr
 
 try:
     from bs4 import BeautifulSoup
@@ -34,6 +35,8 @@ def pulisci_html(testo):
 
 
 USER_AGENT = "Mozilla/5.0 (X11; Linux x86_64) CBZInfo/1.0"
+# MangaDex chiede ai programmi di presentarsi col proprio nome: a chi si dice «Mozilla» dà una verifica per browser
+USER_AGENT_MD = f"ComicOptimizer/{APP_VERSION}"
 
 
 class ErroreRicerca(Exception):
@@ -64,7 +67,7 @@ def _messaggio_http(errore):
         return ""
     try:
         dati = json.loads(corpo)
-        for chiave in ("message", "error_description", "hint", "error"):
+        for chiave in ("message", "error_description", "hint", "error", "detail"):
             if isinstance(dati, dict) and dati.get(chiave):
                 return str(dati[chiave])
     except ValueError:
@@ -76,7 +79,7 @@ def richiesta_bytes(url, intestazioni=None, timeout=30, dati=None):
     richiesta = urllib.request.Request(
             url,
             data=dati,
-            headers={"User-Agent": USER_AGENT, **(intestazioni or {})},
+            headers={"User-Agent": USER_AGENT_MD if "mangadex.org/" in url else USER_AGENT, **(intestazioni or {})},
     )
     try:
         with urllib.request.urlopen(richiesta, timeout=timeout, context=contesto_ssl()) as risposta:
@@ -539,7 +542,7 @@ def _cb_cache(url, pagina=None):
             salvata = zlib.decompress(riga[0]).decode()
             return salvata if riga[1] > time.time() - CB_SCADENZA or cb_stabile(url, salvata) else None
     except (sqlite3.Error, zlib.error) as e:
-        log.warning(f"ComicsBox: cache non disponibile ({e})")
+        log.warning(f"Ricerca online: cache non disponibile ({e})")
         return None
 
 
@@ -830,52 +833,90 @@ def cb_dettagli(_chiave, risultato):
 
 # ---------------------------------------------------------------- Grand Comics Database
 GCD_API = "https://www.comics.org/api/"
+GCD_PAESI = {"it": "it", "en": "us", "pt_BR": "br", "es": "es", "fr": "fr", "de": "de"}   # lingua → edizioni cercate
+GCD_SERIE_APERTE = 3      # serie di cui si legge l'elenco degli albi a ogni ricerca: le richieste all'ora sono poche
 
 
 def _gcd_nomi(testo):
-    """"Scott Snyder (credited); Nick Dragotta [as DRAGoTTA]" → ["Scott Snyder", "Nick Dragotta"]."""
-    nomi = (re.sub(r"\s*[(\[].*?[)\]]", "", n).strip(" ?") for n in (testo or "").split(";"))
+    """"Scott Snyder (credited); Nick Dragotta [as DRAGoTTA]" → ["Scott Snyder", "Nick Dragotta"], senza traduttori."""
+    nomi = (re.sub(r"\s*[(\[].*?[)\]]", "", n).strip(" ?") for n in (testo or "").split(";")
+            if not re.search(r"\([^)]*(bersetz|transl|trad)", n, re.I))
     return [n for n in nomi if n and n.lower() != "none"]
 
 
+def _gcd_json(url, in_cache=True):
+    """Senza account le richieste sono poche all'ora: serie ed elenchi degli albi restano salvati un giorno."""
+    salvata = _cb_cache(url) if in_cache else None
+    if salvata:
+        return json.loads(salvata)
+    try:
+        dati = richiesta_json(url)
+    except ErroreRicerca as e:
+        if e.codice != 429:
+            raise
+        secondi = re.search(r"(\d+) sec", str(e))
+        raise ErroreRicerca(tr("Grand Comics Database accetta poche richieste all'ora: riprova fra {n} minuti. "
+                               "Le serie già cercate restano salvate per un giorno.",
+                               n=int(secondi.group(1)) // 60 + 1 if secondi else 60), codice=429)
+    if in_cache:
+        _cb_cache(url, json.dumps(dati))
+    return dati
+
+
 def gcd_cerca(_chiave, query):
-    """API aperte (comics.org/api): le serie col nome cercato, anche le edizioni italiane (prima).
-    Con un numero, di ogni serie l'albo con quel numero (la prima copertina, non le varianti)."""
+    """API aperte (comics.org/api): le serie uscite nel paese della lingua scelta, o in tutti se lì non ce ne sono.
+    Con un numero, delle serie più simili l'albo con quel numero (la prima copertina, non le varianti)."""
     testo, numero = separa_numero(re.sub(r"\(.*?\)", " ", query).replace("#", " ").strip())
-    dati = richiesta_json(f"{GCD_API}series/name/{urllib.parse.quote(testo)}/?format=json")
-    serie, albi = [], []
-    for s in dati.get("results") or []:
-        luogo = f"{s.get('year_began') or '?'}, {s.get('country', '').upper()}"
+    numero = pulisci_numero(numero) if numero else ""
+    parametri = {"format": "json", "search": testo}
+    trovate = (_gcd_json(f"{GCD_API}v2/series/?" + urllib.parse.urlencode({**parametri, "country": GCD_PAESI[attiva()]}))
+               .get("results")
+               or _gcd_json(f"{GCD_API}v2/series/?" + urllib.parse.urlencode(parametri)).get("results") or [])
+    serie = []
+    for s in trovate:
+        editore = (s.get("publisher") or {}).get("name") or ""
+        luogo = ", ".join(x for x in (editore, str(s.get("year_began") or "?"), (s.get("country") or "").upper()) if x)
         serie.append({"etichetta": f"{s['name']} ({luogo})", "copertina": None, "note": [],
-                      "campi": {"Series": s["name"], "Year": str(s.get("year_began") or "")},
-                      "grezzo": {"italiana": s.get("country") == "it"}})
-        for descrittore, url in zip(s.get("issue_descriptors") or [], s.get("active_issues") or []):
+                      "campi": {"Series": s["name"], "Year": str(s.get("year_began") or ""), "Publisher": editore},
+                      "grezzo": {"id": s["id"], "luogo": luogo, "albi": s.get("issue_count") or 0}})
+    # fra serie con lo stesso nome, prima quelle abbastanza lunghe da avere il numero
+    serie = ordina_per_parole(sorted(serie, key=lambda r: bool(numero) and r["grezzo"]["albi"] < int(numero)), query)
+    if not numero:
+        return serie
+    albi = []
+    for r in serie[:GCD_SERIE_APERTE]:
+        elenco = _gcd_json(f"{GCD_API}series/{r['grezzo']['id']}/?format=json")
+        for descrittore, url in zip(elenco.get("issue_descriptors") or [], elenco.get("active_issues") or []):
             n = descrittore.split(" ")[0]
-            if numero and pulisci_numero(n) == pulisci_numero(numero):
-                albi.append({"etichetta": f"{s['name']} #{descrittore} ({luogo})", "copertina": None, "note": [],
-                             "campi": {"Series": s["name"], "Number": n,
+            if pulisci_numero(n) == numero:
+                nome = r["campi"]["Series"]
+                albi.append({"etichetta": f"{nome} #{descrittore} ({r['grezzo']['luogo']})", "copertina": None, "note": [],
+                             "campi": {"Series": nome, "Number": n, "Publisher": r["campi"]["Publisher"],
                                        "Title": descrittore.partition(" - ")[2].split(" [")[0]},
-                             "grezzo": {"url": url, "italiana": s.get("country") == "it"}})
+                             "grezzo": {"url": url}})
                 break
-    return sorted(ordina_per_parole(albi or serie, testo), key=lambda r: not r["grezzo"]["italiana"])
+    return albi or serie
 
 
 def gcd_dettagli(_chiave, risultato):
     url = risultato["grezzo"].get("url")
     if not url:
         return {}
-    albo = richiesta_json(url)
-    risultato["copertina"] = albo.get("cover") or None
+    albo = _gcd_json(url, in_cache=False)
+    try:   # il link di questa scheda non si scarica (403): quello buono, a tempo, lo dà la versione 2
+        risultato["copertina"] = _gcd_json(re.sub(r"/api/issue/", "/api/v2/issues/", url), in_cache=False).get("cover_url")
+    except ErroreRicerca as e:
+        log.warning(f"Grand Comics Database: copertina non trovata ({e})")
     storie = albo.get("story_set") or []
     # le storie a fumetti, non copertina, pubblicità e anteprime di altri albi
     racconti = [st for st in storie if st.get("type") == "comic story"] or storie
     data = (albo.get("key_date") or "").split("-")
     return {
             "Series": re.sub(r"\s*\(\d{4} series\)$", "", albo.get("series_name") or ""),
-            "Number": albo.get("number") or "",
+            "Number": (albo.get("number") or "").split(" (")[0],   # "5 (70)": fra parentesi la numerazione di prima
             "Title": albo.get("title") or next((st["title"] for st in racconti if st.get("title")), ""),
             "Year": data[0] if data and data[0] != "0000" else "",
-            "Publisher": albo.get("indicia_publisher") or "",
+            "Publisher": risultato["campi"].get("Publisher") or albo.get("indicia_publisher") or "",
             "Writer": ", ".join(unici(n for st in racconti for n in _gcd_nomi(st.get("script"))))[:500],
             "Penciller": ", ".join(unici(n for st in racconti for n in _gcd_nomi(st.get("pencils"))))[:500],
             "Characters": ", ".join(unici(n for st in racconti for n in _gcd_nomi(st.get("characters")))[:25]),
@@ -936,6 +977,134 @@ def mt_dettagli(chiave, risultato):
     }
 
 
+# ---------------------------------------------------------------- MangaDex
+MD_API = "https://api.mangadex.org/manga"
+MD_COPERTINE = "https://uploads.mangadex.org/covers"
+MD_LINGUE = {"it": ("it",), "en": ("en",), "pt_BR": ("pt-br", "pt"), "es": ("es", "es-la"), "fr": ("fr",), "de": ("de",)}
+
+
+def md_trama(testo):
+    """Senza i link in fondo ("---\\n**Links:** …") e senza i segni del Markdown."""
+    testo = re.split(r"\n\s*(?:-{3,}|_{3,}|\*\*\s*links?)", testo or "", flags=re.I)[0]
+    testo = re.sub(r"\[([^\]]*)\]\([^)]*\)", r"\1", testo)
+    return pulisci_html(testo.replace("**", ""))
+
+
+def md_risultato(voce, query):
+    a, lingue = voce["attributes"], MD_LINGUE[attiva()]
+    altri = [(codice, titolo) for t in a.get("altTitles") or [] for codice, titolo in t.items()]
+    principale = next(iter((a.get("title") or {}).values()), "") or tr("Senza titolo")
+    tradotti = [titolo for lingua in lingue for codice, titolo in altri if codice == lingua]
+    # i titoli tradotti sono messi dagli utenti («One Piece» in tedesco: «Ein Stück»): vale quello più simile alla ricerca
+    titoli = unici(tradotti + [principale] + [titolo for codice, titolo in altri if codice == "en"])
+    cercate = parole_utili(query)
+    titolo = max(titoli, key=lambda t: (len(cercate & parole_utili(t)), -len(parole_utili(t) - cercate))
+                 if cercate & parole_utili(t) else (0, 0))
+    trame = a.get("description") or {}
+    trama = next((trame[c] for c in (*lingue, "en") if trame.get(c)), "")
+
+    persone = {"author": [], "artist": []}
+    copertina = None
+    for r in voce.get("relationships") or []:
+        dati = r.get("attributes") or {}
+        if r["type"] in persone and dati.get("name"):
+            persone[r["type"]].append(re.sub(r"\s*\(.*?\)", "", dati["name"]).strip())
+        elif r["type"] == "cover_art" and dati.get("fileName"):
+            copertina = f"{MD_COPERTINE}/{voce['id']}/{dati['fileName']}.512.jpg"
+    anno, volumi = str(a.get("year") or ""), (a.get("lastVolume") or "").strip("0") and a["lastVolume"]
+    dettagli = ", ".join(x for x in (anno, f"{volumi} vol." if volumi else "") if x)
+    diverso = principale.lower() != titolo.lower()
+    note = [tr("Titolo originale: {titolo}", titolo=principale)] if diverso else []
+    generi = [next(iter(t["attributes"]["name"].values()), "") for t in a.get("tags") or []
+              if t["attributes"].get("group") == "genre"]
+    if generi:
+        note.append(tr("Generi: ") + ", ".join(generi))
+    return {
+            "etichetta": titolo + (f" / {principale}" if diverso else "") + (f" ({dettagli})" if dettagli else ""),
+            "copertina": copertina,
+            "campi": {
+                    "Series": titolo,
+                    "Year": anno,
+                    "Count": volumi if volumi.isdigit() else "",
+                    "Writer": ", ".join(unici(persone["author"])),
+                    "Penciller": ", ".join(unici(persone["artist"])),
+                    "Summary": md_trama(trama),
+            },
+            "note": note,
+    }
+
+
+def md_cerca(_chiave, query):
+    parametri = [("title", query.strip()), ("limit", 20), ("order[relevance]", "desc"),
+                 *(("includes[]", x) for x in ("author", "artist", "cover_art"))]
+    dati = richiesta_json(f"{MD_API}?{urllib.parse.urlencode(parametri)}")
+    return [md_risultato(voce, query) for voce in dati.get("data") or []]
+
+
+# ---------------------------------------------------------------- Manga Passion
+MP_API = "https://api.manga-passion.de/"
+MP_PER_PAGINA = 100       # il massimo che il sito dà in una volta
+MP_EBOOK = 5              # il formato delle edizioni digitali
+
+
+def _mp_autori(edizione, ruolo):
+    return ", ".join(unici(c["contributor"]["name"] for fonte in edizione.get("sources") or []
+                           for c in fonte.get("contributors") or [] if c.get("role") == ruolo))
+
+
+def _mp_volumi(edizione):
+    volumi, pagina = [], 1
+    while True:
+        parametri = urllib.parse.urlencode({"itemsPerPage": MP_PER_PAGINA, "page": pagina, "order[number]": "asc"})
+        nuovi = richiesta_json(f"{MP_API}editions/{edizione['id']}/volumes?{parametri}")
+        volumi += nuovi
+        if len(nuovi) < MP_PER_PAGINA or pagina >= 5:
+            return volumi
+        pagina += 1
+
+
+def mp_cerca(_chiave, query):
+    """Edizioni tedesche dei manga. Con un numero, i volumi con quel numero delle due edizioni più simili."""
+    testo, numero = separa_numero(re.sub(r"\(.*?\)", " ", query).replace("#", " ").strip())
+    numero = pulisci_numero(numero) if numero else ""
+    parametri = urllib.parse.urlencode({"title": testo, "itemsPerPage": 30, "order[titleLength]": "asc"})
+    serie = []
+    for e in sorted(richiesta_json(f"{MP_API}editions?{parametri}"), key=lambda e: e.get("format") == MP_EBOOK):
+        editore = ", ".join(p["name"] for p in e.get("publishers") or [])
+        titolo, volumi = re.sub(r"\s*\(eBook\)$", "", e["title"].strip()), e.get("numVolumes") or 0
+        if e.get("format") == MP_EBOOK and any(r["campi"]["Series"] == titolo for r in serie):
+            continue                                  # c'è già l'edizione di carta: stessi volumi
+        dettagli = ", ".join(x for x in (editore, f"{volumi} vol." if volumi else "") if x)
+        serie.append({"etichetta": f"{titolo} ({dettagli})" if dettagli else titolo, "copertina": e.get("cover"), "note": [],
+                      "campi": {"Series": titolo, "Publisher": editore, "LanguageISO": "de",
+                                "Count": str(volumi) if volumi else "",
+                                "Writer": _mp_autori(e, 0), "Penciller": _mp_autori(e, 1)},
+                      "grezzo": {"id": e["id"]}})
+    serie = ordina_per_parole(serie, testo)
+    if not numero:
+        return serie
+    trovati = []
+    for r in serie[:2]:
+        for v in _mp_volumi(r["grezzo"]):
+            # non i cofanetti ("1-12")
+            if v.get("number") is not None and not v.get("lastNumber") and pulisci_numero(str(v["number"])) == numero:
+                anno, titolo = str(v.get("year") or ""), (v.get("title") or "").strip()
+                trovati.append({"etichetta": f"{r['campi']['Series']} #{numero}" + (f" - {titolo}" if titolo else "")
+                                + f" ({', '.join(x for x in (r['campi']['Publisher'], anno) if x)})",
+                                "copertina": v.get("cover") or r["copertina"], "note": [],
+                                "campi": {**r["campi"], "Number": numero, "Title": titolo, "Year": anno},
+                                "grezzo": {"volume": v["id"]}})
+                break
+    return trovati or serie
+
+
+def mp_dettagli(_chiave, risultato):
+    volume = risultato["grezzo"].get("volume")
+    if not volume:
+        return {}
+    return {"Summary": pulisci_html(richiesta_json(f"{MP_API}volumes/{volume}").get("description") or "")}
+
+
 # ---------------------------------------------------------------- elenco delle fonti
 FONTI_RICERCA = {
         "ComicVine": {
@@ -992,10 +1161,30 @@ FONTI_RICERCA = {
         "Grand Comics Database": {
                 "chiave_config": None,
                 "etichetta_chiave": "Chiave (non serve):",
-                "aiuto": "Database internazionale (anche edizioni italiane): comics.org",
+                "aiuto": "Database internazionale: prima le edizioni del paese della tua lingua (comics.org)",
                 "url_aiuto": "https://www.comics.org",
                 "cerca": gcd_cerca,
                 "dettagli": gcd_dettagli,
+                "query_iniziale": lambda serie, numero: f"{serie} {numero}".strip(),
+                "formatta_titoli": False,
+        },
+        "MangaDex": {
+                "chiave_config": None,
+                "etichetta_chiave": "Chiave (non serve):",
+                "aiuto": "Manga: titolo e trama nella tua lingua, quando ci sono (mangadex.org)",
+                "url_aiuto": "https://mangadex.org",
+                "cerca": md_cerca,
+                "dettagli": None,
+                "query_iniziale": lambda serie, numero: serie.strip(),
+                "formatta_titoli": False,
+        },
+        "Manga Passion": {
+                "chiave_config": None,
+                "etichetta_chiave": "Chiave (non serve):",
+                "aiuto": "Manga pubblicati in Germania, volume per volume (manga-passion.de)",
+                "url_aiuto": "https://www.manga-passion.de",
+                "cerca": mp_cerca,
+                "dettagli": mp_dettagli,
                 "query_iniziale": lambda serie, numero: f"{serie} {numero}".strip(),
                 "formatta_titoli": False,
         },

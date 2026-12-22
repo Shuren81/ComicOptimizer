@@ -6,12 +6,20 @@ From 3.14 every entry is in English and in Italian. · Dalla 3.14 ogni voce è i
 
 - **New:** the program is also in **Brazilian Portuguese, Spanish, French and German**, besides Italian and English. The language is chosen at the first start (the system's one is already highlighted) and later in *Options → Language*; a text missing in a language is shown in English.
 - **New:** the standard buttons and windows (Yes, No, Cancel, choosing files) follow the chosen language too.
+- **New:** in the online search *Grand Comics Database* looks for the editions of your language's country (Italy, USA, Brazil, Spain, France, Germany), and in every country when there are none; translators no longer end up among the writers, and the publisher is the usual name («Panini Deutschland», not the legal one). The series already searched stay saved for a day, because the site limits the requests.
+- **New source:** *MangaDex*, manga title and plot in your language, when available. No key.
+- **New source:** *Manga Passion*, manga published in Germany, volume by volume. No key.
+- **Fixed:** Grand Comics Database covers were not shown, and with common names (e.g. Batman) only the first 50 series in alphabetical order were searched.
 - The README is in all six languages too, with up-to-date screenshots.
 - The *Language* field in *Info and rename* also accepts «Português», «Español», «Français» and «Deutsch».
 - **Fixed:** in English, the button in the *Rename history* said «Cancel» instead of «Undo»; «No cover» in *Info and rename* was still in Italian.
 
 - **Nuovo:** il programma è anche in **portoghese brasiliano, spagnolo, francese e tedesco**, oltre a italiano e inglese. La lingua si sceglie al primo avvio (quella del sistema è già evidenziata) e poi in *Opzioni → Lingua*; un testo che manca in una lingua si vede in inglese.
 - **Nuovo:** anche i pulsanti e le finestre standard (Sì, No, Annulla, scelta dei file) seguono la lingua scelta.
+- **Nuovo:** nella ricerca online *Grand Comics Database* cerca le edizioni del paese della tua lingua (Italia, USA, Brasile, Spagna, Francia, Germania), e in tutti i paesi quando lì non ce ne sono; i traduttori non finiscono più fra gli sceneggiatori, e l'editore è il nome comune («Panini Deutschland», non la ragione sociale). Le serie già cercate restano salvate per un giorno, perché il sito limita le richieste.
+- **Fonte nuova:** *MangaDex*, titolo e trama dei manga nella tua lingua, quando ci sono. Senza chiave.
+- **Fonte nuova:** *Manga Passion*, manga pubblicati in Germania, volume per volume. Senza chiave.
+- **Corretto:** le copertine di Grand Comics Database non si vedevano, e con i nomi comuni (es. Batman) si cercava solo fra le prime 50 serie in ordine alfabetico.
 - Anche il README è in tutte e sei le lingue, con le schermate aggiornate.
 - Il campo *Lingua* in *Info e rinomina* accetta anche «Português», «Español», «Français» e «Deutsch».
 - **Corretto:** in inglese il pulsante della *Cronologia rinomine* diceva «Cancel» invece di «Undo»; «Nessuna copertina» in *Info e rinomina* restava in italiano.
