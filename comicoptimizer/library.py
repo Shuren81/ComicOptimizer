@@ -257,8 +257,7 @@ class LibraryScanWorker(_Stoppable):
             return None
         return workers._integrity_and_signature(p, self.completo)
 
-    def run(self):
-        self._started()
+    def _lavora(self):
         paths = [p for r in self.roots for p in list_comics(r, recursive=True)]
         adopt_moved(paths)
         fresh = [p for p in paths if not _cached(p, self.completo)]
@@ -275,7 +274,7 @@ class LibraryScanWorker(_Stoppable):
             while pending and not self.aborted:       # lo Stop si vede entro un attimo, non a fine file
                 done, _ = wait(pending, timeout=0.2, return_when=FIRST_COMPLETED)
                 for f in done:
-                    checked[pending.pop(f)] = f.result()
+                    workers.esito_controllo(f, pending.pop(f), checked)
                     n += 1
                     self.progress.emit(n, len(fresh))
                     if n % self.SAVE_EVERY == 0:
@@ -288,7 +287,7 @@ class LibraryScanWorker(_Stoppable):
             self.cancelled.emit()
             return
         # 7: niente riga per doppione a ogni controllo (dopo ogni lavoro), solo il totale
-        results, n, self.dupe_of = workers.classify(paths, checked, log_dupes=False)
+        results, n, self.dupe_of = workers.classify([p for p in paths if p in checked], checked, log_dupes=False)
         log.info(f"Libreria: {n} doppioni")
         self.finished.emit(results, fresh)
 

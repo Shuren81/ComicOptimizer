@@ -1229,4 +1229,8 @@ DE = {
         '{n} Seiten',
     'Errore':
         'Fehler',
+    'non trovato':
+        'nicht gefunden',
+    'Sto finendo di salvare un fumetto: riprova a chiudere fra poco.':
+        'Ein Comic wird noch gespeichert: Versuch gleich noch einmal zu schließen.',
 }

@@ -7,10 +7,18 @@ From 3.14 every entry is in English and in Italian. · Dalla 3.14 ogni voce è i
 - **Improved:** all the texts were reviewed in English, Brazilian Portuguese, Spanish, French and German: about 360 corrections, with more natural sentences, consistent terms and shorter buttons.
 - **Fixed:** the notice before the full check named a button that does not exist («Stop check»): it is «Stop».
 - The log sent to the developer has date, time and version in its file name.
+- **Fixed:** in the page editor, deleting a page while the thumbnails were loading caused an endless error.
+- **Fixed:** photos with a rotation written in their EXIF data came out sideways after the conversion (WebP, grayscale, EPUB).
+- **Fixed, command line:** permanent deletion chosen in the *Options* also applied without `--delete-originals`; unreadable or missing files now end with exit code 1 and are in the report; `--output-dir` keeps the subfolders with relative paths too, can be inside the source folder, and a comic already done is no longer copied again at every run.
+- **Fixed:** an unexpected error during a check left it «in progress» until the restart; the program no longer closes while it is saving a comic or moving files, and the windows wait while files are being moved.
 
 - **Migliorato:** riletti tutti i testi in inglese, portoghese brasiliano, spagnolo, francese e tedesco: circa 360 correzioni, con frasi più naturali, termini coerenti e pulsanti più corti.
 - **Corretto:** l'avviso prima del controllo completo nominava un pulsante che non esiste («Ferma controllo»): si chiama «Ferma».
 - Il log inviato allo sviluppatore ha data, ora e versione nel nome del file.
+- **Corretto:** nell'editor delle pagine, togliere una pagina mentre si caricavano le miniature dava un errore senza fine.
+- **Corretto:** le foto con la rotazione scritta nei dati EXIF uscivano girate dalla conversione (WebP, scala di grigi, EPUB).
+- **Corretto, riga di comando:** la cancellazione definitiva scelta nelle *Opzioni* valeva anche senza `--delete-originals`; i file illeggibili o inesistenti ora danno codice di uscita 1 e sono nel rapporto; `--output-dir` tiene le sottocartelle anche con percorsi relativi, può stare dentro la cartella di partenza, e un fumetto già fatto non viene più copiato di nuovo a ogni lancio.
+- **Corretto:** un errore imprevisto durante un controllo lo lasciava «in corso» fino al riavvio; il programma non si chiude più mentre salva un fumetto o sposta dei file, e durante gli spostamenti le finestre aspettano.
 
 ## [4.0.0] — 2026-12-22
 

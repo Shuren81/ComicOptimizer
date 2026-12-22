@@ -1558,7 +1558,7 @@ class MetadataDialog(QDialog):
     # --- chiusura ---
 
     def reject(self):
-        if self.salvataggio_in_corso:
+        if self.salvataggio_in_corso or getattr(self.parent(), "_spostando", False):   # rinomina a metà
             return
         self._conserva()
         da_salvare = set(self.pending) | set(self.copertine_nuove) | set(self.conversioni)

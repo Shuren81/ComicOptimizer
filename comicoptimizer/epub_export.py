@@ -13,7 +13,7 @@ from PIL import Image
 from .archives import get_archive_file_list
 from .cbz import read_comicinfo
 from .epub import epub_pages
-from .images import _to_saveable_rgb
+from .images import _to_saveable_rgb, dritta
 from .utils import clean_filename
 
 
@@ -33,10 +33,10 @@ def _pagina(dati, lato, grigi=False):
     with Image.open(io.BytesIO(dati)) as img:
         w, h = img.size
         if img.format in ("JPEG", "PNG") and img.mode in (("L",) if grigi else ("RGB", "L", "RGBA", "P")) \
-                and not (lato and max(w, h) > lato):
+                and not (lato and max(w, h) > lato) and dritta(img) is img:
             return dati, ".jpg" if img.format == "JPEG" else ".png", w, h
         img.load()
-        rgb = _to_saveable_rgb(img)
+        rgb = _to_saveable_rgb(dritta(img))
     if grigi:
         rgb = rgb.convert("L")
     if lato and max(rgb.size) > lato:

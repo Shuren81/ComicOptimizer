@@ -81,13 +81,66 @@ def test_cartella_e_rapporto(work):
     assert riga["originale"] == rotto and riga["nuovo"] == nuovi[0]
     assert riga["sha256"] == hashlib.sha256(open(nuovi[0], "rb").read()).hexdigest()
     assert not os.path.exists(rapporto + ".part")
-    # di nuovo: i nomi presi ricevono _1, nulla viene sovrascritto
-    r = lancia(work, "--convert", cartella, "--output-dir", uscita)
-    assert r.returncode == 0 and os.path.exists(os.path.join(uscita, "Buono_1.cbz")), r.stdout + r.stderr
+    # di nuovo (cron): già fatto, niente copie; con l'originale cambiato il nome preso riceve _1, nulla si sovrascrive
+    copia = os.path.join(uscita, "Buono_1.cbz")
+    r = lancia(work, "--convert", ingresso, cartella, "--output-dir", uscita)
+    assert r.returncode == 0 and os.listdir(os.path.join(uscita, "sub")) == ["Rotto.cbz"], r.stdout + r.stderr
+    assert not os.path.exists(copia)
+    Image.new("RGB", (70, 95), (200, 9, 9)).save(os.path.join(cartella, "2.jpg"))
+    for _ in range(2):
+        r = lancia(work, "--convert", cartella, "--output-dir", uscita)
+        assert r.returncode == 0 and os.path.exists(copia), r.stdout + r.stderr
+        assert not os.path.exists(os.path.join(uscita, "Buono_2.cbz"))
     assert lancia(work, "--convert", cartella, "--output-dir", uscita, "--delete-originals").returncode == 2
 
 
+def test_cron(work):
+    """Opzioni della finestra che cancellano gli originali, percorsi relativi, uscita dentro la partenza, file rotti."""
+    import json
+    from PIL import Image
+    os.makedirs(os.path.join(work, "Shuren"))
+    with open(os.path.join(work, "Shuren", "ComicOptimizer.conf"), "w") as f:
+        f.write("[lavoro]\ncancella_originali=true\n")
+    b = io.BytesIO()
+    Image.new("RGB", (60, 90), (9, 90, 9)).save(b, "PNG")
+    fumetti = [os.path.join(work, "in", s, "A.cbz") for s in ("uno", "due")]
+    for p in fumetti:
+        os.makedirs(os.path.dirname(p))
+        with zipfile.ZipFile(p, "w") as z:
+            z.writestr("1.png", b.getvalue())
+    for _ in range(2):                                # il secondo lancio non fa copie e non converte i convertiti
+        r = lancia(work, "--convert", "in", "--webp", "--output-dir", os.path.join("in", "pronti"))
+        assert r.returncode == 0, r.stdout + r.stderr
+        trovati = sorted(os.path.relpath(os.path.join(d, f), work) for d, _s, fs in os.walk(os.path.join(work, "in")) for f in fs)
+        assert trovati == sorted(os.path.join("in", *x, "A.cbz") for x in (("uno",), ("due",), ("pronti", "uno"), ("pronti", "due"))), trovati
+    # illeggibile o inesistente: nell'uscita, nel rapporto, e codice 1
+    open(os.path.join(work, "in", "rotto.cbz"), "wb").write(b"PK\x03\x04 niente")
+    r = lancia(work, "--convert", "in", "manca.cbz", "--webp", "--output-dir", "fuori", "--manifest", "r.json")
+    assert r.returncode == 1 and "rotto.cbz" in r.stdout and "manca.cbz" in r.stdout, r.stdout + r.stderr
+    j = json.load(open(os.path.join(work, "r.json")))
+    assert j["codice_uscita"] == 1 and j["totali"]["errori"] == 2, j["totali"]
+
+
+def test_originali_dalle_opzioni():
+    """La cancellazione definitiva scelta nella finestra non vale da riga di comando senza --delete-originals."""
+    sys.path.insert(0, RADICE)
+    from PyQt6 import QtCore
+    from comicoptimizer import cli, config
+    vera, QtCore.QCoreApplication = QtCore.QCoreApplication, lambda *_: None
+    try:
+        for argomenti, atteso in (([], False), (["--delete-originals"], True)):
+            config.SOSTITUZIONI.clear()
+            cli.main(["--convert", "/non/esiste.cbz", *argomenti])
+            assert config.opzione("lavoro/cancella_originali", not atteso) is atteso
+    finally:
+        QtCore.QCoreApplication = vera
+        config.SOSTITUZIONI.clear()
+
+
 if __name__ == "__main__":
+    test_originali_dalle_opzioni()
+    with tempfile.TemporaryDirectory() as work:
+        test_cron(work)
     with tempfile.TemporaryDirectory() as work:
         test_converti(work)
     with tempfile.TemporaryDirectory() as work:

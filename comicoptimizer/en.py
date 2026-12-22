@@ -1204,4 +1204,8 @@ EN = {
         '{n} pages',
     'Errore':
         'Error',
+    'non trovato':
+        'not found',
+    'Sto finendo di salvare un fumetto: riprova a chiudere fra poco.':
+        'A comic is still being saved: try closing again in a moment.',
 }

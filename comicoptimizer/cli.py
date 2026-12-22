@@ -39,7 +39,8 @@ Safety:
   NAME.bak, unless you use --delete-originals. A file is never overwritten: if
   the name is taken, the new one gets _1, _2...
   With --output-dir the new CBZ files go to another folder (with the same
-  subfolders) and the originals are not touched at all: no trash, no .bak.
+  subfolders) and the originals are not touched at all: no trash, no .bak. A
+  comic already done there with the same options is not done again.
   The options given here apply only to this run: the settings chosen in the
   window (Options) are not changed."""
 
@@ -70,7 +71,7 @@ screen sizes for --side (long side of the screen, in pixels):
   2480 Kindle Scribe    2732 iPad Pro 12.9", 4K monitor
 
 exit codes:
-  0  everything done         1  some comics failed (see the output and the log)
+  0  everything done         1  some comics failed, or can't be read (see the output)
   2  nothing to do, or wrong arguments
   3  no errors, but some damaged archives lost pages (originals kept, see the output)
 
@@ -116,11 +117,21 @@ def _argomenti(argv):
     return a
 
 
+def _dentro(p, cartella):
+    return os.path.normcase(p).startswith(os.path.join(os.path.normcase(cartella), ""))
+
+
+def _gia_in_uscita(p, percorsi, cartella):
+    """--output-dir dentro una cartella di partenza: i CBZ già messi lì non sono fumetti da convertire."""
+    return _dentro(p, cartella) and not any(
+        p == a or (_dentro(p, a) and not _dentro(cartella, a)) for a in percorsi)
+
+
 def _destinazione(p, percorsi, cartella):
     """Con --output-dir: il CBZ nuovo nella cartella scelta, con le sottocartelle di quella di partenza."""
     from .utils import cbz_target
-    for a in map(os.path.abspath, percorsi):
-        if os.path.isdir(a) and p != a and os.path.normcase(p).startswith(os.path.normcase(a) + os.sep):
+    for a in percorsi:
+        if os.path.isdir(a) and _dentro(p, a):
             return os.path.join(cartella, os.path.relpath(cbz_target(p), a))
     return os.path.join(cartella, os.path.basename(cbz_target(p)))
 
@@ -136,8 +147,8 @@ def main(argv):
         config.SOSTITUZIONI["webp/lato"] = a.lato
     if a.qualita is not None:
         config.SOSTITUZIONI["webp/qualita"] = a.qualita
-    if a.cancella:
-        config.SOSTITUZIONI["lavoro/cancella_originali"] = True
+    # sempre, anche spenta: la cancellazione definitiva scelta nelle Opzioni vale solo per la finestra
+    config.SOSTITUZIONI["lavoro/cancella_originali"] = a.cancella
     if a.grigi:
         config.SOSTITUZIONI["lavoro/grigi"] = True
     for h in logging.getLogger().handlers:            # sul terminale il log senza i dettagli di debug
@@ -145,10 +156,14 @@ def main(argv):
             h.setLevel(logging.INFO)
 
     from .workers import ImportWorker, ProcessingWorker
-    trovati, saltati = [], []
-    iw = ImportWorker(a.percorsi)
+    a.percorsi = [os.path.abspath(p) for p in a.percorsi]
+    trovati, saltati = [], [(p, tr("non trovato")) for p in a.percorsi if not os.path.exists(p)]
+    iw = ImportWorker([p for p in a.percorsi if os.path.exists(p)])
     iw.finished.connect(lambda ok, no: (trovati.extend(ok), saltati.extend(no)))
     iw.run()
+    if a.cartella:
+        a.cartella = os.path.abspath(a.cartella)
+        trovati = [t for t in trovati if not _gia_in_uscita(t[0], a.percorsi, a.cartella)]
     from .cbz import file_status
     stati = {p: file_status(p) for p, _pagine in trovati}
     # come AZIONI senza selezione: niente doppioni né danneggiati, i CBZ a posto non si rifanno
@@ -159,9 +174,8 @@ def main(argv):
     if da_fare:
         tasks = [{'src': p, 'lazy': True, 'loose_last': False, 'pages': 0} for p in da_fare]
         if a.cartella:
-            cartella = os.path.abspath(a.cartella)
             for t in tasks:
-                t.update(dest=_destinazione(t['src'], a.percorsi, cartella), tieni_originale=True)
+                t.update(dest=_destinazione(t['src'], a.percorsi, a.cartella), tieni_originale=True)
         pw = ProcessingWorker(tasks, a.webp)
         pw.tieni_recuperati = True                    # pagine perse: l'originale resta, codice 3
         pw.ask_permission.connect(lambda *_: pw.set_permission('rename'))   # file già esistente: mai sovrascrivere
@@ -170,7 +184,9 @@ def main(argv):
     del app
     errori = riepilogo.get('errors') or []
     recuperati = riepilogo.get('recuperati') or []
-    codice = 2 if not da_fare else 1 if errori else 3 if recuperati else 0
+    riepilogo.setdefault('fumetti', []).extend(
+        {'originale': p, 'esito': 'errore', 'errore': motivo} for p, motivo in saltati)
+    codice = 1 if errori or saltati else 2 if not da_fare else 3 if recuperati else 0
     if da_fare:
         print(tr("Fatti: {fatti} · saltati: {saltati} · errori: {errori}",
                  fatti=riepilogo.get('done', 0), saltati=riepilogo.get('skipped', 0), errori=len(errori)))
@@ -178,6 +194,8 @@ def main(argv):
         print(tr("Già fatti con questi parametri, lasciati com'erano: {n}", n=riepilogo['gia_fatti']))
     for e in errori:
         print(f"  ✗ {e}")
+    for p, motivo in saltati:
+        print(f"  ✗ {p}: {motivo}")
     for nome, pagine in recuperati:
         print(f"  ⚠ {nome}: " + tr("pagine perse, salvate {pagine}; l'originale resta", pagine=pagine))
     if a.manifest:

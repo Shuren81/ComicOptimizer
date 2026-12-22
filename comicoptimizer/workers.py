@@ -106,6 +106,16 @@ class _Stoppable(QThread):
         if self.aborted:                              # Stop arrivato prima che il thread partisse
             kill_tools(self._tid)
 
+    def run(self):
+        """Il lavoro sta in _lavora(). Un errore imprevisto lo chiude come uno Stop: senza un ultimo segnale
+        la finestra resterebbe "in corso" fino al riavvio."""
+        self._started()
+        try:
+            self._lavora()
+        except Exception as e:
+            log.error(f"{type(self).__name__}: errore imprevisto: {e}", exc_info=True)
+            self.cancelled.emit()
+
 
 class ImportWorker(_Stoppable):
     progress = pyqtSignal(int, int)
@@ -115,8 +125,7 @@ class ImportWorker(_Stoppable):
         super().__init__()
         self.raw_paths = raw_paths
 
-    def run(self):
-        self._started()
+    def _lavora(self):
         valid, skipped = [], []
         all_to_check = []
         for p in self.raw_paths:
@@ -385,6 +394,15 @@ def classify(paths, checked, log_dupes=True):
             results[p] = checked[p][2]
     return results, dupes_count, dupe_of
 
+def esito_controllo(futuro, p, checked):
+    """Il risultato del controllo di `p` in `checked`. Un file che lo fa fallire resta «non controllato»:
+    non ferma gli altri."""
+    try:
+        checked[p] = futuro.result()
+    except Exception as e:
+        log.error(f"Controllo di '{p}' non riuscito: {e}", exc_info=True)
+
+
 class AnalysisWorker(_Stoppable):
     progress = pyqtSignal(int, int)
     finished = pyqtSignal(dict, int)
@@ -399,9 +417,8 @@ class AnalysisWorker(_Stoppable):
         super().__init__()
         self.paths = cards_paths
 
-    def run(self):
+    def _lavora(self):
         total   = len(self.paths)
-        self._started()
         # più controlli insieme: ognuno decomprime un archivio intero su un solo core
         checked = {}
         with ThreadPoolExecutor(self.THREADS) as pool:
@@ -409,7 +426,7 @@ class AnalysisWorker(_Stoppable):
             for f in as_completed(futures):
                 if self.aborted:
                     break
-                checked[futures[f]] = f.result()
+                esito_controllo(f, futures[f], checked)
                 self.progress.emit(len(checked), total)
             if self.aborted:
                 for f in futures:
@@ -420,7 +437,7 @@ class AnalysisWorker(_Stoppable):
                     _ANALYSIS_CACHE.pop(p, None)
             self.cancelled.emit()
             return
-        self.finished.emit(*classify(self.paths, checked)[:2])
+        self.finished.emit(*classify([p for p in self.paths if p in checked], checked)[:2])
 
 class ProcessingWorker(QThread):
     """
@@ -559,14 +576,36 @@ class ProcessingWorker(QThread):
             return f"webp q={webp_quality()} lato={opzione('webp/lato', 0)} grigi={grigi}"
         return "repair" + (f" grigi={grigi}" if grigi else "")
 
+    def _firma(self, task, grigi):
+        """Riga di comando, originali che restano: parametri e originale (dimensione, data) nel commento del CBZ."""
+        return f"{self._parametri(grigi)} orig={path_size(task['src'])}-{int(os.path.getmtime(task['src']))}"
+
+    def _gia_uscito(self, task, grigi):
+        """L'originale resta, quindi si ritrova a ogni lancio: il suo CBZ (o NOME_1, NOME_2…) c'è già?"""
+        firma = self._firma(task, grigi)
+        base, ext = os.path.splitext(task.get('dest') or cbz_target(task['src']))
+        cand, c = base + ext, 0
+        while os.path.exists(cand):
+            try:
+                with zipfile.ZipFile(cand) as z:      # commento: "ComicOptimizer 4.0.1 <firma>"
+                    if z.comment.decode(errors="ignore").split(" ", 2)[2:] == [firma]:
+                        return True
+            except (OSError, zipfile.BadZipFile):
+                pass
+            c += 1
+            cand = f"{base}_{c}{ext}"
+        return False
+
     def _gia_fatto(self, task):
         """Un fumetto già convertito con questi parametri (o più stretti) si salta: rifarlo toglierebbe
         solo qualità. Mai quelli con info, unioni o pagine scelte nell'editor."""
+        grigi = 2 if task.get('grigi') else (1 if opzione("lavoro/grigi", False) else 0)
+        if self.tieni_recuperati and self._gia_uscito(task, grigi):
+            return True
         if not task.get('lazy') or any(task.get(k) for k in ('info', 'dest', 'extra_srcs', 'title', 'edited')):
             return False
         if not (self.to_webp or task.get('grigi')):
             return False
-        grigi = 2 if task.get('grigi') else (1 if opzione("lavoro/grigi", False) else 0)
         return gia_convertito(task['src'], self.to_webp, webp_quality(), opzione("webp/lato", 0), grigi,
                               opzione("webp/ricomprimi", False))
 
@@ -680,7 +719,8 @@ class ProcessingWorker(QThread):
                                    build_comicinfo(ci, len(pages), task.get('edited', False),
                                                    task.get('title'), task.get('info')))
                         log.info("  ComicInfo.xml " + ("con le info nuove" if task.get('info') else "conservato"))
-                    z.comment = f"{CBZ_MARK} {self._parametri(grigi)}".encode()
+                    firma = self._firma(task, grigi) if task.get('tieni_originale') else self._parametri(grigi)
+                    z.comment = f"{CBZ_MARK} {firma}".encode()
 
                 verify_cbz(tmp_zip, len(pages))
                 self._commit(srcs, final_p, tmp_zip, task.get('tieni_originale'))

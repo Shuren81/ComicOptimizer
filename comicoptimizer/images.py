@@ -3,7 +3,7 @@
 import os
 import shutil
 
-from PIL import Image, ImageChops
+from PIL import Image, ImageChops, ImageOps
 
 from .config import WEBP_MAX_SIDE, WEBP_QUALITY, opzione
 
@@ -13,6 +13,14 @@ def webp_quality():
     return opzione("webp/qualita", WEBP_QUALITY)
 
 # --- ELABORAZIONE PAGINE (eseguita in processi separati, su più core) ---
+
+def dritta(img):
+    """La pagina girata come dice il suo EXIF (foto, scansioni): salvandola di nuovo l'EXIF si perde."""
+    try:
+        return ImageOps.exif_transpose(img) if img.getexif().get(0x0112, 1) != 1 else img
+    except Exception:                                 # EXIF rovinato: la pagina resta com'è
+        return img
+
 
 def _to_saveable_rgb(img):
     """Porta qualsiasi modalità (CMYK, 16 bit, palette, alpha...) in RGB/L a 8 bit."""
@@ -67,7 +75,7 @@ def _salva_grigia(src, dst_base, src_ext, quality, forzata):
     try:
         with Image.open(src) as img:
             img.load()
-            grigia = _to_saveable_rgb(img).convert("L")
+            grigia = _to_saveable_rgb(dritta(img)).convert("L")
         grigia.save(dst, formato or "PNG", **({"quality": 90} if formato == "JPEG" else
                                                {"quality": quality} if formato == "WEBP" else {}))
     except Exception:
@@ -114,7 +122,7 @@ def _prepare_page(job):
                 shutil.copy2(src, keep)
                 return keep, "troppo grande per WebP"
             img.load()
-            rgb = _to_saveable_rgb(img)
+            rgb = _to_saveable_rgb(dritta(img))
             if grigio:
                 rgb = rgb.convert("L")
             ridotta = bool(max_side and max(rgb.size) > max_side)

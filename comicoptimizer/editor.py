@@ -24,7 +24,7 @@ from PyQt6.QtWidgets import (
 )
 
 from .dialogs import NoWheelSpinBox, fit_dialog_to_screen
-from .images import _to_saveable_rgb, webp_quality
+from .images import _to_saveable_rgb, dritta, webp_quality
 from .logsetup import log
 from .style import set_variant
 from .lingua import tr
@@ -192,6 +192,13 @@ class AdvancedEditor(QDialog):
             self._mini.stop()
             self.attesa.hide()
 
+    def _togli_pagina(self, w):
+        self.page_widgets.remove(w)
+        if w in self._da_caricare:                    # tolta prima della sua miniatura: non esisterà più
+            self._da_caricare.remove(w)
+        w.deleteLater()
+        self.refresh()
+
     def _dominant_format(self):
         """
         Determina il formato prevalente tra le immagini originali (non aggiunte).
@@ -222,7 +229,7 @@ class AdvancedEditor(QDialog):
         btn_del.setFixedSize(22, 22)
         btn_del.setProperty("sz", "tiny")
         set_variant(btn_del, "danger")
-        btn_del.clicked.connect(lambda: (self.page_widgets.remove(w), w.deleteLater(), self.refresh()))
+        btn_del.clicked.connect(lambda: self._togli_pagina(w))
         l.addWidget(btn_del, alignment=Qt.AlignmentFlag.AlignRight)
 
         img = QLabel()
@@ -379,7 +386,7 @@ class AdvancedEditor(QDialog):
                     )
                     try:
                         with Image.open(p) as img:
-                            img = _to_saveable_rgb(img)
+                            img = _to_saveable_rgb(dritta(img))
                             if fmt == 'webp':
                                 img.save(converted, "WEBP", quality=webp_quality())
                             else:

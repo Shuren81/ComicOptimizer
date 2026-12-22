@@ -202,6 +202,71 @@ def test_window_stop(work):
     w._closing = True
 
 
+def test_errore_imprevisto(work):
+    """Un errore nel controllo non lascia la finestra "in corso": un file strano si salta, il resto chiude il lavoro."""
+    from comicoptimizer import library, workers
+    a, b = (os.path.join(work, n) for n in ("Strano.cbz", "Sano.cbz"))
+    for p in (a, b):
+        with zipfile.ZipFile(p, "w") as z:
+            z.writestr("1.png", b"x")
+
+    def controlla(p, completo=False):
+        if p == a:
+            raise ValueError("strano")
+        return True, None, 1
+    vera, vera_classe = workers._integrity_and_signature, workers.classify
+    try:
+        workers._integrity_and_signature = controlla
+        for w in (workers.AnalysisWorker([a, b]), library.LibraryScanWorker(work)):
+            esiti, fermati = [], []
+            w.finished.connect(lambda ris, _x: esiti.append(ris))
+            w.cancelled.connect(lambda: fermati.append(1))
+            w.run()
+            assert not fermati and b in esiti[0] and a not in esiti[0], (type(w), esiti)
+
+        def rotta(*_a, **_k):
+            raise RuntimeError("imprevisto")
+        workers.classify = rotta
+        for w in (workers.AnalysisWorker([b]), library.LibraryScanWorker(work)):
+            fermati = []
+            w.cancelled.connect(lambda: fermati.append(1))
+            w.run()
+            assert fermati == [1], type(w)
+    finally:
+        workers._integrity_and_signature, workers.classify = vera, vera_classe
+
+
+def test_chiusura_e_spostamenti(work):
+    """Con gli originali a metà il programma non si chiude; mentre sposta, le finestre non rispondono."""
+    import comicoptimizer.main_window as mw
+    from PyQt6.QtCore import QTimer
+    avvisi = []
+    mw.QMessageBox.information = lambda *x: avvisi.append(x[-1])
+    mw.QMessageBox.question = lambda *x: mw.QMessageBox.StandardButton.Yes
+    w = mw.MainWindow()
+    w.show()
+
+    class Lento:
+        def isRunning(self): return True
+        def abort_now(self): pass
+        def wait(self, _ms): return False
+    w.current_worker = Lento()
+    assert not w.close() and w.isVisible() and not w._closing and "riprova a chiudere" in avvisi[-1]
+    w.current_worker = None
+
+    coppie = []
+    for i in range(3):
+        vecchio = os.path.join(work, f"v{i}.cbz")
+        open(vecchio, "wb").write(b"x")
+        coppie.append((vecchio, os.path.join(work, f"n{i}.cbz")))
+    visti = []
+    QTimer.singleShot(0, lambda: visti.append((w.isEnabled(), w.close(), w.isVisible())))
+    assert len(w._do_renames(coppie)) == 3
+    assert visti == [(False, False, True)], visti
+    assert w.isEnabled() and not w._spostando
+    w._closing = True
+
+
 def _child_handlers(q):
     import logging.handlers
     from comicoptimizer import logsetup
@@ -234,6 +299,9 @@ if __name__ == "__main__":
         utils.find_tool = real_find
         test_lazy_processing(work)
         test_import_and_analysis_stop(work)
+        for prova in (test_errore_imprevisto, test_chiusura_e_spostamenti):
+            os.makedirs(os.path.join(work, prova.__name__))
+            prova(os.path.join(work, prova.__name__))
         test_window_stop(work)
         test_log_only_in_main()
     print("TUTTO OK")

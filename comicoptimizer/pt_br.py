@@ -1229,4 +1229,8 @@ PT_BR = {
         '{n} páginas',
     'Errore':
         'Erro',
+    'non trovato':
+        'não encontrado',
+    'Sto finendo di salvare un fumetto: riprova a chiudere fra poco.':
+        'Ainda estou salvando um quadrinho: tente fechar de novo daqui a pouco.',
 }

@@ -1229,4 +1229,8 @@ FR = {
         '{n} pages',
     'Errore':
         'Erreur',
+    'non trovato':
+        'introuvable',
+    'Sto finendo di salvare un fumetto: riprova a chiudere fra poco.':
+        "Une BD est encore en cours d'enregistrement\xa0: réessayez de fermer dans un instant.",
 }

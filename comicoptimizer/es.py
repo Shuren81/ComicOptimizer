@@ -1229,4 +1229,8 @@ ES = {
         '{n} páginas',
     'Errore':
         'Error',
+    'non trovato':
+        'no encontrado',
+    'Sto finendo di salvare un fumetto: riprova a chiudere fra poco.':
+        'Todavía se está guardando un cómic: intenta cerrar de nuevo en un momento.',
 }

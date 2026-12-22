@@ -449,6 +449,24 @@ def main(work):
     for _ in range(50):
         app.processEvents()
     assert dlg.attesa.isHidden() and all(not w.img.pixmap().isNull() for w in dlg.page_widgets)
+    # pagina tolta prima che arrivi la sua miniatura: il caricamento va avanti (andava in errore all'infinito)
+    from PyQt6.QtCore import QTimer
+    dlg2 = ed.AdvancedEditor(keep, etmp, [os.path.join(etmp, "0001.png")] * 12)
+    dlg2._togli_pagina(dlg2.page_widgets[9])
+    QTimer.singleShot(300, app.quit)
+    app.exec()
+    assert len(dlg2.page_widgets) == 11 and not dlg2._da_caricare and dlg2.attesa.isHidden()
+    assert all(not w.img.pixmap().isNull() for w in dlg2.page_widgets)
+    # foto girata dal suo EXIF: convertita resta dritta, in WebP, in grigio, dall'EPUB
+    from comicoptimizer.epub_export import _pagina
+    from comicoptimizer.images import _prepare_page
+    girata, exif = os.path.join(au, "girata.jpg"), Image.Exif()
+    exif[0x0112] = 6
+    Image.effect_noise((300, 200), 90).convert("RGB").save(girata, exif=exif, quality=100)
+    for n, (webp, grigi) in enumerate(((True, 0), (False, 2))):
+        with Image.open(_prepare_page((girata, os.path.join(au, f"g{n}"), webp, 50, 0, False, grigi))[0]) as im:
+            assert im.size == (200, 300) and im.getexif().get(0x0112, 1) == 1, (webp, grigi, im.size)
+    assert _pagina(open(girata, "rb").read(), 0)[2:] == (200, 300)
     # esporta: le pagine scelte col click, mai sovrascrivendo
     uscita = os.path.join(au, "esportate")
     os.makedirs(uscita)

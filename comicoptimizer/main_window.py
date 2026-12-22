@@ -289,6 +289,9 @@ class MainWindow(QMainWindow):
 
     # closeEvent per terminare i thread prima di chiudere
     def closeEvent(self, event):
+        if self._spostando:                           # _do_renames è a metà: finisce, poi si può chiudere
+            event.ignore()
+            return
         # la Libreria è il programma: chiuderla chiude anche Info e rinomina, la ricerca, le Opzioni…
         # (ognuna chiede delle sue modifiche non salvate; se resta aperta, il programma non si chiude)
         while (aperta := QApplication.activeModalWidget()) not in (None, self):
@@ -309,7 +312,12 @@ class MainWindow(QMainWindow):
         if self.current_worker and self.current_worker.isRunning():
             self.current_worker.abort_now()
             # lascia al worker il tempo di cancellare le cartelle temporanee
-            self.current_worker.wait(15000)
+            if not self.current_worker.wait(15000):   # uscire adesso lo ucciderebbe mentre tocca gli originali
+                self._closing = False
+                event.ignore()
+                QMessageBox.information(self, tr("Lavoro in corso"),
+                                        tr("Sto finendo di salvare un fumetto: riprova a chiudere fra poco."))
+                return
         self.library.stop()
         if self._tray:
             self._tray.hide()
@@ -1655,6 +1663,11 @@ class MainWindow(QMainWindow):
         sposta = any(os.path.dirname(o) != os.path.dirname(n) for o, n in pairs)
         verbo = tr("Spostamento") if sposta else tr("Rinomina")
         self._spostando = True                        # intanto nessun altro lavoro sugli stessi file
+        # processEvents fa girare la finestra: spente tutte, clic e file trascinati non arrivano a metà
+        spente = [w for w in QApplication.topLevelWidgets() if w.isVisible() and w.isEnabled()] if len(pairs) > 1 else []
+        attivo = QApplication.focusWidget()
+        for w in spente:
+            w.setEnabled(False)
         try:
             for i, (old, new) in enumerate(pairs, 1):
                 if len(pairs) > 1:                        # fra due dischi è una copia: si vede che lavora
@@ -1696,6 +1709,10 @@ class MainWindow(QMainWindow):
                     self._loose_last.add(new)
         finally:
             self._spostando = False
+            for w in spente:
+                w.setEnabled(True)
+            if spente and attivo:
+                attivo.setFocus()
         # la cartella di partenza rimasta vuota va nel cestino (mai la libreria né le cartelle sopra)
         for vuota in cartelle_vuote([os.path.dirname(o) for o, n in done if os.path.dirname(o) != os.path.dirname(n)],
                                     librerie() + [self.library.root]):
