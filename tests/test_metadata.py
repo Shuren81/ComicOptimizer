@@ -337,6 +337,13 @@ def test_ricerca(app, work, md):
     assert s.icona_chiave.text() == "✘" and not s.b_chiave.isHidden()
     s.cerca()
     assert not chiamate
+    md.FONTI_RICERCA["Finta"]["chiave_facoltativa"] = True    # come Grand Comics Database: senza account si cerca lo stesso
+    s._stato_chiave()
+    assert s.icona_chiave.text() == "✔" and s.b_chiave.isHidden()
+    s.cerca()
+    assert attendi(app, lambda: s.lista.count() == 2) and chiamate == [("", "batman")]
+    del md.FONTI_RICERCA["Finta"]["chiave_facoltativa"]
+    chiamate.clear()
 
     md.salva_chiave("chiave_finta", "segreta")        # come dalle Opzioni → Ricerca online
     s._stato_chiave()

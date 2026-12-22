@@ -844,34 +844,49 @@ def _gcd_nomi(testo):
     return [n for n in nomi if n and n.lower() != "none"]
 
 
-def _gcd_json(url, in_cache=True):
-    """Senza account le richieste sono poche all'ora: serie ed elenchi degli albi restano salvati un giorno."""
+def _gcd_json(url, chiave="", in_cache=True):
+    """Senza account le richieste sono 30 all'ora: serie ed elenchi degli albi restano salvati un giorno.
+    `chiave` è "utente:password": il token del sito vale solo per la versione 2 dell'API, qui servono tutte e due."""
     salvata = _cb_cache(url) if in_cache else None
     if salvata:
         return json.loads(salvata)
+    if chiave and ":" not in chiave:
+        raise ErroreRicerca(tr("Per Grand Comics Database scrivi utente:password nelle Opzioni, o lascia vuoto."))
     try:
-        dati = richiesta_json(url)
+        dati = richiesta_json(url, _mt_intestazioni(chiave) if chiave else None)
     except ErroreRicerca as e:
+        if chiave and e.codice == 401:
+            raise ErroreRicerca(tr("Grand Comics Database non riconosce utente o password: controllali nelle Opzioni."),
+                                codice=401)
         if e.codice != 429:
             raise
         secondi = re.search(r"(\d+) sec", str(e))
+        consiglio = "" if chiave else "\n" + tr("Con un account gratuito (Opzioni → Ricerca online) il limite è molto più alto.")
         raise ErroreRicerca(tr("Grand Comics Database accetta poche richieste all'ora: riprova fra {n} minuti. "
                                "Le serie già cercate restano salvate per un giorno.",
-                               n=int(secondi.group(1)) // 60 + 1 if secondi else 60), codice=429)
+                               n=int(secondi.group(1)) // 60 + 1 if secondi else 60) + consiglio, codice=429)
     if in_cache:
         _cb_cache(url, json.dumps(dati))
     return dati
 
 
-def gcd_cerca(_chiave, query):
+def gcd_cerca(chiave, query):
     """API aperte (comics.org/api): le serie uscite nel paese della lingua scelta, o in tutti se lì non ce ne sono.
     Con un numero, delle serie più simili l'albo con quel numero (la prima copertina, non le varianti)."""
     testo, numero = separa_numero(re.sub(r"\(.*?\)", " ", query).replace("#", " ").strip())
     numero = pulisci_numero(numero) if numero else ""
-    parametri = {"format": "json", "search": testo}
-    trovate = (_gcd_json(f"{GCD_API}v2/series/?" + urllib.parse.urlencode({**parametri, "country": GCD_PAESI[attiva()]}))
-               .get("results")
-               or _gcd_json(f"{GCD_API}v2/series/?" + urllib.parse.urlencode(parametri)).get("results") or [])
+
+    def elenco_serie(**filtri):
+        try:                                          # «search»: prima le serie col nome uguale
+            return _gcd_json(f"{GCD_API}v2/series/?" + urllib.parse.urlencode({"format": "json", "search": testo, **filtri}),
+                             chiave).get("results") or []
+        except ErroreRicerca as e:
+            if (e.codice or 0) < 500:
+                raise                                 # il sito avverte che «search» a volte non va: «name» è più grezzo
+            return _gcd_json(f"{GCD_API}v2/series/?" + urllib.parse.urlencode({"format": "json", "name": testo, **filtri}),
+                             chiave).get("results") or []
+
+    trovate = elenco_serie(country=GCD_PAESI[attiva()]) or elenco_serie()
     serie = []
     for s in trovate:
         editore = (s.get("publisher") or {}).get("name") or ""
@@ -885,7 +900,7 @@ def gcd_cerca(_chiave, query):
         return serie
     albi = []
     for r in serie[:GCD_SERIE_APERTE]:
-        elenco = _gcd_json(f"{GCD_API}series/{r['grezzo']['id']}/?format=json")
+        elenco = _gcd_json(f"{GCD_API}series/{r['grezzo']['id']}/?format=json", chiave)
         for descrittore, url in zip(elenco.get("issue_descriptors") or [], elenco.get("active_issues") or []):
             n = descrittore.split(" ")[0]
             if pulisci_numero(n) == numero:
@@ -898,13 +913,14 @@ def gcd_cerca(_chiave, query):
     return albi or serie
 
 
-def gcd_dettagli(_chiave, risultato):
+def gcd_dettagli(chiave, risultato):
     url = risultato["grezzo"].get("url")
     if not url:
         return {}
-    albo = _gcd_json(url, in_cache=False)
+    albo = _gcd_json(url, chiave, in_cache=False)
     try:   # il link di questa scheda non si scarica (403): quello buono, a tempo, lo dà la versione 2
-        risultato["copertina"] = _gcd_json(re.sub(r"/api/issue/", "/api/v2/issues/", url), in_cache=False).get("cover_url")
+        risultato["copertina"] = _gcd_json(re.sub(r"/api/issue/", "/api/v2/issues/", url), chiave,
+                                           in_cache=False).get("cover_url")
     except ErroreRicerca as e:
         log.warning(f"Grand Comics Database: copertina non trovata ({e})")
     storie = albo.get("story_set") or []
@@ -1159,10 +1175,12 @@ FONTI_RICERCA = {
                 "formatta_titoli": True,
         },
         "Grand Comics Database": {
-                "chiave_config": None,
-                "etichetta_chiave": "Chiave (non serve):",
-                "aiuto": "Database internazionale: prima le edizioni del paese della tua lingua (comics.org)",
-                "url_aiuto": "https://www.comics.org",
+                "chiave_config": "gcd_accesso",
+                "chiave_facoltativa": True,
+                "etichetta_chiave": "Facoltativo (utente:password):",
+                "aiuto": "Database internazionale: prima le edizioni del paese della tua lingua (comics.org). Con un account "
+                         "gratuito, scritto come utente:password, 2000 richieste al giorno invece di 30 all'ora",
+                "url_aiuto": "https://www.comics.org/accounts/register/",
                 "cerca": gcd_cerca,
                 "dettagli": gcd_dettagli,
                 "query_iniziale": lambda serie, numero: f"{serie} {numero}".strip(),

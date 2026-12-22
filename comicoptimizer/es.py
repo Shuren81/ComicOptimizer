@@ -533,8 +533,16 @@ ES = {
         'Metron (usuario:contraseña):',
     'Account gratuito su metron.cloud: scrivi utente:password (o un token)':
         'Cuenta gratuita en metron.cloud: escribe usuario:contraseña (o un token)',
-    'Database internazionale: prima le edizioni del paese della tua lingua (comics.org)':
-        'Base de datos internacional: primero las ediciones del país de tu idioma (comics.org)',
+    "Database internazionale: prima le edizioni del paese della tua lingua (comics.org). Con un account gratuito, scritto come utente:password, 2000 richieste al giorno invece di 30 all'ora":
+        'Base de datos internacional: primero las ediciones del país de tu idioma (comics.org). Con una cuenta gratuita, escrita como usuario:contraseña, 2000 peticiones al día en vez de 30 por hora',
+    'Facoltativo (utente:password):':
+        'Opcional (usuario:contraseña):',
+    'Per Grand Comics Database scrivi utente:password nelle Opzioni, o lascia vuoto.':
+        'Para Grand Comics Database escribe usuario:contraseña en las Opciones, o déjalo vacío.',
+    'Grand Comics Database non riconosce utente o password: controllali nelle Opzioni.':
+        'Grand Comics Database no reconoce el usuario o la contraseña: compruébalos en las Opciones.',
+    'Con un account gratuito (Opzioni → Ricerca online) il limite è molto più alto.':
+        'Con una cuenta gratuita (Opciones → Búsqueda en línea) el límite es mucho más alto.',
     "Grand Comics Database accetta poche richieste all'ora: riprova fra {n} minuti. Le serie già cercate restano salvate per un giorno.":
         'Grand Comics Database acepta pocas peticiones por hora: vuelve a intentarlo en {n} minutos. Las series ya buscadas quedan guardadas durante un día.',
     'Manga: titolo e trama nella tua lingua, quando ci sono (mangadex.org)':

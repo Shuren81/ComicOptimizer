@@ -519,11 +519,11 @@ class SearchDialog(QDialog):
 
     def _stato_chiave(self):
         f = self.fonte()
-        pronta = not f["chiave_config"] or bool(self._chiave())
+        pronta = not f["chiave_config"] or f.get("chiave_facoltativa", False) or bool(self._chiave())
         self.icona_chiave.setText("✔" if pronta else "✘")
         self.icona_chiave.setStyleSheet("font-size: 16px; font-weight: bold; color: %s;"
                                         % ("#4caf50" if pronta else "#f44336"))
-        self.icona_chiave.setToolTip(tr("Chiave inserita nelle Opzioni") if f["chiave_config"] and pronta
+        self.icona_chiave.setToolTip(tr("Chiave inserita nelle Opzioni") if self._chiave()
                                      else tr("Questa fonte non chiede una chiave") if pronta
                                      else tr("Manca la chiave ({nome}): si inserisce nelle Opzioni",
                                              nome=tr(f['etichetta_chiave']).rstrip(':')))
@@ -663,7 +663,7 @@ class SearchDialog(QDialog):
             return
         nome, f = self.combo_fonte.currentText(), self.fonte()
         chiave, query = self._chiave(), self.query.text().strip()
-        if f["chiave_config"] and not chiave:
+        if f["chiave_config"] and not chiave and not f.get("chiave_facoltativa"):
             self._apri_opzioni()                      # la chiave si inserisce lì, poi si cerca
             chiave = self._chiave()
             if not chiave:

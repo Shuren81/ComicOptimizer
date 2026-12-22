@@ -228,6 +228,8 @@ class Opzioni(QDialog):
             if f["chiave_config"]:
                 campo = QLineEdit(cfg.value(f"ricerca/{f['chiave_config']}", "") or "")
                 campo.setPlaceholderText(tr(f["etichetta_chiave"]).rstrip(":"))
+                if "password" in f["etichetta_chiave"]:
+                    campo.setEchoMode(QLineEdit.EchoMode.PasswordEchoOnEdit)
                 campo.setMinimumWidth(260)
                 self.chiavi[f["chiave_config"]] = campo
                 g.addWidget(campo, riga, 1)

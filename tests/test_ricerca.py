@@ -402,6 +402,36 @@ class TestGcdMetron(unittest.TestCase):
             with self.assertRaises(ricerca.ErroreRicerca) as e:
                 ricerca.gcd_cerca("", "Dylan Dog 1")
         self.assertIn("26 minuti", str(e.exception))
+        self.assertIn("account gratuito", str(e.exception))
+
+    def test_gcd_search_guasto(self):
+        sito = self._gcd([])
+        def guasto(url, *_a):
+            if "search=" in url:
+                raise ricerca.ErroreRicerca("HTTP 500", codice=500)
+            return sito(url)
+        with mock.patch.object(ricerca, "richiesta_json", side_effect=guasto):
+            self.assertEqual(ricerca.gcd_cerca("", "Dylan Dog 100")[0]["grezzo"]["url"], "http://g/100")
+
+    def test_gcd_account_facoltativo(self):
+        self.assertTrue(ricerca.FONTI_RICERCA["Grand Comics Database"]["chiave_facoltativa"])
+        visti = []
+        def sito(url, intestazioni=None, *_a):
+            visti.append((intestazioni or {}).get("Authorization"))
+            return self._gcd([])(url)
+        with mock.patch.object(ricerca, "richiesta_json", side_effect=sito):
+            r = ricerca.gcd_cerca("io:segreta", "Dylan Dog 100")[0]
+            ricerca.gcd_dettagli("io:segreta", r)
+            self.assertEqual(set(visti), {"Basic aW86c2VncmV0YQ=="})    # tutte le richieste, copertina compresa
+            visti.clear()
+            ricerca.gcd_dettagli("", r)
+            self.assertEqual(set(visti), {None})
+            with self.assertRaises(ricerca.ErroreRicerca):
+                ricerca.gcd_dettagli("solo-un-token", r)
+        with mock.patch.object(ricerca, "richiesta_json", side_effect=ricerca.ErroreRicerca("HTTP 401", codice=401)):
+            with self.assertRaises(ricerca.ErroreRicerca) as e:
+                ricerca.gcd_cerca("io:sbagliata", "Batman")
+        self.assertIn("non riconosce", str(e.exception))
 
     def test_metron_accesso_e_campi(self):
         elenco = {"results": [{"id": 7, "issue": "Batman (2016) #1", "number": "1", "cover_date": "2016-08-01",
