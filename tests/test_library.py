@@ -633,6 +633,8 @@ def test_sposta(app, work):
     QMessageBox.information = staticmethod(lambda *a, **k: avvisi.append(a[2]))
     win = MainWindow()
     v = win.library
+    # il controllo (anche di una finestra delle prove prima) può finire adesso: il riepilogo resterebbe aperto
+    type(v).report = lambda self: None
     v.set_root(lib)
     v.auto_move([a, senza, dentro])
     assert os.path.exists(a), "spostamento automatico spento: niente si muove"

@@ -2,6 +2,14 @@
 
 From 3.14 every entry is in English and in Italian. · Dalla 3.14 ogni voce è in inglese e in italiano.
 
+## [4.0.1] — 2026-12-23
+
+- **Improved:** all the texts were reviewed in English, Brazilian Portuguese, Spanish, French and German: about 360 corrections, with more natural sentences, consistent terms and shorter buttons.
+- **Fixed:** the notice before the full check named a button that does not exist («Stop check»): it is «Stop».
+
+- **Migliorato:** riletti tutti i testi in inglese, portoghese brasiliano, spagnolo, francese e tedesco: circa 360 correzioni, con frasi più naturali, termini coerenti e pulsanti più corti.
+- **Corretto:** l'avviso prima del controllo completo nominava un pulsante che non esiste («Ferma controllo»): si chiama «Ferma».
+
 ## [4.0.0] — 2026-12-22
 
 - **New:** the program is also in **Brazilian Portuguese, Spanish, French and German**, besides Italian and English. The language is chosen at the first start (the system's one is already highlighted) and later in *Options → Language*; a text missing in a language is shown in English.

@@ -2,7 +2,7 @@
 
 [English](README.md) · [Italiano](README.it.md) · **Português (Brasil)** · [Español](README.es.md) · [Français](README.fr.md) · [Deutsch](README.de.md)
 
-### 📚 ComicOptimizer v4.0.0
+### 📚 ComicOptimizer v4.0.1
 
 A ferramenta completa para organizar, reparar e otimizar a sua biblioteca de quadrinhos digitais.
 
@@ -18,7 +18,7 @@ Criado com paixão por **Michele** *"Shuren"* **Bancheri**, o ComicOptimizer nas
 
 **v4.0: seis idiomas.** Além de italiano e inglês, o programa agora está em português brasileiro, espanhol, francês e alemão: escolha na primeira abertura ou em *Configurações → Idioma*. Alguma tradução soa estranha? Abra uma issue.
 
-**v4.0: fontes de busca para cada idioma.** O *Grand Comics Database* agora busca primeiro as edições do país do seu idioma (Itália, EUA, Brasil, Espanha, França, Alemanha), com as capas. Novas fontes: *MangaDex* (título e sinopse dos mangás no seu idioma, quando existem) e *Manga Passion* (mangás publicados na Alemanha, volume por volume). Nenhuma chave é necessária; no *Grand Comics Database*, uma conta gratuita (*Configurações → Busca on-line*) aumenta o limite de 30 solicitações por hora para 2000 por dia.
+**v4.0: fontes de busca para cada idioma.** O *Grand Comics Database* agora busca primeiro as edições do país do seu idioma (Itália, EUA, Brasil, Espanha, França, Alemanha), com as capas. Novas fontes: *MangaDex* (título e sinopse dos mangás no seu idioma, quando existem) e *Manga Passion* (mangás publicados na Alemanha, volume por volume). Nenhuma chave é necessária; no *Grand Comics Database*, uma conta gratuita (*Configurações → Busca on-line*) aumenta o limite de 30 solicitações por hora para 2000 por dia. Sem conta, são cerca de dez edições por hora: o programa avisa em quantos minutos tentar de novo, e as séries já pesquisadas ficam salvas por um dia.
 
 **v3.18–3.19: a biblioteca num relance, um ComicsBox mais esperto.** Na grade da Biblioteca, cada capa mostra o número de páginas, e um ✓ verde marca os quadrinhos que já têm as informações (ComicInfo.xml): os que faltam aparecem na hora. As páginas lidas do ComicsBox ficam guardadas no disco (as fichas das edições e as páginas completas das séries não expiram), as solicitações são espaçadas e o programa avisa quando parou no meio; na janela de busca você pode mandar *insistir até o fim da série* e *baixar as fichas de todas as edições*, e assim uma série de 300 edições é aplicada de uma só vez. Para as séries antológicas (por exemplo, 100% Panini), ele sugere o *StoryArc* (“The Witcher”), para encontrar as edições de uma mesma saga. Os duplicados enviados para a lixeira são registrados no log e contados em um aviso.
 

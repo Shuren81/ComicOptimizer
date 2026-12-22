@@ -6,13 +6,13 @@ EN = {
     'nessuna immagine':
         'no images',
     'illeggibile o senza immagini':
-        'unreadable or without images',
+        'unreadable or no images',
     'Estrazione: {nome}':
         'Extracting: {nome}',
     'estrazione non riuscita':
         'extraction failed',
     'nessuna pagina: il fumetto non viene sostituito':
-        'no pages: the comic is not replaced',
+        'no pages found: the comic will not be replaced',
     'Ottimizzazione: {nome} ({i}/{n})':
         'Optimizing: {nome} ({i}/{n})',
     'Conversione WebP: {nome} ({i}/{n})':
@@ -24,7 +24,7 @@ EN = {
     "Errore durante l'estrazione.":
         'Error during extraction.',
     'protetto da password':
-        'password protected',
+        'password-protected',
     'EPUB di solo testo (nessuna pagina a immagine)':
         'text-only EPUB (no image pages)',
     'EPUB illeggibile':
@@ -34,7 +34,7 @@ EN = {
     "Il file scaricato è incompleto o non è un'AppImage.":
         'The downloaded file is incomplete or is not an AppImage.',
     'Download annullato.':
-        'Download cancelled.',
+        'Download canceled.',
     'ComicOptimizer — errore':
         'ComicOptimizer — error',
     'Errore non previsto: il comando è stato interrotto.\n\n{tipo}: {valore}\n\nDettagli nel log:\n{log}':
@@ -102,7 +102,7 @@ EN = {
     'Interruzione':
         'Stop',
     "<b>Fermare la conversione?</b><br>I fumetti già finiti restano convertiti; quello in corso resta com'era.":
-        '<b>Stop the conversion?</b><br>Comics already finished stay converted; the one in progress stays as it was.',
+        '<b>Stop the conversion?</b><br>Comics already finished remain converted; the one in progress remains unchanged.',
     'Ferma subito':
         'Stop now',
     'Finisci questo e fermati':
@@ -112,11 +112,11 @@ EN = {
     'Unisci fumetti':
         'Merge comics',
     "<b>{n} fumetti</b> da unire, in quest'ordine (trascinali per cambiarlo).":
-        '<b>{n} comics</b> to merge, in this order (drag them to change it).',
+        '<b>{n} comics</b> to merge, in this order (drag to reorder).',
     'La spunta sceglie di chi tenere le info; col mouse sopra le vedi.':
-        'The tick chooses whose info to keep; hover the mouse to see it.',
+        'The checkbox selects whose info to keep; hover over a comic to see it.',
     'Nome del nuovo fumetto (senza .cbz):':
-        'Name of the new comic (without .cbz):',
+        'Name for the new comic (without .cbz):',
     'Destinazione:':
         'Destination:',
     'Sfoglia':
@@ -130,13 +130,13 @@ EN = {
     'Destinazione':
         'Destination',
     'Scrivi il nome del nuovo fumetto.':
-        'Type the name of the new comic.',
+        'Enter a name for the new comic.',
     'La cartella di destinazione non esiste.':
         'The destination folder does not exist.',
     'Cronologia rinomine':
         'Rename history',
     'Le ultime 50 rinomine, anche di quando il programma era stato chiuso. "Annulla" rimette i nomi di prima, senza mai sovrascrivere; i file spostati o convertiti nel frattempo vengono saltati.':
-        'The last 50 renames, including those from earlier sessions. "Undo" puts the old names back, never overwriting; files moved or converted in the meantime are skipped.',
+        'The last 50 renames, including those from earlier sessions. "Undo" restores the previous names, never overwriting anything; files moved or converted in the meantime are skipped.',
     'Quando':
         'When',
     'File':
@@ -154,11 +154,11 @@ EN = {
     'annullabile ({n})':
         'can be undone ({n})',
     'file non più presenti':
-        'files no longer there',
+        'missing files',
     'Benvenuto in ComicOptimizer':
         'Welcome to ComicOptimizer',
     "<b>ComicOptimizer {versione}</b>: gratis e open source, lavora tutto sul tuo computer.<br>Codice sorgente, novità e segnalazioni: <a href='{github}'>github.com/Shuren81/ComicOptimizer</a><br>Licenza <a href='https://www.gnu.org/licenses/gpl-3.0.html'>GNU GPL versione 3</a>: puoi usarlo, studiarlo, modificarlo e ridistribuirlo, con la stessa licenza. È offerto così com'è, senza garanzie.<br><br>Se ti è utile, puoi sostenerlo con una donazione: aiuta a tenerlo vivo e aggiornato. Grazie!":
-        "<b>ComicOptimizer {versione}</b>: free and open source, everything runs on your computer.<br>Source code, news and bug reports: <a href='{github}'>github.com/Shuren81/ComicOptimizer</a><br>License <a href='https://www.gnu.org/licenses/gpl-3.0.html'>GNU GPL version 3</a>: you can use, study, change and share it, under the same license. It comes as is, without warranty.<br><br>If you find it useful, you can support it with a donation: it helps keep it alive and up to date. Thank you!",
+        '<b>ComicOptimizer {versione}</b>: free and open source, everything runs on your computer.<br>Source code, news and bug reports: <a href=\'{github}\'>github.com/Shuren81/ComicOptimizer</a><br>License <a href=\'https://www.gnu.org/licenses/gpl-3.0.html\'>GNU GPL version 3</a>: you can use, study, modify and redistribute it, under the same license. It is provided "as is", without warranty.<br><br>If you find it useful, you can support it with a donation: it helps keep it alive and up to date. Thank you!',
     "Mostra all'avvio":
         'Show at startup',
     'Inizia':
@@ -172,7 +172,7 @@ EN = {
     'Librerie':
         'Libraries',
     'Es. una per i fumetti italiani, una per i manga, una per gli americani':
-        'E.g. one for European comics, one for manga, one for American comics',
+        'E.g. one for Italian comics, one for manga, one for American comics',
     'Quante:':
         'How many:',
     'Nome (es. {esempio})':
@@ -184,25 +184,25 @@ EN = {
     'Comics USA':
         'US comics',
     'Cartella dove sono i fumetti':
-        'Folder with the comics',
+        'Folder containing the comics',
     'Scegli…':
         'Choose…',
     "Cartelle per Ordina in cartelle e lo spostamento automatico: campi del ComicInfo.xml tra < >, sottocartelle separate da /.\nI campi vuoti spariscono; un fumetto senza nessuno di quei campi resta dov'è.":
-        'Folders for Sort into folders and automatic moving: ComicInfo.xml fields between < >, subfolders separated by /.\nEmpty fields disappear; a comic with none of those fields stays where it is.',
+        'Folders for Sort into folders and automatic moves: ComicInfo.xml fields in < >, subfolders separated by /.\nEmpty fields are omitted; a comic with none of those fields stays where it is.',
     'Cartelle:':
         'Folders:',
     '«Salva dati, converti e sposta» mette i fumetti nella libreria aperta':
-        '«Save info, convert and move» puts the comics into the open library',
+        '“Save info, convert and move” puts the comics into the open library',
     "Controlla la libreria all'avvio (solo i file cambiati)":
         'Check the library at startup (changed files only)',
     'Controlla ora':
         'Check now',
     'Controllo rapido di tutte le librerie: file interi, doppioni, WebP,\nComicInfo (non legge le pagine; rilegge solo i file cambiati)':
-        'Quick check of all libraries: whole files, duplicates, WebP,\nComicInfo (does not read the pages; rereads changed files only)',
+        'Quick check of all libraries: intact files, duplicates, WebP,\nComicInfo (does not read pages; only re-reads changed files)',
     'Controllo completo…':
         'Full check…',
     'Legge ogni pagina di ogni fumetto (trova anche le pagine rovinate).\nLento: con migliaia di fumetti, ore. Si ferma e riprende.':
-        'Reads every page of every comic (also finds damaged pages).\nSlow: with thousands of comics, hours. It can be stopped and resumed.',
+        'Reads every page of every comic (also finds damaged pages).\nSlow: with thousands of comics it takes hours. It can be stopped and resumed.',
     'Controllo:':
         'Check:',
     'Miniature:':
@@ -238,23 +238,23 @@ EN = {
     '1920 px — telefono, monitor Full HD':
         '1920 px — phone, Full HD monitor',
     'Le pagine più grandi dello schermo su cui leggi vengono rimpicciolite (proporzioni intatte): stessa nitidezza a schermo intero, file molto più leggeri. Scegli il dispositivo più grande che usi; se ingrandisci spesso le pagine, quello sopra. Per un iPad del 2018 (9,7″, 2048×1536): 2048 px.':
-        'Pages bigger than the screen you read on are scaled down (same proportions): just as sharp full screen, much lighter files. Choose the biggest device you use; if you often zoom into pages, the next one up. For a 2018 iPad (9.7″, 2048×1536): 2048 px.',
+        'Pages larger than the screen you read on are scaled down (keeping the aspect ratio): the same sharpness in full screen, much lighter files. Choose the largest device you use; if you often zoom in on pages, choose the next one up. For a 2018 iPad (9.7″, 2048×1536): 2048 px.',
     'Ricomprimi anche le pagine già in WebP':
-        'Also recompress pages already in WebP',
+        'Also recompress pages that are already WebP',
     'Salva in scala di grigi le pagine in bianco e nero (più leggere), anche riparando':
-        'Save black-and-white pages in grayscale (lighter), also when repairing',
+        'Save black-and-white pages in grayscale (lighter), including during repairs',
     "pagine perse, salvate {pagine}; l'originale resta":
-        'pages lost, saved {pagine}; the original stays',
+        'lost pages, {pagine} saved; the original is kept',
     'Salva rapporto…':
         'Save report…',
     'Scrivo il rapporto…':
         'Writing the report…',
     'Rapporto non scritto: {errore}':
-        'Report not written: {errore}',
+        'Could not save report: {errore}',
     'Rapporto scritto: {nome}':
-        'Report written: {nome}',
+        'Report saved: {nome}',
     '{nome} (libreria aperta)':
-        '{nome} (open library)',
+        '{nome} (currently open)',
     "La cartella della libreria non c'è: {cartella}":
         'The library folder is missing: {cartella}',
     'Converti in scala di grigi ({n})':
@@ -262,19 +262,19 @@ EN = {
     'Scala di grigi':
         'Grayscale',
     'Tutte le pagine di {n} fumetti diventano in bianco e nero, anche quelle a colori. Continuare?':
-        'Every page of {n} comics becomes black and white, color pages too. Continue?',
+        'All pages in {n} comics will become black and white, including color pages. Continue?',
     'Cancella gli originali invece di spostarli nel cestino (definitivo, dopo la verifica del CBZ)':
         'Delete the originals instead of moving them to the trash (permanent, after the CBZ is verified)',
     'Tutti meno uno':
         'All but one',
     'Meno processi: conversione più lenta, ma il PC resta più usabile':
-        'Fewer processes: slower conversion, but the PC stays more usable',
+        'Fewer processes: slower conversion, but the PC remains more responsive',
     'Processi:':
         'Processes:',
     'Info e rinomina':
         'Info and rename',
     "Vuoto: l'ultimo usato":
-        'Empty: the last one used',
+        'Leave empty to use the last one',
     'Lo schema proposto aprendo Info e rinomina':
         'The pattern suggested when opening Info and rename',
     'Schema:':
@@ -282,11 +282,11 @@ EN = {
     'Log':
         'Log',
     'Log dettagliato: registra finestre, pulsanti e menu usati (per capire cosa succedeva prima di un crash)':
-        'Detailed log: records windows, buttons and menus used (to understand what happened before a crash)',
+        'Detailed log: logs which windows, buttons and menus you use (to see what happened before a crash)',
     'Programmi esterni':
         'External programs',
     'Installa mancanti':
-        'Install missing',
+        'Install missing programs',
     'Ricerca online':
         'Online search',
     'Nessuna chiave da inserire':
@@ -300,13 +300,13 @@ EN = {
     ' (oppure: brew install sevenzip)':
         ' (or: brew install sevenzip)',
     'Non trovo apt, dnf o pacman: installa 7z (p7zip) e unrar (o unar) con il gestore pacchetti della tua distribuzione.':
-        "apt, dnf or pacman not found: install 7z (p7zip) and unrar (or unar) with your distribution's package manager.",
+        "Could not find apt, dnf or pacman: install 7z (p7zip) and unrar (or unar) with your distribution's package manager.",
     'Installo…':
         'Installing…',
     'Installazione non riuscita (dettagli nel log):':
         'Installation failed (details in the log):',
     'Installato. Riavvia il programma per usare le librerie nuove.':
-        'Installed. Restart the program to use the new libraries.',
+        'Installed. Restart the program to use the newly installed libraries.',
     'Sottocartella':
         'Subfolder',
     'Cartella della libreria':
@@ -318,7 +318,7 @@ EN = {
     'Lingua / Language':
         'Lingua / Language',
     'La nuova lingua si vede dal prossimo avvio. Riavviare ora?':
-        'The new language applies from the next start. Restart now?',
+        'The new language will take effect the next time you start the program. Restart now?',
     'Riavvia ora':
         'Restart now',
     'Più tardi':
@@ -334,9 +334,9 @@ EN = {
     'danneggiato':
         'damaged',
     ' di «{nome}»':
-        ' of «{nome}»',
+        ' of “{nome}”',
     'Cartella scelta':
-        'Chosen folder',
+        'Selected folder',
     'Da convertire in WebP':
         'To convert to WebP',
     'Doppioni':
@@ -344,19 +344,19 @@ EN = {
     'Danneggiati':
         'Damaged',
     'Senza info (ComicInfo)':
-        'Without info (ComicInfo)',
+        'No info (ComicInfo)',
     'senza info (ComicInfo)':
-        'without info (ComicInfo)',
+        'no info (ComicInfo)',
     'Libreria da mostrare (si aggiungono in Opzioni)':
-        'Library to show (add them in Options)',
+        'Library to show (libraries are added in Options)',
     '⌂ Tutta la libreria':
-        '⌂ Whole library',
+        '⌂ Entire library',
     'Torna alla cartella principale della libreria':
-        "Back to the library's main folder",
+        "Back to the library's top-level folder",
     'Cerca per nome…':
         'Search by name…',
     'Cerca nei fumetti mostrati; dalla cartella principale, in tutta la libreria.\nPiù parole: devono esserci tutte.':
-        'Searches the comics shown; from the main folder, the whole library.\nSeveral words: all of them must be there.',
+        'Searches the comics shown; from the top-level folder, the whole library.\nSeveral words: all of them must match.',
     'Includi sottocartelle':
         'Include subfolders',
     '■ Ferma':
@@ -370,11 +370,11 @@ EN = {
     'SELEZIONA TUTTO':
         'SELECT ALL',
     'Seleziona tutti i fumetti mostrati, o toglie la selezione (anche Ctrl+A)':
-        'Select all the comics shown, or clear the selection (also Ctrl+A)',
+        'Selects all the comics shown, or clears the selection (also Ctrl+A)',
     'PAGINE':
         'PAGES',
     'Apre le pagine del fumetto (anche con doppio click)':
-        "Opens the comic's pages (also with a double click)",
+        "Opens the comic's pages (or double-click)",
     'INFO E RINOMINA':
         'INFO AND RENAME',
     'Metadati (ComicInfo.xml), ricerca online e rinomina':
@@ -382,11 +382,11 @@ EN = {
     'AZIONI':
         'ACTIONS',
     'Ripara, converti in WebP, cestina i doppioni:\nsui selezionati, o su tutti i fumetti mostrati':
-        'Repair, convert to WebP, trash duplicates:\non the selected comics, or on all the comics shown',
+        'Repair, convert to WebP, trash duplicates:\nfor the selected comics, or for all the comics shown',
     'ORDINA IN CARTELLE':
         'SORT INTO FOLDERS',
     'Sposta i selezionati nelle cartelle dello schema (es. Editore/Serie) lette dalle info;\nsi annulla dalla Cronologia':
-        "Moves the selected comics into the pattern's folders (e.g. Publisher/Series) read from the info;\nundo it from the History",
+        'Moves the selected comics into the folders defined by the pattern (e.g. Publisher/Series) based on their info;\ncan be undone from the History',
     'CESTINA':
         'TRASH',
     'Sposta nel cestino i selezionati':
@@ -398,19 +398,19 @@ EN = {
     'SCAFFALE VUOTO (PER ORA)':
         'EMPTY SHELF (FOR NOW)',
     'Scegli una cartella a sinistra per sfogliare la libreria,<br>oppure trascina qui i fumetti nuovi: li sistemiamo, li rinominiamo<br>e li mettiamo al loro posto. Tu pensa solo a leggerli.':
-        'Choose a folder on the left to browse the library,<br>or drop new comics here: we fix them, rename them<br>and put them in their place. You just read them.',
+        "Choose a folder on the left to browse the library,<br>or drop new comics here: we'll fix them, rename them<br>and put them where they belong. You just read them.",
     'Sposta':
         'Move',
     'Spostare {n} elementi in «{cartella}»?':
-        'Move {n} items to «{cartella}»?',
+        'Move {n} items to “{cartella}”?',
     'Nessuna libreria: scegli la cartella in Opzioni, o trascina qui i file da sistemare':
-        'No library: choose its folder in Options, or drop here the files to fix',
+        'No library: choose its folder in Options, or drop the files to fix here',
     'Apre nel gestore file:\n{cartella}':
         'Opens in the file manager:\n{cartella}',
     'Controllo completo':
         'Full check',
-    'Il controllo completo legge ogni pagina di ogni fumetto, per trovare anche quelle rovinate.<br><br><b>Con migliaia di fumetti può durare molte ore.</b> Intanto puoi usare il programma, e fermarlo quando vuoi con «Ferma controllo»: la volta dopo riprende da dove era arrivato.<br><br>Avvio il controllo completo?':
-        'The full check reads every page of every comic, to find damaged ones too.<br><br><b>With thousands of comics it can take many hours.</b> Meanwhile you can use the program, and stop the check whenever you like: next time it resumes where it left off.<br><br>Start the full check?',
+    'Il controllo completo legge ogni pagina di ogni fumetto, per trovare anche quelle rovinate.<br><br><b>Con migliaia di fumetti può durare molte ore.</b> Intanto puoi usare il programma, e fermarlo quando vuoi con «Ferma»: la volta dopo riprende da dove era arrivato.<br><br>Avvio il controllo completo?':
+        'The full check reads every page of every comic, to find damaged ones too.<br><br><b>With thousands of comics it can take many hours.</b> Meanwhile you can use the program, and stop it whenever you like with “Stop”: next time it resumes where it left off.<br><br>Start the full check?',
     'Controllo: {v}/{t}':
         'Checking: {v}/{t}',
     'Controllo…':
@@ -420,9 +420,9 @@ EN = {
     'Libreria':
         'Library',
     'Tutti i {n} fumetti sono in ordine e in WebP.':
-        'All {n} comics are in order and in WebP.',
+        'All {n} comics are in order and converted to WebP.',
     '<b>{nome}</b>: {doppioni} doppioni, {danneggiati} danneggiati, {webp} da convertire in WebP':
-        '<b>{nome}</b>: {doppioni} duplicates, {danneggiati} damaged, {webp} to convert to WebP',
+        '<b>{nome}</b>: {doppioni} duplicates, {danneggiati} damaged, {webp} to be converted to WebP',
     '<b>Controllo delle librerie: {n} fumetti</b>':
         '<b>Library check: {n} comics</b>',
     'Mostra':
@@ -438,23 +438,23 @@ EN = {
     'Ripara/Converti CBZ':
         'Repair/Convert CBZ',
     'Converti WebP':
-        'Convert WebP',
+        'Convert to WebP',
     'Sistema tutti in libreria ({n})':
-        'Put them all in the library ({n})',
+        'Move all to library ({n})',
     '{n} doppioni spostati nel cestino: se serve si recuperano da lì.':
         '{n} duplicates moved to the trash: you can restore them from there if needed.',
     'Cestina doppioni':
         'Trash duplicates',
     'Spostare nel cestino {n} doppioni?\nDi ogni gruppo resta la copia con le info (ComicInfo), poi quella col nome più corto.':
-        'Move {n} duplicates to the trash?\nIn each group the copy with the info (ComicInfo) is kept, then the one with the shortest name.',
+        'Move {n} duplicates to the trash?\nIn each group, the copy kept is the one with the info (ComicInfo), or otherwise the one with the shortest name.',
     'Riordina dalle info':
-        'Sort from the info',
+        'Sort based on info',
     'Spostare {n} fumetti?':
         'Move {n} comics?',
     'Niente da spostare.':
         'Nothing to move.',
     '{n} fumetti non hanno le info dello schema «{schema}» e restano dove sono:\n{nomi}':
-        '{n} comics lack the info for the pattern «{schema}» and stay where they are:\n{nomi}',
+        "{n} comics don't have the info needed for the “{schema}” pattern and stay where they are:\n{nomi}",
     'Cestina':
         'Trash',
     'Spostare {n} file nel cestino?':
@@ -480,33 +480,33 @@ EN = {
     'Nome:':
         'Name:',
     'Cartella non creata (esiste già o nome non valido).':
-        'Folder not created (it already exists or the name is not valid).',
+        'Could not create folder (it already exists or the name is not valid).',
     'Spostare nel cestino la cartella «{nome}» con tutto il suo contenuto?':
-        'Move the folder «{nome}» and everything in it to the trash?',
+        'Move the folder “{nome}” and everything in it to the trash?',
     'Cestino':
         'Trash',
     'La cartella non è stata spostata: il disco non ha un cestino o non è accessibile. Non è stato cancellato niente.':
-        'The folder was not moved: the disk has no trash or cannot be accessed. Nothing was deleted.',
+        'The folder was not moved: the drive has no trash or cannot be accessed. Nothing was deleted.',
     'Il server ha risposto con errore HTTP {codice}':
-        'The server answered with HTTP error {codice}',
+        'The server responded with HTTP error {codice}',
     'Il server non ha risposto entro {s} secondi. Riprova tra poco.':
-        'The server did not answer within {s} seconds. Try again shortly.',
+        'The server did not respond within {s} seconds. Try again shortly.',
     'Errore nei certificati di sicurezza (SSL):\n{motivo}':
         'Security certificate (SSL) error:\n{motivo}',
     'Impossibile contattare il server (controlla la connessione):\n{motivo}':
         'Cannot reach the server (check your connection):\n{motivo}',
     '{fonte} ha risposto: {errore}':
-        '{fonte} answered: {errore}',
+        '{fonte} responded: {errore}',
     'errore sconosciuto':
         'unknown error',
     'MyAnimeList richiede almeno 3 caratteri nella ricerca.':
-        'MyAnimeList needs at least 3 characters in the search.',
+        'MyAnimeList requires a search of at least 3 characters.',
     'MyAnimeList ha rifiutato il Client ID. Controlla di averlo copiato per intero.':
-        'MyAnimeList refused the Client ID. Check that you copied all of it.',
+        'MyAnimeList rejected the Client ID. Check that you copied it in full.',
     'ComicsBox limita le richieste troppo ravvicinate. Riprova tra un minuto.':
-        'ComicsBox limits requests that come too close together. Try again in a minute.',
+        'ComicsBox rate-limits requests that are too frequent. Try again in a minute.',
     "Libreria 'beautifulsoup4' non installata. Esegui: pip install beautifulsoup4":
-        "Library 'beautifulsoup4' is not installed. Run: pip install beautifulsoup4",
+        "The 'beautifulsoup4' library is not installed. Run: pip install beautifulsoup4",
     'Titolo inglese: {titolo}':
         'English title: {titolo}',
     'Pubblicato su: ':
@@ -518,43 +518,43 @@ EN = {
     'API Key ComicVine:':
         'ComicVine API key:',
     'Chiave gratuita su comicvine.gamespot.com/api':
-        'Free key at comicvine.gamespot.com/api',
+        'Free API key at comicvine.gamespot.com/api',
     'Client ID MyAnimeList:':
         'MyAnimeList Client ID:',
     'Si crea su myanimelist.net/apiconfig (Create ID)':
         'Create it at myanimelist.net/apiconfig (Create ID)',
     'Chiave (non serve):':
-        'Key (not needed):',
+        'API key (not required):',
     'Manga: trama in inglese, autori e personaggi':
-        'Manga: plot in English, authors and characters',
+        'Manga: plot in English, creators and characters',
     'Fumetti pubblicati in Italia: comicsbox.it (puoi anche incollare il link di un albo o di una serie)':
-        'Comics published in Italy: comicsbox.it (you can also paste the link of an issue or a series)',
+        'Comics published in Italy: comicsbox.it (you can also paste a link to an issue or a series)',
     'Metron (utente e password):':
-        'Metron (user and password):',
+        'Metron (username and password):',
     'Account gratuito su metron.cloud (se usi un token, scrivilo solo nel campo Password)':
         'Free account at metron.cloud (if you use a token, put it in the Password field only)',
     "Database internazionale: prima le edizioni del paese della tua lingua (comics.org). Con un account gratuito 2000 richieste al giorno invece di 30 all'ora":
-        "International database: editions from your language's country first (comics.org). With a free account, 2000 requests a day instead of 30 an hour",
+        'International database: editions from the country of your language first (comics.org). With a free account, 2,000 requests a day instead of 30 per hour',
     'Utente':
-        'User',
+        'Username',
     'Utente (facoltativo)':
-        'User (optional)',
+        'Username (optional)',
     'Password':
         'Password',
     'Per Grand Comics Database scrivi utente e password nelle Opzioni, o lascia vuoti i due campi.':
-        'For Grand Comics Database enter user and password in the Options, or leave both fields empty.',
+        'For Grand Comics Database enter username and password in Options, or leave both fields empty.',
     'Grand Comics Database non riconosce utente o password: controllali nelle Opzioni.':
-        'Grand Comics Database does not recognize the user or password: check them in the Options.',
+        'Grand Comics Database does not recognize the username or password: check them in Options.',
     'Con un account gratuito (Opzioni → Ricerca online) il limite è molto più alto.':
         'With a free account (Options → Online search) the limit is much higher.',
     "Grand Comics Database accetta poche richieste all'ora: riprova fra {n} minuti. Le serie già cercate restano salvate per un giorno.":
-        'Grand Comics Database accepts only a few requests per hour: try again in {n} minutes. The series you already searched stay saved for a day.',
+        'Grand Comics Database allows only a few requests per hour: try again in {n} minutes. Previously searched series remain saved for a day.',
     'Manga: titolo e trama nella tua lingua, quando ci sono (mangadex.org)':
         'Manga: title and plot in your language, when available (mangadex.org)',
     'Manga pubblicati in Germania, volume per volume (manga-passion.de)':
         'Manga published in Germany, volume by volume (manga-passion.de)',
     'Il server non ha risposto con dati validi (possibile blocco o manutenzione).\nInizio della risposta: ':
-        'The server did not send valid data (maybe blocked or under maintenance).\nStart of the answer: ',
+        'The server did not send valid data (maybe blocked or under maintenance).\nStart of the response: ',
     'la chiave API non è valida ({errore})':
         'the API key is not valid ({errore})',
     'Senza titolo':
@@ -562,7 +562,7 @@ EN = {
     'Titolo originale: {titolo}':
         'Original title: {titolo}',
     "archivio creato corrotto ('{nome}')":
-        "the archive created is corrupt ('{nome}')",
+        "the created archive is corrupt ('{nome}')",
     'il nuovo archivio ha {n} pagine invece di {attese}':
         'the new archive has {n} pages instead of {attese}',
     'Ricerca online — {posizione}: {nome}':
@@ -570,15 +570,15 @@ EN = {
     'Fonte:':
         'Source:',
     'Inserisci la chiave…':
-        'Enter the key…',
+        'Enter key…',
     'Cerca':
         'Search',
     'Cerca serie o albo:':
-        'Search series or issue:',
+        'Search for a series or issue:',
     'Filtra i risultati:':
         'Filter the results:',
     'Applica ai campi e vai al prossimo':
-        'Apply to the fields and go to the next',
+        'Apply to the fields and go to the next one',
     'Applica ai campi':
         'Apply to the fields',
     'Salta ▸':
@@ -588,7 +588,7 @@ EN = {
     'Chiude la ricerca senza importare niente':
         'Closes the search without importing anything',
     'Prendi anche la copertina (diventa la prima pagina)':
-        'Also take the cover (it becomes the first page)',
+        'Also use the cover (it becomes the first page)',
     'Solo per i CBZ. La copertina del fumetto resta, come seconda pagina:\nse non la vuoi, la togli da Pagine.':
         "CBZ only. The comic's cover stays, as the second page:\nif you don't want it, remove it in Pages.",
     'Nessuna copertina':
@@ -596,19 +596,19 @@ EN = {
     'Campi da importare:':
         'Fields to import:',
     '{n} risultati già trovati, i più simili in cima. Se manca, premi Cerca.':
-        "{n} results already found, the most similar at the top. If it's missing, press Search.",
+        "{n} results already found, the most similar at the top. If yours isn't there, press Search.",
     'Chiave inserita nelle Opzioni':
-        'Key entered in Options',
+        'Key set in Options',
     'Questa fonte non chiede una chiave':
         'This source does not need a key',
     'Manca la chiave ({nome}): si inserisce nelle Opzioni':
-        'The key is missing ({nome}): enter it in Options',
+        'Key missing ({nome}): enter it in Options',
     'Copertina non disponibile':
         'Cover not available',
     'Caricamento copertina...':
         'Loading cover...',
     '(carico autori, trama e altri dettagli...)':
-        '(loading authors, plot and other details...)',
+        '(loading creators, plot and other details...)',
     '(dettagli non disponibili: {errore})':
         '(details not available: {errore})',
     ' (il server è lento, attendi...)':
@@ -616,21 +616,21 @@ EN = {
     'Ricerca su {fonte} in corso... {s}s':
         'Searching {fonte}... {s}s',
     "📚 Serie lunga: circa {albi} albi su {pagine} pagine di ComicsBox. Leggo la pagina {pagina} di {pagine}{puntini}\nCi vuole un po' perché il sito accetta poche richieste alla volta, non perché è lento. La prossima volta sarà subito pronta.":
-        '📚 Long series: about {albi} issues on {pagine} ComicsBox pages. Reading page {pagina} of {pagine}{puntini}\nIt takes a while because the site accepts few requests at a time, not because it is slow. Next time it will be ready at once.',
+        '📚 Long series: about {albi} issues across {pagine} ComicsBox pages. Reading page {pagina} of {pagine}{puntini}\nIt takes a while because the site accepts few requests at a time, not because it is slow. Next time it will be ready right away.',
     'Ricerca':
         'Search',
     'Inserisci un termine di ricerca.':
-        'Type something to search for.',
+        'Enter a search term.',
     'Errore imprevisto: {e}':
         'Unexpected error: {e}',
     'Lette {fatte} pagine della serie su {totale}: ComicsBox limita le richieste. Le pagine lette restano salvate: ripremi Cerca fra un minuto per le altre.':
-        'Read {fatte} of {totale} pages of the series: ComicsBox limits requests. The pages read stay saved: press Search again in a minute for the others.',
+        'Read {fatte} of {totale} pages of the series: ComicsBox limits requests. The pages already read are saved: press Search again in a minute to get the rest.',
     'Errore {fonte}':
         '{fonte} error',
     'Risultati':
         'Results',
     'Nessun risultato su {fonte} per questa ricerca.':
-        'No results on {fonte} for this search.',
+        'No results from {fonte} for this search.',
     'Seleziona un elemento dalla lista.':
         'Select an item in the list.',
     'Sto ancora caricando i dettagli: attendi un istante e riprova.':
@@ -656,7 +656,7 @@ EN = {
     'Fumetti (Ctrl o Maiusc per selezionarne più di uno):':
         'Comics (Ctrl or Shift to select more than one):',
     'Estrazione dal nome':
-        'Extract from the name',
+        'Extract from filename',
     'Copia ({n}) in':
         'Copy ({n}) into',
     'dopo':
@@ -664,11 +664,11 @@ EN = {
     'fino a':
         'up to',
     'Invia ai campi dei file selezionati':
-        'Send to the fields of the selected files',
+        "Apply to the selected files' fields",
     'Svuota':
         'Clear',
     '≠  valori diversi tra i file selezionati (vuoto = non toccarli)':
-        '≠  values differ between the selected files (empty = leave them)',
+        '≠  values differ between the selected files (empty = leave unchanged)',
     'Manga (destra → sinistra)':
         'Manga (right → left)',
     'Numera in automatico, partendo da':
@@ -678,7 +678,7 @@ EN = {
     'Salva metadati':
         'Save metadata',
     'Rinomina dai metadati':
-        'Rename from metadata',
+        'Rename using metadata',
     'Cifre:':
         'Digits:',
     'Rinomina selezionati':
@@ -686,27 +686,27 @@ EN = {
     'Chiude la finestra (se ci sono modifiche non salvate lo chiede)':
         'Closes the window (asks first if there are unsaved changes)',
     '✔ In WebP':
-        '✔ To WebP',
+        '✔ As WebP',
     '✘ Non in WebP':
-        '✘ Not to WebP',
+        '✘ Not as WebP',
     'Acceso: i fumetti diventano WebP (molto più leggeri). Spento: CBZ come sono':
-        'On: the comics become WebP (much lighter). Off: CBZ as they are',
+        'On: comics are converted to WebP (much lighter). Off: CBZ unchanged',
     'Salva dati e converti ▸':
         'Save info and convert ▸',
     'Salva le info, poi una conversione sola per fumetto: CBZ (o WebP) con le info e il nome scelti; restano dove sono nella libreria':
-        'Saves the info, then one conversion per comic: CBZ (or WebP) with the chosen info and name; they stay where they are in the library',
+        'Saves the info, then converts each comic once into a CBZ (or WebP) with the chosen info and name; they stay where they are in the library',
     'Salva dati, converti e sposta ▸':
         'Save info, convert and move ▸',
     'Salva le info, poi una conversione sola per fumetto: CBZ (o WebP) con le info e il nome scelti, poi nella libreria; i fumetti sistemati escono dalla lista di lavoro':
-        'Saves the info, then one conversion per comic: CBZ (or WebP) with the chosen info and name, then into the library; the comics done leave the work list',
+        'Saves the info, then converts each comic once into a CBZ (or WebP) with the chosen info and name, then moves it into the library; finished comics leave the work list',
     'Estrazione':
         'Extraction',
     'Spunta almeno una regola «Copia» prima di inviare.':
-        'Tick at least one «Copy» rule before sending.',
+        'Check at least one “Copy” rule before sending.',
     'Seleziona almeno un fumetto.':
         'Select at least one comic.',
     'Inviato a {n} file':
-        'Sent to {n} files',
+        'Applied to {n} files',
     ' · {n} senza corrispondenza':
         ' · {n} without a match',
     '. Ricorda di salvare.':
@@ -724,37 +724,37 @@ EN = {
     '{n} di {totale}':
         '{n} of {totale}',
     'Copertina presa: si aggiunge salvando.':
-        'Cover taken: it is added when you save.',
+        'Cover selected: it will be added when you save.',
     'La copertina si aggiunge solo ai CBZ: «{nome}» non lo è.':
-        'The cover can only be added to CBZ files: «{nome}» is not one.',
+        'The cover can only be added to CBZ files: “{nome}” is not one.',
     'Lingua non riconosciuta':
         'Language not recognized',
     'Scrivi il nome (es. Italiano) o il codice (es. it). Nessun file è stato scritto.':
-        'Type the name (e.g. English) or the code (e.g. en). No file was written.',
+        'Type the name (e.g. English) or the code (e.g. en). No files were changed.',
     'Nessuna modifica da salvare.':
         'No changes to save.',
     'Campi coinvolti: ':
-        'Fields involved: ',
+        'Affected fields: ',
     'Scrivere le modifiche su {n} file?':
-        'Write the changes to {n} files?',
+        'Save changes to {n} files?',
     'Salvataggio di {n} file...':
         'Saving {n} files...',
     'Salvati {n} file.':
         'Saved {n} files.',
     ' Le info di {n} file non CBZ si scrivono con «Salva dati, converti e sposta ▸».':
-        ' The info of {n} non-CBZ files is written with «Save info, convert and move ▸».',
+        ' The info of {n} non-CBZ files can only be saved with “Save info, convert and move ▸”.',
     '{nome}: il nome risultante è vuoto.':
         '{nome}: the resulting name is empty.',
     'Inserisci uno schema di rinomina.':
         'Enter a rename pattern.',
     'I nomi sono già quelli richiesti.':
-        'The names are already the ones requested.',
+        'The names are already as requested.',
     'Rinominati {n} file.':
         'Renamed {n} files.',
     'Ci sono modifiche non salvate su {n} file.\nChiudere comunque?':
-        'There are unsaved changes on {n} files.\nClose anyway?',
+        'There are unsaved changes to {n} files.\nClose anyway?',
     'Le info dei file non CBZ si scrivono solo con «Salva dati, converti e sposta ▸».':
-        'The info of non-CBZ files is only written with «Save info, convert and move ▸».',
+        'The info of non-CBZ files can only be saved with “Save info, convert and move ▸”.',
     'Avanti ▸ Lista di lavoro':
         'Next ▸ Work list',
     'Clicca sulle card o trascina il mouse per selezionarle':
@@ -786,7 +786,7 @@ EN = {
     'Più leggeri di un balloon, promesso.':
         'Lighter than a speech balloon, promise.',
     'Pagine in fila per due, col resto di WebP.':
-        'Pages in single file, WebP-shaped.',
+        'Pages two by two, with WebP on the side.',
     'Prometto di non leggere gli spoiler.':
         'I promise not to read the spoilers.',
     'Riordino fumetti meglio di quanto tu riordini la camera.':
@@ -816,7 +816,7 @@ EN = {
     'PULISCI LISTA':
         'CLEAR LIST',
     'Ripara, converti in WebP, cestina i doppioni:\nsui selezionati, o su tutti i fumetti della lista':
-        'Repair, convert to WebP, trash duplicates:\non the selected comics, or on all the comics in the list',
+        'Repair, convert to WebP, trash duplicates:\nfor the selected comics, or for all the comics in the list',
     'Ctrl+A seleziona tutto, Esc toglie la selezione':
         'Ctrl+A selects all, Esc clears the selection',
     'Sposta nel cestino i fumetti selezionati':
@@ -830,11 +830,11 @@ EN = {
     'ANNULLA RINOMINA':
         'UNDO RENAME',
     "Rimette i nomi di prima ai fumetti dell'ultima rinomina\n(anche dopo aver chiuso il programma; le altre nella Cronologia)":
-        'Puts back the old names of the last rename\n(even after closing the program; the others are in the History)',
+        'Restores the previous names from the last rename\n(even after closing the program; the others are in the History)',
     'SPOSTA IN LIBRERIA':
         'MOVE TO LIBRARY',
     'Sposta i selezionati nella libreria, nelle cartelle dello schema (es. Editore/Serie) lette dalle info; si annulla dalla Cronologia':
-        "Moves the selected comics into the library, into the pattern's folders (e.g. Publisher/Series) read from the info; undo it from the History",
+        'Moves the selected comics into the library, into the folders defined by the pattern (e.g. Publisher/Series) based on their info; can be undone from the History',
     '← LIBRERIA':
         '← LIBRARY',
     'Torna alla Libreria (la lista di lavoro resta)':
@@ -846,9 +846,9 @@ EN = {
     'PDF · EPUB · cartelle di immagini':
         'PDF · EPUB · image folders',
     'Formati: CBZ, CBR, CB7, ZIP, RAR, 7Z, PDF, EPUB a fumetti e cartelle di immagini':
-        'Formats: CBZ, CBR, CB7, ZIP, RAR, 7Z, PDF, comic EPUB and image folders',
+        'Formats: CBZ, CBR, CB7, ZIP, RAR, 7Z, PDF, comic EPUBs and image folders',
     'Novità v{versione}':
-        "What's new v{versione}",
+        "What's new in v{versione}",
     'Info e donazioni':
         'Info and donations',
     'Aggiorna app':
@@ -860,11 +860,11 @@ EN = {
     'Mantieni log':
         'Keep log',
     'Se spuntato, il file di log viene conservato alla chiusura:\n{percorso}\nSe non spuntato, viene eliminato automaticamente.':
-        'If ticked, the log file is kept on exit:\n{percorso}\nIf not ticked, it is deleted automatically.',
+        'If checked, the log file is kept on exit:\n{percorso}\nIf unchecked, it is deleted automatically.',
     '🔔 Avvisi':
         '🔔 Alerts',
     'A fine lavoro mostra una notifica di sistema e riproduce un suono.\nIl riepilogo a fine lavoro viene mostrato comunque.':
-        'At the end of a job shows a system notification and plays a sound.\nThe job summary is shown anyway.',
+        'Shows a system notification and plays a sound when a job finishes.\nThe job summary is shown anyway.',
     'In corso...':
         'Working...',
     'Analisi...':
@@ -876,7 +876,7 @@ EN = {
     'Conflitto Rilevato':
         'Conflict found',
     'Il file <b>{nome}</b> esiste già.<br><br>Disco: {vecchie} pag. | Nuovo: {nuove} pag.':
-        'The file <b>{nome}</b> already exists.<br><br>Disk: {vecchie} pp. | New: {nuove} pp.',
+        'The file <b>{nome}</b> already exists.<br><br>Disk: {vecchie} pages | New: {nuove} pages',
     'Sovrascrivi':
         'Overwrite',
     'Salta':
@@ -906,7 +906,7 @@ EN = {
     'salvati con le info':
         'saved with the info',
     "Già fatti con questi parametri, lasciati com'erano: {n}":
-        'Already done with these settings, left as they were: {n}',
+        'Already processed with these settings; left unchanged: {n}',
     'convertiti in scala di grigi':
         'converted to grayscale',
     'riparati':
@@ -926,7 +926,7 @@ EN = {
     'Spazio: {prima} → {dopo}':
         'Space: {prima} → {dopo}',
     'Pagine: {w}×{h} px (la più grande), dimensione non modificata':
-        'Pages: {w}×{h} px (the largest), size unchanged',
+        'Pages: {w}×{h} px (the largest), dimensions unchanged',
     'Pagine: {w0}×{h0} → <b>{w1}×{h1} px</b> (la più grande)':
         'Pages: {w0}×{h0} → <b>{w1}×{h1} px</b> (the largest)',
     'Pagine lasciate nel formato originale: {n} (dettagli nel log)':
@@ -942,7 +942,7 @@ EN = {
     "<b>⚡ ComicOptimizer {versione}: la tua libreria in ordine</b><br><br>&nbsp;&nbsp;📦 <b>CB7 ed EPUB:</b> si importano anche i CB7 e gli EPUB a fumetti, con le info del libro.<br>&nbsp;&nbsp;🕘 <b>Cronologia rinomine:</b> ogni rinomina si annulla, anche dopo aver chiuso il programma.<br>&nbsp;&nbsp;🔍 <b>Info e rinomina:</b> una finestra sola per metadati, ricerca su ComicVine, MyAnimeList, AniList e ComicsBox, e nomi costruiti dai metadati.<br>&nbsp;&nbsp;📚 <b>Unisci e cartelle:</b> più fumetti in uno; una cartella di immagini diventa un fumetto.<br>&nbsp;&nbsp;🛡️ <b>Originali al sicuro:</b> il nuovo CBZ viene verificato prima di toccare l'originale, che finisce nel cestino; se il cestino non c'è, l'originale resta dov'è.<br><br>Mettiti comodo, al disordine ci pensiamo noi.":
         "<b>⚡ ComicOptimizer {versione}: your library in order</b><br><br>&nbsp;&nbsp;📦 <b>CB7 and EPUB:</b> CB7 files and comic EPUBs are imported too, with the book's info.<br>&nbsp;&nbsp;🕘 <b>Rename history:</b> every rename can be undone, even after closing the program.<br>&nbsp;&nbsp;🔍 <b>Info and rename:</b> one window for metadata, search on ComicVine, MyAnimeList, AniList and ComicsBox, and names built from the metadata.<br>&nbsp;&nbsp;📚 <b>Merge and folders:</b> several comics into one; a folder of images becomes a comic.<br>&nbsp;&nbsp;🛡️ <b>Originals kept safe:</b> the new CBZ is verified before the original is touched, and the original goes to the trash; if there is no trash, the original stays where it is.<br><br>Sit back, we'll take care of the clutter.",
     'Versione in uso: <b>{versione}</b>':
-        'Version in use: <b>{versione}</b>',
+        'Current version: <b>{versione}</b>',
     'Controlla aggiornamenti':
         'Check for updates',
     'Controllo non riuscito:\n{errore}':
@@ -950,7 +950,7 @@ EN = {
     "Hai già l'ultima versione ({versione}).":
         'You already have the latest version ({versione}).',
     'È disponibile la versione {versione}.\nApro la pagina per scaricarla?':
-        'Version {versione} is available.\nOpen the page to download it?',
+        'Version {versione} is available.\nOpen the download page?',
     "È disponibile la versione {versione}.\nScarico e sostituisco ora l'AppImage?\n{percorso}":
         'Version {versione} is available.\nDownload it and replace the AppImage now?\n{percorso}',
     'Scarico…':
@@ -960,7 +960,7 @@ EN = {
     'Scarico {nome}…\n{fatti} di {totale} ({perc}%)':
         'Downloading {nome}…\n{fatti} of {totale} ({perc}%)',
     'Aggiornamento annullato: la versione attuale non è stata toccata.':
-        'Update cancelled: the current version was not touched.',
+        'Update canceled: the current version was not touched.',
     'Aggiornamento non riuscito:\n{errore}\n\nLa versione attuale non è stata toccata.':
         'Update failed:\n{errore}\n\nThe current version was not touched.',
     'Scaricata la versione {versione}.':
@@ -968,17 +968,17 @@ EN = {
     'Aggiorna e riavvia':
         'Update and restart',
     'Aggiorna, riavvio dopo':
-        'Update, restart later',
+        'Update now, restart later',
     'Annulla aggiornamento':
         'Cancel update',
     'Aggiornamento annullato: il file scaricato è stato tolto, la versione attuale non è stata toccata.':
-        'Update cancelled: the downloaded file was removed, the current version was not touched.',
+        'Update canceled: the downloaded file was removed, the current version was not touched.',
     'Aggiornamento non installato:\n{errore}':
-        'Update not installed:\n{errore}',
+        'Could not install the update:\n{errore}',
     '<b>Creatore, Designer e Beta Tester (mio malgrado):</b> Michele Shuren Bancheri<br><br>Ho sviluppato ComicOptimizer perché la mia collezione di fumetti era un disastro e la mia pazienza era finita.<br><br><b>Ringraziamenti Speciali:</b><br>&nbsp;&nbsp;• <b>A mia moglie Keyla Damaer</b>.<br>&nbsp;&nbsp;• <b>A me stesso:</b> Per non aver mollato al decimo errore di PyQt6.<br>&nbsp;&nbsp;• <b>A Gemini 3 Flash Preview:</b> Per aver risposto alle mie domande esistenziali sul codice alle tre di notte.<br>&nbsp;&nbsp;• <b>Al mio PC:</b> Per non essere esploso mentre compilavo e testavo centinaia di versioni.<br>&nbsp;&nbsp;• <b>A Claude:</b> Per aver scritto, riscritto e poi gentilmente cancellato più codice di quanto ne sia rimasto, senza mai lamentarsi (almeno a voce alta). Se ComicOptimizer funziona, il merito è anche suo; se ha un bug, è sicuramente colpa di un fumetto scritto in modo strano.':
         "<b>Creator, Designer and Beta Tester (reluctantly):</b> Michele Shuren Bancheri<br><br>I built ComicOptimizer because my comic collection was a mess and my patience had run out.<br><br><b>Special thanks:</b><br>&nbsp;&nbsp;• <b>To my wife Keyla Damaer</b>.<br>&nbsp;&nbsp;• <b>To myself:</b> for not giving up at the tenth PyQt6 error.<br>&nbsp;&nbsp;• <b>To Gemini 3 Flash Preview:</b> for answering my existential questions about code at three in the morning.<br>&nbsp;&nbsp;• <b>To my PC:</b> for not exploding while I built and tested hundreds of versions.<br>&nbsp;&nbsp;• <b>To Claude:</b> for writing, rewriting and then kindly deleting more code than is left, without ever complaining (at least not out loud). If ComicOptimizer works, part of the credit is its; if it has a bug, it's surely the fault of some oddly made comic.",
     "<b>Informativa sulla Privacy (100% Locale)</b><br><br><b>Sicurezza Integrale: I tuoi file non lasciano mai il PC.</b><br><br>La riservatezza dei tuoi dati e della tua collezione è la nostra priorità assoluta. ComicOptimizer è progettato secondo il principio della privacy-by-design.<br><br><b>Unica eccezione, solo se la usi tu:</b> la <i>Ricerca online</i>, nella finestra Info e rinomina, invia alla fonte scelta (ComicVine, MyAnimeList, AniList, ComicsBox, Metron, Grand Comics Database, MangaDex, Manga Passion) <b>il testo che vedi e confermi</b>, con la tua chiave API se la fonte ne chiede una, e ne scarica schede e copertine. Mai i file o il percorso. Senza aprire quella ricerca l'app non usa Internet.<br><br><b>Invio del log, solo se lo scegli tu:</b> dopo un errore il programma può proporti di mandare il log allo sviluppatore (con i nomi di fumetti e cartelle, mai i fumetti). Parte solo se premi Invia, e prima puoi vedere cosa contiene.<br><br>La tua libreria rimane sotto il tuo controllo.":
-        '<b>Privacy Policy (100% Local)</b><br><br><b>Full security: your files never leave your PC.</b><br><br>The privacy of your data and your collection is our top priority. ComicOptimizer is built on the privacy-by-design principle.<br><br><b>The only exception, and only if you use it:</b> the <i>Online search</i>, in the Info and rename window, sends to the chosen source (ComicVine, MyAnimeList, AniList, ComicsBox, Metron, Grand Comics Database, MangaDex, Manga Passion) <b>the text you see and confirm</b>, with your API key if the source needs one, and downloads its entries and covers. Never the files or their path. Without opening that search the app does not use the Internet.<br><br><b>Sending the log, only if you choose to:</b> after an error the program may offer to send the log to the developer (with the names of comics and folders, never the comics). It is sent only if you press Send, and you can see what it contains first.<br><br>Your library stays under your control.',
+        '<b>Privacy Policy (100% Local)</b><br><br><b>Complete security: your files never leave your PC.</b><br><br>The privacy of your data and your collection is our top priority. ComicOptimizer is designed around privacy by design.<br><br><b>The only exception, and only if you use it:</b> the <i>Online search</i>, in the Info and rename window, sends to the chosen source (ComicVine, MyAnimeList, AniList, ComicsBox, Metron, Grand Comics Database, MangaDex, Manga Passion) <b>the text you see and confirm</b>, with your API key if the source needs one, and downloads entries and covers from it. Never the files or their paths. Without opening that search, the app does not use the Internet.<br><br><b>Sending the log, only if you choose to:</b> after an error the program may offer to send the log to the developer (with the names of comics and folders, never the comics). It is sent only if you press Send, and you can see what it contains first.<br><br>Your library stays under your control.',
     'Importazione':
         'Import',
     '{n} file non importati:':
@@ -986,7 +986,7 @@ EN = {
     'Cartella di immagini':
         'Image folder',
     "La cartella <b>{nome}</b> contiene {sotto} sottocartelle e {immagini} immagini.<br><br>Diventeranno <b>un solo fumetto</b>, con le sottocartelle una dopo l'altra in ordine naturale.<br>Se invece è una raccolta di fumetti diversi, trascina le singole cartelle.":
-        'The folder <b>{nome}</b> contains {sotto} subfolders and {immagini} images.<br><br>They will become <b>a single comic</b>, with the subfolders one after the other in natural order.<br>If it is a collection of different comics instead, drop the single folders.',
+        'The folder <b>{nome}</b> contains {sotto} subfolders and {immagini} images.<br><br>They will become <b>a single comic</b>, with the subfolders one after the other in natural order.<br>If it is a collection of different comics, drop the individual folders instead.',
     'Sì, un solo fumetto':
         'Yes, a single comic',
     'No, salta questa cartella':
@@ -1004,17 +1004,17 @@ EN = {
     'Togli dalla lista':
         'Remove from the list',
     'Non è stato possibile leggere tutti i fumetti: unione annullata, originali intatti (dettagli nel log).':
-        'Not all the comics could be read: merge cancelled, originals untouched (details in the log).',
+        'Not all the comics could be read: merge canceled, originals untouched (details in the log).',
     'Annulla rinomina':
         'Undo rename',
     'Ripristina':
         'Restore',
     'Ripristinare i nomi di {n} file?\n(spunta quelli da ripristinare; senza spunte, tutti)':
-        'Restore the names of {n} files?\n(tick the ones to restore; with no ticks, all of them)',
+        'Restore the names of {n} files?\n(check the ones to restore; with none checked, all of them)',
     "{n} file non ci sono più con il nome nuovo (spostati, convertiti o rinominati fuori dall'app) e sono stati saltati:":
-        '{n} files no longer exist under the new name (moved, converted or renamed outside the app) and were skipped:',
+        '{n} files are no longer present under their new names (moved, converted or renamed outside the app) and were skipped:',
     'Spostamento':
-        'Move',
+        'Moving',
     'esiste già un file con questo nome':
         'a file with this name already exists',
     'Non spostati':
@@ -1028,7 +1028,7 @@ EN = {
     '… e altri {n}':
         '… and {n} more',
     '{n} file non spostati nel cestino: il disco non ne ha uno (es. disco di rete) o il file non è accessibile.\nSono rimasti al loro posto, niente è stato cancellato.':
-        '{n} files not moved to the trash: the disk has none (e.g. a network disk) or the file cannot be accessed.\nThey stayed where they were, nothing was deleted.',
+        '{n} files not moved to the trash: the drive has no trash (e.g. a network drive) or the file cannot be accessed.\nThey stayed where they were, nothing was deleted.',
     'Spostare nel cestino {n} doppioni?':
         'Move {n} duplicates to the trash?',
     'Ottimizzazione':
@@ -1044,7 +1044,7 @@ EN = {
     'Estrazione: {v}/{t}':
         'Extracting: {v}/{t}',
     'Lavoro annullato: nessun fumetto è stato modificato e i file temporanei sono stati cancellati.':
-        'Job cancelled: no comic was changed and the temporary files were deleted.',
+        'Job canceled: no comics were changed and the temporary files were deleted.',
     'Interruzione in corso, pulizia file temporanei...':
         'Stopping, cleaning up temporary files...',
     'Termino il fumetto in corso, poi mi fermo...':
@@ -1062,7 +1062,7 @@ EN = {
     'Programmi mancanti':
         'Missing programs',
     'Per aprire tutti i formati servono anche: {elenco}.':
-        'To open every format you also need: {elenco}.',
+        'The following are also needed to open all formats: {elenco}.',
     'Li installo adesso? Il sistema può chiederti la password.':
         'Install them now? The system may ask for your password.',
     'Installa ora':
@@ -1072,15 +1072,15 @@ EN = {
     'Invia allo sviluppatore':
         'Send to the developer',
     'Manda questo log allo sviluppatore (chiede prima conferma e mostra cosa parte)':
-        'Sends this log to the developer (asks first and shows what is sent)',
+        'Sends this log to the developer (asks for confirmation first and shows what will be sent)',
     'Invia il log allo sviluppatore':
         'Send the log to the developer',
     'Cosa stavi facendo? (facoltativo)':
         'What were you doing? (optional)',
     'Non propormelo più (si riattiva nelle Opzioni)':
-        "Don't offer it again (turn it back on in Options)",
+        "Don't ask again (can be re-enabled in Options)",
     'Mostra cosa invio':
-        'Show what I send',
+        'Show what will be sent',
     'Invia':
         'Send',
     'Non ora':
@@ -1088,9 +1088,9 @@ EN = {
     'Invio…':
         'Sending…',
     'Vuoi mandare il log allo sviluppatore, per aiutarlo a correggerlo? Contiene i nomi dei fumetti e delle cartelle usati, non i fumetti; la tua cartella personale diventa ~. Parte solo se premi Invia.':
-        'Send the log to the developer, to help fix it? It contains the names of the comics and folders used, not the comics; your home folder becomes ~. It is sent only if you press Send.',
+        'Send the log to the developer, to help fix the problem? It contains the names of the comics and folders used, not the comics; your home folder is replaced with ~. It is sent only if you press Send.',
     'Il log non è partito ({errore}). Controlla la connessione e riprova dalla finestra del log.':
-        'The log was not sent ({errore}). Check your connection and try again from the log window.',
+        'The log could not be sent ({errore}). Check your connection and try again from the log window.',
     'Inviato, grazie!':
         'Sent, thank you!',
     'Si è verificato un errore:':
@@ -1101,10 +1101,8 @@ EN = {
         'No info',
     'Applica da solo quando un solo risultato ha serie e numero del file':
         "Apply automatically when only one result has the file's series and number",
-    "Con più fumetti di fila: se un solo risultato ha la stessa serie e lo stesso numero\n"
-    "del file, le sue info si applicano e si passa al prossimo. Se no si ferma e scegli tu.":
-        "With several comics in a row: if only one result has the same series and number\n"
-        "as the file, its info is applied and the next one starts. Otherwise it stops and you choose.",
+    'Con più fumetti di fila: se un solo risultato ha la stessa serie e lo stesso numero\ndel file, le sue info si applicano e si passa al prossimo. Se no si ferma e scegli tu.':
+        'With several comics in a row: if only one result has the same series and number\nas the file, its info is applied and it moves on to the next. Otherwise it stops and you choose.',
     'Chiude la finestra e torna alla Libreria (la lista di lavoro resta)':
         'Closes the window and goes back to the Library (the work list stays)',
     '2480 px — Kindle Scribe': '2480 px — Kindle Scribe',
@@ -1113,53 +1111,61 @@ EN = {
         '1680 px — Kobo Libra and Sage, Kindle Paperwhite (2024), Kindle Colorsoft',
     '1648 px — Kindle Paperwhite (2021)': '1648 px — Kindle Paperwhite (2021)',
     '1448 px — Kobo Clara, Kindle (2022 e dopo)': '1448 px — Kobo Clara, Kindle (2022 and later)',
-    'Esporta EPUB ({n})': 'Export EPUB ({n})',
+    'Esporta EPUB ({n})':
+        'Export as EPUB ({n})',
     'Dove salvo gli EPUB?': 'Where should I save the EPUBs?',
     'Esporto in EPUB {n} fumetti…': 'Exporting {n} comics to EPUB…',
     '{n} EPUB salvati in:\n{cartella}': '{n} EPUBs saved in:\n{cartella}',
     'Non riusciti (dettagli nel log):': 'Failed (details in the log):',
-    'Esporta EPUB': 'Export EPUB',
+    'Esporta EPUB':
+        'Export as EPUB',
     'Apri la cartella': 'Open the folder',
     '{n} fumetti trovati, {m} da sistemare.': '{n} comics found, {m} to fix.',
     'Fatti: {fatti} · saltati: {saltati} · errori: {errori}': 'Done: {fatti} · skipped: {saltati} · errors: {errori}',
-    'EPUB per i lettori': 'EPUB for e-readers',
+    'EPUB per i lettori':
+        'EPUB export for e-readers',
     'Salva gli EPUB sempre in questa cartella, senza chiedere': 'Always save EPUBs in this folder, without asking',
     'Es. la cartella che legge Komga, o il Kobo collegato': 'E.g. the folder Komga reads, or the connected Kobo',
-    '(cartella degli EPUB vuota)': '(EPUB folder empty)',
+    '(cartella degli EPUB vuota)':
+        '(no EPUB folder set)',
     'Cartella:': 'Folder:',
     '{n} fumetti non hanno serie, volume o titolo: sul lettore il titolo sarà il nome del file.':
         '{n} comics have no series, volume or title: on the e-reader the title will be the file name.',
-    'Scrivi le info…': 'Write the info…',
+    'Scrivi le info…':
+        'Enter info…',
     'Usa il nome del file': 'Use the file name',
     'Riduci le pagine:': 'Scale pages down:',
     'Pagine in scala di grigi (lettori in bianco e nero: file più leggeri)':
         'Grayscale pages (black-and-white e-readers: lighter files)',
     'Una sottocartella per serie (Komga raggruppa le serie per cartella)':
         'One subfolder per series (Komga groups series by folder)',
-    'Suwayomi: la serie è la cartella sopra il capitolo': 'Suwayomi: the series is the folder above the chapter',
+    'Suwayomi: la serie è la cartella sopra il capitolo':
+        'Suwayomi: the series name comes from the folder above the chapter',
     'Per la cartella dei download di Suwayomi (<sorgente>/<serie>/Chapter 12.cbz): i capitoli prendono la serie dal nome della cartella':
         "For Suwayomi's download folder (<source>/<series>/Chapter 12.cbz): chapters take the series from the folder name",
     'Suwayomi': 'Suwayomi',
     'Sembrano capitoli scaricati da Suwayomi ({nome}). Prendo la serie dalla cartella sopra («{serie}»)?':
-        'These look like chapters downloaded by Suwayomi ({nome}). Take the series from the folder above («{serie}»)?',
+        'These look like chapters downloaded by Suwayomi ({nome}). Take the series from the folder above (“{serie}”)?',
     'Sì, da Suwayomi': 'Yes, from Suwayomi',
     'No, sono fumetti normali': 'No, they are normal comics',
     '{n} fumetti non sembrano di Suwayomi ({nome}) e finirebbero nella libreria Suwayomi «{libreria}». In quale libreria li metto?':
-        "{n} comics don't look like Suwayomi chapters ({nome}) and would end up in the Suwayomi library «{libreria}». Which library should they go to?",
+        "{n} comics don't look like Suwayomi chapters ({nome}) and would end up in the Suwayomi library “{libreria}”. Which library should they go to?",
     'Usa questa libreria': 'Use this library',
-    'Tieni «{libreria}»': 'Keep «{libreria}»',
+    'Tieni «{libreria}»':
+        'Keep “{libreria}”',
     'Non chiedere più per questa libreria': "Don't ask again for this library",
     'La libreria aperta «{libreria}» non è una libreria Suwayomi. Passo a:':
-        'The open library «{libreria}» is not a Suwayomi library. Switch to:',
+        'The open library “{libreria}” is not a Suwayomi library. Switch to:',
     'Cambia libreria': 'Switch library',
     'Non hai librerie Suwayomi: i capitoli finiranno in «{libreria}». Ne crei una? (Opzioni → Librerie, casella «Suwayomi»; i fumetti restano nella lista di lavoro)':
-        "You have no Suwayomi library: the chapters will go to «{libreria}». Create one? (Options → Libraries, «Suwayomi» box; the comics stay in the work list)",
+        "You don't have a Suwayomi library yet: the chapters will go to “{libreria}”. Create one? (Options → Libraries, “Suwayomi” checkbox; the comics stay in the work list)",
     'Apri le Opzioni': 'Open Options',
-    'Continua così': 'Go on like this',
+    'Continua così':
+        'Continue anyway',
     'I fumetti sono rimasti nelle loro cartelle: lo spostamento nella libreria è spento (Opzioni → Librerie).':
-        'The comics stayed in their folders: moving them to the library is off (Options → Libraries).',
+        'The comics stayed in their folders: moving comics to the library is turned off (Options → Libraries).',
     'I fumetti sono rimasti nelle loro cartelle: si spostano nella libreria solo con «Salva dati, converti e sposta».':
-        'The comics stayed in their folders: they move to the library only with «Save info, convert and move».',
+        'The comics stayed in their folders: they are moved to the library only with “Save info, convert and move”.',
     'Azioni': 'Actions',
     'Doppione': 'Duplicate',
     'Download fermato.':
@@ -1167,31 +1173,31 @@ EN = {
     'Stop':
         'Stop',
     'Ferma il download: le schede già scaricate restano salvate':
-        'Stops the download: the pages already downloaded stay saved',
+        'Stops the download: the entries already downloaded remain saved',
     'Insisti fino alla fine della serie (a ogni rifiuto aspetta 30 o 45 secondi)':
-        'Keep trying until the whole series is read (waits 30 or 45 seconds after each refusal)',
+        'Keep trying until the whole series is read (waits 30 or 45 seconds after each rejection)',
     'Scarica anche le schede di tutti gli albi della serie (molto lento)':
-        'Also download the page of every issue in the series (very slow)',
+        'Also download the entry for every issue in the series (very slow)',
     'Dopo una serie incollata come link: autori e trama di ogni albo, salvati sul disco.\nPoi applicare le info a tutta la serie è immediato.':
-        'After a series pasted as a link: creators and plot of every issue, saved on disk.\nThen applying the info to the whole series is immediate.',
+        'After a series pasted as a link: creators and plot of every issue, saved on disk.\nThen applying the info to the whole series is instant.',
     'Quando ComicsBox rifiuta le richieste il programma non si arrende: aspetta 30 secondi, poi 45, e riprova finché la serie non è completa.\n\nPuò volerci molto tempo, e insistere a lungo potrebbe far bloccare il tuo indirizzo da ComicsBox per più tempo. Si ferma chiudendo la finestra di ricerca.':
-        'When ComicsBox refuses requests the program does not give up: it waits 30 seconds, then 45, and tries again until the series is complete.\n\nIt can take a long time, and insisting for long could get your address blocked by ComicsBox for longer. It stops when you close the search window.',
+        'When ComicsBox rejects requests the program does not give up: it waits 30 seconds, then 45, and tries again until the series is complete.\n\nIt can take a long time, and persisting for a long time could get your IP address blocked by ComicsBox for longer. It stops when you close the search window.',
     "Dopo una serie incollata come link il programma scarica la scheda di ogni albo (autori, trama): almeno 4 secondi l'una, e 30 o 45 secondi di attesa a ogni rifiuto. Per 200 albi ci vuole almeno un quarto d'ora, spesso di più.\n\nTante richieste di fila potrebbero far bloccare il tuo indirizzo da ComicsBox per un po'. Le schede scaricate restano salvate; il download va avanti solo con la finestra di ricerca aperta (Stop o chiuderla lo fermano).":
-        'After a series pasted as a link the program downloads the page of every issue (creators, plot): at least 4 seconds each, and 30 or 45 seconds of waiting after each refusal. 200 issues take at least a quarter of an hour, often more.\n\nMany requests in a row could get your address blocked by ComicsBox for a while. The downloaded pages stay saved; the download goes on only while the search window is open (Stop or closing it stops it).',
+        'After a series pasted as a link the program downloads the entry for every issue (creators, plot): at least 4 seconds each, and 30 or 45 seconds of waiting after each rejection. 200 issues take at least 15 minutes, often more.\n\nMany requests in a row could get your IP address blocked by ComicsBox for a while. The downloaded entries remain saved; the download continues only while the search window is open (Stop or closing it stops it).',
     'ComicsBox':
         'ComicsBox',
     'Schede degli albi scaricate: {fatte} di {totale}.':
-        'Issue pages downloaded: {fatte} of {totale}.',
+        'Issue entries downloaded: {fatte} of {totale}.',
     'Download delle schede fermato: {fatte} di {totale}, quelle scaricate restano salvate.':
-        'Issue page download stopped: {fatte} of {totale}, the downloaded ones stay saved.',
+        'Issue entry download stopped: {fatte} of {totale}, the downloaded entries remain saved.',
     'ComicsBox ha rifiutato: riprovo fra {s} s.':
-        'ComicsBox refused: trying again in {s} s.',
+        'ComicsBox rejected the request: trying again in {s} s.',
     '📥 Schede degli albi: {fatte} di {totale}. Quelle già salvate sono subito pronte; il download va avanti solo con questa finestra aperta.':
-        '📥 Issue pages: {fatte} of {totale}. Those already saved are ready at once; the download goes on only while this window is open.',
+        '📥 Issue entries: {fatte} of {totale}. Those already saved are available instantly; the download continues only while this window is open.',
     '(generale)':
         '(general)',
     '«{nome}» esiste già':
-        '«{nome}» already exists',
+        '“{nome}” already exists',
     '{n}/{attese} pagine':
         '{n}/{attese} pages',
     '{n} pagine':

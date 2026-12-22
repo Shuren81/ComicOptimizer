@@ -48,7 +48,7 @@ DE = {
     '{n} PAGINE':
         '{n} SEITEN',
     'DA SISTEMARE':
-        'ZU BEARBEITEN',
+        'ZU ERLEDIGEN',
     'OK':
         'OK',
     'RIPARATO':
@@ -80,7 +80,7 @@ DE = {
     'Esporta immagini ({n})…':
         'Bilder exportieren ({n})…',
     'Esporta immagini in…':
-        'Bilder exportieren nach…',
+        'Bilder exportieren in…',
     'Aggiungi immagini':
         'Bilder hinzufügen',
     'Log operazioni':
@@ -106,7 +106,7 @@ DE = {
     'Ferma subito':
         'Sofort anhalten',
     'Finisci questo e fermati':
-        'Diesen fertigstellen, dann anhalten',
+        'Diesen noch fertig bearbeiten, dann anhalten',
     'Continua':
         'Fortfahren',
     'Unisci fumetti':
@@ -114,7 +114,7 @@ DE = {
     "<b>{n} fumetti</b> da unire, in quest'ordine (trascinali per cambiarlo).":
         '<b>{n} Comics</b> werden in dieser Reihenfolge zusammengefügt (zum Ändern ziehen).',
     'La spunta sceglie di chi tenere le info; col mouse sopra le vedi.':
-        'Das Häkchen bestimmt, wessen Infos behalten werden; zum Ansehen mit der Maus darüberfahren.',
+        'Das Häkchen bestimmt, wessen Infos behalten werden; zum Ansehen fahr mit der Maus darüber.',
     'Nome del nuovo fumetto (senza .cbz):':
         'Name des neuen Comics (ohne .cbz):',
     'Destinazione:':
@@ -136,7 +136,7 @@ DE = {
     'Cronologia rinomine':
         'Umbenennungsverlauf',
     'Le ultime 50 rinomine, anche di quando il programma era stato chiuso. "Annulla" rimette i nomi di prima, senza mai sovrascrivere; i file spostati o convertiti nel frattempo vengono saltati.':
-        'Die letzten 50 Umbenennungen, auch aus früheren Sitzungen. "Rückgängig" stellt die alten Namen wieder her, ohne je etwas zu überschreiben; inzwischen verschobene oder umgewandelte Dateien werden übersprungen.',
+        'Die letzten 50 Umbenennungen, auch aus früheren Sitzungen. „Rückgängig“ stellt die alten Namen wieder her, ohne je etwas zu überschreiben; inzwischen verschobene oder umgewandelte Dateien werden übersprungen.',
     'Quando':
         'Wann',
     'File':
@@ -150,9 +150,9 @@ DE = {
     'Annulla [rinomina]':
         'Rückgängig',
     'già annullata':
-        'bereits rückgängig',
+        'bereits rückgängig gemacht',
     'annullabile ({n})':
-        'umkehrbar ({n})',
+        'rückgängig machbar ({n})',
     'file non più presenti':
         'Dateien nicht mehr vorhanden',
     'Benvenuto in ComicOptimizer':
@@ -198,7 +198,7 @@ DE = {
     'Controlla ora':
         'Jetzt prüfen',
     'Controllo rapido di tutte le librerie: file interi, doppioni, WebP,\nComicInfo (non legge le pagine; rilegge solo i file cambiati)':
-        'Schnelle Prüfung aller Bibliotheken: vollständige Dateien, Duplikate, WebP,\nComicInfo (liest die Seiten nicht; liest nur geänderte Dateien neu)',
+        'Schnelle Prüfung aller Bibliotheken: Dateiintegrität, Duplikate, WebP,\nComicInfo (liest die Seiten nicht; liest nur geänderte Dateien neu)',
     'Controllo completo…':
         'Vollständige Prüfung…',
     'Legge ogni pagina di ogni fumetto (trova anche le pagine rovinate).\nLento: con migliaia di fumetti, ore. Si ferma e riprende.':
@@ -238,7 +238,7 @@ DE = {
     '1920 px — telefono, monitor Full HD':
         '1920 px — Smartphone, Full-HD-Monitor',
     'Le pagine più grandi dello schermo su cui leggi vengono rimpicciolite (proporzioni intatte): stessa nitidezza a schermo intero, file molto più leggeri. Scegli il dispositivo più grande che usi; se ingrandisci spesso le pagine, quello sopra. Per un iPad del 2018 (9,7″, 2048×1536): 2048 px.':
-        'Seiten, die größer sind als der Bildschirm, auf dem du liest, werden verkleinert (Seitenverhältnis bleibt): im Vollbild genauso scharf, aber viel kleinere Dateien. Wähle das größte Gerät, das du benutzt; wenn du oft in die Seiten hineinzoomst, die nächste Größe darüber. Für ein iPad von 2018 (9,7″, 2048×1536): 2048 px.',
+        'Seiten, die größer sind als der Bildschirm, auf dem du liest, werden verkleinert (Seitenverhältnis bleibt): im Vollbild genauso scharf, aber viel kleinere Dateien. Wähle das größte Gerät, das du benutzt; wenn du oft in die Seiten hineinzoomst, die nächstgrößere. Für ein iPad von 2018 (9,7″, 2048×1536): 2048 px.',
     'Ricomprimi anche le pagine già in WebP':
         'Auch Seiten neu komprimieren, die schon in WebP sind',
     'Salva in scala di grigi le pagine in bianco e nero (più leggere), anche riparando':
@@ -268,7 +268,7 @@ DE = {
     'Tutti meno uno':
         'Alle bis auf einen',
     'Meno processi: conversione più lenta, ma il PC resta più usabile':
-        'Weniger Prozesse: langsamere Umwandlung, aber der PC bleibt nutzbar',
+        'Weniger Prozesse: langsamere Umwandlung, aber der PC bleibt besser nutzbar',
     'Processi:':
         'Prozesse:',
     'Info e rinomina':
@@ -282,7 +282,7 @@ DE = {
     'Log':
         'Protokoll',
     'Log dettagliato: registra finestre, pulsanti e menu usati (per capire cosa succedeva prima di un crash)':
-        'Ausführliches Protokoll: zeichnet Fenster, Schaltflächen und Menüs auf (für die Suche nach Absturzursachen)',
+        'Ausführliches Protokoll: zeichnet Fenster, Schaltflächen und Menüs auf (um zu sehen, was vor einem Absturz geschah)',
     'Programmi esterni':
         'Externe Programme',
     'Installa mancanti':
@@ -294,7 +294,7 @@ DE = {
     'Apri il sito':
         'Website öffnen',
     'librerie':
-        'Programmbibliotheken',
+        'Bibliotheken',
     'Installa 7-Zip da https://www.7-zip.org':
         'Installiere 7-Zip von https://www.7-zip.org',
     ' (oppure: brew install sevenzip)':
@@ -324,7 +324,7 @@ DE = {
     'Più tardi':
         'Später',
     'da sistemare':
-        'zu bearbeiten',
+        'zu erledigen',
     'CBZ, non WebP':
         'CBZ, nicht WebP',
     'WebP':
@@ -386,7 +386,7 @@ DE = {
     'ORDINA IN CARTELLE':
         'IN ORDNER SORTIEREN',
     'Sposta i selezionati nelle cartelle dello schema (es. Editore/Serie) lette dalle info;\nsi annulla dalla Cronologia':
-        'Verschiebt die ausgewählten Comics in die Ordner des Musters (z. B. Verlag/Serie), gelesen aus den Infos;\nim Verlauf rückgängig zu machen',
+        'Verschiebt die ausgewählten Comics in die Ordner des Musters (z. B. Verlag/Serie) anhand der Infos;\nim Verlauf rückgängig zu machen',
     'CESTINA':
         'PAPIERKORB',
     'Sposta nel cestino i selezionati':
@@ -398,19 +398,19 @@ DE = {
     'SCAFFALE VUOTO (PER ORA)':
         'LEERES REGAL (VORERST)',
     'Scegli una cartella a sinistra per sfogliare la libreria,<br>oppure trascina qui i fumetti nuovi: li sistemiamo, li rinominiamo<br>e li mettiamo al loro posto. Tu pensa solo a leggerli.':
-        'Wähle links einen Ordner, um in der Bibliothek zu stöbern,<br>oder zieh neue Comics hierher: Wir reparieren sie, benennen sie um<br>und stellen sie an ihren Platz. Du brauchst sie nur noch zu lesen.',
+        'Wähle links einen Ordner, um in der Bibliothek zu stöbern,<br>oder zieh neue Comics hierher: Wir bringen sie in Ordnung, benennen sie um<br>und stellen sie an ihren Platz. Du brauchst sie nur noch zu lesen.',
     'Sposta':
         'Verschieben',
     'Spostare {n} elementi in «{cartella}»?':
         '{n} Elemente nach „{cartella}“ verschieben?',
     'Nessuna libreria: scegli la cartella in Opzioni, o trascina qui i file da sistemare':
-        'Keine Bibliothek: Ordner in den Optionen wählen oder Dateien hierher ziehen',
+        'Keine Bibliothek: Wähle den Ordner in den Optionen oder zieh die zu erledigenden Dateien hierher',
     'Apre nel gestore file:\n{cartella}':
         'Öffnet im Dateimanager:\n{cartella}',
     'Controllo completo':
         'Vollständige Prüfung',
-    'Il controllo completo legge ogni pagina di ogni fumetto, per trovare anche quelle rovinate.<br><br><b>Con migliaia di fumetti può durare molte ore.</b> Intanto puoi usare il programma, e fermarlo quando vuoi con «Ferma controllo»: la volta dopo riprende da dove era arrivato.<br><br>Avvio il controllo completo?':
-        'Die vollständige Prüfung liest jede Seite jedes Comics, um auch beschädigte zu finden.<br><br><b>Bei Tausenden von Comics kann das viele Stunden dauern.</b> Währenddessen kannst du das Programm benutzen und die Prüfung jederzeit anhalten: Beim nächsten Mal geht es an derselben Stelle weiter.<br><br>Vollständige Prüfung starten?',
+    'Il controllo completo legge ogni pagina di ogni fumetto, per trovare anche quelle rovinate.<br><br><b>Con migliaia di fumetti può durare molte ore.</b> Intanto puoi usare il programma, e fermarlo quando vuoi con «Ferma»: la volta dopo riprende da dove era arrivato.<br><br>Avvio il controllo completo?':
+        'Die vollständige Prüfung liest jede Seite jedes Comics, um auch beschädigte zu finden.<br><br><b>Bei Tausenden von Comics kann das viele Stunden dauern.</b> Währenddessen kannst du das Programm benutzen und die Prüfung jederzeit mit „Anhalten“ stoppen: Beim nächsten Mal geht es an derselben Stelle weiter.<br><br>Vollständige Prüfung starten?',
     'Controllo: {v}/{t}':
         'Prüfung: {v}/{t}',
     'Controllo…':
@@ -436,11 +436,11 @@ DE = {
     'DESELEZIONA TUTTO':
         'AUSWAHL AUFHEBEN',
     'Ripara/Converti CBZ':
-        'Reparieren/In CBZ umwandeln',
+        'Reparieren/CBZ',
     'Converti WebP':
         'In WebP umwandeln',
     'Sistema tutti in libreria ({n})':
-        'Alle in die Bibliothek einsortieren ({n})',
+        'Alle einsortieren ({n})',
     '{n} doppioni spostati nel cestino: se serve si recuperano da lì.':
         '{n} Duplikate in den Papierkorb verschoben: Bei Bedarf kannst du sie dort wiederherstellen.',
     'Cestina doppioni':
@@ -454,7 +454,7 @@ DE = {
     'Niente da spostare.':
         'Nichts zu verschieben.',
     '{n} fumetti non hanno le info dello schema «{schema}» e restano dove sono:\n{nomi}':
-        '{n} Comics fehlen die Infos für das Muster „{schema}“; sie bleiben, wo sie sind:\n{nomi}',
+        'Bei {n} Comics fehlen die Infos für das Muster „{schema}“; sie bleiben, wo sie sind:\n{nomi}',
     'Cestina':
         'In den Papierkorb',
     'Spostare {n} file nel cestino?':
@@ -502,7 +502,7 @@ DE = {
     'MyAnimeList richiede almeno 3 caratteri nella ricerca.':
         'MyAnimeList verlangt mindestens 3 Zeichen für die Suche.',
     'MyAnimeList ha rifiutato il Client ID. Controlla di averlo copiato per intero.':
-        'MyAnimeList hat die Client ID abgelehnt. Prüfe, ob du sie vollständig kopiert hast.',
+        'MyAnimeList hat die Client-ID abgelehnt. Prüfe, ob du sie vollständig kopiert hast.',
     'ComicsBox limita le richieste troppo ravvicinate. Riprova tra un minuto.':
         'ComicsBox begrenzt zu schnell aufeinanderfolgende Anfragen. Versuch es in einer Minute noch einmal.',
     "Libreria 'beautifulsoup4' non installata. Esegui: pip install beautifulsoup4":
@@ -520,9 +520,9 @@ DE = {
     'Chiave gratuita su comicvine.gamespot.com/api':
         'Kostenloser Schlüssel auf comicvine.gamespot.com/api',
     'Client ID MyAnimeList:':
-        'MyAnimeList Client ID:',
+        'MyAnimeList-Client-ID:',
     'Si crea su myanimelist.net/apiconfig (Create ID)':
-        'Zu erstellen auf myanimelist.net/apiconfig (Create ID)',
+        'Erstelle sie auf myanimelist.net/apiconfig (Create ID)',
     'Chiave (non serve):':
         'Schlüssel (nicht nötig):',
     'Manga: trama in inglese, autori e personaggi':
@@ -532,7 +532,7 @@ DE = {
     'Metron (utente e password):':
         'Metron (Benutzer und Passwort):',
     'Account gratuito su metron.cloud (se usi un token, scrivilo solo nel campo Password)':
-        'Kostenloses Konto auf metron.cloud (ein Token nur in das Feld Passwort eintragen)',
+        'Kostenloses Konto auf metron.cloud (trag ein Token nur in das Feld „Passwort“ ein)',
     "Database internazionale: prima le edizioni del paese della tua lingua (comics.org). Con un account gratuito 2000 richieste al giorno invece di 30 all'ora":
         'Internationale Datenbank: zuerst die Ausgaben aus dem Land deiner Sprache (comics.org). Mit einem kostenlosen Konto 2000 Anfragen pro Tag statt 30 pro Stunde',
     'Utente':
@@ -578,7 +578,7 @@ DE = {
     'Filtra i risultati:':
         'Ergebnisse filtern:',
     'Applica ai campi e vai al prossimo':
-        'In die Felder übernehmen und weiter zum nächsten',
+        'Übernehmen und weiter',
     'Applica ai campi':
         'In die Felder übernehmen',
     'Salta ▸':
@@ -596,7 +596,7 @@ DE = {
     'Campi da importare:':
         'Zu übernehmende Felder:',
     '{n} risultati già trovati, i più simili in cima. Se manca, premi Cerca.':
-        '{n} Ergebnisse bereits gefunden, die ähnlichsten oben. Fehlt es, klicke auf „Suchen“.',
+        '{n} Ergebnisse bereits gefunden, die ähnlichsten oben. Ist er nicht dabei, klicke auf „Suchen“.',
     'Chiave inserita nelle Opzioni':
         'Schlüssel in den Optionen eingetragen',
     'Questa fonte non chiede una chiave':
@@ -612,7 +612,7 @@ DE = {
     '(dettagli non disponibili: {errore})':
         '(Details nicht verfügbar: {errore})',
     ' (il server è lento, attendi...)':
-        ' (der Server ist langsam, bitte warten...)',
+        ' (der Server ist langsam, warte kurz...)',
     'Ricerca su {fonte} in corso... {s}s':
         'Suche auf {fonte} läuft... {s}s',
     "📚 Serie lunga: circa {albi} albi su {pagine} pagine di ComicsBox. Leggo la pagina {pagina} di {pagine}{puntini}\nCi vuole un po' perché il sito accetta poche richieste alla volta, non perché è lento. La prossima volta sarà subito pronta.":
@@ -652,7 +652,7 @@ DE = {
     'Zoom:':
         'Zoom:',
     'x1 (Adatta)':
-        'x1 (Anpassen)',
+        'x1 (Einpassen)',
     'Fumetti (Ctrl o Maiusc per selezionarne più di uno):':
         'Comics (Strg oder Umschalt, um mehrere auszuwählen):',
     'Estrazione dal nome':
@@ -664,7 +664,7 @@ DE = {
     'fino a':
         'bis',
     'Invia ai campi dei file selezionati':
-        'An die Felder der ausgewählten Dateien senden',
+        'In die Felder der ausgewählten Dateien übernehmen',
     'Svuota':
         'Leeren',
     '≠  valori diversi tra i file selezionati (vuoto = non toccarli)':
@@ -726,7 +726,7 @@ DE = {
     'Copertina presa: si aggiunge salvando.':
         'Cover übernommen: Es wird beim Speichern hinzugefügt.',
     'La copertina si aggiunge solo ai CBZ: «{nome}» non lo è.':
-        'Das Cover kann nur zu CBZ hinzugefügt werden: „{nome}“ ist keins.',
+        'Das Cover kann nur zu CBZ hinzugefügt werden: „{nome}“ ist keines.',
     'Lingua non riconosciuta':
         'Sprache nicht erkannt',
     'Scrivi il nome (es. Italiano) o il codice (es. it). Nessun file è stato scritto.':
@@ -758,7 +758,7 @@ DE = {
     'Avanti ▸ Lista di lavoro':
         'Weiter ▸ Arbeitsliste',
     'Clicca sulle card o trascina il mouse per selezionarle':
-        'Klicke auf die Karten oder zieh mit der Maus, um sie auszuwählen',
+        'Klick auf die Karten oder zieh mit der Maus, um sie auszuwählen',
     'Ctrl+click: aggiunge o toglie · Shift+click: seleziona un intervallo\nCtrl+trascina: aggiunge alla selezione\nCtrl+A: seleziona tutto · Esc: deseleziona':
         'Strg+Klick: hinzufügen oder entfernen · Umschalt+Klick: Bereich auswählen\nStrg+Ziehen: zur Auswahl hinzufügen\nStrg+A: alles auswählen · Esc: Auswahl aufheben',
     "Nessun fumetto all'orizzonte: trascinali nella finestra e cominciamo.":
@@ -770,7 +770,7 @@ DE = {
     "Qui c'è un silenzio da biblioteca. Trascina dentro un po' di fumetti.":
         'Hier herrscht eine Stille wie in der Bibliothek. Zieh ein paar Comics herein.',
     'Pronto quando vuoi: trascina file o cartelle in un punto qualsiasi.':
-        'Bereit, wann immer du willst: Zieh Dateien oder Ordner irgendwohin ins Fenster.',
+        'Bereit, wann immer du willst: Zieh Dateien oder Ordner irgendwo ins Fenster.',
     'Il mio processore scalpita...':
         'Mein Prozessor scharrt schon mit den Hufen...',
     'Pronto a triturare PDF e immagini.':
@@ -786,7 +786,7 @@ DE = {
     'Più leggeri di un balloon, promesso.':
         'Leichter als eine Sprechblase, versprochen.',
     'Pagine in fila per due, col resto di WebP.':
-        'Seiten in Zweierreihen, Rest WebP.',
+        'Seiten in Zweierreihen, mit WebP als Rest.',
     'Prometto di non leggere gli spoiler.':
         'Ich verspreche, keine Spoiler zu lesen.',
     'Riordino fumetti meglio di quanto tu riordini la camera.':
@@ -804,7 +804,7 @@ DE = {
     "Le pagine perse non sono mai state un'opzione.":
         'Seiten zu verlieren war nie eine Option.',
     'Rinomino, unisco, comprimo. Tu rilassati.':
-        'Ich benenne um, füge zusammen, komprimiere. Du entspannst dich.',
+        'Ich benenne um, füge zusammen, komprimiere. Entspann dich.',
     'Lavoro in corso':
         'Vorgang läuft',
     'Attendi la fine del lavoro in corso.':
@@ -834,7 +834,7 @@ DE = {
     'SPOSTA IN LIBRERIA':
         'IN DIE BIBLIOTHEK',
     'Sposta i selezionati nella libreria, nelle cartelle dello schema (es. Editore/Serie) lette dalle info; si annulla dalla Cronologia':
-        'Verschiebt die ausgewählten Comics in die Bibliothek, in die Ordner des Musters (z. B. Verlag/Serie), gelesen aus den Infos; im Verlauf rückgängig zu machen',
+        'Verschiebt die ausgewählten Comics in die Bibliothek, in die Ordner des Musters (z. B. Verlag/Serie) anhand der Infos; im Verlauf rückgängig zu machen',
     '← LIBRERIA':
         '← BIBLIOTHEK',
     'Torna alla Libreria (la lista di lavoro resta)':
@@ -850,11 +850,11 @@ DE = {
     'Novità v{versione}':
         'Neu in v{versione}',
     'Info e donazioni':
-        'Info und Spenden',
+        'Infos und Spenden',
     'Aggiorna app':
-        'App-Update',
+        'App aktualisieren',
     '🕘 Rinomine':
-        '🕘 Verlauf',
+        '🕘 Umbenennungen',
     'Cronologia delle rinomine: ognuna si può annullare, anche dopo un riavvio':
         'Verlauf der Umbenennungen: Jede lässt sich rückgängig machen, auch nach einem Neustart',
     'Mantieni log':
@@ -876,7 +876,7 @@ DE = {
     'Conflitto Rilevato':
         'Konflikt gefunden',
     'Il file <b>{nome}</b> esiste già.<br><br>Disco: {vecchie} pag. | Nuovo: {nuove} pag.':
-        'Die Datei <b>{nome}</b> existiert bereits.<br><br>Laufwerk: {vecchie} S. | Neu: {nuove} S.',
+        'Die Datei <b>{nome}</b> existiert bereits.<br><br>Vorhanden: {vecchie} S. | Neu: {nuove} S.',
     'Sovrascrivi':
         'Überschreiben',
     'Salta':
@@ -940,7 +940,7 @@ DE = {
     '… e altri {n} (vedi log)':
         '… und {n} weitere (siehe Protokoll)',
     "<b>⚡ ComicOptimizer {versione}: la tua libreria in ordine</b><br><br>&nbsp;&nbsp;📦 <b>CB7 ed EPUB:</b> si importano anche i CB7 e gli EPUB a fumetti, con le info del libro.<br>&nbsp;&nbsp;🕘 <b>Cronologia rinomine:</b> ogni rinomina si annulla, anche dopo aver chiuso il programma.<br>&nbsp;&nbsp;🔍 <b>Info e rinomina:</b> una finestra sola per metadati, ricerca su ComicVine, MyAnimeList, AniList e ComicsBox, e nomi costruiti dai metadati.<br>&nbsp;&nbsp;📚 <b>Unisci e cartelle:</b> più fumetti in uno; una cartella di immagini diventa un fumetto.<br>&nbsp;&nbsp;🛡️ <b>Originali al sicuro:</b> il nuovo CBZ viene verificato prima di toccare l'originale, che finisce nel cestino; se il cestino non c'è, l'originale resta dov'è.<br><br>Mettiti comodo, al disordine ci pensiamo noi.":
-        '<b>⚡ ComicOptimizer {versione}: Ordnung in deiner Bibliothek</b><br><br>&nbsp;&nbsp;📦 <b>CB7 und EPUB:</b> Auch CB7 und Comic-EPUBs werden importiert, samt den Infos des Buchs.<br>&nbsp;&nbsp;🕘 <b>Umbenennungsverlauf:</b> Jede Umbenennung lässt sich rückgängig machen, auch nach dem Schließen des Programms.<br>&nbsp;&nbsp;🔍 <b>Infos und Umbenennen:</b> ein einziges Fenster für Metadaten, Suche auf ComicVine, MyAnimeList, AniList und ComicsBox und aus den Metadaten gebildete Namen.<br>&nbsp;&nbsp;📚 <b>Zusammenfügen und Ordner:</b> mehrere Comics in einem; ein Bilderordner wird zu einem Comic.<br>&nbsp;&nbsp;🛡️ <b>Originale in Sicherheit:</b> Das neue CBZ wird überprüft, bevor das Original angetastet wird, das dann im Papierkorb landet; gibt es keinen Papierkorb, bleibt das Original, wo es ist.<br><br>Mach es dir bequem, um die Unordnung kümmern wir uns.',
+        '<b>⚡ ComicOptimizer {versione}: Ordnung in deiner Bibliothek</b><br><br>&nbsp;&nbsp;📦 <b>CB7 und EPUB:</b> Auch CB7 und Comic-EPUBs werden importiert, samt den Buchinfos.<br>&nbsp;&nbsp;🕘 <b>Umbenennungsverlauf:</b> Jede Umbenennung lässt sich rückgängig machen, auch nach dem Schließen des Programms.<br>&nbsp;&nbsp;🔍 <b>Infos und Umbenennen:</b> ein einziges Fenster für Metadaten, Suche auf ComicVine, MyAnimeList, AniList und ComicsBox und aus den Metadaten gebildete Namen.<br>&nbsp;&nbsp;📚 <b>Zusammenfügen und Ordner:</b> mehrere Comics in einem; ein Bilderordner wird zu einem Comic.<br>&nbsp;&nbsp;🛡️ <b>Originale in Sicherheit:</b> Das neue CBZ wird überprüft, bevor das Original angetastet wird, das dann im Papierkorb landet; gibt es keinen Papierkorb, bleibt das Original, wo es ist.<br><br>Mach es dir bequem, um die Unordnung kümmern wir uns.',
     'Versione in uso: <b>{versione}</b>':
         'Verwendete Version: <b>{versione}</b>',
     'Controlla aggiornamenti':
@@ -978,7 +978,7 @@ DE = {
     '<b>Creatore, Designer e Beta Tester (mio malgrado):</b> Michele Shuren Bancheri<br><br>Ho sviluppato ComicOptimizer perché la mia collezione di fumetti era un disastro e la mia pazienza era finita.<br><br><b>Ringraziamenti Speciali:</b><br>&nbsp;&nbsp;• <b>A mia moglie Keyla Damaer</b>.<br>&nbsp;&nbsp;• <b>A me stesso:</b> Per non aver mollato al decimo errore di PyQt6.<br>&nbsp;&nbsp;• <b>A Gemini 3 Flash Preview:</b> Per aver risposto alle mie domande esistenziali sul codice alle tre di notte.<br>&nbsp;&nbsp;• <b>Al mio PC:</b> Per non essere esploso mentre compilavo e testavo centinaia di versioni.<br>&nbsp;&nbsp;• <b>A Claude:</b> Per aver scritto, riscritto e poi gentilmente cancellato più codice di quanto ne sia rimasto, senza mai lamentarsi (almeno a voce alta). Se ComicOptimizer funziona, il merito è anche suo; se ha un bug, è sicuramente colpa di un fumetto scritto in modo strano.':
         '<b>Schöpfer, Designer und Betatester (wider Willen):</b> Michele Shuren Bancheri<br><br>Ich habe ComicOptimizer entwickelt, weil meine Comicsammlung ein Chaos war und meine Geduld am Ende.<br><br><b>Besonderer Dank:</b><br>&nbsp;&nbsp;• <b>An meine Frau Keyla Damaer</b>.<br>&nbsp;&nbsp;• <b>An mich selbst:</b> dafür, dass ich beim zehnten PyQt6-Fehler nicht aufgegeben habe.<br>&nbsp;&nbsp;• <b>An Gemini 3 Flash Preview:</b> für die Antworten auf meine existenziellen Fragen zum Code um drei Uhr nachts.<br>&nbsp;&nbsp;• <b>An meinen PC:</b> dafür, dass er nicht explodiert ist, während ich Hunderte von Versionen gebaut und getestet habe.<br>&nbsp;&nbsp;• <b>An Claude:</b> dafür, mehr Code geschrieben, umgeschrieben und dann freundlich wieder gelöscht zu haben, als übrig geblieben ist, ohne sich je zu beklagen (zumindest nicht laut). Wenn ComicOptimizer funktioniert, ist das auch Claudes Verdienst; wenn es einen Fehler hat, ist bestimmt ein seltsam gemachter Comic schuld.',
     "<b>Informativa sulla Privacy (100% Locale)</b><br><br><b>Sicurezza Integrale: I tuoi file non lasciano mai il PC.</b><br><br>La riservatezza dei tuoi dati e della tua collezione è la nostra priorità assoluta. ComicOptimizer è progettato secondo il principio della privacy-by-design.<br><br><b>Unica eccezione, solo se la usi tu:</b> la <i>Ricerca online</i>, nella finestra Info e rinomina, invia alla fonte scelta (ComicVine, MyAnimeList, AniList, ComicsBox, Metron, Grand Comics Database, MangaDex, Manga Passion) <b>il testo che vedi e confermi</b>, con la tua chiave API se la fonte ne chiede una, e ne scarica schede e copertine. Mai i file o il percorso. Senza aprire quella ricerca l'app non usa Internet.<br><br><b>Invio del log, solo se lo scegli tu:</b> dopo un errore il programma può proporti di mandare il log allo sviluppatore (con i nomi di fumetti e cartelle, mai i fumetti). Parte solo se premi Invia, e prima puoi vedere cosa contiene.<br><br>La tua libreria rimane sotto il tuo controllo.":
-        '<b>Datenschutzerklärung (100 % lokal)</b><br><br><b>Volle Sicherheit: Deine Dateien verlassen nie den PC.</b><br><br>Der Schutz deiner Daten und deiner Sammlung hat für uns oberste Priorität. ComicOptimizer ist nach dem Prinzip „Privacy by Design“ entwickelt.<br><br><b>Einzige Ausnahme, nur wenn du sie nutzt:</b> Die <i>Online-Suche</i> im Fenster „Infos und Umbenennen“ sendet <b>den Text, den du siehst und bestätigst</b>, an die gewählte Quelle (ComicVine, MyAnimeList, AniList, ComicsBox, Metron, Grand Comics Database, MangaDex, Manga Passion), mit deinem API-Schlüssel, falls die Quelle einen verlangt, und lädt Einträge und Cover herunter. Niemals die Dateien oder ihren Pfad. Ohne diese Suche zu öffnen, nutzt das Programm kein Internet.<br><br><b>Senden des Protokolls, nur wenn du es willst:</b> Nach einem Fehler kann das Programm anbieten, das Protokoll an den Entwickler zu senden (mit den Namen von Comics und Ordnern, niemals die Comics). Es wird nur gesendet, wenn du auf „Senden“ klickst, und du kannst vorher sehen, was es enthält.<br><br>Deine Bibliothek bleibt unter deiner Kontrolle.',
+        '<b>Datenschutzerklärung (100 % lokal)</b><br><br><b>Volle Sicherheit: Deine Dateien verlassen nie den PC.</b><br><br>Der Schutz deiner Daten und deiner Sammlung hat für uns oberste Priorität. ComicOptimizer ist nach dem Prinzip „Privacy by Design“ entwickelt.<br><br><b>Einzige Ausnahme, nur wenn du sie nutzt:</b> Die <i>Online-Suche</i> im Fenster „Infos und Umbenennen“ sendet <b>den Text, den du siehst und bestätigst</b>, an die gewählte Quelle (ComicVine, MyAnimeList, AniList, ComicsBox, Metron, Grand Comics Database, MangaDex, Manga Passion), mit deinem API-Schlüssel, falls die Quelle einen verlangt, und lädt Einträge und Cover herunter. Niemals die Dateien oder ihren Pfad. Solange du diese Suche nicht öffnest, nutzt das Programm kein Internet.<br><br><b>Senden des Protokolls, nur wenn du es willst:</b> Nach einem Fehler kann das Programm anbieten, das Protokoll an den Entwickler zu senden (mit den Namen von Comics und Ordnern, niemals die Comics). Es wird nur gesendet, wenn du auf „Senden“ klickst, und du kannst vorher sehen, was es enthält.<br><br>Deine Bibliothek bleibt unter deiner Kontrolle.',
     'Importazione':
         'Import',
     '{n} file non importati:':
@@ -1006,7 +1006,7 @@ DE = {
     'Non è stato possibile leggere tutti i fumetti: unione annullata, originali intatti (dettagli nel log).':
         'Nicht alle Comics konnten gelesen werden: Zusammenfügen abgebrochen, Originale unversehrt (Details im Protokoll).',
     'Annulla rinomina':
-        'Umbenennen rückgängig machen',
+        'Umbenennung rückgängig',
     'Ripristina':
         'Wiederherstellen',
     'Ripristinare i nomi di {n} file?\n(spunta quelli da ripristinare; senza spunte, tutti)':
@@ -1028,7 +1028,7 @@ DE = {
     '… e altri {n}':
         '… und {n} weitere',
     '{n} file non spostati nel cestino: il disco non ne ha uno (es. disco di rete) o il file non è accessibile.\nSono rimasti al loro posto, niente è stato cancellato.':
-        '{n} Dateien nicht in den Papierkorb verschoben: Das Laufwerk hat keinen (z. B. ein Netzlaufwerk) oder die Datei ist nicht zugänglich.\nSie sind geblieben, wo sie waren, es wurde nichts gelöscht.',
+        '{n} Dateien nicht in den Papierkorb verschoben: Das Laufwerk hat keinen Papierkorb (z. B. ein Netzlaufwerk), oder die Datei ist nicht zugänglich.\nSie sind geblieben, wo sie waren, es wurde nichts gelöscht.',
     'Spostare nel cestino {n} doppioni?':
         '{n} Duplikate in den Papierkorb verschieben?',
     'Ottimizzazione':
@@ -1048,7 +1048,7 @@ DE = {
     'Interruzione in corso, pulizia file temporanei...':
         'Wird abgebrochen, temporäre Dateien werden aufgeräumt...',
     'Termino il fumetto in corso, poi mi fermo...':
-        'Der laufende Comic wird noch fertiggestellt, dann ist Schluss...',
+        'Aktuellen Comic noch fertig bearbeiten, dann ist Schluss...',
     'OFFICINA ({n}) ▸':
         'WERKSTATT ({n}) ▸',
     'Scansione...':
@@ -1076,7 +1076,7 @@ DE = {
     'Invia il log allo sviluppatore':
         'Protokoll an den Entwickler senden',
     'Cosa stavi facendo? (facoltativo)':
-        'Was hast du gerade gemacht? (freiwillig)',
+        'Was hast du gerade gemacht? (optional)',
     'Non propormelo più (si riattiva nelle Opzioni)':
         'Nicht mehr anbieten (in den Optionen wieder einschaltbar)',
     'Mostra cosa invio':
@@ -1088,7 +1088,7 @@ DE = {
     'Invio…':
         'Wird gesendet…',
     'Vuoi mandare il log allo sviluppatore, per aiutarlo a correggerlo? Contiene i nomi dei fumetti e delle cartelle usati, non i fumetti; la tua cartella personale diventa ~. Parte solo se premi Invia.':
-        'Möchtest du das Protokoll an den Entwickler senden, um bei der Behebung zu helfen? Es enthält die Namen der verwendeten Comics und Ordner, nicht die Comics; dein persönlicher Ordner wird zu ~. Es wird nur gesendet, wenn du auf „Senden“ klickst.',
+        'Möchtest du das Protokoll an den Entwickler senden, um ihm bei der Fehlerbehebung zu helfen? Es enthält die Namen der verwendeten Comics und Ordner, nicht die Comics; dein persönlicher Ordner wird zu ~. Es wird nur gesendet, wenn du auf „Senden“ klickst.',
     'Il log non è partito ({errore}). Controlla la connessione e riprova dalla finestra del log.':
         'Das Protokoll wurde nicht gesendet ({errore}). Prüfe die Verbindung und versuch es im Protokollfenster noch einmal.',
     'Inviato, grazie!':
@@ -1130,7 +1130,7 @@ DE = {
     'Apri la cartella':
         'Ordner öffnen',
     '{n} fumetti trovati, {m} da sistemare.':
-        '{n} Comics gefunden, {m} zu bearbeiten.',
+        '{n} Comics gefunden, {m} zu erledigen.',
     'Fatti: {fatti} · saltati: {saltati} · errori: {errori}':
         'Fertig: {fatti} · übersprungen: {saltati} · Fehler: {errori}',
     'EPUB per i lettori':
@@ -1144,7 +1144,7 @@ DE = {
     'Cartella:':
         'Ordner:',
     '{n} fumetti non hanno serie, volume o titolo: sul lettore il titolo sarà il nome del file.':
-        '{n} Comics haben weder Serie noch Band oder Titel: Auf dem E-Reader wird der Dateiname zum Titel.',
+        '{n} Comics haben weder Serie noch Band noch Titel: Auf dem E-Reader wird der Dateiname zum Titel.',
     'Scrivi le info…':
         'Infos eintragen…',
     'Usa il nome del file':
@@ -1156,9 +1156,9 @@ DE = {
     'Una sottocartella per serie (Komga raggruppa le serie per cartella)':
         'Ein Unterordner pro Serie (Komga gruppiert Serien nach Ordnern)',
     'Suwayomi: la serie è la cartella sopra il capitolo':
-        'Suwayomi: Die Serie ist der Ordner über dem Kapitel',
+        'Suwayomi: Die Serie ergibt sich aus dem Ordner über dem Kapitel',
     'Per la cartella dei download di Suwayomi (<sorgente>/<serie>/Chapter 12.cbz): i capitoli prendono la serie dal nome della cartella':
-        'Für den Download-Ordner von Suwayomi (<Quelle>/<Serie>/Chapter 12.cbz): Die Kapitel übernehmen die Serie aus dem Ordnernamen',
+        'Für den Downloadordner von Suwayomi (<Quelle>/<Serie>/Chapter 12.cbz): Die Kapitel übernehmen die Serie aus dem Ordnernamen',
     'Suwayomi':
         'Suwayomi',
     'Sembrano capitoli scaricati da Suwayomi ({nome}). Prendo la serie dalla cartella sopra («{serie}»)?':
@@ -1200,15 +1200,15 @@ DE = {
     'Ferma il download: le schede già scaricate restano salvate':
         'Hält den Download an: Bereits heruntergeladene Einträge bleiben gespeichert',
     'Insisti fino alla fine della serie (a ogni rifiuto aspetta 30 o 45 secondi)':
-        'Bis zum Ende der Serie weiterversuchen (wartet nach jeder Ablehnung 30 oder 45 Sekunden)',
+        'Bis zum Ende der Serie weiter versuchen (wartet nach jeder Ablehnung 30 oder 45 Sekunden)',
     'Scarica anche le schede di tutti gli albi della serie (molto lento)':
         'Auch die Einträge aller Hefte der Serie herunterladen (sehr langsam)',
     'Dopo una serie incollata come link: autori e trama di ogni albo, salvati sul disco.\nPoi applicare le info a tutta la serie è immediato.':
-        'Nach einer als Link eingefügten Serie: Autoren und Handlung jedes Hefts, auf der Festplatte gespeichert.\nDanach lassen sich die Infos sofort auf die ganze Serie anwenden.',
+        'Nachdem eine Serie als Link eingefügt wurde: Autoren und Handlung jedes Hefts, auf der Festplatte gespeichert.\nDanach lassen sich die Infos sofort auf die ganze Serie anwenden.',
     'Quando ComicsBox rifiuta le richieste il programma non si arrende: aspetta 30 secondi, poi 45, e riprova finché la serie non è completa.\n\nPuò volerci molto tempo, e insistere a lungo potrebbe far bloccare il tuo indirizzo da ComicsBox per più tempo. Si ferma chiudendo la finestra di ricerca.':
-        'Wenn ComicsBox die Anfragen ablehnt, gibt das Programm nicht auf: Es wartet 30 Sekunden, dann 45, und versucht es erneut, bis die Serie vollständig ist.\n\nDas kann sehr lange dauern, und langes Beharren könnte dazu führen, dass ComicsBox deine Adresse für längere Zeit sperrt. Zum Anhalten das Suchfenster schließen.',
+        'Wenn ComicsBox die Anfragen ablehnt, gibt das Programm nicht auf: Es wartet 30 Sekunden, dann 45, und versucht es erneut, bis die Serie vollständig ist.\n\nDas kann sehr lange dauern, und langes Beharren könnte dazu führen, dass ComicsBox deine Adresse für längere Zeit sperrt. Halte den Vorgang an, indem du das Suchfenster schließt.',
     "Dopo una serie incollata come link il programma scarica la scheda di ogni albo (autori, trama): almeno 4 secondi l'una, e 30 o 45 secondi di attesa a ogni rifiuto. Per 200 albi ci vuole almeno un quarto d'ora, spesso di più.\n\nTante richieste di fila potrebbero far bloccare il tuo indirizzo da ComicsBox per un po'. Le schede scaricate restano salvate; il download va avanti solo con la finestra di ricerca aperta (Stop o chiuderla lo fermano).":
-        'Nach einer als Link eingefügten Serie lädt das Programm den Eintrag jedes Hefts herunter (Autoren, Handlung): mindestens 4 Sekunden pro Heft und 30 oder 45 Sekunden Wartezeit nach jeder Ablehnung. Für 200 Hefte dauert das mindestens eine Viertelstunde, oft länger.\n\nViele Anfragen hintereinander könnten dazu führen, dass ComicsBox deine Adresse eine Zeit lang sperrt. Heruntergeladene Einträge bleiben gespeichert; der Download läuft nur bei geöffnetem Suchfenster weiter („Anhalten“ oder das Schließen des Fensters beendet ihn).',
+        'Nachdem eine Serie als Link eingefügt wurde, lädt das Programm den Eintrag jedes Hefts herunter (Autoren, Handlung): mindestens 4 Sekunden pro Heft und 30 oder 45 Sekunden Wartezeit nach jeder Ablehnung. Für 200 Hefte dauert das mindestens eine Viertelstunde, oft länger.\n\nViele Anfragen hintereinander könnten dazu führen, dass ComicsBox deine Adresse eine Zeit lang sperrt. Heruntergeladene Einträge bleiben gespeichert; der Download läuft nur bei geöffnetem Suchfenster weiter („Anhalten“ oder das Schließen des Fensters beendet ihn).',
     'ComicsBox':
         'ComicsBox',
     'Schede degli albi scaricate: {fatte} di {totale}.':

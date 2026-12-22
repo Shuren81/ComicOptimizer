@@ -2,7 +2,7 @@
 
 [English](README.md) · **Italiano** · [Português (Brasil)](README.pt-BR.md) · [Español](README.es.md) · [Français](README.fr.md) · [Deutsch](README.de.md)
 
-### 📚 ComicOptimizer v4.0.0
+### 📚 ComicOptimizer v4.0.1
 
 La soluzione definitiva per la gestione, riparazione e ottimizzazione della tua libreria di fumetti digitali.
 
@@ -18,7 +18,7 @@ Sviluppato con passione da **Michele** *"Shuren"* **Bancheri**, ComicOptimizer n
 
 **v4.0: sei lingue.** Oltre che in italiano e inglese, il programma è ora in portoghese brasiliano, spagnolo, francese e tedesco: si sceglie al primo avvio o in *Opzioni → Lingua*. Una traduzione suona male? Apri una segnalazione.
 
-**v4.0: fonti di ricerca per ogni lingua.** *Grand Comics Database* ora cerca prima le edizioni del paese della tua lingua (Italia, USA, Brasile, Spagna, Francia, Germania), con le copertine. Fonti nuove: *MangaDex* (titolo e trama dei manga nella tua lingua, quando ci sono) e *Manga Passion* (manga pubblicati in Germania, volume per volume). Non serve nessuna chiave; per *Grand Comics Database* un account gratuito (*Opzioni → Ricerca online*) alza il limite da 30 richieste all'ora a 2000 al giorno.
+**v4.0: fonti di ricerca per ogni lingua.** *Grand Comics Database* ora cerca prima le edizioni del paese della tua lingua (Italia, USA, Brasile, Spagna, Francia, Germania), con le copertine. Fonti nuove: *MangaDex* (titolo e trama dei manga nella tua lingua, quando ci sono) e *Manga Passion* (manga pubblicati in Germania, volume per volume). Non serve nessuna chiave; per *Grand Comics Database* un account gratuito (*Opzioni → Ricerca online*) alza il limite da 30 richieste all'ora a 2000 al giorno. Senza account sono una decina di albi all'ora: il programma dice fra quanti minuti riprovare, e le serie già cercate restano salvate per un giorno.
 
 **v3.18–3.19: la libreria a colpo d'occhio, ComicsBox più furbo.** Nella griglia della Libreria ogni copertina mostra il numero di pagine, e un bollino verde ✓ segna i fumetti che hanno già le info (ComicInfo.xml): quelli da fare si riconoscono subito. ComicsBox tiene sul disco le pagine lette (schede degli albi e pagine piene delle serie non scadono), distanzia le richieste e dice quando si è fermato a metà; nella finestra di ricerca puoi dirgli di *insistere fino alla fine della serie* e di *scaricare le schede di tutti gli albi*, così poi una serie da 300 albi si applica tutta di fila. Per le serie antologiche (es. 100% Panini) propone la *StoryArc* («The Witcher»), per ritrovare gli albi di una stessa saga. I doppioni mandati nel cestino finiscono nel log e un avviso dice quanti sono.
 

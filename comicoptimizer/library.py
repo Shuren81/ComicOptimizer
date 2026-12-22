@@ -762,7 +762,7 @@ class LibraryView(QWidget):
                 self, tr("Controllo completo"),
                 tr("Il controllo completo legge ogni pagina di ogni fumetto, per trovare anche quelle "
                    "rovinate.<br><br><b>Con migliaia di fumetti può durare molte ore.</b> Intanto puoi usare "
-                   "il programma, e fermarlo quando vuoi con «Ferma controllo»: la volta dopo riprende da dove "
+                   "il programma, e fermarlo quando vuoi con «Ferma»: la volta dopo riprende da dove "
                    "era arrivato.<br><br>Avvio il controllo completo?"),
                 QMessageBox.StandardButton.Yes | QMessageBox.StandardButton.No) != QMessageBox.StandardButton.Yes:
             return

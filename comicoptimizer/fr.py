@@ -16,7 +16,7 @@ FR = {
     'Ottimizzazione: {nome} ({i}/{n})':
         'Optimisation\xa0: {nome} ({i}/{n})',
     'Conversione WebP: {nome} ({i}/{n})':
-        'Conversion WebP\xa0: {nome} ({i}/{n})',
+        'Conversion en WebP\xa0: {nome} ({i}/{n})',
     "Errore durante l'apertura: {e}":
         "Erreur à l'ouverture\xa0: {e}",
     'Archivio vuoto.':
@@ -24,9 +24,9 @@ FR = {
     "Errore durante l'estrazione.":
         "Erreur pendant l'extraction.",
     'protetto da password':
-        'protégé par un mot de passe',
+        'protégée par un mot de passe',
     'EPUB di solo testo (nessuna pagina a immagine)':
-        'EPUB de texte seul (aucune page en image)',
+        'EPUB uniquement textuel (aucune page en image)',
     'EPUB illeggibile':
         'EPUB illisible',
     'EPUB protetto (DRM)':
@@ -66,7 +66,7 @@ FR = {
     'Pagina successiva (→)':
         'Page suivante (→)',
     'Editor: {nome}':
-        'Éditeur\xa0: {nome}',
+        'Édition\xa0: {nome}',
     'Carico le pagine…':
         'Chargement des pages…',
     'ANNULLA':
@@ -102,7 +102,7 @@ FR = {
     'Interruzione':
         'Interruption',
     "<b>Fermare la conversione?</b><br>I fumetti già finiti restano convertiti; quello in corso resta com'era.":
-        '<b>Arrêter la conversion\xa0?</b><br>Les BD déjà terminées restent converties\xa0; celle en cours reste comme elle était.',
+        '<b>Arrêter la conversion\xa0?</b><br>Les BD déjà traitées restent converties\xa0; celle en cours reste comme elle était.',
     'Ferma subito':
         'Arrêter tout de suite',
     'Finisci questo e fermati':
@@ -114,7 +114,7 @@ FR = {
     "<b>{n} fumetti</b> da unire, in quest'ordine (trascinali per cambiarlo).":
         '<b>{n} BD</b> à fusionner, dans cet ordre (faites-les glisser pour le changer).',
     'La spunta sceglie di chi tenere le info; col mouse sopra le vedi.':
-        'La coche choisit de laquelle garder les infos\xa0; survolez-la avec la souris pour les voir.',
+        'La coche choisit de laquelle garder les infos\xa0; survolez une BD pour les voir.',
     'Nome del nuovo fumetto (senza .cbz):':
         'Nom de la nouvelle BD (sans .cbz)\xa0:',
     'Destinazione:':
@@ -136,7 +136,7 @@ FR = {
     'Cronologia rinomine':
         'Historique des renommages',
     'Le ultime 50 rinomine, anche di quando il programma era stato chiuso. "Annulla" rimette i nomi di prima, senza mai sovrascrivere; i file spostati o convertiti nel frattempo vengono saltati.':
-        'Les 50 derniers renommages, même d\'avant la fermeture du programme. "Rétablir" remet les anciens noms, sans jamais rien écraser\xa0; les fichiers déplacés ou convertis entre-temps sont ignorés.',
+        'Les 50 derniers renommages, même ceux effectués avant la fermeture du programme. «\xa0Rétablir\xa0» remet les anciens noms, sans jamais rien écraser\xa0; les fichiers déplacés ou convertis entre-temps sont ignorés.',
     'Quando':
         'Quand',
     'File':
@@ -152,7 +152,7 @@ FR = {
     'già annullata':
         'déjà rétabli',
     'annullabile ({n})':
-        'rétablissable ({n})',
+        'peut être rétabli ({n})',
     'file non più presenti':
         'fichiers introuvables',
     'Benvenuto in ComicOptimizer':
@@ -198,7 +198,7 @@ FR = {
     'Controlla ora':
         'Vérifier maintenant',
     'Controllo rapido di tutte le librerie: file interi, doppioni, WebP,\nComicInfo (non legge le pagine; rilegge solo i file cambiati)':
-        'Vérification rapide de toutes les bibliothèques\xa0: fichiers entiers, doublons, WebP,\nComicInfo (ne lit pas les pages\xa0; ne relit que les fichiers modifiés)',
+        'Vérification rapide de toutes les bibliothèques\xa0: intégrité des fichiers, doublons, WebP,\nComicInfo (ne lit pas les pages\xa0; ne relit que les fichiers modifiés)',
     'Controllo completo…':
         'Vérification complète…',
     'Legge ogni pagina di ogni fumetto (trova anche le pagine rovinate).\nLento: con migliaia di fumetti, ore. Si ferma e riprende.':
@@ -214,7 +214,7 @@ FR = {
     'Grandi':
         'Grandes',
     'Conversione in WebP':
-        'Conversion WebP',
+        'Conversion en WebP',
     'Qualità:':
         'Qualité\xa0:',
     '{livello} — qualità {q}':
@@ -228,7 +228,7 @@ FR = {
     'Leggi su:':
         'Lire sur\xa0:',
     'Nessuna riduzione (pagine originali)':
-        'Aucune réduction (pages originales)',
+        "Aucune réduction (pages d'origine)",
     '2732 px — iPad Pro 12,9″, monitor 4K':
         '2732 px — iPad Pro 12,9″, écran 4K',
     '2388 px — iPad Air/Pro 11″, iPad 10ª gen., tablet Android 11″':
@@ -300,7 +300,7 @@ FR = {
     ' (oppure: brew install sevenzip)':
         ' (ou\xa0: brew install sevenzip)',
     'Non trovo apt, dnf o pacman: installa 7z (p7zip) e unrar (o unar) con il gestore pacchetti della tua distribuzione.':
-        'apt, dnf ou pacman introuvable\xa0: installez 7z (p7zip) et unrar (ou unar) avec le gestionnaire de paquets de votre distribution.',
+        'apt, dnf et pacman introuvables\xa0: installez 7z (p7zip) et unrar (ou unar) avec le gestionnaire de paquets de votre distribution.',
     'Installo…':
         'Installation…',
     'Installazione non riuscita (dettagli nel log):':
@@ -386,7 +386,7 @@ FR = {
     'ORDINA IN CARTELLE':
         'RANGER DANS DES DOSSIERS',
     'Sposta i selezionati nelle cartelle dello schema (es. Editore/Serie) lette dalle info;\nsi annulla dalla Cronologia':
-        "Déplace la sélection dans les dossiers du modèle (ex.\xa0: Éditeur/Série) lus dans les infos\xa0;\ns'annule depuis l'Historique",
+        "Déplace la sélection dans les dossiers du modèle (ex.\xa0: Éditeur/Série) lus dans les infos\xa0;\nannulable depuis l'Historique",
     'CESTINA':
         'CORBEILLE',
     'Sposta nel cestino i selezionati':
@@ -398,19 +398,19 @@ FR = {
     'SCAFFALE VUOTO (PER ORA)':
         "ÉTAGÈRE VIDE (POUR L'INSTANT)",
     'Scegli una cartella a sinistra per sfogliare la libreria,<br>oppure trascina qui i fumetti nuovi: li sistemiamo, li rinominiamo<br>e li mettiamo al loro posto. Tu pensa solo a leggerli.':
-        "Choisissez un dossier à gauche pour parcourir la bibliothèque,<br>ou déposez ici les nouvelles BD\xa0: nous les réparons, les renommons<br>et les mettons à leur place. Vous n'avez plus qu'à les lire.",
+        "Choisissez un dossier à gauche pour parcourir la bibliothèque,<br>ou déposez ici les nouvelles BD\xa0: nous les mettons en ordre, les renommons<br>et les mettons à leur place. Vous n'avez plus qu'à les lire.",
     'Sposta':
         'Déplacer',
     'Spostare {n} elementi in «{cartella}»?':
         'Déplacer {n} éléments dans «\xa0{cartella}\xa0»\xa0?',
     'Nessuna libreria: scegli la cartella in Opzioni, o trascina qui i file da sistemare':
-        'Aucune bibliothèque\xa0: choisissez son dossier dans les Options, ou déposez ici les fichiers à corriger',
+        'Aucune bibliothèque\xa0: choisissez le dossier de la bibliothèque dans les Options, ou déposez ici les fichiers à corriger',
     'Apre nel gestore file:\n{cartella}':
         'Ouvre dans le gestionnaire de fichiers\xa0:\n{cartella}',
     'Controllo completo':
         'Vérification complète',
-    'Il controllo completo legge ogni pagina di ogni fumetto, per trovare anche quelle rovinate.<br><br><b>Con migliaia di fumetti può durare molte ore.</b> Intanto puoi usare il programma, e fermarlo quando vuoi con «Ferma controllo»: la volta dopo riprende da dove era arrivato.<br><br>Avvio il controllo completo?':
-        "La vérification complète lit chaque page de chaque BD, pour trouver aussi celles qui sont abîmées.<br><br><b>Avec des milliers de BD, elle peut durer de nombreuses heures.</b> En attendant, vous pouvez utiliser le programme et l'arrêter quand vous voulez\xa0: la fois suivante, elle reprend où elle en était.<br><br>Lancer la vérification complète\xa0?",
+    'Il controllo completo legge ogni pagina di ogni fumetto, per trovare anche quelle rovinate.<br><br><b>Con migliaia di fumetti può durare molte ore.</b> Intanto puoi usare il programma, e fermarlo quando vuoi con «Ferma»: la volta dopo riprende da dove era arrivato.<br><br>Avvio il controllo completo?':
+        "La vérification complète lit chaque page de chaque BD, pour trouver aussi celles qui sont abîmées.<br><br><b>Avec des milliers de BD, elle peut durer de nombreuses heures.</b> En attendant, vous pouvez utiliser le programme et l'arrêter quand vous voulez avec «\xa0Arrêter\xa0»\xa0: la fois suivante, elle reprend où elle en était.<br><br>Lancer la vérification complète\xa0?",
     'Controllo: {v}/{t}':
         'Vérification\xa0: {v}/{t}',
     'Controllo…':
@@ -420,7 +420,7 @@ FR = {
     'Libreria':
         'Bibliothèque',
     'Tutti i {n} fumetti sono in ordine e in WebP.':
-        'Les {n} BD sont en ordre et en WebP.',
+        'Les {n} BD sont toutes en bon état et en WebP.',
     '<b>{nome}</b>: {doppioni} doppioni, {danneggiati} danneggiati, {webp} da convertire in WebP':
         '<b>{nome}</b>\xa0: {doppioni} doublons, {danneggiati} endommagées, {webp} à convertir en WebP',
     '<b>Controllo delle librerie: {n} fumetti</b>':
@@ -440,7 +440,7 @@ FR = {
     'Converti WebP':
         'Convertir en WebP',
     'Sistema tutti in libreria ({n})':
-        'Tout mettre dans la bibliothèque ({n})',
+        'Tout ranger dans la bibliothèque ({n})',
     '{n} doppioni spostati nel cestino: se serve si recuperano da lì.':
         '{n} doublons mis à la corbeille\xa0: au besoin, vous pouvez les y récupérer.',
     'Cestina doppioni':
@@ -488,11 +488,11 @@ FR = {
     'La cartella non è stata spostata: il disco non ha un cestino o non è accessibile. Non è stato cancellato niente.':
         "Le dossier n'a pas été déplacé\xa0: le disque n'a pas de corbeille ou n'est pas accessible. Rien n'a été supprimé.",
     'Il server ha risposto con errore HTTP {codice}':
-        "Le serveur a répondu par l'erreur HTTP {codice}",
+        "Le serveur a renvoyé l'erreur HTTP {codice}",
     'Il server non ha risposto entro {s} secondi. Riprova tra poco.':
         "Le serveur n'a pas répondu en {s} secondes. Réessayez dans un instant.",
     'Errore nei certificati di sicurezza (SSL):\n{motivo}':
-        'Erreur dans les certificats de sécurité (SSL)\xa0:\n{motivo}',
+        'Erreur de certificat de sécurité (SSL)\xa0:\n{motivo}',
     'Impossibile contattare il server (controlla la connessione):\n{motivo}':
         'Impossible de contacter le serveur (vérifiez la connexion)\xa0:\n{motivo}',
     '{fonte} ha risposto: {errore}':
@@ -506,7 +506,7 @@ FR = {
     'ComicsBox limita le richieste troppo ravvicinate. Riprova tra un minuto.':
         'ComicsBox limite les requêtes trop rapprochées. Réessayez dans une minute.',
     "Libreria 'beautifulsoup4' non installata. Esegui: pip install beautifulsoup4":
-        "Bibliothèque 'beautifulsoup4' non installée. Exécutez\xa0: pip install beautifulsoup4",
+        "Le module «\xa0beautifulsoup4\xa0» n'est pas installé. Exécutez\xa0: pip install beautifulsoup4",
     'Titolo inglese: {titolo}':
         'Titre anglais\xa0: {titolo}',
     'Pubblicato su: ':
@@ -524,7 +524,7 @@ FR = {
     'Si crea su myanimelist.net/apiconfig (Create ID)':
         'À créer sur myanimelist.net/apiconfig (Create ID)',
     'Chiave (non serve):':
-        'Clé (inutile)\xa0:',
+        'Clé (pas nécessaire)\xa0:',
     'Manga: trama in inglese, autori e personaggi':
         'Mangas\xa0: résumé en anglais, auteurs et personnages',
     'Fumetti pubblicati in Italia: comicsbox.it (puoi anche incollare il link di un albo o di una serie)':
@@ -534,7 +534,7 @@ FR = {
     'Account gratuito su metron.cloud (se usi un token, scrivilo solo nel campo Password)':
         'Compte gratuit sur metron.cloud (si vous utilisez un jeton, saisissez-le uniquement dans le champ Mot de passe)',
     "Database internazionale: prima le edizioni del paese della tua lingua (comics.org). Con un account gratuito 2000 richieste al giorno invece di 30 all'ora":
-        "Base de données internationale : d'abord les éditions du pays de votre langue (comics.org). Avec un compte gratuit, 2000 requêtes par jour au lieu de 30 par heure",
+        "Base de données internationale\xa0: d'abord les éditions du pays de votre langue (comics.org). Avec un compte gratuit, 2\xa0000 requêtes par jour au lieu de 30 par heure",
     'Utente':
         'Utilisateur',
     'Utente (facoltativo)':
@@ -544,13 +544,13 @@ FR = {
     'Per Grand Comics Database scrivi utente e password nelle Opzioni, o lascia vuoti i due campi.':
         'Pour Grand Comics Database, saisissez utilisateur et mot de passe dans les Options, ou laissez les deux champs vides.',
     'Grand Comics Database non riconosce utente o password: controllali nelle Opzioni.':
-        "Grand Comics Database ne reconnaît pas l'utilisateur ou le mot de passe : vérifiez-les dans les Options.",
+        "Grand Comics Database ne reconnaît pas l'utilisateur ou le mot de passe\xa0: vérifiez-les dans les Options.",
     'Con un account gratuito (Opzioni → Ricerca online) il limite è molto più alto.':
         'Avec un compte gratuit (Options → Recherche en ligne), la limite est bien plus élevée.',
     "Grand Comics Database accetta poche richieste all'ora: riprova fra {n} minuti. Le serie già cercate restano salvate per un giorno.":
-        "Grand Comics Database n'accepte que peu de requêtes par heure : réessayez dans {n} minutes. Les séries déjà cherchées restent enregistrées pendant un jour.",
+        "Grand Comics Database n'accepte que peu de requêtes par heure\xa0: réessayez dans {n} minutes. Les séries déjà recherchées restent enregistrées pendant un jour.",
     'Manga: titolo e trama nella tua lingua, quando ci sono (mangadex.org)':
-        'Mangas : titre et résumé dans votre langue, quand ils existent (mangadex.org)',
+        'Mangas\xa0: titre et résumé dans votre langue, quand ils existent (mangadex.org)',
     'Manga pubblicati in Germania, volume per volume (manga-passion.de)':
         'Mangas publiés en Allemagne, tome par tome (manga-passion.de)',
     'Il server non ha risposto con dati validi (possibile blocco o manutenzione).\nInizio della risposta: ':
@@ -562,7 +562,7 @@ FR = {
     'Titolo originale: {titolo}':
         'Titre original\xa0: {titolo}',
     "archivio creato corrotto ('{nome}')":
-        "l'archive créée est corrompue ('{nome}')",
+        "l'archive créée est corrompue («\xa0{nome}\xa0»)",
     'il nuovo archivio ha {n} pagine invece di {attese}':
         'la nouvelle archive a {n} pages au lieu de {attese}',
     'Ricerca online — {posizione}: {nome}':
@@ -596,7 +596,7 @@ FR = {
     'Campi da importare:':
         'Champs à importer\xa0:',
     '{n} risultati già trovati, i più simili in cima. Se manca, premi Cerca.':
-        "{n} résultats déjà trouvés, les plus proches en haut. S'il manque, cliquez sur Rechercher.",
+        "{n} résultats déjà trouvés, les plus proches en haut. S'il n'y est pas, cliquez sur Rechercher.",
     'Chiave inserita nelle Opzioni':
         'Clé saisie dans les Options',
     'Questa fonte non chiede una chiave':
@@ -652,7 +652,7 @@ FR = {
     'Zoom:':
         'Zoom\xa0:',
     'x1 (Adatta)':
-        'x1 (Ajuster)',
+        'x1 (Adapter)',
     'Fumetti (Ctrl o Maiusc per selezionarne più di uno):':
         'BD (Ctrl ou Maj pour en sélectionner plusieurs)\xa0:',
     'Estrazione dal nome':
@@ -664,7 +664,7 @@ FR = {
     'fino a':
         "jusqu'à",
     'Invia ai campi dei file selezionati':
-        'Envoyer aux champs des fichiers sélectionnés',
+        'Transférer vers les champs des fichiers sélectionnés',
     'Svuota':
         'Vider',
     '≠  valori diversi tra i file selezionati (vuoto = non toccarli)':
@@ -672,7 +672,7 @@ FR = {
     'Manga (destra → sinistra)':
         'Manga (droite → gauche)',
     'Numera in automatico, partendo da':
-        'Numéroter à partir de',
+        'Numéroter automatiquement, à partir de',
     '🔍 Cerca online':
         '🔍 Rechercher en ligne',
     'Salva metadati':
@@ -684,7 +684,7 @@ FR = {
     'Rinomina selezionati':
         'Renommer la sélection',
     'Chiude la finestra (se ci sono modifiche non salvate lo chiede)':
-        "Ferme la fenêtre (demande d'abord s'il y a des modifications non enregistrées)",
+        "Ferme la fenêtre (demande confirmation s'il y a des modifications non enregistrées)",
     '✔ In WebP':
         '✔ En WebP',
     '✘ Non in WebP':
@@ -698,7 +698,7 @@ FR = {
     'Salva dati, converti e sposta ▸':
         'Enregistrer les infos, convertir et déplacer ▸',
     'Salva le info, poi una conversione sola per fumetto: CBZ (o WebP) con le info e il nome scelti, poi nella libreria; i fumetti sistemati escono dalla lista di lavoro':
-        'Enregistre les infos, puis une seule conversion par BD\xa0: CBZ (ou WebP) avec les infos et le nom choisis, puis dans la bibliothèque\xa0; les BD terminées sortent de la liste de travail',
+        'Enregistre les infos, puis une seule conversion par BD\xa0: CBZ (ou WebP) avec les infos et le nom choisis, puis dans la bibliothèque\xa0; les BD traitées sortent de la liste de travail',
     'Estrazione':
         'Extraction',
     'Spunta almeno una regola «Copia» prima di inviare.':
@@ -724,7 +724,7 @@ FR = {
     '{n} di {totale}':
         '{n} sur {totale}',
     'Copertina presa: si aggiunge salvando.':
-        "Couverture choisie\xa0: elle s'ajoute à l'enregistrement.",
+        "Couverture récupérée\xa0: elle s'ajoute à l'enregistrement.",
     'La copertina si aggiunge solo ai CBZ: «{nome}» non lo è.':
         "La couverture ne s'ajoute qu'aux CBZ\xa0: «\xa0{nome}\xa0» n'en est pas un.",
     'Lingua non riconosciuta':
@@ -760,7 +760,7 @@ FR = {
     'Clicca sulle card o trascina il mouse per selezionarle':
         'Cliquez sur les cartes ou faites glisser la souris pour les sélectionner',
     'Ctrl+click: aggiunge o toglie · Shift+click: seleziona un intervallo\nCtrl+trascina: aggiunge alla selezione\nCtrl+A: seleziona tutto · Esc: deseleziona':
-        'Ctrl+clic\xa0: ajoute ou retire · Maj+clic\xa0: sélectionne un intervalle\nCtrl+glisser\xa0: ajoute à la sélection\nCtrl+A\xa0: tout sélectionner · Échap\xa0: désélectionner',
+        'Ctrl+clic\xa0: ajoute ou retire · Maj+clic\xa0: sélectionne un intervalle\nCtrl+glisser-déplacer\xa0: ajoute à la sélection\nCtrl+A\xa0: tout sélectionner · Échap\xa0: désélectionner',
     "Nessun fumetto all'orizzonte: trascinali nella finestra e cominciamo.":
         "Aucune BD à l'horizon\xa0: déposez-en dans la fenêtre et c'est parti.",
     'Griglia vuota, processore annoiato. Dammi qualche fumetto.':
@@ -834,7 +834,7 @@ FR = {
     'SPOSTA IN LIBRERIA':
         'DÉPLACER DANS LA BIBLIOTHÈQUE',
     'Sposta i selezionati nella libreria, nelle cartelle dello schema (es. Editore/Serie) lette dalle info; si annulla dalla Cronologia':
-        "Déplace la sélection dans la bibliothèque, dans les dossiers du modèle (ex.\xa0: Éditeur/Série) lus dans les infos\xa0; s'annule depuis l'Historique",
+        "Déplace la sélection dans la bibliothèque, dans les dossiers du modèle (ex.\xa0: Éditeur/Série) lus dans les infos\xa0; annulable depuis l'Historique",
     '← LIBRERIA':
         '← BIBLIOTHÈQUE',
     'Torna alla Libreria (la lista di lavoro resta)':
@@ -876,7 +876,7 @@ FR = {
     'Conflitto Rilevato':
         'Conflit détecté',
     'Il file <b>{nome}</b> esiste già.<br><br>Disco: {vecchie} pag. | Nuovo: {nuove} pag.':
-        'Le fichier <b>{nome}</b> existe déjà.<br><br>Disque\xa0: {vecchie} p. | Nouveau\xa0: {nuove} p.',
+        'Le fichier <b>{nome}</b> existe déjà.<br><br>Existant\xa0: {vecchie} p. | Nouveau\xa0: {nuove} p.',
     'Sovrascrivi':
         'Écraser',
     'Salta':
@@ -976,9 +976,9 @@ FR = {
     'Aggiornamento non installato:\n{errore}':
         'Mise à jour non installée\xa0:\n{errore}',
     '<b>Creatore, Designer e Beta Tester (mio malgrado):</b> Michele Shuren Bancheri<br><br>Ho sviluppato ComicOptimizer perché la mia collezione di fumetti era un disastro e la mia pazienza era finita.<br><br><b>Ringraziamenti Speciali:</b><br>&nbsp;&nbsp;• <b>A mia moglie Keyla Damaer</b>.<br>&nbsp;&nbsp;• <b>A me stesso:</b> Per non aver mollato al decimo errore di PyQt6.<br>&nbsp;&nbsp;• <b>A Gemini 3 Flash Preview:</b> Per aver risposto alle mie domande esistenziali sul codice alle tre di notte.<br>&nbsp;&nbsp;• <b>Al mio PC:</b> Per non essere esploso mentre compilavo e testavo centinaia di versioni.<br>&nbsp;&nbsp;• <b>A Claude:</b> Per aver scritto, riscritto e poi gentilmente cancellato più codice di quanto ne sia rimasto, senza mai lamentarsi (almeno a voce alta). Se ComicOptimizer funziona, il merito è anche suo; se ha un bug, è sicuramente colpa di un fumetto scritto in modo strano.':
-        "<b>Créateur, designer et bêta-testeur (malgré moi)\xa0:</b> Michele Shuren Bancheri<br><br>J'ai développé ComicOptimizer parce que ma collection de BD était un désastre et que ma patience était à bout.<br><br><b>Remerciements particuliers\xa0:</b><br>&nbsp;&nbsp;• <b>À ma femme Keyla Damaer</b>.<br>&nbsp;&nbsp;• <b>À moi-même\xa0:</b> pour ne pas avoir abandonné à la dixième erreur de PyQt6.<br>&nbsp;&nbsp;• <b>À Gemini 3 Flash Preview\xa0:</b> pour avoir répondu à mes questions existentielles sur le code à trois heures du matin.<br>&nbsp;&nbsp;• <b>À mon PC\xa0:</b> pour ne pas avoir explosé pendant que je compilais et testais des centaines de versions.<br>&nbsp;&nbsp;• <b>À Claude\xa0:</b> pour avoir écrit, réécrit puis gentiment effacé plus de code qu'il n'en reste, sans jamais se plaindre (du moins à voix haute). Si ComicOptimizer fonctionne, c'est aussi grâce à lui\xa0; s'il a un bug, c'est sûrement la faute d'une BD bizarrement faite.",
+        "<b>Créateur, designer et bêta-testeur (malgré moi)\xa0:</b> Michele Shuren Bancheri<br><br>J'ai développé ComicOptimizer parce que ma collection de BD était un désastre et que ma patience était à bout.<br><br><b>Remerciements particuliers\xa0:</b><br>&nbsp;&nbsp;• <b>À ma femme Keyla Damaer</b>.<br>&nbsp;&nbsp;• <b>À moi-même\xa0:</b> pour ne pas avoir abandonné à la dixième erreur de PyQt6.<br>&nbsp;&nbsp;• <b>À Gemini 3 Flash Preview\xa0:</b> pour avoir répondu à mes questions existentielles sur le code à trois heures du matin.<br>&nbsp;&nbsp;• <b>À mon PC\xa0:</b> pour ne pas avoir explosé pendant que je compilais et testais des centaines de versions.<br>&nbsp;&nbsp;• <b>À Claude\xa0:</b> pour avoir écrit, réécrit puis gentiment effacé plus de code qu'il n'en reste, sans jamais se plaindre (du moins à voix haute). Si ComicOptimizer fonctionne, c'est aussi grâce à lui\xa0; s'il a un bug, c'est sûrement la faute d'une BD écrite de façon bizarre.",
     "<b>Informativa sulla Privacy (100% Locale)</b><br><br><b>Sicurezza Integrale: I tuoi file non lasciano mai il PC.</b><br><br>La riservatezza dei tuoi dati e della tua collezione è la nostra priorità assoluta. ComicOptimizer è progettato secondo il principio della privacy-by-design.<br><br><b>Unica eccezione, solo se la usi tu:</b> la <i>Ricerca online</i>, nella finestra Info e rinomina, invia alla fonte scelta (ComicVine, MyAnimeList, AniList, ComicsBox, Metron, Grand Comics Database, MangaDex, Manga Passion) <b>il testo che vedi e confermi</b>, con la tua chiave API se la fonte ne chiede una, e ne scarica schede e copertine. Mai i file o il percorso. Senza aprire quella ricerca l'app non usa Internet.<br><br><b>Invio del log, solo se lo scegli tu:</b> dopo un errore il programma può proporti di mandare il log allo sviluppatore (con i nomi di fumetti e cartelle, mai i fumetti). Parte solo se premi Invia, e prima puoi vedere cosa contiene.<br><br>La tua libreria rimane sotto il tuo controllo.":
-        "<b>Politique de confidentialité (100\xa0% local)</b><br><br><b>Sécurité totale\xa0: vos fichiers ne quittent jamais le PC.</b><br><br>La confidentialité de vos données et de votre collection est notre priorité absolue. ComicOptimizer est conçu selon le principe de protection de la vie privée dès la conception.<br><br><b>Seule exception, uniquement si vous l'utilisez\xa0:</b> la <i>Recherche en ligne</i>, dans la fenêtre Infos et renommage, envoie à la source choisie (ComicVine, MyAnimeList, AniList, ComicsBox, Metron, Grand Comics Database, MangaDex, Manga Passion) <b>le texte que vous voyez et confirmez</b>, avec votre clé API si la source en demande une, et en télécharge les fiches et les couvertures. Jamais les fichiers ni leur chemin. Sans ouvrir cette recherche, le programme n'utilise pas Internet.<br><br><b>Envoi du journal, uniquement si vous le choisissez\xa0:</b> après une erreur, le programme peut vous proposer d'envoyer le journal au développeur (avec les noms des BD et des dossiers, jamais les BD). Il ne part que si vous cliquez sur Envoyer, et vous pouvez voir avant ce qu'il contient.<br><br>Votre bibliothèque reste sous votre contrôle.",
+        "<b>Politique de confidentialité (100\xa0% locale)</b><br><br><b>Sécurité totale\xa0: vos fichiers ne quittent jamais le PC.</b><br><br>La confidentialité de vos données et de votre collection est notre priorité absolue. ComicOptimizer est conçu selon le principe de protection de la vie privée dès la conception.<br><br><b>Seule exception, uniquement si vous l'utilisez\xa0:</b> la <i>Recherche en ligne</i>, dans la fenêtre Infos et renommage, envoie à la source choisie (ComicVine, MyAnimeList, AniList, ComicsBox, Metron, Grand Comics Database, MangaDex, Manga Passion) <b>le texte que vous voyez et confirmez</b>, avec votre clé API si la source en demande une, et en télécharge les fiches et les couvertures. Jamais les fichiers ni leur chemin. Sans ouvrir cette recherche, le programme n'utilise pas Internet.<br><br><b>Envoi du journal, uniquement si vous le choisissez\xa0:</b> après une erreur, le programme peut vous proposer d'envoyer le journal au développeur (avec les noms des BD et des dossiers, jamais les BD). Il ne part que si vous cliquez sur Envoyer, et vous pouvez voir avant ce qu'il contient.<br><br>Votre bibliothèque reste sous votre contrôle.",
     'Importazione':
         'Importation',
     '{n} file non importati:':
@@ -986,7 +986,7 @@ FR = {
     'Cartella di immagini':
         "Dossier d'images",
     "La cartella <b>{nome}</b> contiene {sotto} sottocartelle e {immagini} immagini.<br><br>Diventeranno <b>un solo fumetto</b>, con le sottocartelle una dopo l'altra in ordine naturale.<br>Se invece è una raccolta di fumetti diversi, trascina le singole cartelle.":
-        "Le dossier <b>{nome}</b> contient {sotto} sous-dossiers et {immagini} images.<br><br>Ils deviendront <b>une seule BD</b>, avec les sous-dossiers les uns après les autres dans l'ordre naturel.<br>S'il s'agit plutôt d'un recueil de BD différentes, déposez les dossiers un par un.",
+        "Le dossier <b>{nome}</b> contient {sotto} sous-dossiers et {immagini} images.<br><br>L'ensemble deviendra <b>une seule BD</b>, avec les sous-dossiers les uns après les autres dans l'ordre naturel.<br>S'il s'agit plutôt d'un recueil de BD différentes, déposez les dossiers un par un.",
     'Sì, un solo fumetto':
         'Oui, une seule BD',
     'No, salta questa cartella':
@@ -1010,7 +1010,7 @@ FR = {
     'Ripristina':
         'Rétablir',
     'Ripristinare i nomi di {n} file?\n(spunta quelli da ripristinare; senza spunte, tutti)':
-        'Rétablir les noms de {n} fichiers\xa0?\n(cochez ceux à rétablir\xa0; sans coche, tous)',
+        "Rétablir les noms de {n} fichiers\xa0?\n(cochez ceux à rétablir\xa0; si aucun n'est coché, tous)",
     "{n} file non ci sono più con il nome nuovo (spostati, convertiti o rinominati fuori dall'app) e sono stati saltati:":
         "{n} fichiers n'existent plus sous leur nouveau nom (déplacés, convertis ou renommés en dehors du programme) et ont été ignorés\xa0:",
     'Spostamento':
@@ -1056,7 +1056,7 @@ FR = {
     'Importazione: {v}/{t}':
         'Importation\xa0: {v}/{t}',
     'Lavorando...':
-        'Au travail...',
+        'Travail en cours...',
     ',':
         ',',
     'Programmi mancanti':
@@ -1080,7 +1080,7 @@ FR = {
     'Non propormelo più (si riattiva nelle Opzioni)':
         'Ne plus me le proposer (à réactiver dans les Options)',
     'Mostra cosa invio':
-        'Montrer ce qui est envoyé',
+        'Afficher ce qui sera envoyé',
     'Invia':
         'Envoyer',
     'Non ora':
@@ -1158,7 +1158,7 @@ FR = {
     'Suwayomi: la serie è la cartella sopra il capitolo':
         'Suwayomi\xa0: la série est le dossier au-dessus du chapitre',
     'Per la cartella dei download di Suwayomi (<sorgente>/<serie>/Chapter 12.cbz): i capitoli prendono la serie dal nome della cartella':
-        'Pour le dossier de téléchargement de Suwayomi (<source>/<série>/Chapter 12.cbz)\xa0: les chapitres prennent la série du nom du dossier',
+        "Pour le dossier de téléchargement de Suwayomi (<source>/<série>/Chapter 12.cbz)\xa0: les chapitres prennent la série d'après le nom du dossier",
     'Suwayomi':
         'Suwayomi',
     'Sembrano capitoli scaricati da Suwayomi ({nome}). Prendo la serie dalla cartella sopra («{serie}»)?':
@@ -1204,11 +1204,11 @@ FR = {
     'Scarica anche le schede di tutti gli albi della serie (molto lento)':
         'Télécharger aussi les fiches de tous les numéros de la série (très lent)',
     'Dopo una serie incollata come link: autori e trama di ogni albo, salvati sul disco.\nPoi applicare le info a tutta la serie è immediato.':
-        'Après une série collée comme lien\xa0: auteurs et résumé de chaque numéro, enregistrés sur le disque.\nEnsuite, appliquer les infos à toute la série est immédiat.',
+        "Si vous collez le lien d'une série\xa0: auteurs et résumé de chaque numéro, enregistrés sur le disque.\nEnsuite, appliquer les infos à toute la série est immédiat.",
     'Quando ComicsBox rifiuta le richieste il programma non si arrende: aspetta 30 secondi, poi 45, e riprova finché la serie non è completa.\n\nPuò volerci molto tempo, e insistere a lungo potrebbe far bloccare il tuo indirizzo da ComicsBox per più tempo. Si ferma chiudendo la finestra di ricerca.':
         "Quand ComicsBox refuse les requêtes, le programme n'abandonne pas\xa0: il attend 30 secondes, puis 45, et réessaie jusqu'à ce que la série soit complète.\n\nCela peut prendre beaucoup de temps, et insister longtemps pourrait amener ComicsBox à bloquer votre adresse plus longtemps. Pour arrêter, fermez la fenêtre de recherche.",
     "Dopo una serie incollata come link il programma scarica la scheda di ogni albo (autori, trama): almeno 4 secondi l'una, e 30 o 45 secondi di attesa a ogni rifiuto. Per 200 albi ci vuole almeno un quarto d'ora, spesso di più.\n\nTante richieste di fila potrebbero far bloccare il tuo indirizzo da ComicsBox per un po'. Le schede scaricate restano salvate; il download va avanti solo con la finestra di ricerca aperta (Stop o chiuderla lo fermano).":
-        "Après une série collée comme lien, le programme télécharge la fiche de chaque numéro (auteurs, résumé)\xa0: au moins 4 secondes chacune, et 30 ou 45 secondes d'attente après chaque refus. Pour 200 numéros, il faut au moins un quart d'heure, souvent plus.\n\nBeaucoup de requêtes à la suite pourraient amener ComicsBox à bloquer votre adresse pendant un moment. Les fiches téléchargées restent enregistrées\xa0; le téléchargement n'avance que si la fenêtre de recherche est ouverte (Arrêter ou la fermer l'interrompt).",
+        "Si vous collez le lien d'une série, le programme télécharge la fiche de chaque numéro (auteurs, résumé)\xa0: au moins 4 secondes chacune, et 30 ou 45 secondes d'attente après chaque refus. Pour 200 numéros, il faut au moins un quart d'heure, souvent plus.\n\nBeaucoup de requêtes à la suite pourraient amener ComicsBox à bloquer votre adresse pendant un moment. Les fiches téléchargées restent enregistrées\xa0; le téléchargement n'avance que si la fenêtre de recherche est ouverte (Arrêter ou la fermer l'interrompt).",
     'ComicsBox':
         'ComicsBox',
     'Schede degli albi scaricate: {fatte} di {totale}.':

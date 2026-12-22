@@ -26,7 +26,7 @@ PT_BR = {
     'protetto da password':
         'protegido por senha',
     'EPUB di solo testo (nessuna pagina a immagine)':
-        'EPUB só de texto (nenhuma página em imagem)',
+        'EPUB só de texto (nenhuma página de imagem)',
     'EPUB illeggibile':
         'EPUB ilegível',
     'EPUB protetto (DRM)':
@@ -114,7 +114,7 @@ PT_BR = {
     "<b>{n} fumetti</b> da unire, in quest'ordine (trascinali per cambiarlo).":
         '<b>{n} quadrinhos</b> para mesclar, nesta ordem (arraste para mudar).',
     'La spunta sceglie di chi tenere le info; col mouse sopra le vedi.':
-        'A marca escolhe de qual manter as informações; passe o mouse por cima para vê-las.',
+        'A caixa marcada indica de qual manter as informações; passe o mouse por cima para vê-las.',
     'Nome del nuovo fumetto (senza .cbz):':
         'Nome do novo quadrinho (sem .cbz):',
     'Destinazione:':
@@ -136,7 +136,7 @@ PT_BR = {
     'Cronologia rinomine':
         'Histórico de renomeações',
     'Le ultime 50 rinomine, anche di quando il programma era stato chiuso. "Annulla" rimette i nomi di prima, senza mai sovrascrivere; i file spostati o convertiti nel frattempo vengono saltati.':
-        'As últimas 50 renomeações, inclusive as de antes de o programa ser fechado. "Desfazer" restaura os nomes anteriores, sem nunca sobrescrever; os arquivos movidos ou convertidos nesse meio-tempo são ignorados.',
+        'As últimas 50 renomeações, inclusive as de sessões anteriores. "Desfazer" restaura os nomes anteriores, sem nunca sobrescrever; os arquivos movidos ou convertidos nesse meio-tempo são ignorados.',
     'Quando':
         'Quando',
     'File':
@@ -158,7 +158,7 @@ PT_BR = {
     'Benvenuto in ComicOptimizer':
         'Bem-vindo ao ComicOptimizer',
     "<b>ComicOptimizer {versione}</b>: gratis e open source, lavora tutto sul tuo computer.<br>Codice sorgente, novità e segnalazioni: <a href='{github}'>github.com/Shuren81/ComicOptimizer</a><br>Licenza <a href='https://www.gnu.org/licenses/gpl-3.0.html'>GNU GPL versione 3</a>: puoi usarlo, studiarlo, modificarlo e ridistribuirlo, con la stessa licenza. È offerto così com'è, senza garanzie.<br><br>Se ti è utile, puoi sostenerlo con una donazione: aiuta a tenerlo vivo e aggiornato. Grazie!":
-        "<b>ComicOptimizer {versione}</b>: gratuito e de código aberto, tudo funciona no seu computador.<br>Código-fonte, novidades e relatos de problemas: <a href='{github}'>github.com/Shuren81/ComicOptimizer</a><br>Licença <a href='https://www.gnu.org/licenses/gpl-3.0.html'>GNU GPL versão 3</a>: você pode usar, estudar, modificar e redistribuir, com a mesma licença. É oferecido como está, sem garantias.<br><br>Se ele for útil para você, faça uma doação: ela ajuda a mantê-lo vivo e atualizado. Obrigado!",
+        "<b>ComicOptimizer {versione}</b>: gratuito e de código aberto, tudo funciona no seu computador.<br>Código-fonte, novidades e relatos de problemas: <a href='{github}'>github.com/Shuren81/ComicOptimizer</a><br>Licença <a href='https://www.gnu.org/licenses/gpl-3.0.html'>GNU GPL versão 3</a>: você pode usar, estudar, modificar e redistribuir, com a mesma licença. É oferecido como está, sem garantias.<br><br>Se ele for útil para você, você pode fazer uma doação: ela ajuda a mantê-lo vivo e atualizado. Obrigado!",
     "Mostra all'avvio":
         'Mostrar ao iniciar',
     'Inizia':
@@ -248,11 +248,11 @@ PT_BR = {
     'Salva rapporto…':
         'Salvar relatório…',
     'Scrivo il rapporto…':
-        'Gravando o relatório…',
+        'Salvando o relatório…',
     'Rapporto non scritto: {errore}':
-        'Relatório não gravado: {errore}',
+        'Relatório não salvo: {errore}',
     'Rapporto scritto: {nome}':
-        'Relatório gravado: {nome}',
+        'Relatório salvo: {nome}',
     '{nome} (libreria aperta)':
         '{nome} (biblioteca aberta)',
     "La cartella della libreria non c'è: {cartella}":
@@ -296,7 +296,7 @@ PT_BR = {
     'librerie':
         'bibliotecas',
     'Installa 7-Zip da https://www.7-zip.org':
-        'Instale o 7-Zip de https://www.7-zip.org',
+        'Baixe o 7-Zip em https://www.7-zip.org',
     ' (oppure: brew install sevenzip)':
         ' (ou: brew install sevenzip)',
     'Non trovo apt, dnf o pacman: installa 7z (p7zip) e unrar (o unar) con il gestore pacchetti della tua distribuzione.':
@@ -314,7 +314,7 @@ PT_BR = {
     'Queste cartelle non esistono:':
         'Estas pastas não existem:',
     'Non riesco a scrivere nella cartella della libreria:\n{e}':
-        'Não é possível gravar na pasta da biblioteca:\n{e}',
+        'Não foi possível escrever na pasta da biblioteca:\n{e}',
     'Lingua / Language':
         'Idioma / Language',
     'La nuova lingua si vede dal prossimo avvio. Riavviare ora?':
@@ -362,7 +362,7 @@ PT_BR = {
     '■ Ferma':
         '■ Parar',
     'Ferma il controllo della libreria (la volta dopo riprende da dove era arrivato)':
-        'Para a verificação da biblioteca (na próxima vez ela continua de onde parou)',
+        'Interrompe a verificação da biblioteca (na próxima vez ela continua de onde parou)',
     '📂 Apri cartella':
         '📂 Abrir pasta',
     'Librerie, controllo della libreria, conversione WebP, Info e rinomina':
@@ -409,7 +409,7 @@ PT_BR = {
         'Abre no gerenciador de arquivos:\n{cartella}',
     'Controllo completo':
         'Verificação completa',
-    'Il controllo completo legge ogni pagina di ogni fumetto, per trovare anche quelle rovinate.<br><br><b>Con migliaia di fumetti può durare molte ore.</b> Intanto puoi usare il programma, e fermarlo quando vuoi con «Ferma controllo»: la volta dopo riprende da dove era arrivato.<br><br>Avvio il controllo completo?':
+    'Il controllo completo legge ogni pagina di ogni fumetto, per trovare anche quelle rovinate.<br><br><b>Con migliaia di fumetti può durare molte ore.</b> Intanto puoi usare il programma, e fermarlo quando vuoi con «Ferma»: la volta dopo riprende da dove era arrivato.<br><br>Avvio il controllo completo?':
         'A verificação completa lê cada página de cada quadrinho, para encontrar também as danificadas.<br><br><b>Com milhares de quadrinhos, pode levar muitas horas.</b> Enquanto isso você pode usar o programa e parar a verificação quando quiser: na próxima vez ela continua de onde parou.<br><br>Iniciar a verificação completa?',
     'Controllo: {v}/{t}':
         'Verificação: {v}/{t}',
@@ -504,7 +504,7 @@ PT_BR = {
     'MyAnimeList ha rifiutato il Client ID. Controlla di averlo copiato per intero.':
         'O MyAnimeList recusou o Client ID. Verifique se você o copiou por inteiro.',
     'ComicsBox limita le richieste troppo ravvicinate. Riprova tra un minuto.':
-        'O ComicsBox limita as solicitações muito próximas umas das outras. Tente novamente em um minuto.',
+        'O ComicsBox limita solicitações muito frequentes. Tente novamente em um minuto.',
     "Libreria 'beautifulsoup4' non installata. Esegui: pip install beautifulsoup4":
         "Biblioteca 'beautifulsoup4' não instalada. Execute: pip install beautifulsoup4",
     'Titolo inglese: {titolo}':
@@ -550,7 +550,7 @@ PT_BR = {
     "Grand Comics Database accetta poche richieste all'ora: riprova fra {n} minuti. Le serie già cercate restano salvate per un giorno.":
         'O Grand Comics Database aceita poucas solicitações por hora: tente novamente em {n} minutos. As séries já buscadas ficam salvas por um dia.',
     'Manga: titolo e trama nella tua lingua, quando ci sono (mangadex.org)':
-        'Mangás: título e sinopse no seu idioma, quando existem (mangadex.org)',
+        'Mangá: título e enredo no seu idioma, quando existem (mangadex.org)',
     'Manga pubblicati in Germania, volume per volume (manga-passion.de)':
         'Mangás publicados na Alemanha, volume por volume (manga-passion.de)',
     'Il server non ha risposto con dati validi (possibile blocco o manutenzione).\nInizio della risposta: ':
@@ -626,7 +626,7 @@ PT_BR = {
     'Lette {fatte} pagine della serie su {totale}: ComicsBox limita le richieste. Le pagine lette restano salvate: ripremi Cerca fra un minuto per le altre.':
         'Lidas {fatte} páginas da série de {totale}: o ComicsBox limita as solicitações. As páginas lidas ficam salvas: clique em Buscar de novo daqui a um minuto para ler as outras.',
     'Errore {fonte}':
-        'Erro de {fonte}',
+        'Erro — {fonte}',
     'Risultati':
         'Resultados',
     'Nessun risultato su {fonte} per questa ricerca.':
@@ -672,13 +672,13 @@ PT_BR = {
     'Manga (destra → sinistra)':
         'Mangá (direita → esquerda)',
     'Numera in automatico, partendo da':
-        'Numerar a partir de',
+        'Numerar automaticamente a partir de',
     '🔍 Cerca online':
         '🔍 Buscar on-line',
     'Salva metadati':
         'Salvar metadados',
     'Rinomina dai metadati':
-        'Renomear pelos metadados',
+        'Renomear a partir dos metadados',
     'Cifre:':
         'Dígitos:',
     'Rinomina selezionati':
@@ -724,25 +724,25 @@ PT_BR = {
     '{n} di {totale}':
         '{n} de {totale}',
     'Copertina presa: si aggiunge salvando.':
-        'Capa escolhida: será adicionada ao salvar.',
+        'Capa baixada: será adicionada ao salvar.',
     'La copertina si aggiunge solo ai CBZ: «{nome}» non lo è.':
         'A capa só pode ser adicionada a arquivos CBZ: “{nome}” não é um deles.',
     'Lingua non riconosciuta':
         'Idioma não reconhecido',
     'Scrivi il nome (es. Italiano) o il codice (es. it). Nessun file è stato scritto.':
-        'Digite o nome (ex.: Português) ou o código (ex.: pt). Nenhum arquivo foi gravado.',
+        'Digite o nome (ex.: Português) ou o código (ex.: pt). Nenhum arquivo foi salvo.',
     'Nessuna modifica da salvare.':
         'Nenhuma alteração para salvar.',
     'Campi coinvolti: ':
         'Campos envolvidos: ',
     'Scrivere le modifiche su {n} file?':
-        'Gravar as alterações em {n} arquivos?',
+        'Salvar as alterações em {n} arquivos?',
     'Salvataggio di {n} file...':
         'Salvando {n} arquivos...',
     'Salvati {n} file.':
         '{n} arquivos salvos.',
     ' Le info di {n} file non CBZ si scrivono con «Salva dati, converti e sposta ▸».':
-        ' As informações de {n} arquivos que não são CBZ são gravadas com “Salvar informações, converter e mover ▸”.',
+        ' As informações de {n} arquivos que não são CBZ são salvas com “Salvar informações, converter e mover ▸”.',
     '{nome}: il nome risultante è vuoto.':
         '{nome}: o nome resultante está vazio.',
     'Inserisci uno schema di rinomina.':
@@ -754,7 +754,7 @@ PT_BR = {
     'Ci sono modifiche non salvate su {n} file.\nChiudere comunque?':
         'Há alterações não salvas em {n} arquivos.\nFechar mesmo assim?',
     'Le info dei file non CBZ si scrivono solo con «Salva dati, converti e sposta ▸».':
-        'As informações dos arquivos que não são CBZ só são gravadas com “Salvar informações, converter e mover ▸”.',
+        'As informações dos arquivos que não são CBZ só são salvas com “Salvar informações, converter e mover ▸”.',
     'Avanti ▸ Lista di lavoro':
         'Avançar ▸ Lista de trabalho',
     'Clicca sulle card o trascina il mouse per selezionarle':
@@ -804,7 +804,7 @@ PT_BR = {
     "Le pagine perse non sono mai state un'opzione.":
         'Perder páginas nunca foi uma opção.',
     'Rinomino, unisco, comprimo. Tu rilassati.':
-        'Eu renomeio, mesclo, comprimo. Você relaxa.',
+        'Eu renomeio, mesclo, comprimo. Relaxe.',
     'Lavoro in corso':
         'Trabalho em andamento',
     'Attendi la fine del lavoro in corso.':
@@ -978,7 +978,7 @@ PT_BR = {
     '<b>Creatore, Designer e Beta Tester (mio malgrado):</b> Michele Shuren Bancheri<br><br>Ho sviluppato ComicOptimizer perché la mia collezione di fumetti era un disastro e la mia pazienza era finita.<br><br><b>Ringraziamenti Speciali:</b><br>&nbsp;&nbsp;• <b>A mia moglie Keyla Damaer</b>.<br>&nbsp;&nbsp;• <b>A me stesso:</b> Per non aver mollato al decimo errore di PyQt6.<br>&nbsp;&nbsp;• <b>A Gemini 3 Flash Preview:</b> Per aver risposto alle mie domande esistenziali sul codice alle tre di notte.<br>&nbsp;&nbsp;• <b>Al mio PC:</b> Per non essere esploso mentre compilavo e testavo centinaia di versioni.<br>&nbsp;&nbsp;• <b>A Claude:</b> Per aver scritto, riscritto e poi gentilmente cancellato più codice di quanto ne sia rimasto, senza mai lamentarsi (almeno a voce alta). Se ComicOptimizer funziona, il merito è anche suo; se ha un bug, è sicuramente colpa di un fumetto scritto in modo strano.':
         '<b>Criador, designer e beta tester (a contragosto):</b> Michele Shuren Bancheri<br><br>Desenvolvi o ComicOptimizer porque minha coleção de quadrinhos era um desastre e minha paciência tinha acabado.<br><br><b>Agradecimentos especiais:</b><br>&nbsp;&nbsp;• <b>À minha esposa Keyla Damaer</b>.<br>&nbsp;&nbsp;• <b>A mim mesmo:</b> por não ter desistido no décimo erro do PyQt6.<br>&nbsp;&nbsp;• <b>Ao Gemini 3 Flash Preview:</b> por ter respondido às minhas perguntas existenciais sobre código às três da manhã.<br>&nbsp;&nbsp;• <b>Ao meu PC:</b> por não ter explodido enquanto eu compilava e testava centenas de versões.<br>&nbsp;&nbsp;• <b>Ao Claude:</b> por ter escrito, reescrito e depois gentilmente apagado mais código do que restou, sem nunca reclamar (pelo menos não em voz alta). Se o ComicOptimizer funciona, o mérito também é dele; se tem um bug, com certeza é culpa de um quadrinho feito de um jeito estranho.',
     "<b>Informativa sulla Privacy (100% Locale)</b><br><br><b>Sicurezza Integrale: I tuoi file non lasciano mai il PC.</b><br><br>La riservatezza dei tuoi dati e della tua collezione è la nostra priorità assoluta. ComicOptimizer è progettato secondo il principio della privacy-by-design.<br><br><b>Unica eccezione, solo se la usi tu:</b> la <i>Ricerca online</i>, nella finestra Info e rinomina, invia alla fonte scelta (ComicVine, MyAnimeList, AniList, ComicsBox, Metron, Grand Comics Database, MangaDex, Manga Passion) <b>il testo che vedi e confermi</b>, con la tua chiave API se la fonte ne chiede una, e ne scarica schede e copertine. Mai i file o il percorso. Senza aprire quella ricerca l'app non usa Internet.<br><br><b>Invio del log, solo se lo scegli tu:</b> dopo un errore il programma può proporti di mandare il log allo sviluppatore (con i nomi di fumetti e cartelle, mai i fumetti). Parte solo se premi Invia, e prima puoi vedere cosa contiene.<br><br>La tua libreria rimane sotto il tuo controllo.":
-        '<b>Política de privacidade (100% local)</b><br><br><b>Segurança total: seus arquivos nunca saem do PC.</b><br><br>A privacidade dos seus dados e da sua coleção é nossa prioridade absoluta. O ComicOptimizer foi projetado segundo o princípio de privacy by design.<br><br><b>Única exceção, só se você a usar:</b> a <i>Busca on-line</i>, na janela Informações e renomear, envia à fonte escolhida (ComicVine, MyAnimeList, AniList, ComicsBox, Metron, Grand Comics Database, MangaDex, Manga Passion) <b>o texto que você vê e confirma</b>, com sua chave de API se a fonte pedir uma, e baixa fichas e capas. Nunca os arquivos nem o caminho deles. Sem abrir essa busca, o aplicativo não usa a internet.<br><br><b>Envio do log, só se você quiser:</b> depois de um erro, o programa pode propor o envio do log ao desenvolvedor (com os nomes de quadrinhos e pastas, nunca os quadrinhos). Ele só é enviado se você clicar em Enviar, e antes você pode ver o que contém.<br><br>Sua biblioteca continua sob o seu controle.',
+        '<b>Política de privacidade (100% local)</b><br><br><b>Segurança total: seus arquivos nunca saem do PC.</b><br><br>A privacidade dos seus dados e da sua coleção é nossa prioridade absoluta. O ComicOptimizer foi projetado segundo o princípio de privacy by design.<br><br><b>Única exceção, só se você usar:</b> a <i>Busca on-line</i>, na janela Informações e renomear, envia à fonte escolhida (ComicVine, MyAnimeList, AniList, ComicsBox, Metron, Grand Comics Database, MangaDex, Manga Passion) <b>o texto que você vê e confirma</b>, com sua chave de API se a fonte pedir uma, e baixa fichas e capas. Nunca os arquivos nem o caminho deles. Sem abrir essa busca, o aplicativo não usa a internet.<br><br><b>Envio do log, só se você quiser:</b> depois de um erro, o programa pode propor o envio do log ao desenvolvedor (com os nomes de quadrinhos e pastas, nunca os quadrinhos). Ele só é enviado se você clicar em Enviar, e antes você pode ver o que contém.<br><br>Sua biblioteca continua sob o seu controle.',
     'Importazione':
         'Importação',
     '{n} file non importati:':
@@ -1010,7 +1010,7 @@ PT_BR = {
     'Ripristina':
         'Restaurar',
     'Ripristinare i nomi di {n} file?\n(spunta quelli da ripristinare; senza spunte, tutti)':
-        'Restaurar os nomes de {n} arquivos?\n(marque os que deseja restaurar; sem marcas, todos)',
+        'Restaurar os nomes de {n} arquivos?\n(marque os que deseja restaurar; sem nenhuma marcada, todos)',
     "{n} file non ci sono più con il nome nuovo (spostati, convertiti o rinominati fuori dall'app) e sono stati saltati:":
         '{n} arquivos não existem mais com o nome novo (movidos, convertidos ou renomeados fora do aplicativo) e foram ignorados:',
     'Spostamento':
@@ -1052,7 +1052,7 @@ PT_BR = {
     'OFFICINA ({n}) ▸':
         'OFICINA ({n}) ▸',
     'Scansione...':
-        'Procurando arquivos...',
+        'Escaneando…',
     'Importazione: {v}/{t}':
         'Importando: {v}/{t}',
     'Lavorando...':
@@ -1102,7 +1102,7 @@ PT_BR = {
     'Applica da solo quando un solo risultato ha serie e numero del file':
         'Aplicar automaticamente quando um só resultado tiver a série e o número do arquivo',
     'Con più fumetti di fila: se un solo risultato ha la stessa serie e lo stesso numero\ndel file, le sue info si applicano e si passa al prossimo. Se no si ferma e scegli tu.':
-        'Com vários quadrinhos em sequência: se um só resultado tiver a mesma série e o mesmo número\ndo arquivo, as informações são aplicadas e passa-se ao próximo. Senão, o programa para e você escolhe.',
+        'Com vários quadrinhos em sequência: se um só resultado tiver a mesma série e o mesmo número\ndo arquivo, as informações são aplicadas e passa para o próximo. Senão, o programa para e você escolhe.',
     'Chiude la finestra e torna alla Libreria (la lista di lavoro resta)':
         'Fecha a janela e volta à Biblioteca (a lista de trabalho é mantida)',
     '2480 px — Kindle Scribe':
@@ -1124,7 +1124,7 @@ PT_BR = {
     '{n} EPUB salvati in:\n{cartella}':
         '{n} EPUB salvos em:\n{cartella}',
     'Non riusciti (dettagli nel log):':
-        'Com falha (detalhes no log):',
+        'Falharam (detalhes no log):',
     'Esporta EPUB':
         'Exportar EPUB',
     'Apri la cartella':
@@ -1158,7 +1158,7 @@ PT_BR = {
     'Suwayomi: la serie è la cartella sopra il capitolo':
         'Suwayomi: a série é a pasta acima do capítulo',
     'Per la cartella dei download di Suwayomi (<sorgente>/<serie>/Chapter 12.cbz): i capitoli prendono la serie dal nome della cartella':
-        'Para a pasta de downloads do Suwayomi (<fonte>/<série>/Chapter 12.cbz): os capítulos recebem a série do nome da pasta',
+        'Para a pasta de downloads do Suwayomi (<fonte>/<série>/Chapter 12.cbz): os capítulos usam o nome da pasta como série',
     'Suwayomi':
         'Suwayomi',
     'Sembrano capitoli scaricati da Suwayomi ({nome}). Prendo la serie dalla cartella sopra («{serie}»)?':
@@ -1174,13 +1174,13 @@ PT_BR = {
     'Tieni «{libreria}»':
         'Manter “{libreria}”',
     'Non chiedere più per questa libreria':
-        'Não perguntar mais para esta biblioteca',
+        'Não perguntar mais sobre esta biblioteca',
     'La libreria aperta «{libreria}» non è una libreria Suwayomi. Passo a:':
         'A biblioteca aberta “{libreria}” não é uma biblioteca Suwayomi. Mudar para:',
     'Cambia libreria':
         'Mudar de biblioteca',
     'Non hai librerie Suwayomi: i capitoli finiranno in «{libreria}». Ne crei una? (Opzioni → Librerie, casella «Suwayomi»; i fumetti restano nella lista di lavoro)':
-        'Você não tem bibliotecas Suwayomi: os capítulos vão para “{libreria}”. Quer criar uma? (Configurações → Bibliotecas, caixa “Suwayomi”; os quadrinhos ficam na lista de trabalho)',
+        'Você não tem bibliotecas Suwayomi: os capítulos vão para “{libreria}”. Quer criar uma? (Configurações → Bibliotecas, opção “Suwayomi”; os quadrinhos ficam na lista de trabalho)',
     'Apri le Opzioni':
         'Abrir as Configurações',
     'Continua così':
@@ -1198,9 +1198,9 @@ PT_BR = {
     'Stop':
         'Parar',
     'Ferma il download: le schede già scaricate restano salvate':
-        'Para o download: as fichas já baixadas ficam salvas',
+        'Interrompe o download: as fichas já baixadas ficam salvas',
     'Insisti fino alla fine della serie (a ogni rifiuto aspetta 30 o 45 secondi)':
-        'Insistir até o fim da série (a cada recusa espera 30 ou 45 segundos)',
+        'Insistir até o fim da série (a cada recusa, espera de 30 ou 45 segundos)',
     'Scarica anche le schede di tutti gli albi della serie (molto lento)':
         'Baixar também as fichas de todas as edições da série (muito lento)',
     'Dopo una serie incollata come link: autori e trama di ogni albo, salvati sul disco.\nPoi applicare le info a tutta la serie è immediato.':
