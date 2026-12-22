@@ -404,6 +404,19 @@ class TestGcdMetron(unittest.TestCase):
         self.assertIn("26 minuti", str(e.exception))
         self.assertIn("account gratuito", str(e.exception))
 
+    def test_gcd_titolo_con_i_due_punti(self):
+        """Il sito cerca alla lettera: dal nome del file «Constantine The Hellblazer» si trova «Constantine: The Hellblazer»."""
+        serie = [{"id": 1, "name": "John Constantine, Hellblazer: Highwater", "country": "it", "issue_count": 1},
+                 {"id": 2, "name": "Constantine", "country": "us", "issue_count": 23},
+                 {"id": 3, "name": "Constantine: The Hellblazer", "country": "us", "issue_count": 13}]
+        def sito(url, *_a):
+            q = urllib.parse.parse_qs(urllib.parse.urlparse(url).query)
+            return {"results": [s for s in serie if q["search"][0] in s["name"].lower()
+                                and q.get("country", [s["country"]])[0] == s["country"]]}
+        with mock.patch.object(ricerca, "richiesta_json", side_effect=sito):
+            trovate = ricerca.gcd_cerca("", "Constantine The Hellblazer")
+        self.assertEqual([r["grezzo"]["id"] for r in trovate], [3, 1])
+
     def test_gcd_search_guasto(self):
         sito = self._gcd([])
         def guasto(url, *_a):

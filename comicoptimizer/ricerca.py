@@ -876,7 +876,7 @@ def gcd_cerca(chiave, query):
     testo, numero = separa_numero(re.sub(r"\(.*?\)", " ", query).replace("#", " ").strip())
     numero = pulisci_numero(numero) if numero else ""
 
-    def elenco_serie(**filtri):
+    def elenco_serie(testo, **filtri):
         try:                                          # «search»: prima le serie col nome uguale
             return _gcd_json(f"{GCD_API}v2/series/?" + urllib.parse.urlencode({"format": "json", "search": testo, **filtri}),
                              chiave).get("results") or []
@@ -886,7 +886,18 @@ def gcd_cerca(chiave, query):
             return _gcd_json(f"{GCD_API}v2/series/?" + urllib.parse.urlencode({"format": "json", "name": testo, **filtri}),
                              chiave).get("results") or []
 
-    trovate = elenco_serie(country=GCD_PAESI[attiva()]) or elenco_serie()
+    paese = {"country": GCD_PAESI[attiva()]}
+    trovate = elenco_serie(testo, **paese) or elenco_serie(testo)
+    cercate = parole_utili(testo)
+    if not trovate and len(cercate) > 1:
+        # il sito cerca il testo alla lettera, e nei nomi dei file mancano i due punti («Constantine: The Hellblazer»):
+        # si cerca la parola più lunga e si tengono le serie che hanno tutte le altre
+        parola = max((p for p in parole(testo) if p in cercate), key=len)
+        for filtri in (paese, {}):
+            trovate += [s for s in elenco_serie(parola, page_size=200, **filtri)
+                        if cercate <= parole_utili(s["name"]) and s not in trovate]
+            if any(parole_utili(s["name"]) <= cercate for s in trovate):
+                break                                 # c'è proprio quella
     serie = []
     for s in trovate:
         editore = (s.get("publisher") or {}).get("name") or ""
