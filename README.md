@@ -2,7 +2,7 @@
 
 **English** · [Italiano](README.it.md) · [Português (Brasil)](README.pt-BR.md) · [Español](README.es.md) · [Français](README.fr.md) · [Deutsch](README.de.md)
 
-### 📚 ComicOptimizer v4.1.0
+### 📚 ComicOptimizer v4.1.1
 
 The complete tool to manage, repair and optimize your digital comic library.
 

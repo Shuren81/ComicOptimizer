@@ -2,6 +2,12 @@
 
 From 3.14 every entry is in English and in Italian. · Dalla 3.14 ogni voce è in inglese e in italiano.
 
+## [4.1.1] — 2026-12-23
+
+- **Fixed:** the *StoryArc* suggested by ComicsBox no longer includes the volume or the number: «Daredevil, vol 2: …» and «Amazing Spider-Man 10: …» become «Daredevil» and «Amazing Spider-Man».
+
+- **Corretto:** lo *StoryArc* proposto da ComicsBox non ha più il volume né il numero: «Daredevil, vol 2: …» e «Amazing Spider-Man 10: …» diventano «Daredevil» e «Amazing Spider-Man».
+
 ## [4.1.0] — 2026-12-23
 
 - **New:** **winter theme**, on by itself from December to February: midnight blue, ice and gold, with snow on the title, the empty Library and the empty list. From December 1 to January 6 it also has the lights and the Santa hats. In *Options → Appearance* you can keep it all year (*Winter*) or never (*Classic*); the change shows at the next start.

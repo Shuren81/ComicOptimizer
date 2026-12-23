@@ -775,14 +775,23 @@ def cb_copertina(zuppa, selettore):
     return CB_SITO + elemento["src"].lstrip("/") if elemento and elemento.get("src") else None
 
 
+_CB_PARTE = r"\b(?:pt|parte|part|vol|volume|nr|n|no|libro|book|cap|capitolo)\b\.?\s*"
+# in fondo al nome: «vol 1», «, libro 2», «(Vol.1) 300», «II n 11», « 12», «1 di 5». Un anno («Blade Runner 2019») resta
+_CB_NUMERO = re.compile(r"[\s,.\-–(#]*(?:" + _CB_PARTE + r"(?:\d+|[ivx]+\b)|(?<=[\s#])(?!(?:19|20)\d\d\b)\d+[ab]?)"
+                        r"(?:\s*(?:di|of|/|-)\s*\d+)?[\s)]*$", re.IGNORECASE)
+
+
 def cb_saga(titolo):
     """La saga di un albo di una serie antologica, da proporre in StoryArc: «Crisis on Infinite Earths, pt 3»
-    → «Crisis on Infinite Earths», «The Witcher: La casa di vetro» → «The Witcher». "" se il titolo
-    non ha segni di saga (pt/parte/vol./n. con un numero, o «:»): un titolo qualunque non è una saga."""
+    → «Crisis on Infinite Earths», «Daredevil, vol 2: Cuori nelle tenebre» → «Daredevil», senza volume né
+    numero. "" se il titolo non ha segni di saga (pt/parte/vol./n. con un numero, o «:»): un titolo
+    qualunque non è una saga."""
     m = (re.match(r"(.+?)\s*:\s+\S", titolo)
-         or re.match(r"(.+?)[\s,.\-–]*\b(?:pt|parte|part|vol|volume|n|no|libro|book|cap|capitolo)\.?\s*\d+\b",
-                     titolo, re.IGNORECASE))
-    return m.group(1).strip(" ,.-–") if m else ""
+         or re.match(r"(.+?)[\s,.\-–(]*" + _CB_PARTE + r"\d+\b", titolo, re.IGNORECASE))
+    saga = m.group(1) if m else ""
+    while (corta := _CB_NUMERO.sub("", saga)) != saga:   # anche due: «Zero One 01 vol.3»
+        saga = corta
+    return saga.strip(" ,.-–")
 
 
 def cb_campi_albo(zuppa):

@@ -75,7 +75,16 @@ class TestComicsBox(unittest.TestCase):
         for titolo, saga in (("Crisis on Infinite Earths, pt 3", "Crisis on Infinite Earths"),
                              ("The Witcher: La casa di vetro", "The Witcher"), ("The Weird, pt 1", "The Weird"),
                              ("Haunt vol. 2", "Haunt"), ("Storia dell'universo DC", ""), ("Giusto", ""),
-                             ("La storia di Dylan Dog", ""), ("Batman n. 12", "Batman")):
+                             ("La storia di Dylan Dog", ""), ("Batman n. 12", "Batman"),
+                             # volume e numero prima dei due punti: via anche quelli
+                             ("Daredevil, vol 2: Cuori nelle tenebre", "Daredevil"),
+                             ("Preacher, libro 1: Texas o morte", "Preacher"), ("Zero One 01 vol.3", "Zero One"),
+                             ("Amazing Spider-Man 10: Ai confini dello Spider-Verse: Araña", "Amazing Spider-Man"),
+                             ("The Amazing Spider-Man (Vol.1) 300", "The Amazing Spider-Man"),
+                             ("Thor vol. II: Il ritorno", "Thor"), ("Vol. 1: L'inizio", ""),
+                             ("Blade Runner 2019: Los Angeles", "Blade Runner 2019"),
+                             ("Elephantmen, 1A: Bestie ferite", "Elephantmen"),
+                             ("Aphrodite IX: Rinascita", "Aphrodite IX"), ("Capitan Novo: Il volo", "Capitan Novo")):
             self.assertEqual(ricerca.cb_saga(titolo), saga, titolo)
 
     def test_link_alla_scheda_all_inizio_del_summary(self):
