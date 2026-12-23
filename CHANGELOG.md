@@ -4,9 +4,9 @@ From 3.14 every entry is in English and in Italian. · Dalla 3.14 ogni voce è i
 
 ## [4.1.1] — 2026-12-23
 
-- **Fixed:** the *StoryArc* suggested by ComicsBox no longer includes the volume or the number: «Daredevil, vol 2: …» and «Amazing Spider-Man 10: …» become «Daredevil» and «Amazing Spider-Man».
+- **Fixed:** the *StoryArc* suggested by ComicsBox no longer includes the volume or the number: «Daredevil, vol 2: …» and «Amazing Spider-Man 10: …» become «Daredevil» and «Amazing Spider-Man». It is suggested only when it says something more than the series: «The Goon» in *100% Panini Comics* yes, «Conan il Barbaro» in *Conan il Barbaro* no.
 
-- **Corretto:** lo *StoryArc* proposto da ComicsBox non ha più il volume né il numero: «Daredevil, vol 2: …» e «Amazing Spider-Man 10: …» diventano «Daredevil» e «Amazing Spider-Man».
+- **Corretto:** lo *StoryArc* proposto da ComicsBox non ha più il volume né il numero: «Daredevil, vol 2: …» e «Amazing Spider-Man 10: …» diventano «Daredevil» e «Amazing Spider-Man». Viene proposto solo quando dice qualcosa in più della serie: «The Goon» in *100% Panini Comics* sì, «Conan il Barbaro» in *Conan il Barbaro* no.
 
 ## [4.1.0] — 2026-12-23
 

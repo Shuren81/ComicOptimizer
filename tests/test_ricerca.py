@@ -87,6 +87,21 @@ class TestComicsBox(unittest.TestCase):
                              ("Aphrodite IX: Rinascita", "Aphrodite IX"), ("Capitan Novo: Il volo", "Capitan Novo")):
             self.assertEqual(ricerca.cb_saga(titolo), saga, titolo)
 
+    def test_saga_solo_se_non_ripete_la_serie(self):
+        for titolo, serie, saga in (
+                ("The Goon, vol 2: La mia infanzia criminale (a altri racconti pesi)", "100% Panini Comics", "The Goon"),
+                ("Conan il Barbaro 4: La fortezza", "Conan il Barbaro", ""),
+                ("La terra del loto: Fuga dall'est", "Conan il Barbaro", "La terra del loto"),
+                ("Miles Morales: Spider-Man 1 - La prova", "Miles Morales: Spider-Man", ""),
+                ("Amazing Spider-Man 1: Zia May", "L'Uomo Ragno/Spider-Man", ""),
+                ("Batman: Arkham", "Batman Library", ""), ("Anno IV nr. 5 - Carnevale", "Il Vampiro", "")):
+            self.assertEqual(ricerca.cb_saga(titolo, serie), saga, titolo)
+        # dalla scheda: la serie è quella della pagina
+        pagina = ('<div id="intestazione"><h1>%s #4</h1></div><div id="subtitolo_issue">| Conan il Barbaro 4: La fortezza</div>')
+        for serie, saga in (("Conan il Barbaro", ""), ("Panini Fantasy", "Conan il Barbaro")):
+            campi = ricerca.cb_campi_albo(ricerca.BeautifulSoup(pagina % serie, "html.parser"))
+            self.assertEqual((campi["Series"], campi["StoryArc"]), (serie, saga))
+
     def test_link_alla_scheda_all_inizio_del_summary(self):
         url = "https://www.comicsbox.it/albo/DD_001"
         risultato = {"grezzo": {"url": url}, "note": [f"Scheda ComicsBox: {url}"]}

@@ -781,17 +781,27 @@ _CB_NUMERO = re.compile(r"[\s,.\-–(#]*(?:" + _CB_PARTE + r"(?:\d+|[ivx]+\b)|(?
                         r"(?:\s*(?:di|of|/|-)\s*\d+)?[\s)]*$", re.IGNORECASE)
 
 
-def cb_saga(titolo):
+def _parole(testo):
+    return set(re.findall(r"\w+", testo.lower()))
+
+
+def cb_saga(titolo, serie=""):
     """La saga di un albo di una serie antologica, da proporre in StoryArc: «Crisis on Infinite Earths, pt 3»
     → «Crisis on Infinite Earths», «Daredevil, vol 2: Cuori nelle tenebre» → «Daredevil», senza volume né
     numero. "" se il titolo non ha segni di saga (pt/parte/vol./n. con un numero, o «:»): un titolo
-    qualunque non è una saga."""
+    qualunque non è una saga. "" anche se è solo il nome della `serie` ripetuto («Conan il Barbaro 4: …»
+    in «Conan il Barbaro») o la sua numerazione («Anno IV nr. 5»)."""
     m = (re.match(r"(.+?)\s*:\s+\S", titolo)
          or re.match(r"(.+?)[\s,.\-–(]*" + _CB_PARTE + r"\d+\b", titolo, re.IGNORECASE))
     saga = m.group(1) if m else ""
     while (corta := _CB_NUMERO.sub("", saga)) != saga:   # anche due: «Zero One 01 vol.3»
         saga = corta
-    return saga.strip(" ,.-–")
+    saga = saga.strip(" ,.-–")
+    parole = _parole(saga)
+    if parole <= _parole(serie) or any(p and p <= parole for p in map(_parole, serie.split("/"))) \
+            or re.match(r"(?:anno|serie)\s+[ivx\d]+\b", saga, re.IGNORECASE):
+        return ""
+    return saga
 
 
 def cb_campi_albo(zuppa):
@@ -805,10 +815,11 @@ def cb_campi_albo(zuppa):
             disegnatori.append(nome)
     anno = re.search(r"\d{4}", cb_testo(zuppa, "#data_issue"))
     titolo = cb_testo(zuppa, "#subtitolo_issue").lstrip("| ") or cb_testo(zuppa, ".titolo_storia")
+    serie = cb_testo(zuppa, "#intestazione h1").split("#")[0].strip()
     return {
-            "Series": cb_testo(zuppa, "#intestazione h1").split("#")[0].strip(),
+            "Series": serie,
             "Title": titolo,
-            "StoryArc": cb_saga(titolo),
+            "StoryArc": cb_saga(titolo, serie),
             "Year": anno.group() if anno else "",
             "Publisher": cb_testo(zuppa, "#editore_issue"),
             "Writer": ", ".join(unici(scrittori)),
