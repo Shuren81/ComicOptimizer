@@ -5,8 +5,12 @@ From 3.14 every entry is in English and in Italian. · Dalla 3.14 ogni voce è i
 ## [4.1.1] — 2026-12-23
 
 - **Fixed:** the *StoryArc* suggested by ComicsBox no longer includes the volume or the number: «Daredevil, vol 2: …» and «Amazing Spider-Man 10: …» become «Daredevil» and «Amazing Spider-Man». It is suggested only when it says something more than the series: «The Goon» in *100% Panini Comics* yes, «Conan il Barbaro» in *Conan il Barbaro* no.
+- **New:** *Stop the search* button under *Search*, for all the sources. On ComicsBox the issues already read stay in the list.
+- **Fixed:** closing the search window while ComicsBox was making it wait no longer shows the «Download stopped» error.
 
 - **Corretto:** lo *StoryArc* proposto da ComicsBox non ha più il volume né il numero: «Daredevil, vol 2: …» e «Amazing Spider-Man 10: …» diventano «Daredevil» e «Amazing Spider-Man». Viene proposto solo quando dice qualcosa in più della serie: «The Goon» in *100% Panini Comics* sì, «Conan il Barbaro» in *Conan il Barbaro* no.
+- **Nuovo:** pulsante *Ferma la ricerca* sotto *Cerca*, per tutte le fonti. Su ComicsBox gli albi già letti restano nell'elenco.
+- **Corretto:** chiudendo la ricerca mentre ComicsBox faceva aspettare non compare più l'errore «Download fermato».
 
 ## [4.1.0] — 2026-12-23
 

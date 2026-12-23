@@ -1245,4 +1245,12 @@ ES = {
         'Automático (invierno de diciembre a febrero)',
     'Il nuovo tema si vede dal prossimo avvio. Riavviare ora?':
         'El nuevo tema se verá la próxima vez que se inicie el programa. ¿Reiniciar ahora?',
+    'Ferma la ricerca':
+        "Detener la búsqueda",
+    'Fermo la ricerca…':
+        "Deteniendo la búsqueda…",
+    'Ricerca fermata.':
+        "Búsqueda detenida.",
+    'Ricerca fermata: {n} risultati letti finora.':
+        "Búsqueda detenida: {n} resultados leídos hasta ahora.",
 }

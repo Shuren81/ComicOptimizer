@@ -1245,4 +1245,12 @@ FR = {
         'Automatique (hiver de décembre à février)',
     'Il nuovo tema si vede dal prossimo avvio. Riavviare ora?':
         "Le nouveau thème s'affichera au prochain démarrage. Redémarrer maintenant\xa0?",
+    'Ferma la ricerca':
+        "Arrêter la recherche",
+    'Fermo la ricerca…':
+        "Arrêt de la recherche…",
+    'Ricerca fermata.':
+        "Recherche arrêtée.",
+    'Ricerca fermata: {n} risultati letti finora.':
+        "Recherche arrêtée\xa0: {n} résultats lus jusqu'ici.",
 }

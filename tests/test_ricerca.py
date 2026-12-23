@@ -119,7 +119,8 @@ class TestComicsBox(unittest.TestCase):
 
     def test_429_riprova_e_poi_si_arrende(self):
         with mock.patch.object(ricerca, "richiesta_bytes", side_effect=errore_429) as richiesta, \
-                mock.patch.object(ricerca.time, "sleep") as attesa:
+                mock.patch.object(ricerca.time, "sleep"), \
+                mock.patch.object(ricerca.cb_ferma, "wait") as attesa:
             with self.assertRaises(ricerca.ErroreRicerca):
                 ricerca.cb_scarica("http://x/1")
         self.assertEqual(richiesta.call_count, 3)

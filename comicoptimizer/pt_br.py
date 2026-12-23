@@ -1245,4 +1245,12 @@ PT_BR = {
         'Automático (inverno de dezembro a fevereiro)',
     'Il nuovo tema si vede dal prossimo avvio. Riavviare ora?':
         'O novo tema aparece na próxima inicialização. Reiniciar agora?',
+    'Ferma la ricerca':
+        "Parar a busca",
+    'Fermo la ricerca…':
+        "Parando a busca…",
+    'Ricerca fermata.':
+        "Busca interrompida.",
+    'Ricerca fermata: {n} risultati letti finora.':
+        "Busca interrompida: {n} resultados lidos até agora.",
 }

@@ -1220,4 +1220,12 @@ EN = {
         'Automatic (winter from December to February)',
     'Il nuovo tema si vede dal prossimo avvio. Riavviare ora?':
         'The new theme will take effect the next time you start the program. Restart now?',
+    'Ferma la ricerca':
+        "Stop the search",
+    'Fermo la ricerca…':
+        "Stopping the search…",
+    'Ricerca fermata.':
+        "Search stopped.",
+    'Ricerca fermata: {n} risultati letti finora.':
+        "Search stopped: {n} results read so far.",
 }

@@ -301,6 +301,12 @@ class SearchDialog(QDialog):
         griglia.addWidget(QLabel(tr("Cerca serie o albo:")), 3, 0)
         griglia.addWidget(self.query, 3, 1)
         griglia.addWidget(self.b_cerca, 3, 2)
+        self.b_ferma = QPushButton(tr("Ferma la ricerca"))
+        set_variant(self.b_ferma, "danger")
+        self.b_ferma.setAutoDefault(False)
+        self.b_ferma.setEnabled(False)
+        self.b_ferma.clicked.connect(self._ferma_ricerca)
+        griglia.addWidget(self.b_ferma, 4, 2)
         griglia.setColumnStretch(1, 1)
         sinistra.addLayout(griglia)
 
@@ -401,6 +407,8 @@ class SearchDialog(QDialog):
     def done(self, esito):
         cb_ferma.set()                                # niente attese né download dopo la chiusura
         cb_insisti.clear()
+        self.id_ricerca += 1                          # ricerca ancora in corso: niente avvisi a finestra chiusa
+        self.timer.stop()
         super().done(esito)
 
     def _casella_comicsbox(self, chiave, casella, acceso):
@@ -451,6 +459,8 @@ class SearchDialog(QDialog):
 
         def fine(esito, errore):
             self._scaricando = False
+            if self.b_cerca.isEnabled():              # fermato: ora si possono leggere le schede scelte a mano
+                cb_ferma.clear()
             self.timer_schede.stop()
             self._nascondi_banner_serie()
             fatte = cb_schede.get("fatte", 0)
@@ -491,6 +501,8 @@ class SearchDialog(QDialog):
         self.schede.setVisible(su_comicsbox)
         if not su_comicsbox and self._scaricando:
             cb_ferma.set()
+        elif su_comicsbox and not self._scaricando:
+            cb_ferma.clear()
         self.aiuto.setText(tr(f["aiuto"]))
         self._stato_chiave()
         if f.get("memoria") is not None and not self.serie:
@@ -500,7 +512,7 @@ class SearchDialog(QDialog):
         self.id_ricerca += 1                          # una ricerca ancora in corso non conta più
         self.timer.stop()
         self._nascondi_banner_serie()
-        self.b_cerca.setEnabled(True)
+        self._ricerca_attiva(False)
         self._svuota()
         self.stato.setText("")
         if f.get("memoria"):
@@ -658,6 +670,21 @@ class SearchDialog(QDialog):
         self.barra_serie.hide()
         self.b_stop_schede.hide()
 
+    def _ricerca_attiva(self, attiva):
+        self.b_cerca.setEnabled(not attiva)
+        self.b_ferma.setEnabled(attiva)
+
+    def _ferma_ricerca(self):
+        self.timer.stop()
+        if self.nome_ricerca == "ComicsBox":          # si interrompe da sola, e consegna gli albi già letti
+            cb_ferma.set()
+            self.b_ferma.setEnabled(False)
+            self.stato.setText(tr("Fermo la ricerca…"))
+        else:                                         # una richiesta sola: la risposta si ignora
+            self.id_ricerca += 1
+            self._ricerca_attiva(False)
+            self.stato.setText(tr("Ricerca fermata."))
+
     def cerca(self):
         if not self.b_cerca.isEnabled():
             return
@@ -679,17 +706,23 @@ class SearchDialog(QDialog):
         self.id_ricerca += 1
         mio_id = self.id_ricerca
         self.inizio, self.nome_ricerca = time.monotonic(), nome
-        self.b_cerca.setEnabled(False)
+        self._ricerca_attiva(True)
         self._aggiorna_timer()
         self.timer.start()
 
         def fine(esito, errore):
             if mio_id != self.id_ricerca:
-                return                                # nel frattempo hai cambiato fonte
+                return                                # nel frattempo hai cambiato fonte, fermato o chiuso
+            fermata = nome == "ComicsBox" and cb_ferma.is_set()
+            if fermata and not self._scaricando:
+                cb_ferma.clear()
             self.timer.stop()
             self._nascondi_banner_serie()
-            self.b_cerca.setEnabled(True)
+            self._ricerca_attiva(False)
             self.stato.setText("")
+            if fermata and not esito:
+                self.stato.setText(tr("Ricerca fermata."))
+                return
             if errore:
                 testo = str(errore) if isinstance(errore, ErroreRicerca) else tr("Errore imprevisto: {e}", e=errore)
                 log.warning(f"Ricerca su {nome} per «{query}» non riuscita: {errore!r}")
@@ -707,6 +740,9 @@ class SearchDialog(QDialog):
             self.risultati.extend(esito)
             self._filtra()
             self._primo()
+            if fermata:                               # elenco a metà: niente schede né scelta automatica
+                self.stato.setText(tr("Ricerca fermata: {n} risultati letti finora.", n=len(self.risultati)))
+                return
             if nome == "ComicsBox" and cb_pagine_serie.get("interrotta"):
                 self.stato.setText(tr("Lette {fatte} pagine della serie su {totale}: ComicsBox limita le richieste. "
                                       "Le pagine lette restano salvate: ripremi Cerca fra un minuto per le altre.",

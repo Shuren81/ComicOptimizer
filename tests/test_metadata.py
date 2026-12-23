@@ -719,6 +719,71 @@ def test_caselle_comicsbox(app, work, md):
     QSettings(*md.SETTINGS).setValue("ricerca/fonte", "Finta")
 
 
+def test_ferma_ricerca(app, work, md):
+    """«Ferma la ricerca»: ComicsBox esce subito dall'attesa e tiene gli albi già letti, le altre fonti ignorano
+    la risposta; mai un avviso, nemmeno chiudendo durante l'attesa. Poi le schede si leggono di nuovo."""
+    import threading
+    from comicoptimizer import ricerca
+    avvisi, vere = [], (ricerca._cb_richiesta, dict(md.FONTI_RICERCA["ComicsBox"]), md.QMessageBox.warning)
+    md.QMessageBox.warning = lambda *a: avvisi.append(a[2])
+
+    def rifiuta(_url):
+        raise ricerca.ErroreRicerca("troppe", 429)
+    ricerca._cb_richiesta = rifiuta
+    cache, ricerca.CB_CACHE = ricerca.CB_CACHE, os.path.join(work, "comicsbox.sqlite")   # non quella vera
+    albo = {"etichetta": "Prova # 1", "campi": {}, "note": [], "grezzo": {"url": "http://x/albo/P_001"}}
+
+    def cerca(_chiave, query):                        # letta una pagina, la seconda viene rifiutata
+        try:
+            ricerca.cb_scarica(f"http://x/{query}")
+        except ricerca.ErroreRicerca:
+            if query == "niente":
+                raise
+        return [albo]
+    md.FONTI_RICERCA["ComicsBox"].update(cerca=cerca, dettagli=None)
+    QSettings(*md.SETTINGS).setValue("ricerca/fonte", "ComicsBox")
+    try:
+        for insisti in (False, True):
+            for query, righe in (("niente", 0), ("serie", 1)):
+                s = md.SearchDialog("Prova 1", {})
+                s.insisti.blockSignals(True)
+                s.insisti.setChecked(insisti)
+                assert not s.b_ferma.isEnabled()
+                s.query.setText(query)
+                s.cerca()
+                assert s.b_ferma.isEnabled() and not s.b_cerca.isEnabled()
+                attendi(app, lambda: False, 0.2)          # ora è nell'attesa di 15 o 30 secondi
+                s.b_ferma.click()
+                assert attendi(app, s.b_cerca.isEnabled), "si ferma subito"
+                assert s.lista.count() == righe and s.stato.text().startswith("Ricerca fermata"), s.stato.text()
+                assert not s.b_ferma.isEnabled() and not ricerca.cb_ferma.is_set(), "le schede si leggono di nuovo"
+                s.cerca()                                 # chiusa durante l'attesa: niente avviso
+                attendi(app, lambda: False, 0.2)
+                s.reject()
+                attendi(app, lambda: False, 0.3)
+        # un'altra fonte: la risposta che arriva dopo non conta
+        via = threading.Event()
+        md.FONTI_RICERCA["Lenta"] = {**md.FONTI_RICERCA["ComicsBox"], "memoria": None,
+                                     "cerca": lambda _k, _q: via.wait(5) and [albo]}
+        QSettings(*md.SETTINGS).setValue("ricerca/fonte", "Lenta")
+        s = md.SearchDialog("Prova 1", {})
+        s.cerca()
+        s.b_ferma.click()
+        assert s.b_cerca.isEnabled() and s.stato.text() == "Ricerca fermata."
+        via.set()
+        attendi(app, lambda: False, 0.3)
+        assert s.lista.count() == 0 and not avvisi, avvisi
+        s.reject()
+    finally:
+        ricerca._cb_richiesta, md.QMessageBox.warning = vere[0], vere[2]
+        md.FONTI_RICERCA["ComicsBox"].update(vere[1])
+        md.FONTI_RICERCA.pop("Lenta", None)
+        ricerca.cb_ferma.clear()
+        ricerca.cb_memoria.clear()
+        ricerca.CB_CACHE = cache
+        QSettings(*md.SETTINGS).remove("ricerca/fonte")
+
+
 def main():
     work = tempfile.mkdtemp(prefix="comicopt_metadata_")
     app = QApplication([])
@@ -726,7 +791,9 @@ def main():
         QSettings.setPath(QSettings.Format.NativeFormat, QSettings.Scope.UserScope, os.path.join(work, "cfg"))
         from comicoptimizer import history, metadata_dialog as md
         history.HISTORY_PATH = os.path.join(work, "rinomine.jsonl")   # non il registro vero
-        for prova in (test_finestra, test_altri_formati, test_cartella, test_suwayomi, test_ricerca, test_copertina, test_catena_e_cronologia,
+        for prova in (test_finestra, test_altri_formati, test_cartella, test_suwayomi,
+                      test_ferma_ricerca,   # prima di test_ricerca, che sostituisce SearchDialog.cerca
+                      test_ricerca, test_copertina, test_catena_e_cronologia,
                       test_caselle_comicsbox):
             cartella = os.path.join(work, prova.__name__)
             os.makedirs(cartella)

@@ -1245,4 +1245,12 @@ DE = {
         'Automatisch (Winter von Dezember bis Februar)',
     'Il nuovo tema si vede dal prossimo avvio. Riavviare ora?':
         'Das neue Design gilt ab dem nächsten Start. Jetzt neu starten?',
+    'Ferma la ricerca':
+        "Suche anhalten",
+    'Fermo la ricerca…':
+        "Suche wird angehalten…",
+    'Ricerca fermata.':
+        "Suche angehalten.",
+    'Ricerca fermata: {n} risultati letti finora.':
+        "Suche angehalten: bisher {n} Ergebnisse gelesen.",
 }

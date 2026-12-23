@@ -562,7 +562,7 @@ def _cb_richiesta(url):
 
 CB_ATTESE_INSISTI = (30, 45)  # «Insisti»: dopo ogni rifiuto si aspetta 30 s, poi 45, poi 30…
 cb_insisti = threading.Event()  # acceso dalla finestra di ricerca (casella «Insisti fino alla fine della serie»)
-cb_ferma = threading.Event()    # chiudere la finestra (o Stop) interrompe le attese e i download
+cb_ferma = threading.Event()    # chiudere la finestra (o i pulsanti per fermare) interrompe attese e download
 cb_attesa = {}                  # {"fino": monotonic, "url"}: la finestra mostra «riprovo fra 30 s»
 
 
@@ -577,7 +577,7 @@ def cb_scarica(url, insisti=None):
         if url not in cb_pagine:
             attese = itertools.cycle(CB_ATTESE_INSISTI) if insisti else iter((15, 30, None))
             for attesa in attese:
-                if insisti and cb_ferma.is_set():
+                if cb_ferma.is_set():
                     raise ErroreRicerca(tr("Download fermato."), 429)
                 try:
                     cb_pagine[url] = _cb_richiesta(url)
@@ -588,7 +588,7 @@ def cb_scarica(url, insisti=None):
                     if attesa is None:
                         raise ErroreRicerca(tr("ComicsBox limita le richieste troppo ravvicinate. Riprova tra un minuto."), 429)
                     if not insisti:
-                        time.sleep(attesa)
+                        cb_ferma.wait(attesa)
                         continue
                     log.info(f"ComicsBox ha rifiutato, riprovo fra {attesa} s: {url}")
                     cb_attesa.update(fino=time.monotonic() + attesa, url=url)
