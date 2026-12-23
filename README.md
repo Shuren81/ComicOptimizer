@@ -16,7 +16,7 @@ Built with passion by **Michele** *"Shuren"* **Bancheri**, ComicOptimizer was bo
 
 ### 🆕 What's new
 
-**v4.1: winter theme.** In *Options → Appearance* choose *Winter* (midnight blue, ice and gold, with snow on the title) or *Automatic*, which turns it on from December to February; from December 1 to January 6 the lights and the Santa hats come out too. The classic look stays the default. This version also has about 360 text corrections and many fixes: see the [changelog](CHANGELOG.md).
+**v4.1: winter theme.** From December to February the program puts on its winter look by itself (midnight blue, ice and gold, with snow on the title); from December 1 to January 6 the lights and the Santa hats come out too. In *Options → Appearance* you can keep it all year (*Winter*) or never (*Classic*). This version also has about 360 text corrections and many fixes: see the [changelog](CHANGELOG.md).
 
 **v4.0: six languages.** Besides Italian and English, the program is now in Brazilian Portuguese, Spanish, French and German: choose at the first start or in *Options → Language*. Found a clumsy translation? Open an issue.
 

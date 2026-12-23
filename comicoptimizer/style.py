@@ -83,6 +83,7 @@ QMessageBox { background: #1a2a3a; border: 2px solid #00bcd4; }
 # --- TEMA INVERNALE ---
 TEMI = (("Classico", "classico"), ("Invernale", "inverno"),
         ("Automatico (invernale da dicembre a febbraio)", "auto"))
+TEMA_PREDEFINITO = "auto"
 # colore classico → invernale. Rosso, verde e colori di stato restano: hanno un significato
 _INVERNO = {
     "#333": "#24344a", "#404040": "#2e4260", "#262626": "#1b2738", "#2a2a2a": "#1c293b", "#1e1e1e": "#111b2a",
@@ -97,7 +98,7 @@ _inverno = _natale = False                            # decisi all'avvio (impost
 def tema_scelto(oggi=None):
     """(invernale, natalizio) secondo le Opzioni e la data. Natale: dal 1° dicembre al 6 gennaio."""
     oggi = oggi or date.today()
-    scelta = opzione("aspetto/tema", "classico")
+    scelta = opzione("aspetto/tema", TEMA_PREDEFINITO)
     inverno = scelta == "inverno" or (scelta == "auto" and oggi.month in (12, 1, 2))
     return inverno, inverno and (oggi.month == 12 or (oggi.month == 1 and oggi.day <= 6))
 

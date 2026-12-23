@@ -198,6 +198,7 @@ def test_tema():
     """Tema invernale: acceso dalle Opzioni o dalla data; il classico non cambia di un carattere."""
     from datetime import date
     from PyQt6.QtCore import QSettings
+    from PyQt6.QtGui import QPixmap
     from PyQt6.QtWidgets import QMessageBox
     from comicoptimizer import opzioni, style
     from comicoptimizer.app import tema
@@ -211,6 +212,8 @@ def test_tema():
         cfg.setValue("aspetto/tema", scelta)
         assert [style.tema_scelto(g) for g in (natale, epifania, gennaio, luglio)] == attesi, scelta
     assert style.tema_scelto(date(2027, 2, 28))[0] and not style.tema_scelto(date(2027, 3, 1))[0]
+    cfg.remove("aspetto/tema")                        # mai scelto: automatico
+    assert style.tema_scelto(natale) == (True, True) and style.tema_scelto(luglio) == (False, False)
     app, domande, vero_exec = QApplication.instance(), [], QMessageBox.exec
     QMessageBox.exec = lambda box: domande.append(box.text()) or 0
     try:
@@ -234,6 +237,8 @@ def test_tema():
             assert all(os.path.exists(style.disegno(n)) for n in ("banner", "drop"))
         w = MainWindow()
         assert not w._banner.isNull() and not w.empty_lbl.art.isNull()
+        neve = QPixmap(style.disegno("drop")).toImage()
+        assert w.empty_lbl.art.toImage() == neve == w.library.vuota.art.toImage(), "anche la Libreria vuota"
         w._closing = True
         w.close()
     finally:

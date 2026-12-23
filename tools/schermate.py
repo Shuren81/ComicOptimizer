@@ -84,6 +84,8 @@ def main():
         from comicoptimizer.app import tema
         from comicoptimizer.main_window import MainWindow
         from comicoptimizer.metadata_dialog import MetadataDialog
+        from comicoptimizer.config import SETTINGS
+        QSettings(*SETTINGS).setValue("aspetto/tema", "classico")   # le stesse schermate in ogni stagione
         tema(app)
         uscita = os.path.join(QUI, "docs", "schermate", lingua_scelta)
         os.makedirs(uscita, exist_ok=True)
@@ -103,7 +105,6 @@ def main():
         v.set_root(lib)
         v.chk_sub.setChecked(True)
         attendi(app, 3)
-        from comicoptimizer.config import SETTINGS
         QSettings(*SETTINGS).setValue("librerie", [lib])
         v.report = lambda: None   # niente riepilogo: bloccherebbe lo script
         v.scan()                  # il bollino ✓ arriva dal controllo

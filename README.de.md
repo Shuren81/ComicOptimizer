@@ -16,7 +16,7 @@ Mit Leidenschaft entwickelt von **Michele** *"Shuren"* **Bancheri**: ComicOptimi
 
 ### 🆕 Neuigkeiten
 
-**v4.1: Winter-Design.** Wähle unter *Optionen → Darstellung* das Design *Winter* (Nachtblau, Eis und Gold, mit Schnee auf dem Titel) oder *Automatisch*, das es von Dezember bis Februar einschaltet; vom 1. Dezember bis 6. Januar kommen Lichterkette und Weihnachtsmützen dazu. Das klassische Aussehen bleibt der Standard. Außerdem enthält diese Version rund 360 Textkorrekturen und viele behobene Fehler: siehe [Changelog](CHANGELOG.md).
+**v4.1: Winter-Design.** Von Dezember bis Februar zeigt sich das Programm von selbst winterlich (Nachtblau, Eis und Gold, mit Schnee auf dem Titel); vom 1. Dezember bis 6. Januar kommen Lichterkette und Weihnachtsmützen dazu. Unter *Optionen → Darstellung* kannst du es das ganze Jahr behalten (*Winter*) oder ganz abschalten (*Klassisch*). Außerdem enthält diese Version rund 360 Textkorrekturen und viele behobene Fehler: siehe [Changelog](CHANGELOG.md).
 
 **v4.0: sechs Sprachen.** Neben Italienisch und Englisch gibt es das Programm jetzt auch auf brasilianischem Portugiesisch, Spanisch, Französisch und Deutsch: Die Sprache wählst du beim ersten Start oder unter *Optionen → Sprache*. Eine Übersetzung klingt holprig? Öffne ein Issue.
 

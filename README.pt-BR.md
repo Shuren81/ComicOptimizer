@@ -16,7 +16,7 @@ Criado com paixão por **Michele** *"Shuren"* **Bancheri**, o ComicOptimizer nas
 
 ### 🆕 Novidades
 
-**v4.1: tema de inverno.** Em *Configurações → Aparência*, escolha *Inverno* (azul-noite, gelo e dourado, com neve no título) ou *Automático*, que o ativa de dezembro a fevereiro; de 1º de dezembro a 6 de janeiro aparecem também as luzinhas e os gorros de Natal. O visual clássico continua sendo o padrão. Esta versão traz ainda cerca de 360 correções nos textos e vários problemas resolvidos: veja o [changelog](CHANGELOG.md).
+**v4.1: tema de inverno.** De dezembro a fevereiro o programa se veste de inverno sozinho (azul-noite, gelo e dourado, com neve no título); de 1º de dezembro a 6 de janeiro aparecem também as luzinhas e os gorros de Natal. Em *Configurações → Aparência* você pode mantê-lo o ano todo (*Inverno*) ou nunca (*Clássico*). Esta versão traz ainda cerca de 360 correções nos textos e vários problemas resolvidos: veja o [changelog](CHANGELOG.md).
 
 **v4.0: seis idiomas.** Além de italiano e inglês, o programa agora está em português brasileiro, espanhol, francês e alemão: escolha na primeira abertura ou em *Configurações → Idioma*. Alguma tradução soa estranha? Abra uma issue.
 

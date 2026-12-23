@@ -4,7 +4,7 @@ From 3.14 every entry is in English and in Italian. · Dalla 3.14 ogni voce è i
 
 ## [4.1.0] — 2026-12-23
 
-- **New:** **winter theme** in *Options → Appearance*: midnight blue, ice and gold, with snow on the title and on the empty list. *Automatic* turns it on from December to February. From December 1 to January 6 it also has the lights and the Santa hats. The classic look stays the default; the theme changes at the next start.
+- **New:** **winter theme**, on by itself from December to February: midnight blue, ice and gold, with snow on the title, the empty Library and the empty list. From December 1 to January 6 it also has the lights and the Santa hats. In *Options → Appearance* you can keep it all year (*Winter*) or never (*Classic*); the change shows at the next start.
 - **Improved:** all the texts were reviewed in English, Brazilian Portuguese, Spanish, French and German: about 360 corrections, with more natural sentences, consistent terms and shorter buttons.
 - **Fixed:** the notice before the full check named a button that does not exist («Stop check»): it is «Stop».
 - The log sent to the developer has date, time and version in its file name.
@@ -13,7 +13,7 @@ From 3.14 every entry is in English and in Italian. · Dalla 3.14 ogni voce è i
 - **Fixed, command line:** permanent deletion chosen in the *Options* also applied without `--delete-originals`; unreadable or missing files now end with exit code 1 and are in the report; `--output-dir` keeps the subfolders with relative paths too, can be inside the source folder, and a comic already done is no longer copied again at every run.
 - **Fixed:** an unexpected error during a check left it «in progress» until the restart; the program no longer closes while it is saving a comic or moving files, and the windows wait while files are being moved.
 
-- **Nuovo:** **tema invernale** in *Opzioni → Aspetto*: blu notte, ghiaccio e oro, con la neve sul titolo e sulla lista vuota. *Automatico* lo accende da dicembre a febbraio. Dal 1° dicembre al 6 gennaio ha anche lucine e cappellini. L'aspetto classico resta quello predefinito; il tema cambia dal prossimo avvio.
+- **Nuovo:** **tema invernale**, che si accende da solo da dicembre a febbraio: blu notte, ghiaccio e oro, con la neve sul titolo, sulla Libreria vuota e sulla lista vuota. Dal 1° dicembre al 6 gennaio ha anche lucine e cappellini. In *Opzioni → Aspetto* si può tenere tutto l'anno (*Invernale*) o mai (*Classico*); il cambio si vede dal prossimo avvio.
 - **Migliorato:** riletti tutti i testi in inglese, portoghese brasiliano, spagnolo, francese e tedesco: circa 360 correzioni, con frasi più naturali, termini coerenti e pulsanti più corti.
 - **Corretto:** l'avviso prima del controllo completo nominava un pulsante che non esiste («Ferma controllo»): si chiama «Ferma».
 - Il log inviato allo sviluppatore ha data, ora e versione nel nome del file.

@@ -111,7 +111,7 @@ def fai_drop(out, natale):
     def sparsi(img):
         l = drop.layer()
         d = ImageDraw.Draw(l)
-        for x, h in ((400, 170), (500, 230), (1130, 210), (1225, 150)):   # abeti, ai lati della scritta
+        for x, h in ((370, 110), (440, 150), (1185, 140), (1250, 100)):   # abeti, ai lati della scritta
             c = (VERDE if natale else GHIACCIO) + (170,)
             for k in range(3):
                 y, w = 620 - k * h * .27, h * (.34 - .08 * k)
@@ -121,9 +121,9 @@ def fai_drop(out, natale):
             d.line([(x, 620), (x, 638)], fill=c, width=6)
             fiocco(d, x, 620 - .94 * h, 12, (ORO if natale else NEVE) + (230,))
         messi = []
-        while len(messi) < 30:                        # non sulla scritta, non sulle frecce, non uno sull'altro
+        while len(messi) < 26:                        # non sulla scritta, non sulle frecce, non uno sull'altro
             x, y = rnd.randint(330, 1270), rnd.randint(20, 380)
-            if (480 < x < 1120 and y > 270) or 730 < x < 870 or any(math.dist((x, y), p) < 55 for p in messi):
+            if (344 < x < 1256 and y > 230) or 730 < x < 870 or any(math.dist((x, y), p) < 40 for p in messi):
                 continue
             messi.append((x, y))
             fiocco(d, x, y, rnd.randint(8, 20), NEVE + (rnd.randint(70, 160),))

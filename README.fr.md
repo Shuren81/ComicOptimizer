@@ -16,7 +16,7 @@ Développé avec passion par **Michele** *"Shuren"* **Bancheri**, ComicOptimizer
 
 ### 🆕 Nouveautés
 
-**v4.1 : thème d'hiver.** Dans *Options → Apparence*, choisissez *Hiver* (bleu nuit, glace et or, avec de la neige sur le titre) ou *Automatique*, qui l'active de décembre à février ; du 1er décembre au 6 janvier, les guirlandes et les bonnets de Noël sont aussi de sortie. L'apparence classique reste celle par défaut. Cette version apporte aussi environ 360 corrections de textes et de nombreux problèmes résolus : voir le [changelog](CHANGELOG.md).
+**v4.1 : thème d'hiver.** De décembre à février, le programme prend tout seul ses couleurs d'hiver (bleu nuit, glace et or, avec de la neige sur le titre) ; du 1er décembre au 6 janvier, les guirlandes et les bonnets de Noël sont aussi de sortie. Dans *Options → Apparence*, vous pouvez le garder toute l'année (*Hiver*) ou jamais (*Classique*). Cette version apporte aussi environ 360 corrections de textes et de nombreux problèmes résolus : voir le [changelog](CHANGELOG.md).
 
 **v4.0 : six langues.** En plus de l'italien et de l'anglais, le programme est maintenant en portugais brésilien, espagnol, français et allemand : la langue se choisit au premier démarrage ou dans *Options → Langue*. Une traduction sonne faux ? Ouvrez un ticket.
 

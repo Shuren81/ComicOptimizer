@@ -35,7 +35,7 @@ from . import segnalazione, utils
 from .logsetup import log
 from .metadata_dialog import CAMPI_TESTO, SETTINGS, in_background, salva_chiave
 from .ricerca import FONTI_RICERCA
-from .style import TEMI, set_variant, tema_da_riavviare
+from .style import TEMA_PREDEFINITO, TEMI, set_variant, tema_da_riavviare
 
 
 class Opzioni(QDialog):
@@ -68,7 +68,8 @@ class Opzioni(QDialog):
         f.addRow(tr("Lingua:"), self.lingua)
 
         f = self._gruppo(l, "Aspetto")
-        self.tema = self._scelta(f, "Tema:", TEMI, "aspetto/tema", "classico")
+        self.tema = self._scelta(f, "Tema:", TEMI, "aspetto/tema", TEMA_PREDEFINITO)
+        self._tema_prima = self.tema.currentData()
 
         f = self._gruppo(l, "Librerie")
         cartelle = librerie()
@@ -401,7 +402,7 @@ class Opzioni(QDialog):
         super().accept()
         if self.lingua.currentData() != attiva():     # salvata qui sopra con le altre scelte
             self._riavvio(tr("Lingua / Language"), tr("La nuova lingua si vede dal prossimo avvio. Riavviare ora?"))
-        elif tema_da_riavviare():
+        elif self.tema.currentData() != self._tema_prima and tema_da_riavviare():
             self._riavvio(tr("Aspetto"), tr("Il nuovo tema si vede dal prossimo avvio. Riavviare ora?"))
 
     def _riavvio(self, titolo, testo):

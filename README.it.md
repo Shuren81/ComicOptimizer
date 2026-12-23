@@ -16,7 +16,7 @@ Sviluppato con passione da **Michele** *"Shuren"* **Bancheri**, ComicOptimizer n
 
 ### 🆕 Novità
 
-**v4.1: tema invernale.** In *Opzioni → Aspetto* scegli *Invernale* (blu notte, ghiaccio e oro, con la neve sul titolo) o *Automatico*, che lo accende da dicembre a febbraio; dal 1° dicembre al 6 gennaio arrivano anche lucine e cappellini. L'aspetto classico resta quello predefinito. In questa versione anche circa 360 correzioni ai testi delle traduzioni e molti difetti risolti: vedi il [changelog](CHANGELOG.md).
+**v4.1: tema invernale.** Da dicembre a febbraio il programma si veste d'inverno da solo (blu notte, ghiaccio e oro, con la neve sul titolo); dal 1° dicembre al 6 gennaio arrivano anche lucine e cappellini. In *Opzioni → Aspetto* lo puoi tenere tutto l'anno (*Invernale*) o mai (*Classico*). In questa versione anche circa 360 correzioni ai testi delle traduzioni e molti difetti risolti: vedi il [changelog](CHANGELOG.md).
 
 **v4.0: sei lingue.** Oltre che in italiano e inglese, il programma è ora in portoghese brasiliano, spagnolo, francese e tedesco: si sceglie al primo avvio o in *Opzioni → Lingua*. Una traduzione suona male? Apri una segnalazione.
 

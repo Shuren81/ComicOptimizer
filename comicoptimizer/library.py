@@ -33,9 +33,9 @@ from PyQt6.QtGui import QFileSystemModel
 
 from .logsetup import log
 from .comicinfo import nome_da_schema
-from .config import IS_WIN, RES_DIR, opzione
+from .config import IS_WIN, opzione
 from .metadata_dialog import SETTINGS, ConfermaRinomina, leggi_dati
-from .style import set_variant, tinta
+from .style import disegno, set_variant, tinta
 from .utils import _ARCHIVE_EXTS, _trash_file_cross_platform, get_natural_sort_key
 from . import history, workers
 from .workers import ThumbWorker, _Stoppable
@@ -518,7 +518,7 @@ class LibraryView(QWidget):
             "<div style='font-size: 14px; margin-top: 10px;'>" + tr(
                 "Scegli una cartella a sinistra per sfogliare la libreria,<br>oppure trascina qui i fumetti nuovi: "
                 "li sistemiamo, li rinominiamo<br>e li mettiamo al loro posto. Tu pensa solo a leggerli.") + "</div>",
-            os.path.join(RES_DIR, "comicoptimizer_drop.png"))
+            disegno("drop"))
         self.vuota.label.setStyleSheet("color: #bbb;")
         self.griglia = QStackedWidget()
         self.griglia.addWidget(self.list)
