@@ -35,7 +35,7 @@ from . import segnalazione, utils
 from .logsetup import log
 from .metadata_dialog import CAMPI_TESTO, SETTINGS, in_background, salva_chiave
 from .ricerca import FONTI_RICERCA
-from .style import set_variant
+from .style import TEMI, set_variant, tema_da_riavviare
 
 
 class Opzioni(QDialog):
@@ -66,6 +66,9 @@ class Opzioni(QDialog):
         self.lingua.setCurrentIndex(self.lingua.findData(attiva()))
         self.lingua.setProperty("chiave", "lingua")   # si salva con le altre scelte (accept)
         f.addRow(tr("Lingua:"), self.lingua)
+
+        f = self._gruppo(l, "Aspetto")
+        self.tema = self._scelta(f, "Tema:", TEMI, "aspetto/tema", "classico")
 
         f = self._gruppo(l, "Librerie")
         cartelle = librerie()
@@ -397,12 +400,13 @@ class Opzioni(QDialog):
                 salva_chiave(nome, valore)            # file leggibile solo da te
         super().accept()
         if self.lingua.currentData() != attiva():     # salvata qui sopra con le altre scelte
-            self._riavvio_per_lingua()
+            self._riavvio(tr("Lingua / Language"), tr("La nuova lingua si vede dal prossimo avvio. Riavviare ora?"))
+        elif tema_da_riavviare():
+            self._riavvio(tr("Aspetto"), tr("Il nuovo tema si vede dal prossimo avvio. Riavviare ora?"))
 
-    def _riavvio_per_lingua(self):
-        """La lingua cambia al riavvio: si può riavviare subito (stesso eseguibile, AppImage compresa)."""
-        domanda = QMessageBox(QMessageBox.Icon.Question, tr("Lingua / Language"),
-                              tr("La nuova lingua si vede dal prossimo avvio. Riavviare ora?"), parent=self.parent())
+    def _riavvio(self, titolo, testo):
+        """Lingua e tema cambiano al riavvio: si può riavviare subito (stesso eseguibile, AppImage compresa)."""
+        domanda = QMessageBox(QMessageBox.Icon.Question, titolo, testo, parent=self.parent())
         ora = domanda.addButton(tr("Riavvia ora"), QMessageBox.ButtonRole.AcceptRole)
         domanda.addButton(tr("Più tardi"), QMessageBox.ButtonRole.RejectRole)
         domanda.exec()

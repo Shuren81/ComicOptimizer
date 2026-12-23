@@ -52,7 +52,7 @@ from .library import (LibraryView, cartelle_vuote, in_libreria, info_libreria, l
                       salva_info)
 from .logsetup import LOG_PATH, _qt_log_handler, log
 from . import utils
-from .style import _VisibilityWatcher, set_variant
+from .style import _VisibilityWatcher, disegno, set_variant, tinta
 from .utils import (
     _trash_file_cross_platform,
     find_comicinfo,
@@ -609,14 +609,14 @@ class MainWindow(QMainWindow):
 
         self.title_lbl = QLabel()
         self.title_lbl.setAlignment(Qt.AlignmentFlag.AlignCenter)
-        self._banner = QPixmap(os.path.join(config.RES_DIR, "comicoptimizer_banner.png"))
+        self._banner = QPixmap(disegno("banner"))
         if self._banner.isNull():
             # banner mancante: la vecchia scritta
             self.title_lbl.setText("ComicOptimizer, by Shuren")
             self.title_lbl.setStyleSheet(
-                "font-size: 34px; font-weight: 900; color: #00e5ff; "
+                tinta("font-size: 34px; font-weight: 900; color: #00e5ff; "
                 "padding: 10px; background: #1a1a1a; border-bottom: 2px solid #00d4ff; "
-                "border-top-left-radius: 14px; border-top-right-radius: 14px;"
+                "border-top-left-radius: 14px; border-top-right-radius: 14px;")
             )
         layout.addWidget(self.title_lbl)
 
@@ -703,7 +703,7 @@ class MainWindow(QMainWindow):
         idle_l.setSpacing(2)
         self.hint_lbl = QLabel(tr(_HINT_CARDS))
         self.hint_lbl.setToolTip(tr(_HINT_CARDS_TIP))
-        self.hint_lbl.setStyleSheet("color: #00e5ff; font-size: 11px; font-weight: bold")
+        self.hint_lbl.setStyleSheet(tinta("color: #00e5ff; font-size: 11px; font-weight: bold"))
         self.hint_lbl.setSizePolicy(QSizePolicy.Policy.Ignored, QSizePolicy.Policy.Preferred)
         self.ironic_lbl = QLabel(tr("Pronto ad operare."))
         self.ironic_lbl.setStyleSheet("color: #aaa; font-style: italic")
@@ -721,7 +721,7 @@ class MainWindow(QMainWindow):
         self.pbar = QProgressBar()
         self.pbar.setFixedHeight(18)
         self.status_msg = QLabel(tr("Lavorando..."))
-        self.status_msg.setStyleSheet("color: #00e5ff; font-weight: bold; font-size: 12px")
+        self.status_msg.setStyleSheet(tinta("color: #00e5ff; font-weight: bold; font-size: 12px"))
         vl.addWidget(self.status_msg)
         vl.addWidget(self.pbar)
         work_l.addLayout(vl, 1)
@@ -767,7 +767,7 @@ class MainWindow(QMainWindow):
             "<div style='font-size: 26px; font-weight: 800;'>" + tr("TRASCINA QUI I FILE") + "</div>"
             "<div style='font-size: 14px; margin-top: 8px;'>"
             "CBZ · CBR · CB7 · ZIP · RAR · 7Z<br>" + tr("PDF · EPUB · cartelle di immagini") + "</div>",
-            os.path.join(config.RES_DIR, "comicoptimizer_drop.png"))
+            disegno("drop"))
         self.grid_stack = QStackedWidget()
         self.grid_stack.setObjectName("grid_stack")
         self.grid_stack.addWidget(self.empty_lbl)
@@ -2053,9 +2053,9 @@ class MainWindow(QMainWindow):
 
     def set_drop_style(self, a):
         """Mentre si trascinano file sulla finestra: scritta ciano e bordo tratteggiato."""
-        self.empty_lbl.label.setStyleSheet(f"color: {'#00e5ff' if a else '#888'};")
+        self.empty_lbl.label.setStyleSheet(tinta(f"color: {'#00e5ff' if a else '#888'};"))
         self.grid_stack.setStyleSheet(
-            "QStackedWidget#grid_stack { border: 2px dashed #00e5ff; border-radius: 14px; }" if a else "")
+            tinta("QStackedWidget#grid_stack { border: 2px dashed #00e5ff; border-radius: 14px; }") if a else "")
 
     def dragEnterEvent(self, e):
         # i fumetti trascinati dalla Libreria vanno sulle cartelle dell'albero, non nella lista di lavoro

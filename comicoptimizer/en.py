@@ -1208,4 +1208,16 @@ EN = {
         'not found',
     'Sto finendo di salvare un fumetto: riprova a chiudere fra poco.':
         'A comic is still being saved: try closing again in a moment.',
+    'Aspetto':
+        'Appearance',
+    'Tema:':
+        'Theme:',
+    'Classico':
+        'Classic',
+    'Invernale':
+        'Winter',
+    'Automatico (invernale da dicembre a febbraio)':
+        'Automatic (winter from December to February)',
+    'Il nuovo tema si vede dal prossimo avvio. Riavviare ora?':
+        'The new theme will take effect the next time you start the program. Restart now?',
 }

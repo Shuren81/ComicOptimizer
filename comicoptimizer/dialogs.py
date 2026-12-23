@@ -27,7 +27,7 @@ from PyQt6.QtWidgets import (
 
 from . import config
 from .logsetup import _qt_log_handler, log
-from .style import set_variant
+from .style import set_variant, tinta
 from . import history
 from .comicinfo import leggi_radice
 from .utils import clean_filename, split_name
@@ -89,8 +89,8 @@ class LogWindow(QDialog):
         self._text = QPlainTextEdit()
         self._text.setReadOnly(True)
         self._text.setStyleSheet(
-            "QPlainTextEdit { background: #0d0d0d; color: #e0e0e0; "
-            "font-family: monospace; font-size: 11px; border: 1px solid #333; }"
+            tinta("QPlainTextEdit { background: #0d0d0d; color: #e0e0e0; "
+            "font-family: monospace; font-size: 11px; border: 1px solid #333; }")
         )
         layout.addWidget(self._text)
 

@@ -1233,4 +1233,16 @@ FR = {
         'introuvable',
     'Sto finendo di salvare un fumetto: riprova a chiudere fra poco.':
         "Une BD est encore en cours d'enregistrement\xa0: réessayez de fermer dans un instant.",
+    'Aspetto':
+        'Apparence',
+    'Tema:':
+        'Thème\xa0:',
+    'Classico':
+        'Classique',
+    'Invernale':
+        'Hiver',
+    'Automatico (invernale da dicembre a febbraio)':
+        'Automatique (hiver de décembre à février)',
+    'Il nuovo tema si vede dal prossimo avvio. Riavviare ora?':
+        "Le nouveau thème s'affichera au prochain démarrage. Redémarrer maintenant\xa0?",
 }

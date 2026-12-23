@@ -16,6 +16,7 @@ HORIZON = 168
 CYAN, MAGENTA, YELLOW = (0, 229, 255), (255, 0, 170), (255, 214, 0)
 FONT_TITLE = "/usr/share/fonts/truetype/dejavu/DejaVuSansCondensed-Bold.ttf"
 FONT_MONO = "/usr/share/fonts/truetype/dejavu/DejaVuSansMono-Bold.ttf"
+LETTERE = (235, 255, 255), (255, 235, 250)   # COMIC, OPTIMIZER
 rnd = random.Random(81)     # sempre la stessa immagine
 
 
@@ -153,7 +154,7 @@ def title(img):
     # aberrazione cromatica (magenta / ciano spostati) + testo bianco con alone
     img.alpha_composite(text_layer(MAGENTA + (200,), MAGENTA + (200,), -6, 2))
     img.alpha_composite(text_layer(CYAN + (200,), CYAN + (200,), 6, -2))
-    core = text_layer((235, 255, 255, 255), (255, 235, 250, 255))
+    core = text_layer(LETTERE[0] + (255,), LETTERE[1] + (255,))
     glow_l = text_layer(CYAN + (255,), MAGENTA + (255,))
     for r in (22, 9):
         img.alpha_composite(glow_l.filter(ImageFilter.GaussianBlur(r)))

@@ -65,7 +65,7 @@ from .ricerca import (
     numero_dal_nome,
     titolo_da_nome,
 )
-from .style import set_variant
+from .style import set_variant, tinta
 from .utils import get_natural_sort_key, split_name
 from .workers import ThumbWorker
 
@@ -306,7 +306,7 @@ class SearchDialog(QDialog):
 
         self.stato = QLabel()
         self.stato.setWordWrap(True)
-        self.stato.setStyleSheet("color: #00e5ff; font-weight: bold;")
+        self.stato.setStyleSheet(tinta("color: #00e5ff; font-weight: bold;"))
         sinistra.addWidget(self.stato)
         # link di una serie lunga su ComicsBox: si vede che lavora (pagina 3 di 16), poi sparisce da solo
         self.banner_serie = QLabel()

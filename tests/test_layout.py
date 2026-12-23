@@ -194,9 +194,58 @@ def banner_and_empty_grid(work):
     b.close()
 
 
+def test_tema():
+    """Tema invernale: acceso dalle Opzioni o dalla data; il classico non cambia di un carattere."""
+    from datetime import date
+    from PyQt6.QtCore import QSettings
+    from PyQt6.QtWidgets import QMessageBox
+    from comicoptimizer import opzioni, style
+    from comicoptimizer.app import tema
+    from comicoptimizer.config import SETTINGS
+    from comicoptimizer.main_window import MainWindow
+    cfg = QSettings(*SETTINGS)
+    natale, epifania, gennaio, luglio = date(2026, 12, 1), date(2027, 1, 6), date(2027, 1, 7), date(2027, 7, 1)
+    for scelta, attesi in (("classico", [(False, False)] * 4),
+                           ("inverno", [(True, True), (True, True), (True, False), (True, False)]),
+                           ("auto", [(True, True), (True, True), (True, False), (False, False)])):
+        cfg.setValue("aspetto/tema", scelta)
+        assert [style.tema_scelto(g) for g in (natale, epifania, gennaio, luglio)] == attesi, scelta
+    assert style.tema_scelto(date(2027, 2, 28))[0] and not style.tema_scelto(date(2027, 3, 1))[0]
+    app, domande, vero_exec = QApplication.instance(), [], QMessageBox.exec
+    QMessageBox.exec = lambda box: domande.append(box.text()) or 0
+    try:
+        cfg.setValue("aspetto/tema", "classico")
+        tema(app)
+        assert style.foglio() == style.STYLESHEET and style.disegno("banner").endswith("comicoptimizer_banner.png")
+        w = MainWindow()
+        o = opzioni.Opzioni(w.library)                # scelto nelle Opzioni: si propone il riavvio, una volta sola
+        o.accept()
+        assert domande == []
+        o = opzioni.Opzioni(w.library)
+        o.tema.setCurrentIndex(o.tema.findData("inverno"))
+        o.accept()
+        assert len(domande) == 1 and "nuovo tema" in domande[0], domande
+        w._closing = True
+        w.close()
+        tema(app)
+        assert "#00e5ff" not in style.foglio() and "#b71c1c" in style.foglio(), "il rosso di Cestina resta"
+        assert style.tinta("rgba(0, 229, 255, 180) #3333aa") == "rgba(168, 220, 255, 180) #3333aa"
+        for style._natale in (False, True):
+            assert all(os.path.exists(style.disegno(n)) for n in ("banner", "drop"))
+        w = MainWindow()
+        assert not w._banner.isNull() and not w.empty_lbl.art.isNull()
+        w._closing = True
+        w.close()
+    finally:
+        QMessageBox.exec = vero_exec
+        cfg.remove("aspetto/tema")
+        tema(app)
+
+
 if __name__ == "__main__":
     app = QApplication([])
     with tempfile.TemporaryDirectory() as work:
         from PyQt6.QtCore import QSettings      # niente libreria vera (né il suo controllo all'avvio)
         QSettings.setPath(QSettings.Format.NativeFormat, QSettings.Scope.UserScope, os.path.join(work, "cfg"))
         main(work)
+        test_tema()

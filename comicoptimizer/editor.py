@@ -26,7 +26,7 @@ from PyQt6.QtWidgets import (
 from .dialogs import NoWheelSpinBox, fit_dialog_to_screen
 from .images import _to_saveable_rgb, dritta, webp_quality
 from .logsetup import log
-from .style import set_variant
+from .style import set_variant, tinta
 from .lingua import tr
 
 
@@ -46,7 +46,7 @@ class PagePreview(QDialog):
         self.img.setSizePolicy(QSizePolicy.Policy.Ignored, QSizePolicy.Policy.Ignored)
         self.info = QLabel()
         self.info.setAlignment(Qt.AlignmentFlag.AlignCenter)
-        self.info.setStyleSheet("color: #00e5ff; font-weight: bold; font-size: 13px;")
+        self.info.setStyleSheet(tinta("color: #00e5ff; font-weight: bold; font-size: 13px;"))
         self.btn_prev = QPushButton("◀")
         self.btn_next = QPushButton("▶")
         row = QHBoxLayout()
@@ -111,8 +111,8 @@ class LibroAnimato(QWidget):
         p = QPainter(self)
         p.setRenderHint(QPainter.RenderHint.Antialiasing)
         cx, top, w, h = self.width() / 2, 8, 46, 54
-        p.setPen(QColor("#00bcd4"))
-        p.setBrush(QColor("#263238"))
+        p.setPen(QColor(tinta("#00bcd4")))
+        p.setBrush(QColor(tinta("#263238")))
         p.drawRect(QRectF(cx - w, top, w, h))         # pagina di sinistra
         p.drawRect(QRectF(cx, top, w, h))             # pagina di destra
         # la pagina che gira: da destra a sinistra, larghezza che segue il coseno
@@ -220,7 +220,7 @@ class AdvancedEditor(QDialog):
         w = QFrame()
         w.setObjectName("pagina")
         w.setFixedSize(160, 310)
-        w.setStyleSheet("QFrame#pagina { background: #333; border-radius: 10px; }")
+        w.setStyleSheet(tinta("QFrame#pagina { background: #333; border-radius: 10px; }"))
         l = QVBoxLayout(w)
         l.setContentsMargins(4, 4, 4, 4)
         l.setSpacing(3)
@@ -294,8 +294,8 @@ class AdvancedEditor(QDialog):
     def seleziona(self, w, scelta=None):
         """Un click seleziona o toglie la pagina (bordo azzurro): le selezionate si esportano."""
         w.scelta = not w.scelta if scelta is None else scelta
-        w.setStyleSheet("QFrame#pagina { background: #333; border-radius: 10px; %s }"
-                        % ("border: 3px solid #00bcd4;" if w.scelta else ""))
+        w.setStyleSheet(tinta("QFrame#pagina { background: #333; border-radius: 10px; %s }"
+                        % ("border: 3px solid #00bcd4;" if w.scelta else "")))
 
     def menu(self, w, dove):
         if not w.scelta:                              # tasto destro su una pagina non scelta: solo quella

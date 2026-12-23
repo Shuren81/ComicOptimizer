@@ -5,7 +5,7 @@ import os
 from PyQt6.QtCore import Qt, pyqtSignal
 from PyQt6.QtWidgets import QFrame, QHBoxLayout, QLabel, QPushButton, QVBoxLayout
 
-from .style import set_variant
+from .style import set_variant, tinta
 from .lingua import tr
 
 # --- UI ---
@@ -87,7 +87,7 @@ class ComicCard(QFrame):
         self.page_badge.setText(tr("{n} PAGINE", n=c))
 
     def update_style(self):
-        b, bg = ("2px solid #00e5ff", "#3a3a3a") if self.selected else ("1px solid #444", "#2a2a2a")
+        b, bg = (tinta("2px solid #00e5ff"), tinta("#3a3a3a")) if self.selected else (tinta("1px solid #444"), tinta("#2a2a2a"))
         self.setStyleSheet(f"ComicCard {{ background: {bg}; border-radius: 14px; border: {b}; }}")
 
     # Il click non è gestito qui: passa alla griglia (_DragSelector in main_window),

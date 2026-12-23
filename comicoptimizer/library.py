@@ -35,7 +35,7 @@ from .logsetup import log
 from .comicinfo import nome_da_schema
 from .config import IS_WIN, RES_DIR, opzione
 from .metadata_dialog import SETTINGS, ConfermaRinomina, leggi_dati
-from .style import set_variant
+from .style import set_variant, tinta
 from .utils import _ARCHIVE_EXTS, _trash_file_cross_platform, get_natural_sort_key
 from . import history, workers
 from .workers import ThumbWorker, _Stoppable
@@ -83,7 +83,9 @@ def icona_fissa(pix, info=False, pagine=0):
     if pagine:
         alta = tela.height() // 10
         fascia = QRect(x, y + (pix.height() - alta) // 2, pix.width(), alta)
-        p.fillRect(fascia, QColor(0, 229, 255, 180))
+        azzurro = QColor(tinta("#00e5ff"))
+        azzurro.setAlpha(180)
+        p.fillRect(fascia, azzurro)
         p.setPen(QColor("white"))
         p.drawLine(fascia.topLeft(), fascia.topRight())
         p.drawLine(fascia.bottomLeft(), fascia.bottomRight())
@@ -411,7 +413,7 @@ class LibraryView(QWidget):
             self.filtro.addItem(tr(testo))
         self.filtro.currentIndexChanged.connect(lambda: self.refresh(force=True))
         self.lbl_scan = QLabel()
-        self.lbl_scan.setStyleSheet("color: #00e5ff")
+        self.lbl_scan.setStyleSheet(tinta("color: #00e5ff"))
         self.b_stop = QPushButton(tr("■ Ferma"))
         self.b_stop.setToolTip(tr("Ferma il controllo della libreria (la volta dopo riprende da dove era arrivato)"))
         self.b_stop.clicked.connect(self._stop_scan)
@@ -670,7 +672,7 @@ class LibraryView(QWidget):
         for p in paths:
             item = QListWidgetItem(os.path.basename(p))
             if sfondo.get(p):
-                item.setBackground(QBrush(QColor("#263238")))
+                item.setBackground(QBrush(QColor(tinta("#263238"))))
             item.setData(Qt.ItemDataRole.UserRole, p)
             testo, colore = STATI.get(self.results.get(p), ("", None))
             testo = tr(testo) if testo else ""

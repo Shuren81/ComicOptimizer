@@ -2,7 +2,7 @@
 
 [English](README.md) · **Italiano** · [Português (Brasil)](README.pt-BR.md) · [Español](README.es.md) · [Français](README.fr.md) · [Deutsch](README.de.md)
 
-### 📚 ComicOptimizer v4.0.1
+### 📚 ComicOptimizer v4.1.0
 
 La soluzione definitiva per la gestione, riparazione e ottimizzazione della tua libreria di fumetti digitali.
 
@@ -15,6 +15,8 @@ Sviluppato con passione da **Michele** *"Shuren"* **Bancheri**, ComicOptimizer n
 <img src="docs/schermate/it/info.png" alt="Info e rinomina" width="49%"> <img src="docs/schermate/it/lavoro.png" alt="Lista di lavoro" width="49%">
 
 ### 🆕 Novità
+
+**v4.1: tema invernale.** In *Opzioni → Aspetto* scegli *Invernale* (blu notte, ghiaccio e oro, con la neve sul titolo) o *Automatico*, che lo accende da dicembre a febbraio; dal 1° dicembre al 6 gennaio arrivano anche lucine e cappellini. L'aspetto classico resta quello predefinito. In questa versione anche circa 360 correzioni ai testi delle traduzioni e molti difetti risolti: vedi il [changelog](CHANGELOG.md).
 
 **v4.0: sei lingue.** Oltre che in italiano e inglese, il programma è ora in portoghese brasiliano, spagnolo, francese e tedesco: si sceglie al primo avvio o in *Opzioni → Lingua*. Una traduzione suona male? Apri una segnalazione.
 
@@ -151,6 +153,7 @@ comicoptimizer/
 tests/                    test automatici, uno per area (venv/bin/python tests/test_library.py, test_processing.py, ...)
 tools/make_banner.py      genera il banner (comicoptimizer_banner.png)
 tools/make_drop_art.py    genera il disegno della lista vuota (comicoptimizer_drop.png)
+tools/make_inverno.py     genera i disegni del tema invernale
 tools/build_appimage.sh   compila l'AppImage in locale
 tools/build_windows.ps1   compila l'exe per Windows in locale
 tools/build_macos.sh      compila l'app per macOS (DMG) su un Mac

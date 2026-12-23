@@ -1,7 +1,14 @@
-"""Foglio di stile (QSS) e piccoli aiuti grafici."""
+"""Foglio di stile (QSS), temi e piccoli aiuti grafici."""
+
+import os
+import re
+from datetime import date
 
 from PyQt6.QtCore import QEvent, QObject, QTimer
 from PyQt6.QtWidgets import QApplication, QMessageBox
+
+from . import config
+from .config import opzione
 
 # --- STILE ---
 # Un solo foglio di stile per tutta l'app. I pulsanti colorati usano la proprietà
@@ -72,6 +79,57 @@ QScrollBar::add-page, QScrollBar::sub-page { background: transparent; }
 QMessageBox, QDialog { background: #1e1e1e; }
 QMessageBox { background: #1a2a3a; border: 2px solid #00bcd4; }
 """
+
+# --- TEMA INVERNALE ---
+TEMI = (("Classico", "classico"), ("Invernale", "inverno"),
+        ("Automatico (invernale da dicembre a febbraio)", "auto"))
+# colore classico → invernale. Rosso, verde e colori di stato restano: hanno un significato
+_INVERNO = {
+    "#333": "#24344a", "#404040": "#2e4260", "#262626": "#1b2738", "#2a2a2a": "#1c293b", "#1e1e1e": "#111b2a",
+    "#1a1a1a": "#0e1724", "#191919": "#0c1520", "#0d0d0d": "#0a111c", "#2d2d2d": "#223147", "#4a4a4a": "#3b5270",
+    "#3a3a3a": "#2c4160", "#666": "#5b789c", "#444": "#33486a", "#00e5ff": "#a8dcff", "#00d4ff": "#a8dcff",
+    "#00bcd4": "#7cc0ec", "#26d0e6": "#98d0f4", "#0097a7": "#5ba3d0", "#00838f": "#2f6f9f", "#263238": "#1f3350",
+    "#1a2a3a": "#1d3a5c", "#002b33": "#0b2238", "#e65100": "#e0a63a", "#f4600c": "#edba58", "#bf4400": "#b98420",
+}
+_inverno = _natale = False                            # decisi all'avvio (imposta_tema): il tema cambia al riavvio
+
+
+def tema_scelto(oggi=None):
+    """(invernale, natalizio) secondo le Opzioni e la data. Natale: dal 1° dicembre al 6 gennaio."""
+    oggi = oggi or date.today()
+    scelta = opzione("aspetto/tema", "classico")
+    inverno = scelta == "inverno" or (scelta == "auto" and oggi.month in (12, 1, 2))
+    return inverno, inverno and (oggi.month == 12 or (oggi.month == 1 and oggi.day <= 6))
+
+
+def imposta_tema():
+    global _inverno, _natale
+    _inverno, _natale = tema_scelto()
+
+
+def tema_da_riavviare():
+    """Nelle Opzioni è stato scelto un tema diverso da quello che si vede?"""
+    return tema_scelto()[0] != _inverno
+
+
+def tinta(css):
+    """Un colore classico (o un foglio di stile intero) nei colori del tema in uso."""
+    if not _inverno:
+        return css
+    css = css.replace("rgba(0, 229, 255,", "rgba(168, 220, 255,")
+    return re.sub(r"#(?:[0-9a-fA-F]{6}|[0-9a-fA-F]{3})\b", lambda m: _INVERNO.get(m[0].lower(), m[0]), css)
+
+
+def foglio():
+    """Il foglio di stile dell'app. D'inverno il pulsante principale è oro: scritta scura, si legge meglio."""
+    return tinta(STYLESHEET) + ('QPushButton[variant="primary"] { color: #2b1d02; }\n' if _inverno else "")
+
+
+def disegno(nome):
+    """Il percorso di «banner» o «drop» nel tema in uso (li genera tools/make_inverno.py)."""
+    variante = "_natale" if _natale else "_inverno" if _inverno else ""
+    return os.path.join(config.RES_DIR, f"comicoptimizer_{nome}{variante}.png")
+
 
 def set_variant(widget, variant):
     """Assegna la variante di colore a un pulsante e ricarica lo stile."""

@@ -1233,4 +1233,16 @@ ES = {
         'no encontrado',
     'Sto finendo di salvare un fumetto: riprova a chiudere fra poco.':
         'Todavía se está guardando un cómic: intenta cerrar de nuevo en un momento.',
+    'Aspetto':
+        'Apariencia',
+    'Tema:':
+        'Tema:',
+    'Classico':
+        'Clásico',
+    'Invernale':
+        'Invierno',
+    'Automatico (invernale da dicembre a febbraio)':
+        'Automático (invierno de diciembre a febrero)',
+    'Il nuovo tema si vede dal prossimo avvio. Riavviare ora?':
+        'El nuevo tema se verá la próxima vez que se inicie el programa. ¿Reiniciar ahora?',
 }

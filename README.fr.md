@@ -2,7 +2,7 @@
 
 [English](README.md) · [Italiano](README.it.md) · [Português (Brasil)](README.pt-BR.md) · [Español](README.es.md) · **Français** · [Deutsch](README.de.md)
 
-### 📚 ComicOptimizer v4.0.1
+### 📚 ComicOptimizer v4.1.0
 
 L'outil complet pour gérer, réparer et optimiser votre bibliothèque de BD numériques.
 
@@ -15,6 +15,8 @@ Développé avec passion par **Michele** *"Shuren"* **Bancheri**, ComicOptimizer
 <img src="docs/schermate/fr/info.png" alt="Infos et renommage" width="49%"> <img src="docs/schermate/fr/lavoro.png" alt="Liste de travail" width="49%">
 
 ### 🆕 Nouveautés
+
+**v4.1 : thème d'hiver.** Dans *Options → Apparence*, choisissez *Hiver* (bleu nuit, glace et or, avec de la neige sur le titre) ou *Automatique*, qui l'active de décembre à février ; du 1er décembre au 6 janvier, les guirlandes et les bonnets de Noël sont aussi de sortie. L'apparence classique reste celle par défaut. Cette version apporte aussi environ 360 corrections de textes et de nombreux problèmes résolus : voir le [changelog](CHANGELOG.md).
 
 **v4.0 : six langues.** En plus de l'italien et de l'anglais, le programme est maintenant en portugais brésilien, espagnol, français et allemand : la langue se choisit au premier démarrage ou dans *Options → Langue*. Une traduction sonne faux ? Ouvrez un ticket.
 
@@ -151,6 +153,7 @@ comicoptimizer/
 tests/                    tests automatiques, un par domaine (venv/bin/python tests/test_library.py, test_lingua.py, ...)
 tools/make_banner.py      génère la bannière (comicoptimizer_banner.png)
 tools/make_drop_art.py    génère le dessin de la liste vide (comicoptimizer_drop.png)
+tools/make_inverno.py     génère les dessins du thème d'hiver
 tools/build_appimage.sh   compile l'AppImage en local
 tools/build_windows.ps1   compile l'exe Windows en local
 tools/build_macos.sh      compile l'application macOS (DMG) sur un Mac

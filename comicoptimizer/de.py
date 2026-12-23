@@ -1233,4 +1233,16 @@ DE = {
         'nicht gefunden',
     'Sto finendo di salvare un fumetto: riprova a chiudere fra poco.':
         'Ein Comic wird noch gespeichert: Versuch gleich noch einmal zu schließen.',
+    'Aspetto':
+        'Darstellung',
+    'Tema:':
+        'Design:',
+    'Classico':
+        'Klassisch',
+    'Invernale':
+        'Winter',
+    'Automatico (invernale da dicembre a febbraio)':
+        'Automatisch (Winter von Dezember bis Februar)',
+    'Il nuovo tema si vede dal prossimo avvio. Riavviare ora?':
+        'Das neue Design gilt ab dem nächsten Start. Jetzt neu starten?',
 }

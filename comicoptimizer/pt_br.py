@@ -1233,4 +1233,16 @@ PT_BR = {
         'não encontrado',
     'Sto finendo di salvare un fumetto: riprova a chiudere fra poco.':
         'Ainda estou salvando um quadrinho: tente fechar de novo daqui a pouco.',
+    'Aspetto':
+        'Aparência',
+    'Tema:':
+        'Tema:',
+    'Classico':
+        'Clássico',
+    'Invernale':
+        'Inverno',
+    'Automatico (invernale da dicembre a febbraio)':
+        'Automático (inverno de dezembro a fevereiro)',
+    'Il nuovo tema si vede dal prossimo avvio. Riavviare ora?':
+        'O novo tema aparece na próxima inicialização. Reiniciar agora?',
 }

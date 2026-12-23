@@ -16,7 +16,7 @@ from . import config
 from .config import APP_VERSION, RES_DIR, opzione
 from .logsetup import LOG_PATH, log
 from .main_window import MainWindow
-from .style import STYLESHEET, EvidenziaFinestre
+from .style import EvidenziaFinestre, foglio, imposta_tema, tinta
 from .utils import cleanup_stale_temp
 from . import lingua
 from .dialogs import ScegliLingua
@@ -90,21 +90,22 @@ def raccolta_nel_thread_principale(app):
 def tema(app):
     """Stile e colori scuri del programma (anche per tools/schermate.py)."""
     app.setStyle("Fusion")
-    app.setStyleSheet(STYLESHEET)
+    imposta_tema()
+    app.setStyleSheet(foglio())
     dark_palette = QPalette()
-    dark_palette.setColor(QPalette.ColorRole.Window,          QColor(30, 30, 30))
+    dark_palette.setColor(QPalette.ColorRole.Window,          QColor(tinta("#1e1e1e")))
     dark_palette.setColor(QPalette.ColorRole.WindowText,      Qt.GlobalColor.white)
-    dark_palette.setColor(QPalette.ColorRole.Base,            QColor(25, 25, 25))
-    dark_palette.setColor(QPalette.ColorRole.AlternateBase,   QColor(30, 30, 30))
+    dark_palette.setColor(QPalette.ColorRole.Base,            QColor(tinta("#191919")))
+    dark_palette.setColor(QPalette.ColorRole.AlternateBase,   QColor(tinta("#1e1e1e")))
     dark_palette.setColor(QPalette.ColorRole.ToolTipBase,     Qt.GlobalColor.white)
     dark_palette.setColor(QPalette.ColorRole.ToolTipText,     Qt.GlobalColor.white)
     dark_palette.setColor(QPalette.ColorRole.Text,            Qt.GlobalColor.white)
     dark_palette.setColor(QPalette.ColorRole.PlaceholderText, QColor(150, 150, 150))   # se manca, nero su nero
-    dark_palette.setColor(QPalette.ColorRole.Button,          QColor(45, 45, 45))
+    dark_palette.setColor(QPalette.ColorRole.Button,          QColor(tinta("#2d2d2d")))
     dark_palette.setColor(QPalette.ColorRole.ButtonText,      Qt.GlobalColor.white)
     dark_palette.setColor(QPalette.ColorRole.BrightText,      Qt.GlobalColor.red)
-    dark_palette.setColor(QPalette.ColorRole.Link,            QColor(0, 229, 255))
-    dark_palette.setColor(QPalette.ColorRole.Highlight,       QColor(0, 229, 255))
+    dark_palette.setColor(QPalette.ColorRole.Link,            QColor(tinta("#00e5ff")))
+    dark_palette.setColor(QPalette.ColorRole.Highlight,       QColor(tinta("#00e5ff")))
     dark_palette.setColor(QPalette.ColorRole.HighlightedText, Qt.GlobalColor.black)
     app.setPalette(dark_palette)
 

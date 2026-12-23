@@ -46,6 +46,16 @@ def page(w, h, color, seed):
     return p
 
 
+def sparsi(img):
+    """Qualche pixel sparso."""
+    px = layer()
+    dp = ImageDraw.Draw(px)
+    for x, y, col in ((560, 170, MAGENTA), (1010, 120, YELLOW), (1100, 590, CYAN), (420, 610, CYAN),
+                      (930, 220, CYAN), (640, 100, YELLOW), (1180, 190, MAGENTA), (330, 140, CYAN)):
+        dp.rectangle([x, y, x + 8, y + 8], fill=col + (ALPHA,))
+    neon(img, px)
+
+
 def main(out):
     img = layer()
 
@@ -96,13 +106,7 @@ def main(out):
         db.rectangle([(x0 + x1) / 2 + 6, 425, x1, 540], outline=MAGENTA + (ALPHA,), width=LINE - 1)
     neon(img, book)
 
-    # qualche pixel sparso
-    px = layer()
-    dp = ImageDraw.Draw(px)
-    for x, y, col in ((560, 170, MAGENTA), (1010, 120, YELLOW), (1100, 590, CYAN), (420, 610, CYAN),
-                      (930, 220, CYAN), (640, 100, YELLOW), (1180, 190, MAGENTA), (330, 140, CYAN)):
-        dp.rectangle([x, y, x + 8, y + 8], fill=col + (ALPHA,))
-    neon(img, px)
+    sparsi(img)
 
     img.save(out, optimize=True)
 
