@@ -61,8 +61,10 @@ def test_readme():
         assert f"### 📚 ComicOptimizer v{APP_VERSION}\n" in testo, nome
         titoli = re.findall(r"^(#+) (\S+) (.+)$", testo, re.M)
         sezioni[nome] = [(livello, icona) for livello, icona, _t in titoli]
-        ancore = {"#-" + t.lower().replace(" ", "-") for _l, _i, t in titoli}
-        link = re.findall(r"\]\(([^)]+)\)", testo) + re.findall(r'src="([^"]+)"', testo)
+        # le ancore come le fa GitHub: via emoji e punteggiatura (ma non il selettore U+FE0F di alcune emoji)
+        ancore = {"#" + re.sub(r"[^\w\ufe0f\- ]", "", f"{i} {t}".lower()).replace(" ", "-") for _l, i, t in titoli}
+        ancore |= {"#" + i for i in re.findall(r'<a id="([^"]+)"', testo)}
+        link = re.findall(r"\]\(([^)]+)\)", testo) + re.findall(r'(?:src|href)="([^"]+)"', testo)
         for l in link:
             assert l.startswith("http") or l in ancore or os.path.exists(os.path.join(radice, l)), (nome, l)
         assert all(f"({altro})" in testo for altro in nomi if altro != nome), nome

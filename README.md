@@ -1,14 +1,29 @@
-![ComicOptimizer](comicoptimizer_banner.png)
+<div align="center">
 
-**English** · [Italiano](README.it.md) · [Português (Brasil)](README.pt-BR.md) · [Español](README.es.md) · [Français](README.fr.md) · [Deutsch](README.de.md)
+![ComicOptimizer](comicoptimizer_banner.png)
 
 ### 📚 ComicOptimizer v4.2.3
 
-The complete tool to manage, repair and optimize your digital comic library.
+**The complete tool to manage, repair and optimize your digital comic library.**
+
+Free and open source. No ads, no telemetry: your comics never leave your computer.
+
+<a href="LICENSE"><img alt="GPL-3.0" src="https://img.shields.io/badge/license-GPL--3.0-7b7ff0"></a>
+<a href="https://github.com/Shuren81/ComicOptimizer/releases/latest"><img alt="release" src="https://img.shields.io/github/v/release/Shuren81/ComicOptimizer?label=release&amp;color=2ea879"></a>
+<a href="https://github.com/Shuren81/ComicOptimizer/releases/latest"><img alt="Windows" src="https://img.shields.io/badge/Windows-10%20%7C%2011-0078d4"></a>
+<a href="https://github.com/Shuren81/ComicOptimizer/releases/latest"><img alt="Linux" src="https://img.shields.io/badge/Linux-AppImage-f0b92b?logo=linux&amp;logoColor=white"></a>
+<a href="#-macos"><img alt="macOS" src="https://img.shields.io/badge/macOS-Apple%20Silicon%20%7C%20Intel-111111?logo=apple"></a>
+<a href="#-main-features"><img alt="6 languages" src="https://img.shields.io/badge/languages-6-7a3fc0"></a>
+
+**[Download](#-download)** · [Features](#-main-features) · [Screenshots](#screenshots) · [Privacy](#️-privacy-and-security) · [What's new](#-whats-new)
+
+**English** · [Italiano](README.it.md) · [Português (Brasil)](README.pt-BR.md) · [Español](README.es.md) · [Français](README.fr.md) · [Deutsch](README.de.md)
+
+</div>
 
 Built with passion by **Michele** *"Shuren"* **Bancheri**, ComicOptimizer was born to turn messy, heavy collections into smooth, standardized libraries ready for any reader.
 
-**⬇️ [Download the latest version](https://github.com/Shuren81/ComicOptimizer/releases/latest)**: Windows zip or Linux AppImage; for Mac, see [macOS](#-macos) ([how to install](#-download)).
+<a id="screenshots"></a>
 
 ![Library](docs/schermate/en/libreria.png)
 

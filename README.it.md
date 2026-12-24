@@ -1,14 +1,29 @@
-![ComicOptimizer](comicoptimizer_banner.png)
+<div align="center">
 
-[English](README.md) · **Italiano** · [Português (Brasil)](README.pt-BR.md) · [Español](README.es.md) · [Français](README.fr.md) · [Deutsch](README.de.md)
+![ComicOptimizer](comicoptimizer_banner.png)
 
 ### 📚 ComicOptimizer v4.2.3
 
-La soluzione definitiva per la gestione, riparazione e ottimizzazione della tua libreria di fumetti digitali.
+**La soluzione definitiva per la gestione, riparazione e ottimizzazione della tua libreria di fumetti digitali.**
+
+Gratuito e open source. Niente pubblicità, niente telemetria: i tuoi fumetti non lasciano mai il tuo computer.
+
+<a href="LICENSE"><img alt="GPL-3.0" src="https://img.shields.io/badge/licenza-GPL--3.0-7b7ff0"></a>
+<a href="https://github.com/Shuren81/ComicOptimizer/releases/latest"><img alt="release" src="https://img.shields.io/github/v/release/Shuren81/ComicOptimizer?label=release&amp;color=2ea879"></a>
+<a href="https://github.com/Shuren81/ComicOptimizer/releases/latest"><img alt="Windows" src="https://img.shields.io/badge/Windows-10%20%7C%2011-0078d4"></a>
+<a href="https://github.com/Shuren81/ComicOptimizer/releases/latest"><img alt="Linux" src="https://img.shields.io/badge/Linux-AppImage-f0b92b?logo=linux&amp;logoColor=white"></a>
+<a href="#-macos"><img alt="macOS" src="https://img.shields.io/badge/macOS-Apple%20Silicon%20%7C%20Intel-111111?logo=apple"></a>
+<a href="#-funzionalità-principali"><img alt="6 lingue" src="https://img.shields.io/badge/lingue-6-7a3fc0"></a>
+
+**[Download](#-download)** · [Funzionalità](#-funzionalità-principali) · [Schermate](#screenshots) · [Privacy](#️-privacy-e-sicurezza) · [Novità](#-novità)
+
+[English](README.md) · **Italiano** · [Português (Brasil)](README.pt-BR.md) · [Español](README.es.md) · [Français](README.fr.md) · [Deutsch](README.de.md)
+
+</div>
 
 Sviluppato con passione da **Michele** *"Shuren"* **Bancheri**, ComicOptimizer nasce dall'esigenza di trasformare collezioni disordinate e pesanti in librerie fluide, standardizzate e pronte per qualsiasi lettore.
 
-**⬇️ [Scarica l'ultima versione](https://github.com/Shuren81/ComicOptimizer/releases/latest)**: zip per Windows o AppImage per Linux; per Mac vedi [macOS](#-macos) ([come installarlo](#-download)).
+<a id="screenshots"></a>
 
 ![Libreria](docs/schermate/it/libreria.png)
 
