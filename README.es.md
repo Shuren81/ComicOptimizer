@@ -2,7 +2,7 @@
 
 [English](README.md) · [Italiano](README.it.md) · [Português (Brasil)](README.pt-BR.md) · **Español** · [Français](README.fr.md) · [Deutsch](README.de.md)
 
-### 📚 ComicOptimizer v4.1.1
+### 📚 ComicOptimizer v4.2.0
 
 La herramienta completa para organizar, reparar y optimizar tu biblioteca de cómics digitales.
 
@@ -15,6 +15,8 @@ Creado con pasión por **Michele** *"Shuren"* **Bancheri**, ComicOptimizer naci�
 <img src="docs/schermate/es/info.png" alt="Información y renombrar" width="49%"> <img src="docs/schermate/es/lavoro.png" alt="Lista de trabajo" width="49%">
 
 ### 🆕 Novedades
+
+**v4.2: conversión a JPG.** *ACCIONES → Convertir a JPG*, en la Biblioteca y en el Taller, pasa todas las páginas a JPG: para los lectores que no abren WebP o para los cómics con imágenes en formatos distintos. Usa la calidad y el tamaño *Leer en* elegidos para el WebP, y las páginas que ya están en JPG se copian sin perder calidad.
 
 **v4.1: tema de invierno.** De diciembre a febrero el programa se viste de invierno solo (azul noche, hielo y dorado, con nieve en el título); del 1 de diciembre al 6 de enero aparecen también las luces y los gorros de Navidad. En *Opciones → Apariencia* puedes dejarlo todo el año (*Invierno*) o nunca (*Clásico*). Esta versión incluye además unas 360 correcciones en los textos y muchos errores resueltos: consulta el [changelog](CHANGELOG.md).
 
@@ -108,7 +110,7 @@ sudo apt install p7zip-full unrar      # Debian: unar en lugar de unrar
 * **Selección:** haz clic en las tarjetas para seleccionarlas, o arrastra el ratón por la cuadrícula para seleccionar muchas con un rectángulo (con Ctrl el rectángulo las quita; cerca del borde la cuadrícula se desplaza sola). Mayús+clic selecciona un intervalo, «Seleccionar todo» o `Ctrl+A` las selecciona todas; con una selección el botón pasa a ser «Quitar selección» (o `Esc`). Con una selección aparecen «Renombrar», «Mover a la biblioteca» y «A la papelera», y con al menos dos cómics también «Unir»; «ACCIONES» (Reparar/Convertir a CBZ, Convertir a WebP, Poner todos en la biblioteca, Duplicados a la papelera) trabaja con los seleccionados, o con todos los cómics adecuados de la lista. El botón derecho sobre una tarjeta muestra las mismas acciones.
 * **Solo convertir o unir:** en la Biblioteca, *TALLER ▸* abre la lista de trabajo, aunque esté vacía: los cómics que arrastres allí no pasan por *Información y renombrar* y quedan listos para convertir o unir (como en el antiguo ComicOptimizer).
 * **Unión:** «Unir» parte del orden natural de los nombres; arrastra los cómics en la lista para cambiarlo (el primero pone la portada); una marca elige de cuál se conserva la información, y al pasar el ratón sobre un cómic la ves. Elige nombre y destino, y después «Unir» o «Unir y convertir» (WebP). Los originales van a la papelera solo después de comprobar el nuevo CBZ.
-* **Optimización:** elige si quieres reparar los archivos (números de página uniformes y conversión a .CBZ) o convertir las páginas a WebP para ahorrar espacio.
+* **Optimización:** elige si quieres reparar los archivos (números de página uniformes y conversión a .CBZ) o convertir las páginas a WebP para ahorrar espacio (o a JPG, si tu lector no abre WebP).
 * **Orden de las páginas:** en cada archivo puedes cambiar el orden de las páginas, añadir nuevas y/o quitar algunas. Los números de página se ajustan. Haz doble clic en una página para verla en grande (flechas ← → o botones ◀ ▶ para avanzar, Esc para cerrar). Las páginas nuevas se añaden al final: **recuerda moverlas a mano a la posición que quieras**.
 * **Información y renombrar:** doble clic en el nombre de la tarjeta, la tecla `F2` o el botón «INFORMACIÓN Y RENOMBRAR». Cambia los campos (con varios archivos seleccionados, un campo vacío no se toca) o busca en línea. El patrón construye el nombre a partir de los campos: los botones añaden y quitan los marcadores. «Guardar metadatos» escribe el ComicInfo.xml; un CBR, un PDF o una carpeta pasan a ser CBZ. Los cambios de nombre se pueden deshacer desde el historial.
 * **Buscar varios cómics seguidos:** con *Aplicar automáticamente…* activado, si un solo resultado tiene la serie y el número del archivo, se aplica su información y se pasa al siguiente; solo se detiene en los casos dudosos.
@@ -118,7 +120,7 @@ sudo apt install p7zip-full unrar      # Debian: unar en lugar de unrar
   ```bash
   ./ComicOptimizer-x86_64.AppImage --convert /comics/nuevos --webp --side 1448 --quality 85
   ```
-  Sin `--webp` los cómics solo se reparan como CBZ. Los originales van a la papelera después de comprobar el cómic nuevo; donde no hay papelera (habitual en los servidores) se quedan como `.bak`, salvo que añadas `--delete-originals`. Con `--output-dir CARPETA` los archivos nuevos van allí (con las mismas subcarpetas) y los originales no se tocan; `--manifest ARCHIVO.json` escribe un informe de cada cómic (resultado, páginas, tamaño, SHA-256); `--grayscale` guarda en escala de grises las páginas en blanco y negro. `--help` lo enumera todo. Código de salida: 0 todo bien, 1 algunos errores, 2 nada que hacer, 3 algunos archivos dañados han perdido páginas (se conservan los originales).
+  `--jpg` en lugar de `--webp` convierte a JPG. Sin ninguno de los dos, los cómics solo se reparan como CBZ. Los originales van a la papelera después de comprobar el cómic nuevo; donde no hay papelera (habitual en los servidores) se quedan como `.bak`, salvo que añadas `--delete-originals`. Con `--output-dir CARPETA` los archivos nuevos van allí (con las mismas subcarpetas) y los originales no se tocan; `--manifest ARCHIVO.json` escribe un informe de cada cómic (resultado, páginas, tamaño, SHA-256); `--grayscale` guarda en escala de grises las páginas en blanco y negro. `--help` lo enumera todo. Código de salida: 0 todo bien, 1 algunos errores, 2 nada que hacer, 3 algunos archivos dañados han perdido páginas (se conservan los originales).
 * **Registro:** el botón «Log» (o la tecla `L`) abre la ventana del registro, con filtro por nivel, búsqueda y botón «Guardar». El registro está siempre en italiano.
 
 ### 🧩 Estructura del proyecto

@@ -124,7 +124,7 @@ def list_comics(folder, recursive=False):
 
 
 # stato (vedi classify in workers.py) → (testo, colore) nella griglia
-STATI = {0: ("da sistemare", "#ff9800"), 1: ("CBZ, non WebP", "#ffc107"), 3: ("WebP", None),
+STATI = {0: ("da sistemare", "#ff9800"), 1: ("CBZ, non WebP", "#ffc107"), 3: ("convertito", None),
          4: ("doppione", "#e040fb"), 5: ("danneggiato", "#f44336")}
 FILTRI = (("Cartella scelta", None), ("Da convertire in WebP", {0, 1}), ("Doppioni", {4}), ("Danneggiati", {5}),
           ("Senza info (ComicInfo)", {0, 1, 3}))    # i fumetti sani senza ComicInfo.xml (vedi refresh)
@@ -443,7 +443,7 @@ class LibraryView(QWidget):
                                                           " (anche Ctrl+A)"),
                 ("PAGINE", self.open_pages, None, "Apre le pagine del fumetto (anche con doppio click)"),
                 ("INFO E RINOMINA", self.rename, None, "Metadati (ComicInfo.xml), ricerca online e rinomina"),
-                ("AZIONI", None, "primary", "Ripara, converti in WebP, cestina i doppioni:\n"
+                ("AZIONI", None, "primary", "Ripara, converti in WebP o JPG, cestina i doppioni:\n"
                                               "sui selezionati, o su tutti i fumetti mostrati"),
                 ("ORDINA IN CARTELLE", lambda: self.ordina_da_pulsante(self.pulsanti["ORDINA IN CARTELLE"],
                                                                       self.selected()), None,
@@ -801,7 +801,7 @@ class LibraryView(QWidget):
         broken = [p for p, s in self.results.items() if s == 5]
         convert = [p for p, s in self.results.items() if s in (0, 1)]
         if not (dupes or broken or convert):
-            QMessageBox.information(self, tr("Libreria"), tr("Tutti i {n} fumetti sono in ordine e in WebP.", n=len(self.results)))
+            QMessageBox.information(self, tr("Libreria"), tr("Tutti i {n} fumetti sono in ordine.", n=len(self.results)))
             return
         righe = []
         for root in self.scanned_roots or [self.root]:
@@ -869,10 +869,16 @@ class LibraryView(QWidget):
 
     def _riempi_azioni(self, menu):
         """Voci di AZIONI ▾: sui selezionati, o su tutti i fumetti mostrati."""
-        paths = self.selected() or list(self.paths)
-        for testo, webp in (("Ripara/Converti CBZ", False), ("Converti WebP", True)):
-            menu.addAction(f"{tr(testo)} ({len(paths)})",
-                           lambda w=webp: self.win._free() and self.win.process_paths(paths, w)).setEnabled(bool(paths))
+        sel = self.selected()
+        paths = sel or list(self.paths)
+        # senza selezione i fumetti messi in JPG apposta non tornano in WebP
+        extra = None if sel else lambda _p: {'tieni_jpg': True}
+        menu.addAction(f"{tr('Ripara/Converti CBZ')} ({len(paths)})",
+                       lambda: self.win._free() and self.win.process_paths(paths, False)).setEnabled(bool(paths))
+        menu.addAction(f"{tr('Converti WebP')} ({len(paths)})",
+                       lambda: self.win._free() and self.win.process_paths(paths, True, extra)).setEnabled(bool(paths))
+        menu.addAction(tr("Converti in JPG ({n})", n=len(paths)),
+                       lambda: self.win.converti_jpg(paths)).setEnabled(bool(paths))
         menu.addAction(tr("Converti in scala di grigi ({n})", n=len(paths)),
                        lambda: self.win.converti_grigi(paths)).setEnabled(bool(paths))
         self.voci_librerie(menu, tr("Sistema tutti in libreria ({n})", n=len(paths)), paths)   # = Ordina in cartelle

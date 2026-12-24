@@ -2,7 +2,7 @@
 
 [English](README.md) · [Italiano](README.it.md) · [Português (Brasil)](README.pt-BR.md) · [Español](README.es.md) · **Français** · [Deutsch](README.de.md)
 
-### 📚 ComicOptimizer v4.1.1
+### 📚 ComicOptimizer v4.2.0
 
 L'outil complet pour gérer, réparer et optimiser votre bibliothèque de BD numériques.
 
@@ -15,6 +15,8 @@ Développé avec passion par **Michele** *"Shuren"* **Bancheri**, ComicOptimizer
 <img src="docs/schermate/fr/info.png" alt="Infos et renommage" width="49%"> <img src="docs/schermate/fr/lavoro.png" alt="Liste de travail" width="49%">
 
 ### 🆕 Nouveautés
+
+**v4.2 : conversion en JPG.** *ACTIONS → Convertir en JPG*, dans la Bibliothèque et dans l'Atelier, passe toutes les pages en JPG : pour les liseuses qui n'ouvrent pas le WebP, ou pour les BD dont les images sont dans des formats différents. La qualité et la taille *Lire sur* sont celles choisies pour le WebP, et les pages déjà en JPG sont copiées sans perte de qualité.
 
 **v4.1 : thème d'hiver.** De décembre à février, le programme prend tout seul ses couleurs d'hiver (bleu nuit, glace et or, avec de la neige sur le titre) ; du 1er décembre au 6 janvier, les guirlandes et les bonnets de Noël sont aussi de sortie. Dans *Options → Apparence*, vous pouvez le garder toute l'année (*Hiver*) ou jamais (*Classique*). Cette version apporte aussi environ 360 corrections de textes et de nombreux problèmes résolus : voir le [changelog](CHANGELOG.md).
 
@@ -108,7 +110,7 @@ sudo apt install p7zip-full unrar      # Debian : unar à la place de unrar
 * **Sélection :** cliquez sur les cartes pour les sélectionner, ou faites glisser la souris sur la grille pour en sélectionner beaucoup avec un rectangle (avec Ctrl, le rectangle les retire ; près du bord, la grille défile toute seule). Maj+clic sélectionne un intervalle, « Tout sélectionner » ou `Ctrl+A` les sélectionne toutes ; avec une sélection, le bouton devient « Tout désélectionner » (ou `Échap`). Avec une sélection apparaissent « Renommer », « Déplacer dans la bibliothèque » et « Corbeille », et avec au moins deux BD aussi « Fusionner » ; « ACTIONS » (Réparer/Convertir en CBZ, Convertir en WebP, Tout ranger dans la bibliothèque, Mettre les doublons à la corbeille) agit sur la sélection, ou sur toutes les BD concernées de la liste. Le clic droit sur une carte montre les mêmes actions.
 * **Seulement convertir ou fusionner :** dans la Bibliothèque, *ATELIER ▸* ouvre la liste de travail, même vide : les BD déposées là ne passent pas par *Infos et renommage* et sont prêtes à être converties ou fusionnées (comme dans l'ancien ComicOptimizer).
 * **Fusion :** « Fusionner » part de l'ordre naturel des noms ; faites glisser les BD dans la liste pour le changer (la première donne la couverture) ; une coche choisit celle dont on garde les infos, et en passant la souris sur une BD vous les voyez. Choisissez le nom et la destination, puis « Fusionner » ou « Fusionner et convertir » (WebP). Les originaux ne vont à la corbeille qu'après la vérification du nouveau CBZ.
-* **Optimisation :** choisissez de réparer les fichiers (numéros de page uniformes et conversion en .CBZ) ou de convertir les pages en WebP pour gagner de la place.
+* **Optimisation :** choisissez de réparer les fichiers (numéros de page uniformes et conversion en .CBZ) ou de convertir les pages en WebP pour gagner de la place (ou en JPG, si votre liseuse n'ouvre pas le WebP).
 * **Ordre des pages :** pour chaque fichier, vous pouvez changer l'ordre des pages, en ajouter et/ou en retirer. Les numéros de page sont adaptés. Double-cliquez sur une page pour la voir en grand (flèches ← → ou boutons ◀ ▶ pour parcourir, Échap pour fermer). Les nouvelles pages sont ajoutées à la fin : **pensez à les déplacer à la main à l'endroit voulu**.
 * **Infos et renommage :** double-clic sur le nom dans la carte, touche `F2` ou bouton « INFOS ET RENOMMAGE ». Modifiez les champs (avec plusieurs fichiers sélectionnés, un champ vide n'est pas touché) ou cherchez en ligne. Le modèle construit le nom à partir des champs : les boutons ajoutent et retirent les balises. « Enregistrer les infos » écrit le ComicInfo.xml ; un CBR, un PDF ou un dossier devient un CBZ. Les renommages s'annulent depuis l'historique.
 * **Chercher plusieurs BD à la suite :** avec *Appliquer automatiquement…* activé, si un seul résultat a la série et le numéro du fichier, ses infos sont appliquées et la suivante démarre ; l'arrêt n'a lieu que sur les cas douteux.
@@ -118,7 +120,7 @@ sudo apt install p7zip-full unrar      # Debian : unar à la place de unrar
   ```bash
   ./ComicOptimizer-x86_64.AppImage --convert /bd/nouvelles --webp --side 1448 --quality 85
   ```
-  Sans `--webp`, les BD sont seulement réparées en CBZ. Les originaux vont à la corbeille après la vérification de la nouvelle BD ; là où il n'y a pas de corbeille (souvent sur les serveurs), ils restent en `.bak`, sauf si vous ajoutez `--delete-originals`. Avec `--output-dir DOSSIER`, les nouveaux fichiers vont là (avec les mêmes sous-dossiers) et les originaux ne sont pas touchés ; `--manifest FICHIER.json` écrit un rapport de chaque BD (résultat, pages, taille, SHA-256) ; `--grayscale` enregistre en niveaux de gris les pages en noir et blanc. `--help` donne la liste complète. Code de sortie : 0 tout va bien, 1 quelques erreurs, 2 rien à faire, 3 des archives abîmées ont perdu des pages (originaux conservés).
+  `--jpg` à la place de `--webp` convertit en JPG. Sans l'un ni l'autre, les BD sont seulement réparées en CBZ. Les originaux vont à la corbeille après la vérification de la nouvelle BD ; là où il n'y a pas de corbeille (souvent sur les serveurs), ils restent en `.bak`, sauf si vous ajoutez `--delete-originals`. Avec `--output-dir DOSSIER`, les nouveaux fichiers vont là (avec les mêmes sous-dossiers) et les originaux ne sont pas touchés ; `--manifest FICHIER.json` écrit un rapport de chaque BD (résultat, pages, taille, SHA-256) ; `--grayscale` enregistre en niveaux de gris les pages en noir et blanc. `--help` donne la liste complète. Code de sortie : 0 tout va bien, 1 quelques erreurs, 2 rien à faire, 3 des archives abîmées ont perdu des pages (originaux conservés).
 * **Journal :** le bouton « Log » (ou la touche `L`) ouvre la fenêtre du journal, avec un filtre par niveau, une recherche et un bouton « Enregistrer ». Le journal est toujours en italien.
 
 ### 🧩 Structure du projet

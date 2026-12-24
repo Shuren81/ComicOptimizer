@@ -2,6 +2,16 @@
 
 From 3.14 every entry is in English and in Italian. · Dalla 3.14 ogni voce è in inglese e in italiano.
 
+## [4.2.0] — 2026-12-24
+
+- **New:** *Convert to JPG* in *ACTIONS* and in the right-click menu, in the Library and in the Workshop, next to *Convert to WebP*: one format for all the pages, for readers that can't open WebP or comics with mixed image formats. Same quality, *Read on* size and grayscale as WebP; pages already in JPG are copied as they are. These comics then count as converted: they go back to WebP only if you select them and choose *Convert to WebP*.
+- **New:** `--jpg` on the command line.
+- **macOS:** the app can now be built on GitHub, by hand (*Actions → macOS*).
+
+- **Nuovo:** *Converti in JPG* in *AZIONI* e nel menu del tasto destro, in Libreria e in Officina, vicino a *Converti WebP*: un formato solo per tutte le pagine, per i lettori che non aprono il WebP o per i fumetti con immagini in formati diversi. Stessa qualità, misura *Leggi su* e scala di grigi del WebP; le pagine già in JPG si copiano come sono. Questi fumetti poi contano come convertiti: tornano in WebP solo se li selezioni e scegli *Converti WebP*.
+- **Nuovo:** `--jpg` da riga di comando.
+- **macOS:** l'app si può compilare su GitHub, a mano (*Actions → macOS*).
+
 ## [4.1.1] — 2026-12-23
 
 - **Fixed:** the *StoryArc* suggested by ComicsBox no longer includes the volume or the number: «Daredevil, vol 2: …» and «Amazing Spider-Man 10: …» become «Daredevil» and «Amazing Spider-Man». It is suggested only when it says something more than the series: «The Goon» in *100% Panini Comics* yes, «Conan il Barbaro» in *Conan il Barbaro* no.

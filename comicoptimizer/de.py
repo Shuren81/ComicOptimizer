@@ -213,8 +213,8 @@ DE = {
         'Mittel',
     'Grandi':
         'Groß',
-    'Conversione in WebP':
-        'WebP-Umwandlung',
+    'Conversione in WebP e JPG':
+        "WebP- und JPG-Umwandlung",
     'Qualità:':
         'Qualität:',
     '{livello} — qualità {q}':
@@ -327,8 +327,8 @@ DE = {
         'zu erledigen',
     'CBZ, non WebP':
         'CBZ, nicht WebP',
-    'WebP':
-        'WebP',
+    'convertito':
+        "umgewandelt",
     'doppione':
         'Duplikat',
     'danneggiato':
@@ -381,8 +381,8 @@ DE = {
         'Metadaten (ComicInfo.xml), Online-Suche und Umbenennen',
     'AZIONI':
         'AKTIONEN',
-    'Ripara, converti in WebP, cestina i doppioni:\nsui selezionati, o su tutti i fumetti mostrati':
-        'Reparieren, in WebP umwandeln, Duplikate in den Papierkorb:\nfür die ausgewählten oder für alle angezeigten Comics',
+    'Ripara, converti in WebP o JPG, cestina i doppioni:\nsui selezionati, o su tutti i fumetti mostrati':
+        'Reparieren, in WebP oder JPG umwandeln, Duplikate in den Papierkorb:\nfür die ausgewählten oder für alle angezeigten Comics',
     'ORDINA IN CARTELLE':
         'IN ORDNER SORTIEREN',
     'Sposta i selezionati nelle cartelle dello schema (es. Editore/Serie) lette dalle info;\nsi annulla dalla Cronologia':
@@ -419,8 +419,8 @@ DE = {
         'Prüfung wird angehalten…',
     'Libreria':
         'Bibliothek',
-    'Tutti i {n} fumetti sono in ordine e in WebP.':
-        'Alle {n} Comics sind in Ordnung und in WebP.',
+    'Tutti i {n} fumetti sono in ordine.':
+        "Alle {n} Comics sind in Ordnung.",
     '<b>{nome}</b>: {doppioni} doppioni, {danneggiati} danneggiati, {webp} da convertire in WebP':
         '<b>{nome}</b>: {doppioni} Duplikate, {danneggiati} beschädigt, {webp} in WebP umzuwandeln',
     '<b>Controllo delle librerie: {n} fumetti</b>':
@@ -815,8 +815,8 @@ DE = {
         'Ein Vorgang läuft noch: abbrechen und schließen?\n(die Originale werden nicht angetastet)',
     'PULISCI LISTA':
         'LISTE LEEREN',
-    'Ripara, converti in WebP, cestina i doppioni:\nsui selezionati, o su tutti i fumetti della lista':
-        'Reparieren, in WebP umwandeln, Duplikate in den Papierkorb:\nfür die ausgewählten oder für alle Comics der Liste',
+    'Ripara, converti in WebP o JPG, cestina i doppioni:\nsui selezionati, o su tutti i fumetti della lista':
+        'Reparieren, in WebP oder JPG umwandeln, Duplikate in den Papierkorb:\nfür die ausgewählten oder für alle Comics der Liste',
     'Ctrl+A seleziona tutto, Esc toglie la selezione':
         'Strg+A wählt alles aus, Esc hebt die Auswahl auf',
     'Sposta nel cestino i fumetti selezionati':
@@ -1253,4 +1253,14 @@ DE = {
         "Suche angehalten.",
     'Ricerca fermata: {n} risultati letti finora.':
         "Suche angehalten: bisher {n} Ergebnisse gelesen.",
+    'Converti in JPG ({n})':
+        "In JPG umwandeln ({n})",
+    'Converti in JPG':
+        "In JPG umwandeln",
+    'Tutte le pagine di {n} fumetti diventano JPG; quelle già in JPG restano come sono. Il JPG pesa di più del WebP: conviene se il tuo lettore non apre il WebP. Continuare?':
+        "Alle Seiten von {n} Comics werden zu JPG; Seiten, die schon JPG sind, bleiben unverändert. JPG ist größer als WebP: Es lohnt sich, wenn dein Reader kein WebP öffnet. Fortfahren?",
+    'Conversione JPG: {nome} ({i}/{n})':
+        "JPG-Umwandlung: {nome} ({i}/{n})",
+    'convertiti in JPG':
+        "in JPG umgewandelt",
 }

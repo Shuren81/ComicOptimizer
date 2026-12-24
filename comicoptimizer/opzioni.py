@@ -139,7 +139,7 @@ class Opzioni(QDialog):
         f.addRow(tr("Controllo:"), riga)
         self.miniature = self._scelta(f, "Miniature:", MINIATURE, "libreria/miniature", 140)
 
-        f = self._gruppo(l, "Conversione in WebP")
+        f = self._gruppo(l, "Conversione in WebP e JPG")
         self.qualita = self._scelta(f, "Qualità:", [(tr("{livello} — qualità {q}", livello=tr(t), q=q), q) for t, q in WEBP_LIVELLI],
                                     "webp/qualita", WEBP_QUALITY)
         self.lato = self._scelta(f, "Leggi su:", WEBP_LATI, "webp/lato", 0)

@@ -628,7 +628,7 @@ class MainWindow(QMainWindow):
         self.btn_all = QPushButton(tr("AZIONI"))
         self.btn_all.setMinimumHeight(42)
         set_variant(self.btn_all, "primary")
-        self.btn_all.setToolTip(tr("Ripara, converti in WebP, cestina i doppioni:\n"
+        self.btn_all.setToolTip(tr("Ripara, converti in WebP o JPG, cestina i doppioni:\n"
                                    "sui selezionati, o su tutti i fumetti della lista"))
         azioni = QMenu(self)
         azioni.aboutToShow.connect(lambda: (azioni.clear(), self._riempi_azioni(azioni)))
@@ -986,7 +986,7 @@ class MainWindow(QMainWindow):
         else:
             icon, title = QMessageBox.Icon.Information, tr("Lavoro completato")
 
-        verb = tr({"webp": "convertiti in WebP", "info": "salvati con le info",
+        verb = tr({"webp": "convertiti in WebP", "jpg": "convertiti in JPG", "info": "salvati con le info",
                    "grigi": "convertiti in scala di grigi"}.get(s['mode'], "riparati"))
         short = tr("{fatti} di {totale} fumetti {verbo}", fatti=s['done'], totale=s['total'], verbo=verb)
         if n_err:
@@ -1788,6 +1788,8 @@ class MainWindow(QMainWindow):
             menu.addAction(f"{tr(testo)} ({len(paths)})",
                            lambda p=paths, w=webp: self._free() and self.process_paths(p, w)).setEnabled(bool(paths))
         grigi = list(cards) if sel else [p for p, c in cards.items() if c.status_code not in (4, 5)]
+        menu.addAction(tr("Converti in JPG ({n})", n=len(grigi)),
+                       lambda: self.converti_jpg(grigi)).setEnabled(bool(grigi))
         menu.addAction(tr("Converti in scala di grigi ({n})", n=len(grigi)),
                        lambda: self.converti_grigi(grigi)).setEnabled(bool(grigi))
         cbz = [p for p, c in cards.items() if p.lower().endswith(".cbz") and c.status_code != 5]   # 5: danneggiato
@@ -1800,6 +1802,16 @@ class MainWindow(QMainWindow):
             menu.addAction(tr("Cestina doppioni ({n})", n=len(doppi)), lambda: self._free() and QMessageBox.question(
                 self, tr("Cestina doppioni"), tr("Spostare nel cestino {n} doppioni?", n=len(doppi)))
                 == QMessageBox.StandardButton.Yes and self.cestina_doppioni(doppi))
+
+    def converti_jpg(self, paths):
+        """«Converti in JPG»: un formato solo, per i lettori che non aprono il WebP; qualità e misura delle
+        Opzioni come per il WebP. Poi il fumetto conta come convertito: non torna in WebP da solo."""
+        if paths and self._free() and QMessageBox.question(
+                self, tr("Converti in JPG"), tr("Tutte le pagine di {n} fumetti diventano JPG; quelle già in JPG restano "
+                                                "come sono. Il JPG pesa di più del WebP: conviene se il tuo lettore "
+                                                "non apre il WebP. Continuare?", n=len(paths))
+                ) == QMessageBox.StandardButton.Yes:
+            self.process_paths(paths, "jpg")
 
     def converti_grigi(self, paths):
         """«Converti in scala di grigi»: tutte le pagine in grigio (lettori e-ink), nel loro formato,

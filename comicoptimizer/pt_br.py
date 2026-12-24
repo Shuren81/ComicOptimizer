@@ -213,8 +213,8 @@ PT_BR = {
         'Médias',
     'Grandi':
         'Grandes',
-    'Conversione in WebP':
-        'Conversão para WebP',
+    'Conversione in WebP e JPG':
+        "Conversão para WebP e JPG",
     'Qualità:':
         'Qualidade:',
     '{livello} — qualità {q}':
@@ -327,8 +327,8 @@ PT_BR = {
         'a corrigir',
     'CBZ, non WebP':
         'CBZ, não WebP',
-    'WebP':
-        'WebP',
+    'convertito':
+        "convertido",
     'doppione':
         'duplicado',
     'danneggiato':
@@ -381,8 +381,8 @@ PT_BR = {
         'Metadados (ComicInfo.xml), busca on-line e renomeação',
     'AZIONI':
         'AÇÕES',
-    'Ripara, converti in WebP, cestina i doppioni:\nsui selezionati, o su tutti i fumetti mostrati':
-        'Reparar, converter para WebP, mover duplicados para a lixeira:\nnos selecionados ou em todos os quadrinhos mostrados',
+    'Ripara, converti in WebP o JPG, cestina i doppioni:\nsui selezionati, o su tutti i fumetti mostrati':
+        'Reparar, converter para WebP ou JPG, mover duplicados para a lixeira:\nnos selecionados ou em todos os quadrinhos mostrados',
     'ORDINA IN CARTELLE':
         'ORGANIZAR EM PASTAS',
     'Sposta i selezionati nelle cartelle dello schema (es. Editore/Serie) lette dalle info;\nsi annulla dalla Cronologia':
@@ -419,8 +419,8 @@ PT_BR = {
         'Parando a verificação…',
     'Libreria':
         'Biblioteca',
-    'Tutti i {n} fumetti sono in ordine e in WebP.':
-        'Todos os {n} quadrinhos estão em ordem e em WebP.',
+    'Tutti i {n} fumetti sono in ordine.':
+        "Todos os {n} quadrinhos estão em ordem.",
     '<b>{nome}</b>: {doppioni} doppioni, {danneggiati} danneggiati, {webp} da convertire in WebP':
         '<b>{nome}</b>: {doppioni} duplicados, {danneggiati} danificados, {webp} a converter para WebP',
     '<b>Controllo delle librerie: {n} fumetti</b>':
@@ -815,8 +815,8 @@ PT_BR = {
         'Há um trabalho em andamento: interromper e fechar?\n(os originais não são alterados)',
     'PULISCI LISTA':
         'LIMPAR LISTA',
-    'Ripara, converti in WebP, cestina i doppioni:\nsui selezionati, o su tutti i fumetti della lista':
-        'Reparar, converter para WebP, mover duplicados para a lixeira:\nnos selecionados ou em todos os quadrinhos da lista',
+    'Ripara, converti in WebP o JPG, cestina i doppioni:\nsui selezionati, o su tutti i fumetti della lista':
+        'Reparar, converter para WebP ou JPG, mover duplicados para a lixeira:\nnos selecionados ou em todos os quadrinhos da lista',
     'Ctrl+A seleziona tutto, Esc toglie la selezione':
         'Ctrl+A seleciona tudo, Esc limpa a seleção',
     'Sposta nel cestino i fumetti selezionati':
@@ -1253,4 +1253,14 @@ PT_BR = {
         "Busca interrompida.",
     'Ricerca fermata: {n} risultati letti finora.':
         "Busca interrompida: {n} resultados lidos até agora.",
+    'Converti in JPG ({n})':
+        "Converter para JPG ({n})",
+    'Converti in JPG':
+        "Converter para JPG",
+    'Tutte le pagine di {n} fumetti diventano JPG; quelle già in JPG restano come sono. Il JPG pesa di più del WebP: conviene se il tuo lettore non apre il WebP. Continuare?':
+        "Todas as páginas de {n} quadrinhos ficarão em JPG; as que já estão em JPG ficam como estão. O JPG ocupa mais espaço que o WebP: vale a pena se o seu leitor não abre WebP. Continuar?",
+    'Conversione JPG: {nome} ({i}/{n})':
+        "Conversão para JPG: {nome} ({i}/{n})",
+    'convertiti in JPG':
+        "convertidos para JPG",
 }

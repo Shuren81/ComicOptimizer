@@ -2,7 +2,7 @@
 
 [English](README.md) · **Italiano** · [Português (Brasil)](README.pt-BR.md) · [Español](README.es.md) · [Français](README.fr.md) · [Deutsch](README.de.md)
 
-### 📚 ComicOptimizer v4.1.1
+### 📚 ComicOptimizer v4.2.0
 
 La soluzione definitiva per la gestione, riparazione e ottimizzazione della tua libreria di fumetti digitali.
 
@@ -15,6 +15,8 @@ Sviluppato con passione da **Michele** *"Shuren"* **Bancheri**, ComicOptimizer n
 <img src="docs/schermate/it/info.png" alt="Info e rinomina" width="49%"> <img src="docs/schermate/it/lavoro.png" alt="Lista di lavoro" width="49%">
 
 ### 🆕 Novità
+
+**v4.2: conversione in JPG.** *AZIONI → Converti in JPG*, in Libreria e in Officina, porta tutte le pagine in JPG: per i lettori che non aprono il WebP, o per i fumetti con immagini in formati diversi. Usa la qualità e la misura *Leggi su* scelte per il WebP, e le pagine già in JPG si copiano senza perdere qualità.
 
 **v4.1: tema invernale.** Da dicembre a febbraio il programma si veste d'inverno da solo (blu notte, ghiaccio e oro, con la neve sul titolo); dal 1° dicembre al 6 gennaio arrivano anche lucine e cappellini. In *Opzioni → Aspetto* lo puoi tenere tutto l'anno (*Invernale*) o mai (*Classico*). In questa versione anche circa 360 correzioni ai testi delle traduzioni e molti difetti risolti: vedi il [changelog](CHANGELOG.md).
 
@@ -108,7 +110,7 @@ sudo apt install p7zip-full unrar      # Debian: unar al posto di unrar
 * **Selezione:** clicca sulle card per selezionarle, oppure trascina il mouse sulla griglia per selezionarne tante con un riquadro (con Ctrl il riquadro le toglie; vicino al bordo la griglia scorre da sola). Shift+click seleziona un intervallo, "Seleziona tutto" o `Ctrl+A` le seleziona tutte; con una selezione il pulsante diventa "Deseleziona tutto" (o `Esc`). Con una selezione compaiono "Rinomina", "Sposta in libreria" e "Cestina", con almeno due fumetti anche "Unisci"; "AZIONI" (Ripara/Converti CBZ, Converti WebP, Sistema tutti in libreria, Cestina doppioni) lavora sui selezionati, o su tutti i fumetti idonei della lista. Il tasto destro su una card mostra le stesse azioni.
 * **Solo convertire o unire:** nella Libreria, *OFFICINA ▸* apre la lista di lavoro, anche vuota: i fumetti trascinati lì non passano da *Info e rinomina* e sono pronti da convertire o unire (come il vecchio ComicOptimizer).
 * **Unione:** "Unisci" parte dall'ordine naturale del nome; trascina i fumetti nell'elenco per cambiarlo (il primo dà la copertina); una spunta sceglie di chi tenere le info, e col mouse sopra un fumetto le vedi. Scegli nome e destinazione, poi "Unisci" o "Unisci e converti" (WebP). Gli originali vanno nel cestino solo dopo la verifica del nuovo CBZ.
-* **Ottimizzazione:** scegli se riparare i file (uniformare i numeri di pagina e convertire in .CBZ) o convertire le pagine in WebP per risparmiare spazio.
+* **Ottimizzazione:** scegli se riparare i file (uniformare i numeri di pagina e convertire in .CBZ) o convertire le pagine in WebP per risparmiare spazio (o in JPG, se il tuo lettore non apre il WebP).
 * **Ordinamento pagine:** per ogni file è possibile modificare l'ordine delle pagine, aggiungerne di nuove e/o rimuoverne. I numeri di pagina vengono adeguati. Doppio click su una pagina per vederla in grande (frecce ← → o pulsanti ◀ ▶ per scorrere, Esc per chiudere). Le nuove pagine caricate vengono inserite in fondo: **ricordati di spostarle manualmente nella posizione preferita**.
 * **Info e rinomina:** doppio click sul nome nella card, tasto `F2` o il pulsante "INFO E RINOMINA". Cambia i campi (con più file selezionati, un campo vuoto non si tocca), oppure cerca online. Lo schema costruisce il nome dai campi: i bottoni aggiungono e tolgono i segnaposto. "Salva metadati" scrive il ComicInfo.xml; un CBR, un PDF o una cartella diventano CBZ. Le rinomine si annullano dalla cronologia.
 * **Ricerca di più fumetti di fila:** con *Applica da solo…* acceso, se un solo risultato ha la serie e il numero del file le info si applicano e si passa al prossimo; si ferma solo sui casi dubbi.
@@ -118,7 +120,7 @@ sudo apt install p7zip-full unrar      # Debian: unar al posto di unrar
   ```bash
   ./ComicOptimizer-x86_64.AppImage --convert /fumetti/nuovi --webp --side 1448 --quality 85
   ```
-  Senza `--webp` i fumetti si riparano soltanto in CBZ. Gli originali vanno nel cestino dopo la verifica del fumetto nuovo; dove il cestino non c'è (spesso sui server) restano come `.bak`, a meno di aggiungere `--delete-originals`. Con `--output-dir CARTELLA` i file nuovi vanno lì (con le stesse sottocartelle) e gli originali non si toccano; `--manifest FILE.json` scrive un rapporto di ogni fumetto (esito, pagine, dimensione, SHA-256); `--grayscale` salva in scala di grigi le pagine in bianco e nero. `--help` elenca tutto. Codice di uscita: 0 tutto bene, 1 qualche errore, 2 niente da fare, 3 alcuni archivi rovinati hanno perso pagine (originali conservati).
+  `--jpg` al posto di `--webp` converte in JPG. Senza nessuno dei due i fumetti si riparano soltanto in CBZ. Gli originali vanno nel cestino dopo la verifica del fumetto nuovo; dove il cestino non c'è (spesso sui server) restano come `.bak`, a meno di aggiungere `--delete-originals`. Con `--output-dir CARTELLA` i file nuovi vanno lì (con le stesse sottocartelle) e gli originali non si toccano; `--manifest FILE.json` scrive un rapporto di ogni fumetto (esito, pagine, dimensione, SHA-256); `--grayscale` salva in scala di grigi le pagine in bianco e nero. `--help` elenca tutto. Codice di uscita: 0 tutto bene, 1 qualche errore, 2 niente da fare, 3 alcuni archivi rovinati hanno perso pagine (originali conservati).
 * **Log:** il pulsante "Log" (o il tasto `L`) apre la finestra del log, con filtro per livello, ricerca e pulsante "Salva".
 
 ### 🧩 Struttura del progetto

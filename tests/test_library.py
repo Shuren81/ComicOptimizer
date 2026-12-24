@@ -183,12 +183,18 @@ def test_vista(app, lib):
     from PyQt6.QtWidgets import QMenu
     lavori = []
     vero_process = win.process_paths
-    win.process_paths = lambda paths, webp: lavori.append((paths, webp))
+    win.process_paths = lambda paths, webp, extra=None: lavori.append((paths, webp)) or extra and tenere.append(extra("x"))
+    tenere = []
     voci_azioni()["Converti WebP (2)"].trigger()
+    assert tenere == [{"tieni_jpg": True}], "senza selezione i JPG scelti apposta restano"
     assert lavori == [(v.paths, True)] and len(v.paths) == 2, lavori
     v.list.item(0).setSelected(True)
     voci_azioni()["Ripara/Converti CBZ (1)"].trigger()
     assert lavori[-1] == ([v.paths[0]], False)
+    voci_azioni()["Converti WebP (1)"].trigger()
+    assert lavori[-1] == ([v.paths[0]], True) and len(tenere) == 1, "selezionato: torna in WebP"
+    testi = list(voci_azioni())
+    assert testi.index("Converti in JPG (1)") == testi.index("Converti WebP (1)") + 1, testi
     assert not any(t.startswith("Cestina doppioni") for t in voci_azioni()), "niente doppioni qui"
     win.process_paths = vero_process
 

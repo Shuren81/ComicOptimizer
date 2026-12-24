@@ -26,7 +26,7 @@ from .archives import (
     get_archive_signature,
     has_comicinfo,
 )
-from .cbz import CBZ_MARK, build_comicinfo, file_status, gia_convertito, verify_cbz
+from .cbz import CBZ_MARK, build_comicinfo, file_status, gia_convertito, scelto_jpg, verify_cbz
 from .epub import epub_meta, epub_problem
 from .config import opzione
 from .images import _prepare_page, webp_quality
@@ -462,7 +462,8 @@ class ProcessingWorker(QThread):
                                         # ("lazy": solo src/pages/loose_last, si estrae qui)
                                         # (unione: anche extra_srcs, extra_tmps, dest, title;
                                         #  finestra Info: info, dest)
-        self.to_webp = to_webp
+        self.to_webp = to_webp          # False: ripara, True: WebP, "jpg": JPG
+        self.formato = "JPG" if to_webp == "jpg" else "WebP"
         self.tieni_recuperati = False   # riga di comando: chi ha perso pagine non sostituisce l'originale
         self._is_running = True
         self._stop_after_current = False
@@ -488,7 +489,7 @@ class ProcessingWorker(QThread):
 
     def run(self):
         summary = {
-            'mode': 'webp' if self.to_webp else (
+            'mode': self.formato.lower() if self.to_webp else (
                 'info' if self.tasks and all(t.get('info_job') for t in self.tasks) else
                 'grigi' if self.tasks and all(t.get('grigi') for t in self.tasks) else 'repair'),
             'total': len(self.tasks), 'done': 0, 'skipped': 0,
@@ -507,9 +508,10 @@ class ProcessingWorker(QThread):
                 pool = ProcessPoolExecutor(max_workers=workers,
                                            mp_context=multiprocessing.get_context("spawn"))
                 lato = opzione("webp/lato", 0)
-                log.info(f"Conversione WebP su {workers} processi paralleli: qualità {webp_quality()}, "
+                log.info(f"Conversione {self.formato} su {workers} processi paralleli: qualità {webp_quality()}, "
                          f"lato massimo {f'{lato} px' if lato else 'originale'}, "
-                         f"WebP già fatti {'ricompressi' if opzione('webp/ricomprimi', False) else 'copiati'}")
+                         f"{self.formato} già fatti "
+                         f"{'ricompressi' if opzione('webp/ricomprimi', False) and self.to_webp != 'jpg' else 'copiati'}")
             self._run_tasks(pool, summary)
         except Exception as e:
             log.error(f"ProcessingWorker: errore imprevisto: {e}", exc_info=True)
@@ -569,16 +571,17 @@ class ProcessingWorker(QThread):
                         kill_tools(tid)
                 prep.shutdown(wait=True, cancel_futures=True)   # poi run() pulisce i temporanei
 
-    def _parametri(self, grigi):
+    def _parametri(self, task, grigi):
         """Per il commento dello ZIP: con quali parametri è stato fatto (gia_convertito li rilegge).
         shortcut: q= anche se le pagine già WebP sono state copiate (Ricomprimi spento), non ricompresse."""
         if self.to_webp:
-            return f"webp q={webp_quality()} lato={opzione('webp/lato', 0)} grigi={grigi}"
-        return "repair" + (f" grigi={grigi}" if grigi else "")
+            return f"{self.formato.lower()} q={webp_quality()} lato={opzione('webp/lato', 0)} grigi={grigi}"
+        # riparato, in grigio o con le pagine cambiate: se era stato messo in JPG apposta lo resta
+        return "repair" + (f" grigi={grigi}" if grigi else "") + (" jpg" if scelto_jpg(task['src']) else "")
 
     def _firma(self, task, grigi):
         """Riga di comando, originali che restano: parametri e originale (dimensione, data) nel commento del CBZ."""
-        return f"{self._parametri(grigi)} orig={path_size(task['src'])}-{int(os.path.getmtime(task['src']))}"
+        return f"{self._parametri(task, grigi)} orig={path_size(task['src'])}-{int(os.path.getmtime(task['src']))}"
 
     def _gia_uscito(self, task, grigi):
         """L'originale resta, quindi si ritrova a ogni lancio: il suo CBZ (o NOME_1, NOME_2…) c'è già?"""
@@ -602,6 +605,8 @@ class ProcessingWorker(QThread):
         grigi = 2 if task.get('grigi') else (1 if opzione("lavoro/grigi", False) else 0)
         if self.tieni_recuperati and self._gia_uscito(task, grigi):
             return True
+        if task.get('tieni_jpg') and scelto_jpg(task['src']):
+            return True                               # «Converti WebP» su tutti: i JPG scelti apposta restano
         if not task.get('lazy') or any(task.get(k) for k in ('info', 'dest', 'extra_srcs', 'title', 'edited')):
             return False
         if not (self.to_webp or task.get('grigi')):
@@ -719,7 +724,7 @@ class ProcessingWorker(QThread):
                                    build_comicinfo(ci, len(pages), task.get('edited', False),
                                                    task.get('title'), task.get('info')))
                         log.info("  ComicInfo.xml " + ("con le info nuove" if task.get('info') else "conservato"))
-                    firma = self._firma(task, grigi) if task.get('tieni_originale') else self._parametri(grigi)
+                    firma = self._firma(task, grigi) if task.get('tieni_originale') else self._parametri(task, grigi)
                     z.comment = f"{CBZ_MARK} {firma}".encode()
 
                 verify_cbz(tmp_zip, len(pages))
@@ -730,7 +735,7 @@ class ProcessingWorker(QThread):
                 summary['done'] += 1
                 summary['size_before'] += size_before
                 summary['size_after']  += size_after
-                result_label = ("CONVERTITO (WebP)" if self.to_webp else
+                result_label = (f"CONVERTITO ({self.formato})" if self.to_webp else
                                 "IN SCALA DI GRIGI" if task.get('grigi') else "RIPARATO")
                 if task.get('recuperato'):
                     result_label = f"RECUPERATO ({task['recuperato']})"
@@ -787,7 +792,8 @@ class ProcessingWorker(QThread):
                     return None
                 results[futures[fut]] = fut.result()
                 done += 1
-                self.status_msg.emit(tr("Conversione WebP: {nome} ({i}/{n})", nome=name, i=done, n=n))
+                self.status_msg.emit(tr("Conversione JPG: {nome} ({i}/{n})", nome=name, i=done, n=n) if self.to_webp == "jpg"
+                                     else tr("Conversione WebP: {nome} ({i}/{n})", nome=name, i=done, n=n))
                 self.progress_val.emit(start_p + done)
 
         notes = {}

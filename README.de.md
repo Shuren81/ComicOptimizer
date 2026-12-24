@@ -2,7 +2,7 @@
 
 [English](README.md) · [Italiano](README.it.md) · [Português (Brasil)](README.pt-BR.md) · [Español](README.es.md) · [Français](README.fr.md) · **Deutsch**
 
-### 📚 ComicOptimizer v4.1.1
+### 📚 ComicOptimizer v4.2.0
 
 Das komplette Werkzeug, um deine digitale Comic-Bibliothek zu verwalten, zu reparieren und zu optimieren.
 
@@ -15,6 +15,8 @@ Mit Leidenschaft entwickelt von **Michele** *"Shuren"* **Bancheri**: ComicOptimi
 <img src="docs/schermate/de/info.png" alt="Infos und Umbenennen" width="49%"> <img src="docs/schermate/de/lavoro.png" alt="Arbeitsliste" width="49%">
 
 ### 🆕 Neuigkeiten
+
+**v4.2: Umwandlung in JPG.** *AKTIONEN → In JPG umwandeln*, in der Bibliothek und in der Werkstatt, macht aus allen Seiten JPG: für Reader, die kein WebP öffnen, oder für Comics mit Bildern in verschiedenen Formaten. Qualität und Größe (*Lesen auf*) sind die für WebP gewählten, und Seiten, die schon JPG sind, werden ohne Qualitätsverlust kopiert.
 
 **v4.1: Winter-Design.** Von Dezember bis Februar zeigt sich das Programm von selbst winterlich (Nachtblau, Eis und Gold, mit Schnee auf dem Titel); vom 1. Dezember bis 6. Januar kommen Lichterkette und Weihnachtsmützen dazu. Unter *Optionen → Darstellung* kannst du es das ganze Jahr behalten (*Winter*) oder ganz abschalten (*Klassisch*). Außerdem enthält diese Version rund 360 Textkorrekturen und viele behobene Fehler: siehe [Changelog](CHANGELOG.md).
 
@@ -108,7 +110,7 @@ sudo apt install p7zip-full unrar      # Debian: unar statt unrar
 * **Auswahl:** Klicke auf die Karten, um sie auszuwählen, oder zieh mit der Maus über das Raster, um viele mit einem Rechteck auszuwählen (mit Strg nimmt das Rechteck sie heraus; am Rand scrollt das Raster von selbst). Umschalt+Klick wählt einen Bereich, „Alle auswählen“ oder `Strg+A` wählt alle; bei einer Auswahl wird die Schaltfläche zu „Auswahl aufheben“ (oder `Esc`). Mit einer Auswahl erscheinen „Umbenennen“, „In die Bibliothek“ und „Papierkorb“, ab zwei Comics auch „Zusammenfügen“; „AKTIONEN“ (Reparieren/CBZ, In WebP umwandeln, Alle einsortieren, Duplikate in den Papierkorb) wirkt auf die Auswahl oder auf alle passenden Comics der Liste. Ein Rechtsklick auf eine Karte zeigt dieselben Aktionen.
 * **Nur umwandeln oder zusammenfügen:** In der Bibliothek öffnet *WERKSTATT ▸* die Arbeitsliste, auch wenn sie leer ist: Dorthin gezogene Comics überspringen *Infos und Umbenennen* und sind bereit zum Umwandeln oder Zusammenfügen (wie im alten ComicOptimizer).
 * **Zusammenfügen:** „Zusammenfügen“ beginnt mit der natürlichen Reihenfolge der Namen; zieh die Comics in der Liste, um sie zu ändern (der erste liefert das Cover); ein Häkchen bestimmt, wessen Infos behalten werden, und wenn du mit der Maus über einen Comic fährst, siehst du sie. Wähle Name und Ziel, dann „Zusammenfügen“ oder „Zusammenfügen und umwandeln“ (WebP). Die Originale kommen erst in den Papierkorb, wenn das neue CBZ geprüft ist.
-* **Optimierung:** Wähle, ob du die Dateien reparieren (einheitliche Seitenzahlen und Umwandlung in .CBZ) oder die Seiten in WebP umwandeln willst, um Platz zu sparen.
+* **Optimierung:** Wähle, ob du die Dateien reparieren (einheitliche Seitenzahlen und Umwandlung in .CBZ) oder die Seiten in WebP umwandeln willst, um Platz zu sparen (oder in JPG, wenn dein Reader kein WebP öffnet).
 * **Reihenfolge der Seiten:** In jeder Datei kannst du die Reihenfolge der Seiten ändern, neue hinzufügen und/oder welche entfernen. Die Seitenzahlen werden angepasst. Ein Doppelklick auf eine Seite zeigt sie groß an (Pfeile ← → oder Schaltflächen ◀ ▶ zum Blättern, Esc zum Schließen). Neue Seiten werden am Ende angehängt: **Denk daran, sie von Hand an die gewünschte Stelle zu ziehen**.
 * **Infos und Umbenennen:** Doppelklick auf den Namen in der Karte, Taste `F2` oder die Schaltfläche „INFOS UND UMBENENNEN“. Ändere die Felder (bei mehreren ausgewählten Dateien bleibt ein leeres Feld unangetastet) oder suche online. Das Muster bildet den Namen aus den Feldern: Die Schaltflächen fügen Platzhalter hinzu und entfernen sie. „Metadaten speichern“ schreibt die ComicInfo.xml; ein CBR, ein PDF oder ein Ordner wird zum CBZ. Umbenennungen lassen sich im Verlauf rückgängig machen.
 * **Mehrere Comics nacheinander suchen:** Ist *Automatisch übernehmen…* eingeschaltet und hat nur ein Ergebnis Serie und Nummer der Datei, werden seine Infos übernommen und der nächste Comic beginnt; angehalten wird nur bei Zweifelsfällen.
@@ -118,7 +120,7 @@ sudo apt install p7zip-full unrar      # Debian: unar statt unrar
   ```bash
   ./ComicOptimizer-x86_64.AppImage --convert /comics/neu --webp --side 1448 --quality 85
   ```
-  Ohne `--webp` werden Comics nur als CBZ repariert. Die Originale kommen in den Papierkorb, sobald der neue Comic geprüft ist; wo es keinen Papierkorb gibt (oft auf Servern), bleiben sie als `.bak`, außer du ergänzt `--delete-originals`. Mit `--output-dir ORDNER` landen die neuen Dateien dort (mit denselben Unterordnern), und die Originale werden nicht angerührt; `--manifest DATEI.json` schreibt einen Bericht über jeden Comic (Ergebnis, Seiten, Größe, SHA-256); `--grayscale` speichert Schwarz-Weiß-Seiten in Graustufen. `--help` listet alles auf. Exit-Code: 0 alles in Ordnung, 1 einige Fehler, 2 nichts zu tun, 3 einige beschädigte Archive haben Seiten verloren (Originale behalten).
+  `--jpg` statt `--webp` wandelt in JPG um. Ohne beides werden Comics nur als CBZ repariert. Die Originale kommen in den Papierkorb, sobald der neue Comic geprüft ist; wo es keinen Papierkorb gibt (oft auf Servern), bleiben sie als `.bak`, außer du ergänzt `--delete-originals`. Mit `--output-dir ORDNER` landen die neuen Dateien dort (mit denselben Unterordnern), und die Originale werden nicht angerührt; `--manifest DATEI.json` schreibt einen Bericht über jeden Comic (Ergebnis, Seiten, Größe, SHA-256); `--grayscale` speichert Schwarz-Weiß-Seiten in Graustufen. `--help` listet alles auf. Exit-Code: 0 alles in Ordnung, 1 einige Fehler, 2 nichts zu tun, 3 einige beschädigte Archive haben Seiten verloren (Originale behalten).
 * **Protokoll:** Die Schaltfläche „Log“ (oder die Taste `L`) öffnet das Protokollfenster, mit Filter nach Stufe, Suche und der Schaltfläche „Speichern“. Das Protokoll ist immer auf Italienisch.
 
 ### 🧩 Aufbau des Projekts

@@ -128,20 +128,30 @@ def build_comicinfo(path, page_count, edited=False, title=None, info=None):
         return raw
 
 def cbz_status(path):
-    """3 = convertito in WebP, 1 = CBZ valido. Solleva eccezione se non è uno ZIP."""
+    """3 = convertito in WebP (o in JPG con «Converti in JPG»), 1 = CBZ valido. Solleva eccezione se non è uno ZIP."""
     with zipfile.ZipFile(path, 'r') as z:
         comment = z.comment or b""
-        if comment.startswith(b"ComicOptimizer") and b"webp" in comment:
+        if comment.startswith(b"ComicOptimizer") and (b"webp" in comment or b" jpg" in comment):
             return 3
         imgs = [n for n in z.namelist() if is_page_file(n)]
         return 3 if imgs and all(n.lower().endswith('.webp') for n in imgs) else 1
+
+def scelto_jpg(path):
+    """Messo in JPG con «Converti in JPG»: resta così finché non si chiede il WebP proprio per lui."""
+    try:
+        with zipfile.ZipFile(path) as z:
+            return z.comment.startswith(b"ComicOptimizer") and b" jpg" in z.comment
+    except (OSError, zipfile.BadZipFile):
+        return False
+
 
 def gia_convertito(path, webp, qualita, lato, grigi, ricomprimi):
     """Rifare la conversione non migliorerebbe niente? Lo dice il commento dello ZIP, dove dalla 3.17 si
     scrivono i parametri ("ComicOptimizer 3.17.0 webp q=85 lato=2388 grigi=0"): qualità uguale o più bassa,
     lato uguale o più piccolo (rifarla più grande non ridà i dettagli). Senza parametri (CBZ di prima):
     solo se le pagine sono tutte WebP, stanno nel lato e «Ricomprimi» è spento.
-    `webp` False: «Converti in scala di grigi» (grigi 2), già fatta se il commento dice grigi=2."""
+    `webp` False: «Converti in scala di grigi» (grigi 2), già fatta se il commento dice grigi=2.
+    `webp` "jpg": solo se il commento dice JPG (la qualità non conta: le pagine già JPG si copiano)."""
     try:
         with zipfile.ZipFile(path) as z:
             commento = (z.comment or b"").decode(errors="ignore")
@@ -149,9 +159,11 @@ def gia_convertito(path, webp, qualita, lato, grigi, ricomprimi):
                 if commento.startswith("ComicOptimizer") else {}
             if not webp:
                 return fatti.get("grigi", 0) >= 2
-            if "q" in fatti:
-                return (fatti["q"] <= qualita and fatti.get("grigi", 0) >= grigi
-                        and (not lato or 0 < fatti.get("lato", 0) <= lato))
+            lato_ok = not lato or 0 < fatti.get("lato", 0) <= lato
+            if webp == "jpg":
+                return " jpg q=" in commento and fatti.get("grigi", 0) >= grigi and lato_ok
+            if " webp q=" in commento:
+                return fatti["q"] <= qualita and fatti.get("grigi", 0) >= grigi and lato_ok
             pagine = [n for n in z.namelist() if is_page_file(n)]
             if ricomprimi or grigi or not pagine or not all(n.lower().endswith(".webp") for n in pagine):
                 return False

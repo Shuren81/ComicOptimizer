@@ -27,6 +27,8 @@ What it does:
                   are already a good CBZ are left alone.
   with --webp     also converts the pages to WebP, much lighter. Comics already
                   in WebP are not compressed again.
+  with --jpg      converts the pages to JPG instead, for readers that can't open
+                  WebP. Pages already in JPG are copied as they are.
   Files that can't be read are reported as errors, and the original is not
   touched. A damaged archive that gives back only some of its pages is saved
   as a new CBZ with what could be read (NAME_1.cbz if the name is taken), the
@@ -93,11 +95,13 @@ def _argomenti(argv):
                    help="files or folders to work on (required)")
     p.add_argument("--webp", action="store_true",
                    help="convert the pages to WebP; without it the comics are only repaired as CBZ")
+    p.add_argument("--jpg", action="store_true",
+                   help="convert the pages to JPG instead of WebP (bigger files, for readers that can't open WebP)")
     p.add_argument("--side", "--lato", dest="lato", type=int, metavar="PX",
-                   help="with --webp: scale down pages bigger than PX pixels on their long side, keeping the "
+                   help="with --webp or --jpg: scale down pages bigger than PX pixels on their long side, keeping the "
                         "proportions (see the sizes below); 0 = never. Default: the one chosen in Options")
     p.add_argument("--quality", "--qualita", dest="qualita", type=int, choices=range(1, 101), metavar="1-100",
-                   help="with --webp: WebP quality, 75 = small files, 85 = medium, 90+ = best for manga. "
+                   help="with --webp or --jpg: quality, 75 = small files, 85 = medium, 90+ = best for manga. "
                         "Default: the one chosen in Options")
     p.add_argument("--delete-originals", "--cancella-originali", dest="cancella", action="store_true",
                    help="delete the originals for good after the new comic is checked, instead of moving "
@@ -112,6 +116,8 @@ def _argomenti(argv):
                    help="save black-and-white pages stored in color in grayscale: lighter, same quality "
                         "(color pages stay in color)")
     a = p.parse_args(argv)
+    if a.webp and a.jpg:
+        p.error("--webp and --jpg don't go together: choose one")
     if a.cancella and a.cartella:
         p.error("--delete-originals and --output-dir don't go together: with --output-dir the originals stay")
     return a
@@ -164,10 +170,11 @@ def main(argv):
     if a.cartella:
         a.cartella = os.path.abspath(a.cartella)
         trovati = [t for t in trovati if not _gia_in_uscita(t[0], a.percorsi, a.cartella)]
-    from .cbz import file_status
+    from .cbz import file_status, scelto_jpg
     stati = {p: file_status(p) for p, _pagine in trovati}
     # come AZIONI senza selezione: niente doppioni né danneggiati, i CBZ a posto non si rifanno
-    da_fare = [p for p, s in stati.items() if s in ((0, 1) if a.webp else (0,))]
+    da_fare = [p for p, s in stati.items() if s in ((0, 1) if a.webp or a.jpg else (0,))
+               or (a.jpg and s == 3 and not scelto_jpg(p))]   # già in WebP
     print(tr("{n} fumetti trovati, {m} da sistemare.", n=len(stati), m=len(da_fare)))
     gia = [p for p in stati if p not in da_fare]
     riepilogo = {}
@@ -176,7 +183,7 @@ def main(argv):
         if a.cartella:
             for t in tasks:
                 t.update(dest=_destinazione(t['src'], a.percorsi, a.cartella), tieni_originale=True)
-        pw = ProcessingWorker(tasks, a.webp)
+        pw = ProcessingWorker(tasks, "jpg" if a.jpg else a.webp)
         pw.tieni_recuperati = True                    # pagine perse: l'originale resta, codice 3
         pw.ask_permission.connect(lambda *_: pw.set_permission('rename'))   # file già esistente: mai sovrascrivere
         pw.job_done.connect(riepilogo.update)

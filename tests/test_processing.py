@@ -3,6 +3,7 @@ originali al sicuro, analisi, un lavoro alla volta. Uso, dalla cartella del prog
 
     venv/bin/python tests/test_processing.py
 """
+import io
 import os
 import shutil
 import sys
@@ -382,6 +383,58 @@ def main(work):
         for k in ("webp/qualita", "webp/lato", "webp/ricomprimi", "lavoro/grigi"):
             config.SOSTITUZIONI.pop(k, None)
 
+    # «Converti in JPG»: formati diversi → tutte JPG, quelle già JPG identiche, il WebP col nome .jpg riconosciuto,
+    # lato massimo come per il WebP; poi il fumetto resta JPG finché non si chiede il WebP proprio per lui
+    from comicoptimizer.cbz import file_status, scelto_jpg
+    jd = os.path.join(work, "jpg")
+    os.makedirs(jd)
+    misto, pagine = os.path.join(jd, "Misto.cbz"), []
+    base = Image.effect_noise((400, 600), 60).convert("RGB")
+    trasparente = Image.new("RGBA", (400, 600), (255, 0, 0, 0))
+    for nome, img, formato in (("1.jpg", base, "JPEG"), ("2.webp", base, "WEBP"), ("3.png", trasparente, "PNG"),
+                               ("4.jpg", base, "WEBP"), ("5.jpeg", base.resize((1000, 1500)), "JPEG"), ("6.gif", base, "GIF")):
+        b = io.BytesIO()
+        img.save(b, formato)
+        pagine.append((nome, b.getvalue()))
+    with zipfile.ZipFile(misto, "w") as z:
+        for nome, dati in pagine:
+            z.writestr(nome, dati)
+        z.writestr("ComicInfo.xml", "<ComicInfo><Series>Prova</Series></ComicInfo>")
+    config.SOSTITUZIONI.update({"webp/qualita": 85, "webp/lato": 900, "webp/ricomprimi": False, "lavoro/grigi": False})
+    try:
+        def lavora(p, formato, **altro):
+            summ = []
+            pw = workers.ProcessingWorker([{"src": p, "lazy": True, "pages": 6, **altro}], to_webp=formato)
+            pw.job_done.connect(summ.append)
+            pw.run()
+            return summ[0]
+        s = lavora(misto, "jpg")
+        assert s["done"] == 1 and s["mode"] == "jpg" and not s["pages_kept"] and not s["errors"], s
+        with zipfile.ZipFile(misto) as z:
+            nomi = sorted(n for n in z.namelist() if n != "ComicInfo.xml")
+            assert nomi == [f"{i:04d}.jpg" for i in range(1, 7)] and b"Prova" in z.read("ComicInfo.xml"), nomi
+            aperte = [Image.open(io.BytesIO(z.read(n))) for n in nomi]
+            assert all(a.format == "JPEG" for a in aperte), [a.format for a in aperte]
+            assert z.read("0001.jpg") == pagine[0][1], "già JPG e nel lato: copiata, senza perdere qualità"
+            assert aperte[4].size == (600, 900), "più grande di «Leggi su»: ridotta"
+            assert min(aperte[2].getpixel((5, 5))) > 240, "trasparente: sfondo bianco"
+        assert file_status(misto) == 3 and scelto_jpg(misto), "conta come convertito"
+        prima = open(misto, "rb").read()
+        assert lavora(misto, "jpg")["gia_fatti"] == 1 and lavora(misto, True, tieni_jpg=True)["gia_fatti"] == 1
+        assert open(misto, "rb").read() == prima, "già fatto: non si tocca"
+        lavora(misto, False)
+        assert file_status(misto) == 3, "riparato dopo: resta JPG scelto"
+        assert lavora(misto, True)["done"] == 1 and not scelto_jpg(misto), "chiesto il WebP: torna in WebP"
+        # tutto in JPG ma mai scelto: si segna, le pagine restano identiche
+        solo = os.path.join(jd, "Solo.cbz")
+        with zipfile.ZipFile(solo, "w") as z:
+            z.writestr("a.jpg", pagine[0][1])
+        assert file_status(solo) == 1 and lavora(solo, "jpg")["done"] == 1 and file_status(solo) == 3
+        assert zipfile.ZipFile(solo).read("0001.jpg") == pagine[0][1]
+    finally:
+        for k in ("webp/qualita", "webp/lato", "webp/ricomprimi", "lavoro/grigi"):
+            config.SOSTITUZIONI.pop(k, None)
+
     # --- audit: errori che prima bloccavano l'app o rovinavano un fumetto
     au = os.path.join(work, "audit")
     os.makedirs(au)
@@ -510,6 +563,13 @@ def window_checks(app, work):
     mw.QMessageBox.question = lambda *a: mw.QMessageBox.StandardButton.Yes
     w.converti_grigi(["a.cbz"])
     assert lavori == [(["a.cbz"], False, {"grigi": True})], lavori
+    # «Converti in JPG»: chiede conferma anche lui
+    w.process_paths = lambda p, formato: lavori.append((p, formato))
+    mw.QMessageBox.question = lambda *a: mw.QMessageBox.StandardButton.No
+    w.converti_jpg(["a.cbz"])
+    mw.QMessageBox.question = lambda *a: mw.QMessageBox.StandardButton.Yes
+    w.converti_jpg(["a.cbz"])
+    assert lavori[1:] == [(["a.cbz"], "jpg")], lavori
     mw.QMessageBox.question, w.process_paths = vera_domanda, vero_lavoro
     # «Salva rapporto…»: il JSON dove sceglie l'utente, con lo SHA-256 del file nuovo
     import json
@@ -820,6 +880,8 @@ def window_checks(app, work):
     lavori = []
     w.process_paths = lambda paths, webp: lavori.append((len(paths), webp))
     n = len(w.cards)
+    testi = list(voci())
+    assert testi[testi.index(f"Converti WebP ({n})") + 1].startswith("Converti in JPG ("), testi
     voci()[f"Converti WebP ({n})"].trigger()
     list(w.cards.values())[0].selected = True
     w._update_sel_buttons()

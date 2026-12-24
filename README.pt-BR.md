@@ -2,7 +2,7 @@
 
 [English](README.md) · [Italiano](README.it.md) · **Português (Brasil)** · [Español](README.es.md) · [Français](README.fr.md) · [Deutsch](README.de.md)
 
-### 📚 ComicOptimizer v4.1.1
+### 📚 ComicOptimizer v4.2.0
 
 A ferramenta completa para organizar, reparar e otimizar a sua biblioteca de quadrinhos digitais.
 
@@ -15,6 +15,8 @@ Criado com paixão por **Michele** *"Shuren"* **Bancheri**, o ComicOptimizer nas
 <img src="docs/schermate/pt_BR/info.png" alt="Informações e renomear" width="49%"> <img src="docs/schermate/pt_BR/lavoro.png" alt="Lista de trabalho" width="49%">
 
 ### 🆕 Novidades
+
+**v4.2: conversão para JPG.** *AÇÕES → Converter para JPG*, na Biblioteca e na Oficina, deixa todas as páginas em JPG: para leitores que não abrem WebP ou para quadrinhos com imagens em formatos diferentes. Usa a qualidade e o tamanho *Ler em* escolhidos para o WebP, e as páginas que já estão em JPG são copiadas sem perder qualidade.
 
 **v4.1: tema de inverno.** De dezembro a fevereiro o programa se veste de inverno sozinho (azul-noite, gelo e dourado, com neve no título); de 1º de dezembro a 6 de janeiro aparecem também as luzinhas e os gorros de Natal. Em *Configurações → Aparência* você pode mantê-lo o ano todo (*Inverno*) ou nunca (*Clássico*). Esta versão traz ainda cerca de 360 correções nos textos e vários problemas resolvidos: veja o [changelog](CHANGELOG.md).
 
@@ -108,7 +110,7 @@ sudo apt install p7zip-full unrar      # Debian: unar em vez de unrar
 * **Seleção:** clique nos cartões para selecioná-los ou arraste o mouse pela grade para selecionar vários com um retângulo (com Ctrl, o retângulo os remove; perto da borda a grade rola sozinha). Shift+clique seleciona um intervalo, “Selecionar tudo” ou `Ctrl+A` seleciona todos; com uma seleção o botão vira “Limpar seleção” (ou `Esc`). Com uma seleção aparecem “Renomear”, “Mover para a biblioteca” e “Lixeira”, e com pelo menos dois quadrinhos também “Mesclar”; “AÇÕES” (Reparar/Converter para CBZ, Converter para WebP, Colocar todos na biblioteca, Mover duplicados para a lixeira) trabalha com os selecionados ou com todos os quadrinhos adequados da lista. O botão direito em um cartão mostra as mesmas ações.
 * **Só converter ou mesclar:** na Biblioteca, *OFICINA ▸* abre a lista de trabalho, mesmo vazia: os quadrinhos arrastados para lá não passam por *Informações e renomear* e ficam prontos para converter ou mesclar (como no antigo ComicOptimizer).
 * **Mesclar:** “Mesclar” parte da ordem natural dos nomes; arraste os quadrinhos na lista para mudá-la (o primeiro fornece a capa); uma marca escolhe de qual manter as informações, e passando o mouse sobre um quadrinho você as vê. Escolha o nome e o destino, e depois “Mesclar” ou “Mesclar e converter” (WebP). Os originais só vão para a lixeira depois que o novo CBZ é verificado.
-* **Otimização:** escolha se quer reparar os arquivos (números de página uniformes e conversão para .CBZ) ou converter as páginas para WebP para economizar espaço.
+* **Otimização:** escolha se quer reparar os arquivos (números de página uniformes e conversão para .CBZ) ou converter as páginas para WebP para economizar espaço (ou para JPG, se o seu leitor não abre WebP).
 * **Ordem das páginas:** em cada arquivo você pode mudar a ordem das páginas, adicionar novas e/ou remover algumas. Os números das páginas são ajustados. Clique duas vezes em uma página para vê-la ampliada (setas ← → ou botões ◀ ▶ para navegar, Esc para fechar). As páginas novas entram no fim: **lembre-se de movê-las à mão para a posição desejada**.
 * **Informações e renomear:** clique duplo no nome no cartão, tecla `F2` ou o botão “INFORMAÇÕES E RENOMEAR”. Altere os campos (com vários arquivos selecionados, um campo vazio não é tocado) ou busque on-line. O modelo monta o nome a partir dos campos: os botões adicionam e removem os marcadores. “Salvar metadados” grava o ComicInfo.xml; um CBR, um PDF ou uma pasta vira CBZ. As renomeações podem ser desfeitas pelo histórico.
 * **Buscar vários quadrinhos em sequência:** com *Aplicar automaticamente…* ligado, se um só resultado tiver a série e o número do arquivo, as informações são aplicadas e o próximo começa; ele só para nos casos duvidosos.
@@ -118,7 +120,7 @@ sudo apt install p7zip-full unrar      # Debian: unar em vez de unrar
   ```bash
   ./ComicOptimizer-x86_64.AppImage --convert /quadrinhos/novos --webp --side 1448 --quality 85
   ```
-  Sem `--webp`, os quadrinhos são só reparados em CBZ. Os originais vão para a lixeira depois que o novo quadrinho é verificado; onde não há lixeira (comum em servidores), eles ficam como `.bak`, a menos que você adicione `--delete-originals`. Com `--output-dir PASTA`, os arquivos novos vão para lá (com as mesmas subpastas) e os originais não são tocados; `--manifest ARQUIVO.json` grava um relatório de cada quadrinho (resultado, páginas, tamanho, SHA-256); `--grayscale` salva em escala de cinza as páginas em preto e branco. `--help` lista tudo. Código de saída: 0 tudo certo, 1 alguns erros, 2 nada a fazer, 3 alguns arquivos danificados perderam páginas (originais mantidos).
+  `--jpg` no lugar de `--webp` converte para JPG. Sem nenhum dos dois, os quadrinhos são só reparados em CBZ. Os originais vão para a lixeira depois que o novo quadrinho é verificado; onde não há lixeira (comum em servidores), eles ficam como `.bak`, a menos que você adicione `--delete-originals`. Com `--output-dir PASTA`, os arquivos novos vão para lá (com as mesmas subpastas) e os originais não são tocados; `--manifest ARQUIVO.json` grava um relatório de cada quadrinho (resultado, páginas, tamanho, SHA-256); `--grayscale` salva em escala de cinza as páginas em preto e branco. `--help` lista tudo. Código de saída: 0 tudo certo, 1 alguns erros, 2 nada a fazer, 3 alguns arquivos danificados perderam páginas (originais mantidos).
 * **Log:** o botão “Log” (ou a tecla `L`) abre a janela do log, com filtro por nível, busca e o botão “Salvar”. O log é sempre em italiano.
 
 ### 🧩 Estrutura do projeto

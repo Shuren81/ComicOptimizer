@@ -213,8 +213,8 @@ FR = {
         'Moyennes',
     'Grandi':
         'Grandes',
-    'Conversione in WebP':
-        'Conversion en WebP',
+    'Conversione in WebP e JPG':
+        "Conversion en WebP et JPG",
     'Qualità:':
         'Qualité\xa0:',
     '{livello} — qualità {q}':
@@ -327,8 +327,8 @@ FR = {
         'à corriger',
     'CBZ, non WebP':
         'CBZ, pas WebP',
-    'WebP':
-        'WebP',
+    'convertito':
+        "converti",
     'doppione':
         'doublon',
     'danneggiato':
@@ -381,8 +381,8 @@ FR = {
         'Métadonnées (ComicInfo.xml), recherche en ligne et renommage',
     'AZIONI':
         'ACTIONS',
-    'Ripara, converti in WebP, cestina i doppioni:\nsui selezionati, o su tutti i fumetti mostrati':
-        'Réparer, convertir en WebP, mettre les doublons à la corbeille\xa0:\nsur la sélection, ou sur toutes les BD affichées',
+    'Ripara, converti in WebP o JPG, cestina i doppioni:\nsui selezionati, o su tutti i fumetti mostrati':
+        'Réparer, convertir en WebP ou JPG, mettre les doublons à la corbeille\xa0:\nsur la sélection, ou sur toutes les BD affichées',
     'ORDINA IN CARTELLE':
         'RANGER DANS DES DOSSIERS',
     'Sposta i selezionati nelle cartelle dello schema (es. Editore/Serie) lette dalle info;\nsi annulla dalla Cronologia':
@@ -419,8 +419,8 @@ FR = {
         'Arrêt de la vérification…',
     'Libreria':
         'Bibliothèque',
-    'Tutti i {n} fumetti sono in ordine e in WebP.':
-        'Les {n} BD sont toutes en bon état et en WebP.',
+    'Tutti i {n} fumetti sono in ordine.':
+        "Les {n} BD sont toutes en bon état.",
     '<b>{nome}</b>: {doppioni} doppioni, {danneggiati} danneggiati, {webp} da convertire in WebP':
         '<b>{nome}</b>\xa0: {doppioni} doublons, {danneggiati} endommagées, {webp} à convertir en WebP',
     '<b>Controllo delle librerie: {n} fumetti</b>':
@@ -815,8 +815,8 @@ FR = {
         "Une tâche est en cours\xa0: l'interrompre et fermer\xa0?\n(les originaux ne sont pas touchés)",
     'PULISCI LISTA':
         'VIDER LA LISTE',
-    'Ripara, converti in WebP, cestina i doppioni:\nsui selezionati, o su tutti i fumetti della lista':
-        'Réparer, convertir en WebP, mettre les doublons à la corbeille\xa0:\nsur la sélection, ou sur toutes les BD de la liste',
+    'Ripara, converti in WebP o JPG, cestina i doppioni:\nsui selezionati, o su tutti i fumetti della lista':
+        'Réparer, convertir en WebP ou JPG, mettre les doublons à la corbeille\xa0:\nsur la sélection, ou sur toutes les BD de la liste',
     'Ctrl+A seleziona tutto, Esc toglie la selezione':
         'Ctrl+A sélectionne tout, Échap annule la sélection',
     'Sposta nel cestino i fumetti selezionati':
@@ -1253,4 +1253,14 @@ FR = {
         "Recherche arrêtée.",
     'Ricerca fermata: {n} risultati letti finora.':
         "Recherche arrêtée\xa0: {n} résultats lus jusqu'ici.",
+    'Converti in JPG ({n})':
+        "Convertir en JPG ({n})",
+    'Converti in JPG':
+        "Convertir en JPG",
+    'Tutte le pagine di {n} fumetti diventano JPG; quelle già in JPG restano come sono. Il JPG pesa di più del WebP: conviene se il tuo lettore non apre il WebP. Continuare?':
+        "Toutes les pages de {n} BD passent en JPG\xa0; celles déjà en JPG restent telles quelles. Le JPG pèse plus lourd que le WebP\xa0: c'est utile si votre liseuse n'ouvre pas le WebP. Continuer\xa0?",
+    'Conversione JPG: {nome} ({i}/{n})':
+        "Conversion en JPG\xa0: {nome} ({i}/{n})",
+    'convertiti in JPG':
+        "converties en JPG",
 }

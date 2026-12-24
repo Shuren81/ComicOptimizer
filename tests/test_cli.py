@@ -121,6 +121,21 @@ def test_cron(work):
     assert j["codice_uscita"] == 1 and j["totali"]["errori"] == 2, j["totali"]
 
 
+def test_jpg(work):
+    """--jpg: anche un fumetto già in WebP; il secondo lancio non trova niente da fare; non insieme a --webp."""
+    from PIL import Image
+    p = os.path.join(work, "A.cbz")
+    b = io.BytesIO()
+    Image.new("RGB", (60, 90), (9, 90, 9)).save(b, "WEBP")
+    with zipfile.ZipFile(p, "w") as z:
+        z.writestr("1.webp", b.getvalue())
+    r = lancia(work, "--convert", p, "--jpg", "--delete-originals")
+    assert r.returncode == 0 and zipfile.ZipFile(p).namelist() == ["0001.jpg"], r.stdout + r.stderr
+    assert lancia(work, "--convert", p, "--jpg").returncode == 2, "già in JPG"
+    assert lancia(work, "--convert", p, "--jpg", "--webp").returncode == 2
+    assert zipfile.ZipFile(p).namelist() == ["0001.jpg"]
+
+
 def test_originali_dalle_opzioni():
     """La cancellazione definitiva scelta nella finestra non vale da riga di comando senza --delete-originals."""
     sys.path.insert(0, RADICE)
@@ -139,6 +154,8 @@ def test_originali_dalle_opzioni():
 
 if __name__ == "__main__":
     test_originali_dalle_opzioni()
+    with tempfile.TemporaryDirectory() as work:
+        test_jpg(work)
     with tempfile.TemporaryDirectory() as work:
         test_cron(work)
     with tempfile.TemporaryDirectory() as work:

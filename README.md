@@ -2,7 +2,7 @@
 
 **English** · [Italiano](README.it.md) · [Português (Brasil)](README.pt-BR.md) · [Español](README.es.md) · [Français](README.fr.md) · [Deutsch](README.de.md)
 
-### 📚 ComicOptimizer v4.1.1
+### 📚 ComicOptimizer v4.2.0
 
 The complete tool to manage, repair and optimize your digital comic library.
 
@@ -15,6 +15,8 @@ Built with passion by **Michele** *"Shuren"* **Bancheri**, ComicOptimizer was bo
 <img src="docs/schermate/en/info.png" alt="Info and rename" width="49%"> <img src="docs/schermate/en/lavoro.png" alt="Work list" width="49%">
 
 ### 🆕 What's new
+
+**v4.2: convert to JPG.** *ACTIONS → Convert to JPG*, in the Library and in the Workshop, turns every page into JPG for readers that can't open WebP, or for comics with mixed image formats. It uses the quality and the *Read on* size chosen for WebP, and pages already in JPG are copied without losing quality.
 
 **v4.1: winter theme.** From December to February the program puts on its winter look by itself (midnight blue, ice and gold, with snow on the title); from December 1 to January 6 the lights and the Santa hats come out too. In *Options → Appearance* you can keep it all year (*Winter*) or never (*Classic*). This version also has about 360 text corrections and many fixes: see the [changelog](CHANGELOG.md).
 
@@ -108,7 +110,7 @@ sudo apt install p7zip-full unrar      # Debian: unar instead of unrar
 * **Selection:** click the cards to select them, or drag the mouse over the grid to select many with a rectangle (with Ctrl the rectangle removes them; near the edge the grid scrolls by itself). Shift+click selects a range, "Select all" or `Ctrl+A` selects them all; with a selection the button becomes "Deselect all" (or `Esc`). With a selection "Rename", "Move to library" and "Trash" appear, with at least two comics "Merge" too; "ACTIONS" (Repair/Convert CBZ, Convert to WebP, Move all to library, Trash duplicates) works on the selected comics, or on all the suitable comics in the list. Right-clicking a card shows the same actions.
 * **Convert or merge only:** in the Library, *WORKSHOP ▸* opens the work list, empty too: comics dropped there skip *Info and rename*, ready to convert or merge (like the old ComicOptimizer).
 * **Merge:** "Merge" starts from the natural name order; drag the comics in the list to change it (the first one gives the cover); a tick chooses whose info to keep, and hovering a comic shows its info. Choose name and destination, then "Merge" or "Merge and convert" (WebP). The originals go to the trash only after the new CBZ is verified.
-* **Optimization:** choose whether to repair the files (uniform page numbers and conversion to .CBZ) or convert the pages to WebP to save space.
+* **Optimization:** choose whether to repair the files (uniform page numbers and conversion to .CBZ) or convert the pages to WebP to save space (or to JPG, if your reader can't open WebP).
 * **Page order:** for each file you can change the page order, add new pages and/or remove some. Page numbers are adjusted. Double click a page to see it in large (← → arrows or ◀ ▶ buttons to browse, Esc to close). New pages are added at the end: **remember to move them by hand to the position you want**.
 * **Info and rename:** double click the name on the card, the `F2` key or the "INFO AND RENAME" button. Change the fields (with several files selected, an empty field is left alone), or search online. The pattern builds the name from the fields: the buttons add and remove the placeholders. "Save metadata" writes the ComicInfo.xml; a CBR, a PDF or a folder becomes a CBZ. Renames can be undone from the history.
 * **Searching several comics in a row:** with *Apply automatically…* on, if only one result has the file's series and number its info is applied and the next one starts; it stops only on doubtful cases.
@@ -118,7 +120,7 @@ sudo apt install p7zip-full unrar      # Debian: unar instead of unrar
   ```bash
   ./ComicOptimizer-x86_64.AppImage --convert /comics/new --webp --side 1448 --quality 85
   ```
-  Without `--webp` comics are only repaired as CBZ. The originals go to the trash after the new comic is verified; where there is no trash (often on servers) they stay as `.bak`, unless you add `--delete-originals`. With `--output-dir FOLDER` the new files go there (same subfolders) and the originals are not touched; `--manifest FILE.json` writes a report of every comic (result, pages, size, SHA-256); `--grayscale` stores black-and-white pages in grayscale. `--help` lists everything. Exit code: 0 all fine, 1 some errors, 2 nothing to do, 3 some damaged archives lost pages (originals kept).
+  `--jpg` instead of `--webp` converts to JPG. Without either, comics are only repaired as CBZ. The originals go to the trash after the new comic is verified; where there is no trash (often on servers) they stay as `.bak`, unless you add `--delete-originals`. With `--output-dir FOLDER` the new files go there (same subfolders) and the originals are not touched; `--manifest FILE.json` writes a report of every comic (result, pages, size, SHA-256); `--grayscale` stores black-and-white pages in grayscale. `--help` lists everything. Exit code: 0 all fine, 1 some errors, 2 nothing to do, 3 some damaged archives lost pages (originals kept).
 * **Log:** the "Log" button (or the `L` key) opens the log window, with a level filter, search and a "Save" button. The log is always in Italian.
 
 ### 🧩 Project structure
