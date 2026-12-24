@@ -218,7 +218,7 @@ def main(work):
     x = cbz(os.path.join(an, "X.cbz"), [R])
     folder_x = os.path.join(an, "X")
     png(os.path.join(folder_x, "1.jpg"), G)
-    y = cbz(os.path.join(an, "Y.cbz"), [B])
+    y = cbz(os.path.join(an, "Y.cbz"), [B, G])         # 2 pagine: su Mac due PNG in tinta unita pesano uguale
 
     def analyse():
         res = []
