@@ -1269,13 +1269,16 @@ class MainWindow(QMainWindow):
     def show_privacy(self):
         msg = tr("<b>Informativa sulla Privacy (100% Locale)</b><br><br><b>Sicurezza Integrale: I tuoi file non lasciano mai il PC.</b><br><br>"
                "La riservatezza dei tuoi dati e della tua collezione è la nostra priorità assoluta. ComicOptimizer è progettato secondo il principio della privacy-by-design.<br><br>"
-               "<b>Unica eccezione, solo se la usi tu:</b> la <i>Ricerca online</i>, nella finestra Info e rinomina, "
+               "<b>Ricerca online, solo se la usi tu:</b> la <i>Ricerca online</i>, nella finestra Info e rinomina, "
                "invia alla fonte scelta (ComicVine, MyAnimeList, AniList, ComicsBox, Metron, Grand Comics Database, MangaDex, Manga Passion) <b>il testo che vedi e "
                "confermi</b>, con la tua chiave API se la fonte ne chiede una, e ne scarica schede e copertine. "
-               "Mai i file o il percorso. Senza aprire quella ricerca l'app non usa Internet.<br><br>"
+               "Mai i file o il percorso.<br><br>"
                "<b>Invio del log, solo se lo scegli tu:</b> dopo un errore il programma può proporti di mandare "
                "il log allo sviluppatore (con i nomi di fumetti e cartelle, mai i fumetti). Parte solo se premi "
                "Invia, e prima puoi vedere cosa contiene.<br><br>"
+               "<b>Aggiornamenti e installazioni, solo se lo scegli tu:</b> Aggiorna app chiede a GitHub qual è l'ultima "
+               "versione, e ciò che manca al programma si scarica solo se accetti di installarlo. A parte questi casi, "
+               "l'app non usa Internet.<br><br>"
                "La tua libreria rimane sotto il tuo controllo.")
         QMessageBox.information(self, "Privacy", msg)
 
