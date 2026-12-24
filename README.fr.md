@@ -8,7 +8,7 @@ L'outil complet pour gérer, réparer et optimiser votre bibliothèque de BD num
 
 Développé avec passion par **Michele** *"Shuren"* **Bancheri**, ComicOptimizer est né pour transformer des collections lourdes et en désordre en bibliothèques légères, standardisées et prêtes pour n'importe quel lecteur.
 
-**⬇️ [Téléchargez la dernière version](https://github.com/Shuren81/ComicOptimizer/releases/latest)** : zip pour Windows ou AppImage pour Linux ([comment l'installer](#-téléchargement)).
+**⬇️ [Téléchargez la dernière version](https://github.com/Shuren81/ComicOptimizer/releases/latest)** : zip pour Windows ou AppImage pour Linux ; pour Mac, voir [macOS](#-macos) ([comment l'installer](#-téléchargement)).
 
 ![Bibliothèque](docs/schermate/fr/libreria.png)
 
@@ -72,6 +72,8 @@ Au premier démarrage, Windows peut afficher « Windows a protégé votre ordina
 
 Sous Windows, le journal se trouve dans `%LOCALAPPDATA%\ComicOptimizer\comicoptimizer.log`.
 
+La version Windows est compilée automatiquement par GitHub Actions (`.github/workflows/build.yml`) à chaque nouvelle Release.
+
 #### 🐧 Linux (AppImage)
 
 Téléchargez l'AppImage depuis la page [Releases](https://github.com/Shuren81/ComicOptimizer/releases) (ou compilez-la chez vous avec `bash tools/build_appimage.sh`, voir plus bas). Elle se met à jour toute seule avec le bouton *Mettre à jour*. Pour la lancer :
@@ -84,7 +86,15 @@ Pour lire les RAR, il faut `p7zip-full` et `unrar` : au démarrage, le programme
 
 Le journal de l'AppImage se trouve dans `~/.local/state/ComicOptimizer/comicoptimizer.log`.
 
-La version Windows est compilée automatiquement par GitHub Actions (`.github/workflows/build.yml`) à chaque nouvelle Release.
+#### 🍎 macOS
+
+Téléchargez le `.dmg` de la [version 4.2.2](https://github.com/Shuren81/ComicOptimizer/releases/tag/v4.2.2), la dernière pour Mac : `arm64` pour Apple Silicon (M1 et suivants), `x86_64` pour Intel. Ouvrez-le et faites glisser l'application dans *Applications*.
+
+L'application n'est pas signée ; la première fois, macOS la bloque donc : ouvrez **Réglages Système → Confidentialité et sécurité** et cliquez sur **Ouvrir quand même** (jusqu'à macOS 14, **clic droit → Ouvrir** suffit).
+
+**Toutes les versions ne sortent pas sur Mac.** Une nouvelle version n'est publiée qu'avec de nouvelles fonctions ou des corrections importantes, pas pour les corrections qui ne concernent que Windows ou Linux. Si la dernière version n'a pas de `.dmg`, utilisez celle indiquée ici.
+
+Sur Mac, le journal se trouve dans `~/Library/Logs/ComicOptimizer`.
 
 ### 📦 Installation et prérequis (Linux / depuis les sources)
 

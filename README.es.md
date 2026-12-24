@@ -8,7 +8,7 @@ La herramienta completa para organizar, reparar y optimizar tu biblioteca de có
 
 Creado con pasión por **Michele** *"Shuren"* **Bancheri**, ComicOptimizer nació para convertir colecciones desordenadas y pesadas en bibliotecas ligeras, estandarizadas y listas para cualquier lector.
 
-**⬇️ [Descarga la última versión](https://github.com/Shuren81/ComicOptimizer/releases/latest)**: zip para Windows o AppImage para Linux ([cómo instalarlo](#-descarga)).
+**⬇️ [Descarga la última versión](https://github.com/Shuren81/ComicOptimizer/releases/latest)**: zip para Windows o AppImage para Linux; para Mac, consulta [macOS](#-macos) ([cómo instalarlo](#-descarga)).
 
 ![Biblioteca](docs/schermate/es/libreria.png)
 
@@ -72,6 +72,8 @@ En el primer inicio, Windows puede mostrar el aviso «Windows protegió su PC» 
 
 En Windows, el registro está en `%LOCALAPPDATA%\ComicOptimizer\comicoptimizer.log`.
 
+GitHub Actions compila automáticamente la versión para Windows (`.github/workflows/build.yml`) con cada nueva Release.
+
 #### 🐧 Linux (AppImage)
 
 Descarga la AppImage en la página de [Releases](https://github.com/Shuren81/ComicOptimizer/releases) (o compílala en tu equipo con `bash tools/build_appimage.sh`, ver más abajo). Se actualiza sola con el botón *Actualizar*. Para abrirla:
@@ -84,7 +86,15 @@ Para leer los RAR hacen falta `p7zip-full` y `unrar`: al iniciar, el programa pr
 
 El registro de la AppImage está en `~/.local/state/ComicOptimizer/comicoptimizer.log`.
 
-GitHub Actions compila automáticamente la versión para Windows (`.github/workflows/build.yml`) con cada nueva Release.
+#### 🍎 macOS
+
+Descarga el `.dmg` de la [versión 4.2.2](https://github.com/Shuren81/ComicOptimizer/releases/tag/v4.2.2), la última para Mac: `arm64` para Apple Silicon (M1 y posteriores), `x86_64` para Intel. Ábrelo y arrastra la aplicación a *Aplicaciones*.
+
+La aplicación no está firmada, así que la primera vez macOS la bloquea: abre **Ajustes del Sistema → Privacidad y seguridad** y pulsa **Abrir igualmente** (hasta macOS 14 basta con **clic derecho → Abrir**).
+
+**No todas las versiones salen para Mac.** Solo se publica una nueva con funciones nuevas o correcciones importantes, no por correcciones que afectan solo a Windows o Linux. Si la última versión no tiene el `.dmg`, usa la que se indica aquí.
+
+En Mac, el registro está en `~/Library/Logs/ComicOptimizer`.
 
 ### 📦 Instalación y requisitos (Linux / desde el código fuente)
 

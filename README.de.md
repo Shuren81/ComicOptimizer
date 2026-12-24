@@ -8,7 +8,7 @@ Das komplette Werkzeug, um deine digitale Comic-Bibliothek zu verwalten, zu repa
 
 Mit Leidenschaft entwickelt von **Michele** *"Shuren"* **Bancheri**: ComicOptimizer entstand, um unordentliche, große Sammlungen in schlanke, einheitliche Bibliotheken zu verwandeln, bereit für jeden Reader.
 
-**⬇️ [Neueste Version herunterladen](https://github.com/Shuren81/ComicOptimizer/releases/latest)**: Zip für Windows oder AppImage für Linux ([so wird es installiert](#-download)).
+**⬇️ [Neueste Version herunterladen](https://github.com/Shuren81/ComicOptimizer/releases/latest)**: Zip für Windows oder AppImage für Linux; für Mac siehe [macOS](#-macos) ([so wird es installiert](#-download)).
 
 ![Bibliothek](docs/schermate/de/libreria.png)
 
@@ -72,6 +72,8 @@ Beim ersten Start zeigt Windows eventuell „Der Computer wurde durch Windows ge
 
 Unter Windows liegt das Protokoll in `%LOCALAPPDATA%\ComicOptimizer\comicoptimizer.log`.
 
+Die Windows-Version wird bei jeder neuen Release automatisch von GitHub Actions gebaut (`.github/workflows/build.yml`).
+
 #### 🐧 Linux (AppImage)
 
 Lade das AppImage von der Seite [Releases](https://github.com/Shuren81/ComicOptimizer/releases) herunter (oder baue es selbst mit `bash tools/build_appimage.sh`, siehe unten). Es aktualisiert sich über die Schaltfläche *App aktualisieren* selbst. So startest du es:
@@ -84,7 +86,15 @@ Zum Lesen von RAR-Dateien brauchst du `p7zip-full` und `unrar`: Beim Start biete
 
 Das Protokoll des AppImage liegt in `~/.local/state/ComicOptimizer/comicoptimizer.log`.
 
-Die Windows-Version wird bei jeder neuen Release automatisch von GitHub Actions gebaut (`.github/workflows/build.yml`).
+#### 🍎 macOS
+
+Lade die `.dmg`-Datei der [Version 4.2.2](https://github.com/Shuren81/ComicOptimizer/releases/tag/v4.2.2) herunter, der neuesten für Mac: `arm64` für Apple Silicon (M1 und neuer), `x86_64` für Intel. Öffne sie und ziehe die App in den Ordner *Programme*.
+
+Die App ist nicht signiert, deshalb blockiert macOS sie beim ersten Mal: Öffne **Systemeinstellungen → Datenschutz & Sicherheit** und klicke auf **Dennoch öffnen** (bis macOS 14 genügt **Rechtsklick → Öffnen**).
+
+**Nicht jede Version erscheint für Mac.** Eine neue gibt es nur mit neuen Funktionen oder wichtigen Korrekturen, nicht für Korrekturen, die nur Windows oder Linux betreffen. Wenn die neueste Version keine `.dmg`-Datei hat, nimm die hier verlinkte.
+
+Auf dem Mac liegt das Protokoll in `~/Library/Logs/ComicOptimizer`.
 
 ### 📦 Installation und Voraussetzungen (Linux / aus dem Quellcode)
 
