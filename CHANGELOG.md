@@ -2,6 +2,12 @@
 
 From 3.14 every entry is in English and in Italian. · Dalla 3.14 ogni voce è in inglese e in italiano.
 
+## [4.2.2] — 2026-12-24
+
+- **Fixed:** *Save info, convert and move*, with a comic that was already fine and no library to move it to, closed the window and removed the comic from the list without a word. Now a message says that there was nothing to convert and that the comic stayed in its folder, with a button to open the Options; the comic stays in the list, and moves right away if you create the library and turn on moving.
+
+- **Corretto:** *Salva dati, converti e sposta*, con un fumetto già a posto e nessuna libreria dove spostarlo, chiudeva la finestra e toglieva il fumetto dalla lista senza dire niente. Ora un avviso spiega che non c'era niente da convertire e che il fumetto è rimasto nella sua cartella, con un pulsante per aprire le Opzioni; il fumetto resta nella lista, e si sposta subito se crei la libreria e accendi lo spostamento.
+
 ## [4.2.1] — 2026-12-24
 
 - **Fixed:** on Windows, on macOS and on Linux without `lsar`, a CBR or CBZ cut short by an interrupted download was rejected as unreadable. Now it can be imported, and *Repair* recovers the pages that are left, as it already did elsewhere.

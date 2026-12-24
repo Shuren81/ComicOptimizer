@@ -967,7 +967,7 @@ class MainWindow(QMainWindow):
             return
         outputs, self._job_outputs = self._job_outputs, []
         # nella libreria solo dopo «Salva dati, converti e sposta»: «Ripara» e «Converti WebP» convertono e basta
-        sposta = config.opzione("libreria/auto", False) and bool(self.library.root)
+        sposta = self._sposta_in_libreria()
         dopo_info, self._fuori_dopo = self._fuori_dopo, False
         if dopo_info:                                 # «Salva dati, converti e sposta»: quelli riusciti escono dalla lista
             self.togli(outputs)
@@ -999,8 +999,7 @@ class MainWindow(QMainWindow):
         if s.get('gia_fatti'):
             lines.append(tr("Già fatti con questi parametri, lasciati com'erano: {n}", n=s['gia_fatti']))
         if s['done'] and dopo_info and not sposta:
-            lines.append(tr("I fumetti sono rimasti nelle loro cartelle: lo spostamento nella libreria è spento "
-                            "(Opzioni → Librerie)."))
+            lines.append(self._perche_restano())
         elif s['done'] and not dopo_info and sposta and any(
                 not any(in_libreria(p, r) for r in librerie()) for p in outputs):
             lines.append(tr("I fumetti sono rimasti nelle loro cartelle: si spostano nella libreria solo con "
@@ -1585,19 +1584,45 @@ class MainWindow(QMainWindow):
     def sistema(self, paths, info, webp):
         """«Salva dati, converti e sposta»: una conversione sola per fumetto (CBZ o WebP, con le info dei file non CBZ
         e il nome già scelto), poi nella libreria e fuori dalla lista. Un CBZ già a posto (o già in WebP) si
-        sposta e basta."""
+        sposta e basta; se non c'è neanche dove spostarlo resta nella lista, e lo si dice."""
         paths = [p for p in paths if os.path.exists(p)]
         stati = {p: file_status(p) for p in paths}
         # come «Converti WebP» senza selezione: un fumetto già in WebP (3) non si ricomprime
         lavoro = [p for p in paths if p in info or stati[p] not in (1, 3) or (webp and stati[p] != 3)]
         pronti = [p for p in paths if p not in lavoro]
-        self.togli(pronti)
+        fermi = [] if lavoro or self._sposta_in_libreria() else [
+            p for p in pronti if not any(r and in_libreria(p, r) for r in librerie() + [self.library.root])]
+        self.togli([p for p in pronti if p not in fermi])
         self.library.auto_move(pronti)
+        if fermi:
+            log.info(f"Salva dati, converti e sposta: {len(fermi)} fumetti già a posto, niente da convertire né dove spostarli")
+            box = QMessageBox(QMessageBox.Icon.Information, tr("Info e rinomina"),
+                              tr("Niente da convertire: i fumetti sono già CBZ a posto e le modifiche sono salvate."),
+                              parent=self)
+            box.setInformativeText(self._perche_restano())
+            opzioni = box.addButton(tr("Apri le Opzioni"), QMessageBox.ButtonRole.ActionRole)
+            box.setDefaultButton(box.addButton(QMessageBox.StandardButton.Ok))
+            box.exec()
+            if box.clickedButton() is opzioni:
+                self.library.options()
+                if self._sposta_in_libreria():        # libreria appena creata: ora si possono spostare
+                    self.togli(fermi)
+                    self.library.auto_move(fermi)
         if lavoro:
             log.info(f"Salva dati, converti e sposta: {len(lavoro)} fumetti, {len(info)} con le info, webp={webp}")
             self._fuori_dopo = True
             self.process_paths(lavoro, webp, lambda p: {'info': info_per_conversione(info[p]), 'info_job': True}
                                if p in info else {})
+
+    def _sposta_in_libreria(self):
+        return config.opzione("libreria/auto", False) and bool(self.library.root)
+
+    def _perche_restano(self):
+        if not self.library.root:
+            return tr("I fumetti sono rimasti nelle loro cartelle: non hai ancora una libreria dove metterli "
+                      "(Opzioni → Librerie).")
+        return tr("I fumetti sono rimasti nelle loro cartelle: lo spostamento nella libreria è spento "
+                  "(Opzioni → Librerie).")
 
     def undo_rename(self):
         """Rimette i nomi di prima ai fumetti dell'ultima rinomina (mai sovrascrivendo)."""

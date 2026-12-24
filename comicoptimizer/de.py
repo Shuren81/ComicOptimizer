@@ -1185,6 +1185,10 @@ DE = {
         'Optionen öffnen',
     'Continua così':
         'So weitermachen',
+    'I fumetti sono rimasti nelle loro cartelle: non hai ancora una libreria dove metterli (Opzioni → Librerie).':
+        "Die Comics sind in ihren Ordnern geblieben: Es gibt noch keine Bibliothek, in die sie verschoben werden können (Optionen → Bibliotheken).",
+    'Niente da convertire: i fumetti sono già CBZ a posto e le modifiche sono salvate.':
+        "Nichts umzuwandeln: Die Comics sind bereits einwandfreie CBZ-Dateien, und die Änderungen sind gespeichert.",
     'I fumetti sono rimasti nelle loro cartelle: lo spostamento nella libreria è spento (Opzioni → Librerie).':
         'Die Comics sind in ihren Ordnern geblieben: Das Verschieben in die Bibliothek ist ausgeschaltet (Optionen → Bibliotheken).',
     'I fumetti sono rimasti nelle loro cartelle: si spostano nella libreria solo con «Salva dati, converti e sposta».':

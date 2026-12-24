@@ -2,7 +2,7 @@
 
 [English](README.md) · **Italiano** · [Português (Brasil)](README.pt-BR.md) · [Español](README.es.md) · [Français](README.fr.md) · [Deutsch](README.de.md)
 
-### 📚 ComicOptimizer v4.2.1
+### 📚 ComicOptimizer v4.2.2
 
 La soluzione definitiva per la gestione, riparazione e ottimizzazione della tua libreria di fumetti digitali.
 

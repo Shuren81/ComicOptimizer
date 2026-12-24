@@ -2,7 +2,7 @@
 
 [English](README.md) · [Italiano](README.it.md) · **Português (Brasil)** · [Español](README.es.md) · [Français](README.fr.md) · [Deutsch](README.de.md)
 
-### 📚 ComicOptimizer v4.2.1
+### 📚 ComicOptimizer v4.2.2
 
 A ferramenta completa para organizar, reparar e otimizar a sua biblioteca de quadrinhos digitais.
 

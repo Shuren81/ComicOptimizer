@@ -1162,6 +1162,10 @@ EN = {
     'Apri le Opzioni': 'Open Options',
     'Continua così':
         'Continue anyway',
+    'I fumetti sono rimasti nelle loro cartelle: non hai ancora una libreria dove metterli (Opzioni → Librerie).':
+        "The comics stayed in their folders: you don't have a library to put them in yet (Options → Libraries).",
+    'Niente da convertire: i fumetti sono già CBZ a posto e le modifiche sono salvate.':
+        "Nothing to convert: the comics are already valid CBZ files and your changes are saved.",
     'I fumetti sono rimasti nelle loro cartelle: lo spostamento nella libreria è spento (Opzioni → Librerie).':
         'The comics stayed in their folders: moving comics to the library is turned off (Options → Libraries).',
     'I fumetti sono rimasti nelle loro cartelle: si spostano nella libreria solo con «Salva dati, converti e sposta».':

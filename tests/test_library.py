@@ -277,6 +277,35 @@ def test_vista(app, lib):
     # «Salva dati, converti e sposta»: un CBZ già a posto esce subito dalla lista, senza conversione
     win.sistema([c], {}, False)
     assert c not in win.cards and win.current_worker is None and not win._fuori_dopo
+    # fuori dalla libreria e senza dove spostarlo (Mac nuovo, nessuna libreria): lo dice e il fumetto resta nella lista
+    from PyQt6.QtWidgets import QMessageBox
+    from comicoptimizer import config
+    solo = shutil.copy(c, os.path.join(os.path.dirname(lib), "Solo 01.cbz"))
+    win.import_files([(solo, 1)])
+    detti, radice, v.root = [], v.root, ""
+    QMessageBox.exec = lambda self: detti.append(self.text() + self.informativeText()) or 0
+    try:
+        win.sistema([solo], {}, False)
+        assert solo in win.cards and len(detti) == 1 and "Niente da convertire" in detti[0] \
+            and "non hai ancora una libreria" in detti[0], detti
+        v.root = radice                                # libreria aperta, ma spostamento spento
+        win.sistema([solo], {}, False)
+        assert solo in win.cards and "è spento" in detti[1], detti
+        # «Apri le Opzioni»: accesa la libreria, il fumetto si sposta subito
+        def apri(self):
+            next(b for b in self.buttons() if b.text() == "Apri le Opzioni").click()
+        QMessageBox.exec = apri
+        mossi, vere_opzioni, vero_move = [], v.options, v.auto_move
+        v.options = lambda: config.SOSTITUZIONI.update({"libreria/auto": True})
+        v.auto_move = mossi.append
+        win.sistema([solo], {}, False)
+        assert solo not in win.cards and mossi[-1] == [solo], mossi
+        v.options, v.auto_move = vere_opzioni, vero_move
+    finally:
+        del QMessageBox.exec
+        config.SOSTITUZIONI.pop("libreria/auto", None)
+        v.root = radice
+    os.remove(solo)
     # con WebP acceso, un fumetto già in WebP non si riconverte: esce dalla lista e basta
     gia_webp = os.path.join(lib, "Robin", "Robin 02.cbz")
     shutil.copy(c, gia_webp)

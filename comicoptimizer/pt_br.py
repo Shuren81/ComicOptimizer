@@ -1185,6 +1185,10 @@ PT_BR = {
         'Abrir as Configurações',
     'Continua così':
         'Continuar assim',
+    'I fumetti sono rimasti nelle loro cartelle: non hai ancora una libreria dove metterli (Opzioni → Librerie).':
+        "Os quadrinhos ficaram nas suas pastas: você ainda não tem uma biblioteca onde colocá-los (Configurações → Bibliotecas).",
+    'Niente da convertire: i fumetti sono già CBZ a posto e le modifiche sono salvate.':
+        "Nada para converter: os quadrinhos já são CBZ em ordem e as alterações estão salvas.",
     'I fumetti sono rimasti nelle loro cartelle: lo spostamento nella libreria è spento (Opzioni → Librerie).':
         'Os quadrinhos ficaram nas suas pastas: a movimentação para a biblioteca está desligada (Configurações → Bibliotecas).',
     'I fumetti sono rimasti nelle loro cartelle: si spostano nella libreria solo con «Salva dati, converti e sposta».':

@@ -1185,6 +1185,10 @@ FR = {
         'Ouvrir les Options',
     'Continua così':
         'Continuer ainsi',
+    'I fumetti sono rimasti nelle loro cartelle: non hai ancora una libreria dove metterli (Opzioni → Librerie).':
+        "Les BD sont restées dans leurs dossiers\xa0: vous n'avez pas encore de bibliothèque où les ranger (Options → Bibliothèques).",
+    'Niente da convertire: i fumetti sono già CBZ a posto e le modifiche sono salvate.':
+        "Rien à convertir\xa0: les BD sont déjà des CBZ en ordre et les modifications sont enregistrées.",
     'I fumetti sono rimasti nelle loro cartelle: lo spostamento nella libreria è spento (Opzioni → Librerie).':
         'Les BD sont restées dans leurs dossiers\xa0: le déplacement dans la bibliothèque est désactivé (Options → Bibliothèques).',
     'I fumetti sono rimasti nelle loro cartelle: si spostano nella libreria solo con «Salva dati, converti e sposta».':

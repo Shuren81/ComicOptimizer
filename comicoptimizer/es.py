@@ -1185,6 +1185,10 @@ ES = {
         'Abrir las Opciones',
     'Continua così':
         'Seguir así',
+    'I fumetti sono rimasti nelle loro cartelle: non hai ancora una libreria dove metterli (Opzioni → Librerie).':
+        "Los cómics se han quedado en sus carpetas: todavía no tienes una biblioteca donde ponerlos (Opciones → Bibliotecas).",
+    'Niente da convertire: i fumetti sono già CBZ a posto e le modifiche sono salvate.':
+        "Nada que convertir: los cómics ya son CBZ correctos y los cambios están guardados.",
     'I fumetti sono rimasti nelle loro cartelle: lo spostamento nella libreria è spento (Opzioni → Librerie).':
         'Los cómics se han quedado en sus carpetas: el traslado a la biblioteca está desactivado (Opciones → Bibliotecas).',
     'I fumetti sono rimasti nelle loro cartelle: si spostano nella libreria solo con «Salva dati, converti e sposta».':
