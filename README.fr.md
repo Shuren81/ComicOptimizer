@@ -2,7 +2,7 @@
 
 [English](README.md) · [Italiano](README.it.md) · [Português (Brasil)](README.pt-BR.md) · [Español](README.es.md) · **Français** · [Deutsch](README.de.md)
 
-### 📚 ComicOptimizer v4.2.2
+### 📚 ComicOptimizer v4.2.3
 
 L'outil complet pour gérer, réparer et optimiser votre bibliothèque de BD numériques.
 

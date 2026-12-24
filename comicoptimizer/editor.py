@@ -27,6 +27,7 @@ from .dialogs import NoWheelSpinBox, fit_dialog_to_screen
 from .images import _to_saveable_rgb, dritta, webp_quality
 from .logsetup import log
 from .style import set_variant, tinta
+from .utils import dialogo_file
 from .lingua import tr
 
 
@@ -308,7 +309,7 @@ class AdvancedEditor(QDialog):
 
     def esporta(self, percorsi, cartella=None):
         """Copia le pagine in una cartella scelta, mai sovrascrivendo. Restituisce i file scritti."""
-        cartella = cartella or QFileDialog.getExistingDirectory(self, tr("Esporta immagini in…"))
+        cartella = cartella or dialogo_file(QFileDialog.getExistingDirectory, self, tr("Esporta immagini in…"))
         if not cartella:
             return []
         scritti = []
@@ -329,7 +330,7 @@ class AdvancedEditor(QDialog):
     def add_ext(self):
         """Accetta tutte le estensioni immagine comuni."""
         exts = tr("Immagini") + " (*.jpg *.jpeg *.png *.webp *.bmp *.gif *.tiff *.tif *.avif)"
-        fs, _ = QFileDialog.getOpenFileNames(self, tr("Aggiungi immagini"), "", exts)
+        fs, _ = dialogo_file(QFileDialog.getOpenFileNames, self, tr("Aggiungi immagini"), "", exts)
         for f in fs:
             # numero davanti: due immagini con lo stesso nome (o 01.png e 01.jpg) restano distinte
             dst = os.path.join(self.temp_dir, f"ext_{len(self._added_paths)}_{os.path.basename(f)}")

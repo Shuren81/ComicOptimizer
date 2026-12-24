@@ -8,6 +8,7 @@ import zipfile
 from .epub import epub_pages
 from .logsetup import log
 from .pdf import HAS_PDF, extract_pdf_pages, fitz
+from .config import IS_WIN
 from .utils import get_natural_sort_key, is_page_file, list_folder_pages, run_tool
 from .lingua import tr
 
@@ -205,16 +206,16 @@ def get_archive_file_list(path, rovinati=True):
             log.warning(f"get_archive_file_list: '{path}' non leggibile: {e}")
             return []
 
-    # qui il formato è 'rar' o '7z': unrar, poi 7z
-    imgs = []
-    # Prova unrar lb
-    try:
-        res = run_tool(['unrar', 'lb', path],
-                             capture_output=True, text=True, timeout=10)
-        if res.returncode == 0:
-            imgs = [f.strip() for f in res.stdout.splitlines() if is_page_file(f.strip())]
-    except Exception as e:
-        log.debug(f"unrar lb fallito su '{path}': {e}")
+    # qui il formato è 'rar' o '7z': unrar, poi 7z. Su Windows prima 7z (è nel programma, e scrive in UTF-8):
+    # unrar scrive nella codifica della console, e i nomi con gli accenti arrivavano rovinati
+    imgs = _parse_7z_list(path) if IS_WIN else []
+    if not imgs:
+        try:
+            res = run_tool(['unrar', 'lb', path], capture_output=True, text=True, errors='replace', timeout=10)
+            if res.returncode == 0:
+                imgs = [f.strip() for f in res.stdout.splitlines() if is_page_file(f.strip())]
+        except Exception as e:
+            log.debug(f"unrar lb fallito su '{path}': {e}")
     # Fallback 7z
     if not imgs:
         imgs = _parse_7z_list(path)

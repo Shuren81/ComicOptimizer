@@ -36,6 +36,7 @@ from .logsetup import log
 from .metadata_dialog import CAMPI_TESTO, SETTINGS, in_background, salva_chiave
 from .ricerca import FONTI_RICERCA
 from .style import TEMA_PREDEFINITO, TEMI, set_variant, tema_da_riavviare
+from .utils import dialogo_file
 
 
 class Opzioni(QDialog):
@@ -346,14 +347,14 @@ class Opzioni(QDialog):
         return g
 
     def _scegli(self, dove, nome):
-        folder = QFileDialog.getExistingDirectory(self, tr("Cartella della libreria"), dove.text())
+        folder = dialogo_file(QFileDialog.getExistingDirectory, self, tr("Cartella della libreria"), dove.text())
         if folder:
             dove.setText(folder)
             if not nome.text().strip():
                 nome.setText(info_libreria(folder)["nome"])
 
     def _scegli_epub(self):
-        cartella = QFileDialog.getExistingDirectory(self, tr("Dove salvo gli EPUB?"), self.epub_cartella.text())
+        cartella = dialogo_file(QFileDialog.getExistingDirectory, self, tr("Dove salvo gli EPUB?"), self.epub_cartella.text())
         if cartella:
             self.epub_cartella.setText(cartella)
 

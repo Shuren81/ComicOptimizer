@@ -30,7 +30,7 @@ from .logsetup import _qt_log_handler, log
 from .style import set_variant, tinta
 from . import history
 from .comicinfo import leggi_radice
-from .utils import clean_filename, split_name
+from .utils import clean_filename, dialogo_file, split_name
 from .lingua import LINGUE, tr
 
 # NON aggiungere al root logger: causerebbe duplicati perché log è già figlio di root
@@ -140,7 +140,7 @@ class LogWindow(QDialog):
 
     def _save(self):
         from PyQt6.QtWidgets import QFileDialog
-        path, _ = QFileDialog.getSaveFileName(self, tr("Salva log"), "comicoptimizer.log", "Log (*.log *.txt)")
+        path, _ = dialogo_file(QFileDialog.getSaveFileName, self, tr("Salva log"), "comicoptimizer.log", "Log (*.log *.txt)")
         if path:
             try:
                 with open(path, 'w', encoding='utf-8') as f:
@@ -268,7 +268,7 @@ class MergeDialog(QDialog):
         l.addLayout(btns)
 
     def _browse(self):
-        d = QFileDialog.getExistingDirectory(self, tr("Destinazione"), self.dest.text())
+        d = dialogo_file(QFileDialog.getExistingDirectory, self, tr("Destinazione"), self.dest.text())
         if d:
             self.dest.setText(d)
 

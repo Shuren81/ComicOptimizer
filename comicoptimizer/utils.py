@@ -1,5 +1,6 @@
 """Funzioni di utilità: cestino, 7z/unrar, nomi, cartelle temporanee, formattazione."""
 
+import faulthandler
 import os
 import re
 import shutil
@@ -10,6 +11,7 @@ import tempfile
 import threading
 import time
 
+from . import config
 from .config import IS_MAC, IS_WIN, RES_DIR, TMP_PREFIX
 from .logsetup import log
 from .lingua import tr
@@ -207,6 +209,18 @@ def run_tool(cmd, **kw):
     return subprocess.CompletedProcess([exe] + args, p.returncode, out, err)
 
 # --- UTILITY ---
+
+def dialogo_file(apri, *argomenti):
+    """Una finestra di sistema per scegliere file o cartelle (`apri`: QFileDialog.get…). Su Windows Esplora file
+    solleva e gestisce da sé eccezioni che faulthandler scambia per crash: migliaia di righe nel log."""
+    if not (IS_WIN and config.CRASH_LOG):
+        return apri(*argomenti)
+    faulthandler.disable()
+    try:
+        return apri(*argomenti)
+    finally:
+        faulthandler.enable(config.CRASH_LOG)
+
 
 # Estensioni delle pagine: UNA sola lista usata ovunque (prima erano due liste
 # diverse e le GIF/BMP/TIFF venivano impacchettate ma non contate).

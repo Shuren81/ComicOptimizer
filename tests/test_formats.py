@@ -190,6 +190,48 @@ def test_no_password_prompt(work):
     assert "tastiera" not in seven.stdout + rar.stdout + lsar.stdout   # niente input: non resta in attesa
 
 
+def test_accenti_su_windows(work):
+    """Windows in spagnolo: unrar scrive nella codifica della console. I nomi arrivavano rovinati («Capit n»,
+    niente miniatura) o l'elenco falliva: lì si usa 7z, e unrar non fa più errori con byte che non capisce."""
+    from comicoptimizer import archives, utils
+    png(os.path.join(work, "accenti", "Capitán Ñ", "001.png"), (9, 90, 9))
+    f = seven_zip(work, "accenti.cbr", os.path.join(work, "accenti"))
+    finto = os.path.join(work, "unrar_console")
+    with open(finto, "w") as g:
+        g.write("#!/bin/sh\nprintf 'Capit\\240n \\220/001.png\\n'\n")
+    os.chmod(finto, 0o755)
+    vero, win = utils.find_tool, archives.IS_WIN
+    utils.find_tool = lambda nome: finto if nome == "unrar" else vero(nome)
+    try:
+        assert archives.get_archive_file_list(f) == ["Capit\ufffdn \ufffd/001.png"], "byte ignoti: nessun errore"
+        archives.IS_WIN = True
+        assert archives.get_archive_file_list(f) == ["Capitán Ñ/001.png"]
+    finally:
+        utils.find_tool, archives.IS_WIN = vero, win
+
+
+def test_dialoghi_su_windows(work):
+    """Mentre è aperta una finestra di Esplora file faulthandler tace, poi si riaccende (anche dopo un errore)."""
+    import faulthandler
+    from comicoptimizer import config, utils
+    prima, win, log_crash = faulthandler.is_enabled(), utils.IS_WIN, config.CRASH_LOG
+    with open(os.path.join(work, "crash.log"), "w") as g:
+        utils.IS_WIN, config.CRASH_LOG = True, g
+        try:
+            assert utils.dialogo_file(lambda a: (a, faulthandler.is_enabled()), "x") == ("x", False)
+            assert faulthandler.is_enabled()
+            try:
+                utils.dialogo_file(lambda: 1 / 0)
+            except ZeroDivisionError:
+                pass
+            assert faulthandler.is_enabled()
+        finally:
+            utils.IS_WIN, config.CRASH_LOG = win, log_crash
+            faulthandler.disable()
+    if prima:
+        faulthandler.enable()
+
+
 def rar4(file):
     """Un RAR 4 «stored» (senza compressione), scritto a mano: per provare i RAR senza il programma rar."""
     import struct
@@ -353,5 +395,7 @@ if __name__ == "__main__":
         test_epub(work, trash)
         test_rar_senza_unrar(work, trash)
         test_troncati_solo_7z(work, trash)
+        test_accenti_su_windows(work)
+        test_dialoghi_su_windows(work)
         test_esporta_epub(work)
     print("TUTTO OK")

@@ -55,6 +55,7 @@ from . import utils
 from .style import _VisibilityWatcher, disegno, set_variant, tinta
 from .utils import (
     _trash_file_cross_platform,
+    dialogo_file,
     find_comicinfo,
     fmt_duration,
     fmt_size,
@@ -1054,7 +1055,7 @@ class MainWindow(QMainWindow):
         from .metadata_dialog import in_background
         from .rapporto import crea_rapporto, scrivi_rapporto
         nome = f"ComicOptimizer-{time.strftime('%Y-%m-%d-%H%M')}.json"
-        percorso, _ = QFileDialog.getSaveFileName(self, tr("Salva rapporto…"),
+        percorso, _ = dialogo_file(QFileDialog.getSaveFileName, self, tr("Salva rapporto…"),
                                                   os.path.join(QStandardPaths.writableLocation(
                                                       QStandardPaths.StandardLocation.DocumentsLocation), nome),
                                                   "JSON (*.json)")
@@ -1878,7 +1879,7 @@ class MainWindow(QMainWindow):
         cartella = cfg.value("epub/cartella", "") or ""
         # cartella fissa delle Opzioni; se non c'è (es. il Kobo staccato) si chiede, partendo da lì
         if not (config.opzione("epub/cartella_fissa", False) and os.path.isdir(cartella)):
-            cartella = QFileDialog.getExistingDirectory(self, tr("Dove salvo gli EPUB?"), cartella or
+            cartella = dialogo_file(QFileDialog.getExistingDirectory, self, tr("Dove salvo gli EPUB?"), cartella or
                                                         QStandardPaths.writableLocation(
                                                             QStandardPaths.StandardLocation.DocumentsLocation))
             if not cartella:
