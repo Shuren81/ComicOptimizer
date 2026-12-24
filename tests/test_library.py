@@ -719,14 +719,15 @@ def test_sposta(app, work):
     workers.check_integrity = vero_controllo
 
     lento, vero_controllo = workers._integrity_and_signature, workers._integrity_and_signature
-    workers._ANALYSIS_CACHE.clear()                    # tutti da rileggere
-    os.remove(workers._index_path())                   # anche quello salvato su disco
+    vera_cache, library._cached = library._cached, lambda *a: False   # tutti da rileggere, anche se un altro
+    #                                                    controllo ancora in corso li rimette in memoria o su disco
     workers._integrity_and_signature = lambda p, c=True: (time.sleep(3), lento(p, c))[1]   # fumetti enormi
     v.scan()
     assert v.scanner is not None and v.b_stop.isVisibleTo(v), "Ferma si vede solo durante il controllo"
     attendi(app, lambda: False, 0.3)
     inizio = time.time()
     v._stop_scan()
+    library._cached = vera_cache
     assert attendi(app, lambda: v.scanner is None, 5) and time.time() - inizio < 1.5, \
         "Ferma controllo si ferma subito, senza aspettare i file in lettura"
     assert not v.b_stop.isVisibleTo(v)

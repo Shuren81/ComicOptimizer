@@ -275,7 +275,8 @@ def main(work):
     d = os.path.join(work, "maiuscole")
     os.makedirs(d)
     src = cbz(os.path.join(d, "M.CBZ"), [R, G])
-    os.link(src, os.path.join(d, "M.cbz"))
+    if not os.path.exists(os.path.join(d, "M.cbz")):   # su un Mac vero è già lo stesso file
+        os.link(src, os.path.join(d, "M.cbz"))
     pw = workers.ProcessingWorker(workers.prepare_comic(src), to_webp=True)
     chiesto = []
     pw.ask_permission.connect(lambda *a: (chiesto.append(a), pw.set_permission("skip")))
