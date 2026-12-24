@@ -2,6 +2,7 @@
 
     venv/bin/python tests/test_formats.py
 """
+import io
 import os
 import shutil
 import subprocess
@@ -205,6 +206,45 @@ def rar4(file):
     return out + blocco(0x7B, 0x4000, b"")
 
 
+def test_troncati_solo_7z(work, trash):
+    """Mac e Windows: c'è solo 7z. Un download troncato (ZIP o RAR) si importa e si ripara con le pagine
+    rimaste; per il controllo rapido della Libreria resta danneggiato."""
+    from comicoptimizer import archives, utils
+    d = os.path.join(work, "solo7z")
+    pagine = {}
+    for i in range(1, 4):
+        p = os.path.join(d, "src", f"{i}.bmp")             # grandi: il taglio cade nell'ultima
+        png(p, (200, 30 * i, 0))
+        with open(p, "rb") as f:
+            pagine[f"{i:03d}.bmp"] = f.read()
+    b = io.BytesIO()
+    with zipfile.ZipFile(b, "w") as z:
+        for nome, dati in pagine.items():
+            z.writestr(nome, dati)
+    vero = utils.find_tool
+    utils.find_tool = lambda nome: vero(nome) if nome == "7z" else None
+    archives._LISTE_7Z.clear()
+    try:
+        for nome, dati in (("zip troncato.cbr", b.getvalue()), ("rar troncato.cbr", rar4(pagine))):
+            f = os.path.join(d, nome)
+            with open(f, "wb") as g:
+                g.write(dati[:len(dati) * 5 // 6])
+            assert len(archives.get_archive_file_list(f)) >= 2, nome
+            assert not archives.check_quick(f) and not archives.check_integrity(f), nome
+            ok, scartati = import_paths([f])
+            assert f in ok and not scartati, (nome, scartati)
+            riepilogo = convert([f], trash)
+            with zipfile.ZipFile(os.path.splitext(f)[0] + ".cbz") as z:
+                assert len([n for n in z.namelist() if n.endswith(".bmp")]) >= 2, (nome, riepilogo)
+        niente = os.path.join(d, "niente.cbr")
+        with open(niente, "wb") as g:
+            g.write(b"non un archivio" * 50)
+        assert archives.get_archive_file_list(niente) == []
+    finally:
+        utils.find_tool = vero
+        archives._LISTE_7Z.clear()
+
+
 def test_rar_senza_unrar(work, trash):
     """Debian: unrar sta in non-free e il 7z di sistema non ha il RAR. I CBR si aprono con unar/lsar."""
     from comicoptimizer import archives, utils
@@ -312,5 +352,6 @@ if __name__ == "__main__":
         test_cb7(work, trash)
         test_epub(work, trash)
         test_rar_senza_unrar(work, trash)
+        test_troncati_solo_7z(work, trash)
         test_esporta_epub(work)
     print("TUTTO OK")

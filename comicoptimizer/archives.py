@@ -96,15 +96,15 @@ def _lsar_entries(path):
     return [(v["XADFileName"], v.get("XADFileSize") or 0) for v in voci if is_page_file(v.get("XADFileName", ""))]
 
 
-def _entries_7z(path):
+def _entries_7z(path, rovinati=False):
     """
     Usa '7z l -ba -slt' (output strutturato) e restituisce [(nome, dimensione)]
-    delle sole pagine.
+    delle sole pagine. `rovinati`: anche da un archivio troncato (7z elenca quello che c'è, ma esce con 2).
     """
     entries = []
     try:
         res = _lista_7z(path)
-        if res.returncode != 0:
+        if res.returncode not in ((0, 2) if rovinati else (0,)):
             return entries
         name, size = None, 0
         for line in res.stdout.splitlines() + [""]:
@@ -162,9 +162,10 @@ def get_archive_signature(path):
         return None
     return (len(sizes), tuple(sorted(sizes)))
 
-def get_archive_file_list(path):
+def get_archive_file_list(path, rovinati=True):
     """
     Elenca le immagini dentro l'archivio usando il formato REALE (magic bytes).
+    `rovinati`: anche le pagine rimaste in un archivio troncato, che «Ripara» può recuperare.
     Gestisce il caso di estensione errata (es. .cbz che è un RAR).
     Per una cartella di sole immagini restituisce i percorsi completi delle pagine.
     """
@@ -217,6 +218,8 @@ def get_archive_file_list(path):
     # Fallback 7z
     if not imgs:
         imgs = _parse_7z_list(path)
+    if not imgs and rovinati:                         # Mac, Windows e chi non ha lsar
+        imgs = [n for n, _ in _entries_7z(path, rovinati=True)]
     imgs.sort(key=get_natural_sort_key)
     return imgs
 
@@ -237,7 +240,7 @@ def check_quick(path):
                            for i in z.infolist())
         except Exception:
             return False
-    return bool(get_archive_file_list(path))          # RAR / 7z: l'elenco delle pagine si legge
+    return bool(get_archive_file_list(path, rovinati=False))   # RAR / 7z: l'elenco delle pagine si legge
 
 
 def has_comicinfo(path):

@@ -2,6 +2,12 @@
 
 From 3.14 every entry is in English and in Italian. · Dalla 3.14 ogni voce è in inglese e in italiano.
 
+## [4.2.1] — 2026-12-24
+
+- **Fixed:** on Windows, on macOS and on Linux without `lsar`, a CBR or CBZ cut short by an interrupted download was rejected as unreadable. Now it can be imported, and *Repair* recovers the pages that are left, as it already did elsewhere.
+
+- **Corretto:** su Windows, su macOS e su Linux senza `lsar`, un CBR o CBZ troncato da un download interrotto veniva scartato come illeggibile. Ora si importa, e *Ripara* recupera le pagine rimaste, come già succedeva altrove.
+
 ## [4.2.0] — 2026-12-24
 
 - **New:** *Convert to JPG* in *ACTIONS* and in the right-click menu, in the Library and in the Workshop, next to *Convert to WebP*: one format for all the pages, for readers that can't open WebP or comics with mixed image formats. Same quality, *Read on* size and grayscale as WebP; pages already in JPG are copied as they are. These comics then count as converted: they go back to WebP only if you select them and choose *Convert to WebP*.
