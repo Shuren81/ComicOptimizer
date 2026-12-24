@@ -64,6 +64,18 @@ jobs:
           grep -q "avviato" ~/Library/Logs/ComicOptimizer/comicoptimizer.log
           ! grep -E "ERROR|CRITICAL|Traceback|Fatal" ~/Library/Logs/ComicOptimizer/comicoptimizer.log
 
+      - uses: actions/upload-artifact@v4
+        with:
+          name: ComicOptimizer-${{ matrix.runner }}
+          path: "*.dmg"
+          if-no-files-found: error
+
+      - name: Allega alla Release
+        if: inputs.allega
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh release upload "v$(venv-mac/bin/python -c 'from comicoptimizer.config import APP_VERSION; print(APP_VERSION)')" ./*.dmg --clobber
+
       - name: Test (informativi, non bloccano il DMG)
         continue-on-error: true
         env:
@@ -77,15 +89,3 @@ jobs:
             echo "$r $t"
           done
           exit $esito
-
-      - uses: actions/upload-artifact@v4
-        with:
-          name: ComicOptimizer-${{ matrix.runner }}
-          path: "*.dmg"
-          if-no-files-found: error
-
-      - name: Allega alla Release
-        if: inputs.allega
-        env:
-          GH_TOKEN: ${{ github.token }}
-        run: gh release upload "v$(venv-mac/bin/python -c 'from comicoptimizer.config import APP_VERSION; print(APP_VERSION)')" ./*.dmg --clobber
