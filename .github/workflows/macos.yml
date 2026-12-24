@@ -1,0 +1,91 @@
+# Compila ComicOptimizer per macOS (Apple Silicon e Intel) su macchine di GitHub.
+# Solo a mano: Actions → macOS → Run workflow. I .dmg restano fra i file dell'esecuzione;
+# con «allega» finiscono anche nella Release della versione in comicoptimizer/config.py (deve già esserci).
+name: macOS
+
+on:
+  workflow_dispatch:
+    inputs:
+      allega:
+        description: "Allega i .dmg alla Release di questa versione"
+        type: boolean
+        default: false
+
+permissions:
+  contents: write   # serve per allegare i file alla Release
+
+jobs:
+  macos:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - runner: macos-15              # Apple Silicon
+            sevenzip: 7z2606-mac.tar.xz
+            sha256: b6f17920b4240940461dac8ef4009891881ac44d2a5ead625ede2ec8472185dd
+          - runner: macos-15-intel
+            sevenzip: 7z2606-mac-x64.tar.xz
+            sha256: 3af68b124052da7fc2a246c96b0bea6a68bfee389baa788f4cead1a133445586
+    runs-on: ${{ matrix.runner }}
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v5
+
+      - uses: actions/setup-python@v6
+        with:
+          python-version: "3.12"
+
+      - name: 7-Zip da includere (legge ZIP, RAR e RAR5)
+        run: |
+          curl -fsSL -o 7zip.tar.xz "https://github.com/ip7z/7zip/releases/download/26.06/${{ matrix.sevenzip }}"
+          echo "${{ matrix.sha256 }}  7zip.tar.xz" | shasum -a 256 -c
+          mkdir -p tools/7zip-mac
+          tar -xf 7zip.tar.xz -C tools/7zip-mac
+
+      - name: App e DMG
+        env:
+          REPORT_BOT_TOKEN: ${{ secrets.REPORT_BOT_TOKEN }}
+          REPORT_CHAT_ID: ${{ secrets.REPORT_CHAT_ID }}
+        run: bash tools/build_macos.sh
+
+      - name: Prova dell'app (conversione col 7z incluso, poi la finestra)
+        run: |
+          APP="$PWD/dist/ComicOptimizer.app/Contents/MacOS/ComicOptimizer"
+          mkdir prova
+          bin/7z a -t7z prova/fumetto.cb7 comicoptimizer_drop.png comicoptimizer_banner.png > /dev/null
+          "$APP" --convert prova --output-dir prova-uscita
+          unzip -l prova-uscita/fumetto.cbz
+          defaults write com.shuren.ComicOptimizer lingua it    # niente scelta della lingua al primo avvio
+          "$APP" & PID=$!
+          sleep 25
+          kill -0 $PID || { echo "l'app si è chiusa da sola"; cat ~/Library/Logs/ComicOptimizer/comicoptimizer.log; exit 1; }
+          kill -9 $PID
+          cat ~/Library/Logs/ComicOptimizer/comicoptimizer.log
+          grep -q "avviato" ~/Library/Logs/ComicOptimizer/comicoptimizer.log
+          ! grep -E "ERROR|CRITICAL|Traceback|Fatal" ~/Library/Logs/ComicOptimizer/comicoptimizer.log
+
+      - name: Test (informativi, non bloccano il DMG)
+        continue-on-error: true
+        env:
+          QT_QPA_PLATFORM: offscreen
+        run: |
+          esito=0
+          for t in tests/test_*.py; do
+            echo "::group::$t"
+            perl -e 'alarm 240; exec @ARGV' venv-mac/bin/python "$t" && r=ok || { r=FAIL; esito=1; }
+            echo "::endgroup::"
+            echo "$r $t"
+          done
+          exit $esito
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: ComicOptimizer-${{ matrix.runner }}
+          path: "*.dmg"
+          if-no-files-found: error
+
+      - name: Allega alla Release
+        if: inputs.allega
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh release upload "v$(venv-mac/bin/python -c 'from comicoptimizer.config import APP_VERSION; print(APP_VERSION)')" ./*.dmg --clobber

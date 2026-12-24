@@ -44,12 +44,13 @@ echo "== Bot dei log"
 "$PY" tools/embed_bot.py
 
 echo "== PyInstaller"
+# identificatore con «.app»: senza, macOS userebbe lo stesso file delle impostazioni di Qt (com.shuren.ComicOptimizer)
 rm -rf build dist
 "$PY" -m PyInstaller main.py \
     --noconfirm --clean --windowed \
     --name ComicOptimizer \
     --icon comicoptimizer.png \
-    --osx-bundle-identifier com.shuren.comicoptimizer \
+    --osx-bundle-identifier com.shuren.comicoptimizer.app \
     --add-data "comicoptimizer.png:." \
     --add-data "comicoptimizer_banner.png:." \
     --add-data "comicoptimizer_drop.png:." \
