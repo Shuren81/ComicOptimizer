@@ -899,7 +899,7 @@ class MetadataDialog(QDialog):
 
         principale = QHBoxLayout(self)
         sinistra = QVBoxLayout()
-        principale.addLayout(sinistra, 1)
+        principale.addLayout(sinistra, 5)
         self._costruisci_sinistra(sinistra)
         # Scorrono solo i campi: Salva e Rinomina restano sempre in vista
         campi = QWidget()
@@ -912,7 +912,7 @@ class MetadataDialog(QDialog):
         destra.addWidget(scorri, 1)
         self._costruisci_campi(colonna, destra)
         self._costruisci_rinomina(destra)
-        principale.addLayout(destra, 3)
+        principale.addLayout(destra, 6)
         self._costruisci_copertina(principale)
 
         for nome in self.paths:
@@ -938,16 +938,19 @@ class MetadataDialog(QDialog):
         v.addLayout(riga)
         self.vista_copertina = VistaCopertina()
         v.addWidget(self.vista_copertina, 1)
-        principale.addWidget(gruppo, 3)
+        principale.addWidget(gruppo, 6)
 
     def _costruisci_sinistra(self, l):
         l.addWidget(QLabel(tr("Fumetti (Ctrl o Maiusc per selezionarne più di uno):")))
         self.lista = QListWidget()
         self.lista.setSelectionMode(QAbstractItemView.SelectionMode.ExtendedSelection)
+        self.lista.setMinimumWidth(320)               # i nomi dei file sono lunghi: mai più stretta di così
         l.addWidget(self.lista, 1)
 
         gruppo = QGroupBox(tr("Estrazione dal nome"))
         griglia = QGridLayout(gruppo)
+        griglia.setColumnStretch(0, 1)
+        griglia.setColumnStretch(1, 1)
         self.regole = []
         for i, campo in enumerate(("Series", "Title")):
             attiva = QCheckBox(tr("Copia ({n}) in", n=i + 1))
@@ -957,10 +960,11 @@ class MetadataDialog(QDialog):
             dopo, fino = QLineEdit(), QLineEdit()
             dopo.setPlaceholderText(tr("dopo"))
             fino.setPlaceholderText(tr("fino a"))
-            griglia.addWidget(attiva, i, 0)
-            griglia.addWidget(combo, i, 1)
-            griglia.addWidget(dopo, i, 2)
-            griglia.addWidget(fino, i, 3)
+            # le caselle su una riga loro: accanto al menu restavano larghe due lettere
+            griglia.addWidget(attiva, 2 * i, 0)
+            griglia.addWidget(combo, 2 * i, 1)
+            griglia.addWidget(dopo, 2 * i + 1, 0)
+            griglia.addWidget(fino, 2 * i + 1, 1)
             attiva.toggled.connect(self._regole_cambiate)
             combo.currentTextChanged.connect(self._regole_cambiate)
             dopo.textEdited.connect(self._regole_cambiate)
@@ -970,11 +974,11 @@ class MetadataDialog(QDialog):
         self.anteprima_regole.setReadOnly(True)
         self.anteprima_regole.setAcceptRichText(False)
         self.anteprima_regole.setFixedHeight(70)
-        griglia.addWidget(self.anteprima_regole, 2, 0, 1, 4)
+        griglia.addWidget(self.anteprima_regole, 4, 0, 1, 2)
         self.b_invia = QPushButton(tr("Invia ai campi dei file selezionati"))
         self.b_invia.setAutoDefault(False)
         self.b_invia.clicked.connect(self.invia_estrazione)
-        griglia.addWidget(self.b_invia, 3, 0, 1, 4)
+        griglia.addWidget(self.b_invia, 5, 0, 1, 2)
         l.addWidget(gruppo)
 
     def _costruisci_campi(self, l, sotto):

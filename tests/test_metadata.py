@@ -88,6 +88,11 @@ def test_finestra(app, work, md):
         return coppie
 
     d = md.MetadataDialog([b, a], on_rename=rinomina)
+    d.resize(1200, 860)                                # anche nella finestra più stretta «dopo» e «fino a» si leggono
+    d.layout().activate()
+    for _attiva, _combo, *caselle in d.regole:
+        assert all(c.width() > c.fontMetrics().horizontalAdvance(c.placeholderText()) + 40 for c in caselle), \
+            [c.width() for c in caselle]
     assert d.paths == [a, b] and d.selezione == [a, b]
 
     # Anche nella finestra più piccola Salva e Rinomina restano in vista
