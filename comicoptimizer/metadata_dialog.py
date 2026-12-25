@@ -874,7 +874,7 @@ class MetadataDialog(QDialog):
         super().__init__(parent)
         self.setWindowTitle(tr("Info e rinomina"))
         self.testo_chiudi = tr(chiudi)                    # "Avanti ▸ …" quando si apre dopo un'importazione
-        fit_dialog_to_screen(self, 1560, 860, min_w=1200, min_h=500)
+        fit_dialog_to_screen(self, 1560, 1000, min_w=1200, min_h=500)
         self.on_rename = on_rename
         self.paths = sorted(paths, key=lambda p: get_natural_sort_key(os.path.basename(p)))
         self.disco = {}

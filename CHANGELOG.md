@@ -10,7 +10,7 @@ From 3.14 every entry is in English and in Italian. · Dalla 3.14 ogni voce è i
 - **Fixed:** stopping a full check of the library could mark a healthy CBR as damaged, and so could a very large one on a slow or network disk. Now they stay «not checked».
 - **Fixed:** a file name such as `Vol 1²3.cbz` could stop the whole list from opening; pages whose name starts with `@` or `-` had no cover.
 - **Faster:** with thousands of comics the Library no longer freezes at every search or filter: the covers after the first ones arrive a few at a time.
-- **Clearer:** in *Info and rename*, the *after* and *up to* boxes of *Extract from filename* are on their own row, wide enough to read, and the column with the file names is wider.
+- **Clearer:** in *Info and rename*, the *after* and *up to* boxes of *Extract from filename* are on their own row, wide enough to read, and the column with the file names is wider. The window also opens taller, when the screen allows it.
 - **Cleaner:** thumbnails not used for 90 days are removed; the *What's new* button opens this page.
 
 - **Corretto:** riparando o convertendo un `.cbz` sul posto, se il file nuovo non riusciva a prendere il nome del vecchio (su Windows, un antivirus che lo tiene aperto), con *cancella gli originali* acceso si potevano perdere tutti e due. Ora il vecchio si sostituisce in un colpo solo; con il cestino, il fumetto nuovo resta e un messaggio dice dov'è.
@@ -19,7 +19,7 @@ From 3.14 every entry is in English and in Italian. · Dalla 3.14 ogni voce è i
 - **Corretto:** fermare il controllo completo della libreria poteva segnare come danneggiato un CBR sano, e così uno molto grande su un disco lento o di rete. Ora restano «non controllati».
 - **Corretto:** un nome come `Vol 1²3.cbz` poteva impedire di aprire tutto l'elenco; le pagine col nome che inizia con `@` o `-` restavano senza copertina.
 - **Più veloce:** con migliaia di fumetti la Libreria non si blocca più a ogni ricerca o filtro: le copertine dopo le prime arrivano un po' alla volta.
-- **Più chiaro:** in *Info e rinomina*, le caselle *dopo* e *fino a* di *Estrazione dal nome* hanno una riga loro e si leggono, e la colonna con i nomi dei file è più larga.
+- **Più chiaro:** in *Info e rinomina*, le caselle *dopo* e *fino a* di *Estrazione dal nome* hanno una riga loro e si leggono, e la colonna con i nomi dei file è più larga. La finestra si apre anche più alta, se lo schermo lo permette.
 - **Più pulito:** le miniature non usate da 90 giorni si tolgono; il pulsante *Novità* apre questa pagina.
 
 ## [4.2.3] — 2026-12-24
