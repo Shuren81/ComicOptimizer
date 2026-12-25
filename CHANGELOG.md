@@ -2,6 +2,24 @@
 
 From 3.14 every entry is in English and in Italian. · Dalla 3.14 ogni voce è in inglese e in italiano.
 
+## [4.2.4] — 2026-12-25
+
+- **Fixed:** repairing or converting a `.cbz` in place, if the new file could not take the name of the old one (on Windows, an antivirus holding it open), could lose both when *delete the originals* was on. Now the old file is replaced in a single step; with the trash, the new comic is kept and a message says where it is.
+- **Fixed:** PDF pages whose image is stored rotated or upside down came out crooked in the CBZ.
+- **Fixed:** two different comics with the same file name (*Batman 001* of 1940 and of 2011) in the same folder were marked as duplicates. If their info differs in series, number, year, volume or publisher, they no longer are.
+- **Fixed:** stopping a full check of the library could mark a healthy CBR as damaged, and so could a very large one on a slow or network disk. Now they stay «not checked».
+- **Fixed:** a file name such as `Vol 1²3.cbz` could stop the whole list from opening; pages whose name starts with `@` or `-` had no cover.
+- **Faster:** with thousands of comics the Library no longer freezes at every search or filter: the covers after the first ones arrive a few at a time.
+- **Cleaner:** thumbnails not used for 90 days are removed; the *What's new* button opens this page.
+
+- **Corretto:** riparando o convertendo un `.cbz` sul posto, se il file nuovo non riusciva a prendere il nome del vecchio (su Windows, un antivirus che lo tiene aperto), con *cancella gli originali* acceso si potevano perdere tutti e due. Ora il vecchio si sostituisce in un colpo solo; con il cestino, il fumetto nuovo resta e un messaggio dice dov'è.
+- **Corretto:** le pagine dei PDF con l'immagine salvata coricata o capovolta uscivano storte nel CBZ.
+- **Corretto:** due fumetti diversi con lo stesso nome (*Batman 001* del 1940 e del 2011) nella stessa cartella risultavano doppioni. Se le info dicono serie, numero, anno, volume o editore diversi, non più.
+- **Corretto:** fermare il controllo completo della libreria poteva segnare come danneggiato un CBR sano, e così uno molto grande su un disco lento o di rete. Ora restano «non controllati».
+- **Corretto:** un nome come `Vol 1²3.cbz` poteva impedire di aprire tutto l'elenco; le pagine col nome che inizia con `@` o `-` restavano senza copertina.
+- **Più veloce:** con migliaia di fumetti la Libreria non si blocca più a ogni ricerca o filtro: le copertine dopo le prime arrivano un po' alla volta.
+- **Più pulito:** le miniature non usate da 90 giorni si tolgono; il pulsante *Novità* apre questa pagina.
+
 ## [4.2.3] — 2026-12-24
 
 - **Fixed (Windows):** with WinRAR installed, a CBR with accented letters in its folders or pages could have no cover and show the «send the log» window. The page list now comes from the included 7-Zip, which reads those names correctly.

@@ -44,12 +44,12 @@ from .card import ComicCard
 from .cbz import file_status
 from .config import APP_VERSION, CARD_H, CARD_MARGIN, CARD_SPACING, CARD_W, COLS_DEFAULT, COLS_MAX
 from . import aggiorna, history, segnalazione
-from .dialogs import Benvenuto, HistoryDialog, LogWindow, MergeDialog, StopDialog
+from .dialogs import GITHUB, Benvenuto, HistoryDialog, LogWindow, MergeDialog, StopDialog
 from .metadata_dialog import ConfermaRinomina, MetadataDialog, in_background, info_per_conversione
 from .editor import AdvancedEditor
 from .comicinfo import dalla_cartella
 from .library import (LibraryView, cartelle_vuote, in_libreria, info_libreria, libreria_suwayomi, librerie,
-                      salva_info)
+                      pulisci_miniature, salva_info)
 from .logsetup import LOG_PATH, _qt_log_handler, log
 from . import utils
 from .style import _VisibilityWatcher, disegno, set_variant, tinta
@@ -255,6 +255,7 @@ class MainWindow(QMainWindow):
         ]
         self.ironic_lbl.setText(tr(random.choice(frasi)))
         history.prune()
+        threading.Thread(target=pulisci_miniature, daemon=True).start()
         self._refresh_undo()                          # l'ultima rinomina si annulla anche dopo un riavvio
         if config.opzione("libreria/controllo_avvio", True):
             QTimer.singleShot(1500, self.library.scan)    # controllo della libreria (solo i file cambiati)
@@ -791,7 +792,7 @@ class MainWindow(QMainWindow):
         self.n_btn = QPushButton(tr("Novità v{versione}", versione=APP_VERSION))
         set_variant(self.n_btn, "link")
         self.n_btn.setCursor(Qt.CursorShape.PointingHandCursor)
-        self.n_btn.clicked.connect(self.show_news)
+        self.n_btn.clicked.connect(lambda: QDesktopServices.openUrl(QUrl(GITHUB + "/blob/main/CHANGELOG.md")))
         self.i_btn = QPushButton(tr("Info e donazioni"))
         set_variant(self.i_btn, "link")
         self.i_btn.setCursor(Qt.CursorShape.PointingHandCursor)
@@ -1030,7 +1031,8 @@ class MainWindow(QMainWindow):
                                      "l'originale è nel cestino):"))
             lines += [f"• {n}: {quante}".replace("<", "&lt;") for n, quante in s['recuperati'][:8]]
         if n_err:
-            lines.append("<br>" + tr("<b>Errori</b> (gli originali non sono stati toccati):"))
+            lines.append("<br>" + (tr("<b>Errori</b>:") if s.get('tolti') else
+                                    tr("<b>Errori</b> (gli originali non sono stati toccati):")))
             for name, err in s['errors'][:8]:
                 lines.append(f"• {name}: {err}".replace("<", "&lt;"))
             if n_err > 8:
@@ -1139,18 +1141,6 @@ class MainWindow(QMainWindow):
         self.last_clicked = None
         self.set_working(False)
         self.library.refresh()                        # file convertiti, rinominati o cestinati
-
-    def show_news(self):
-        msg = tr("<b>⚡ ComicOptimizer {versione}: la tua libreria in ordine</b><br><br>"
-               "&nbsp;&nbsp;📦 <b>CB7 ed EPUB:</b> si importano anche i CB7 e gli EPUB a fumetti, con le info del libro.<br>"
-               "&nbsp;&nbsp;🕘 <b>Cronologia rinomine:</b> ogni rinomina si annulla, anche dopo aver chiuso il programma.<br>"
-               "&nbsp;&nbsp;🔍 <b>Info e rinomina:</b> una finestra sola per metadati, ricerca su ComicVine, "
-               "MyAnimeList, AniList e ComicsBox, e nomi costruiti dai metadati.<br>"
-               "&nbsp;&nbsp;📚 <b>Unisci e cartelle:</b> più fumetti in uno; una cartella di immagini diventa un fumetto.<br>"
-               "&nbsp;&nbsp;🛡️ <b>Originali al sicuro:</b> il nuovo CBZ viene verificato prima di toccare "
-               "l'originale, che finisce nel cestino; se il cestino non c'è, l'originale resta dov'è.<br><br>"
-               "Mettiti comodo, al disordine ci pensiamo noi.", versione=APP_VERSION)
-        QMessageBox.information(self, tr("Novità v{versione}", versione=APP_VERSION), msg)
 
     def show_update(self):
         box = QMessageBox(self)

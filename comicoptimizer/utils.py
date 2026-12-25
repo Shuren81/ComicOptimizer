@@ -154,6 +154,12 @@ def kill_tools(thread_id):
         _kill(p)
 
 
+def tools_stopped():
+    """True se questo thread è stato fermato con kill_tools."""
+    with _RUNNING_LOCK:
+        return threading.get_ident() in _STOPPED
+
+
 def _kill(p):
     try:
         if IS_WIN:
@@ -227,7 +233,8 @@ def dialogo_file(apri, *argomenti):
 _PAGE_EXTS = ('.jpg', '.jpeg', '.png', '.webp', '.gif', '.bmp', '.tif', '.tiff', '.avif')
 
 def get_natural_sort_key(s):
-    return [int(text) if text.isdigit() else text.lower() for text in re.split('([0-9]+)', s)]
+    # isascii: «²» per isdigit() è una cifra, ma int() non la legge
+    return [int(text) if text.isascii() and text.isdigit() else text.lower() for text in re.split('([0-9]+)', s)]
 
 _JUNK_NAMES = (".ds_store", "thumbs.db", "ehthumbs.db", "desktop.ini")
 

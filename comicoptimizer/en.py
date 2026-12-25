@@ -935,12 +935,14 @@ EN = {
         'Time: {t}',
     "<b>Recuperati da file rovinati</b> (pagine mancanti o troncate, l'originale è nel cestino):":
         '<b>Recovered from damaged files</b> (missing or truncated pages, the original is in the trash):',
+    'il fumetto nuovo è pronto ma non ha preso il suo nome ({errore}): è «{nome}», togli «.tmp» dal nome. Quello vecchio è nel cestino, o accanto con «.bak».':
+        'the new comic is ready but could not take its name ({errore}): it is «{nome}», remove «.tmp» from the name. The old one is in the trash, or next to it with «.bak».',
+    '<b>Errori</b>:':
+        '<b>Errors</b>:',
     '<b>Errori</b> (gli originali non sono stati toccati):':
         '<b>Errors</b> (the originals were not touched):',
     '… e altri {n} (vedi log)':
         '… and {n} more (see the log)',
-    "<b>⚡ ComicOptimizer {versione}: la tua libreria in ordine</b><br><br>&nbsp;&nbsp;📦 <b>CB7 ed EPUB:</b> si importano anche i CB7 e gli EPUB a fumetti, con le info del libro.<br>&nbsp;&nbsp;🕘 <b>Cronologia rinomine:</b> ogni rinomina si annulla, anche dopo aver chiuso il programma.<br>&nbsp;&nbsp;🔍 <b>Info e rinomina:</b> una finestra sola per metadati, ricerca su ComicVine, MyAnimeList, AniList e ComicsBox, e nomi costruiti dai metadati.<br>&nbsp;&nbsp;📚 <b>Unisci e cartelle:</b> più fumetti in uno; una cartella di immagini diventa un fumetto.<br>&nbsp;&nbsp;🛡️ <b>Originali al sicuro:</b> il nuovo CBZ viene verificato prima di toccare l'originale, che finisce nel cestino; se il cestino non c'è, l'originale resta dov'è.<br><br>Mettiti comodo, al disordine ci pensiamo noi.":
-        "<b>⚡ ComicOptimizer {versione}: your library in order</b><br><br>&nbsp;&nbsp;📦 <b>CB7 and EPUB:</b> CB7 files and comic EPUBs are imported too, with the book's info.<br>&nbsp;&nbsp;🕘 <b>Rename history:</b> every rename can be undone, even after closing the program.<br>&nbsp;&nbsp;🔍 <b>Info and rename:</b> one window for metadata, search on ComicVine, MyAnimeList, AniList and ComicsBox, and names built from the metadata.<br>&nbsp;&nbsp;📚 <b>Merge and folders:</b> several comics into one; a folder of images becomes a comic.<br>&nbsp;&nbsp;🛡️ <b>Originals kept safe:</b> the new CBZ is verified before the original is touched, and the original goes to the trash; if there is no trash, the original stays where it is.<br><br>Sit back, we'll take care of the clutter.",
     'Versione in uso: <b>{versione}</b>':
         'Current version: <b>{versione}</b>',
     'Controlla aggiornamenti':
@@ -1031,10 +1033,6 @@ EN = {
         '{n} files not moved to the trash: the drive has no trash (e.g. a network drive) or the file cannot be accessed.\nThey stayed where they were, nothing was deleted.',
     'Spostare nel cestino {n} doppioni?':
         'Move {n} duplicates to the trash?',
-    'Ottimizzazione':
-        'Optimization',
-    'Scegli la modalità:':
-        'Choose the mode:',
     'Apertura...':
         'Opening...',
     'Apertura: Pagina {v}/{t}...':

@@ -1,10 +1,12 @@
 # Compila ComicOptimizer per Windows (per gli amici)
-# su macchine di GitHub. Parte solo quando pubblichi una Release.
+# su macchine di GitHub. Parte quando pubblichi una Release, o a mano (Actions → Build → Run workflow) per provare
+# senza pubblicare niente.
 name: Build
 
 on:
   release:
     types: [published]
+  workflow_dispatch:
 
 permissions:
   contents: write   # serve per allegare i file alla Release
@@ -72,13 +74,52 @@ jobs:
           Compress-Archive -Path dist\ComicOptimizer -DestinationPath $name
           "ZIP_NAME=$name" >> $env:GITHUB_ENV
 
-      - name: Test di avvio (import e 7z incluso)
+      - name: Nello zip ci sono l'exe e il 7z
         shell: pwsh
         run: |
           if (-not (Test-Path "dist\ComicOptimizer\ComicOptimizer.exe")) { throw "exe mancante" }
           if (-not (Test-Path "dist\ComicOptimizer\_internal\bin\7z.exe")) { throw "7z.exe mancante" }
 
       - name: Allega alla Release
+        if: github.event_name == 'release'
         uses: softprops/action-gh-release@v3
         with:
           files: ${{ env.ZIP_NAME }}
+
+      # Prove vere, dopo aver allegato lo zip: un errore si vede (rosso) ma non lascia la Release senza zip
+      - name: Prova dell'exe (conversione col 7z incluso, poi la finestra)
+        shell: pwsh
+        timeout-minutes: 5
+        run: |
+          $exe = "dist\ComicOptimizer\ComicOptimizer.exe"
+          $log = "$env:LOCALAPPDATA\ComicOptimizer\comicoptimizer.log"
+          New-Item -ItemType Directory prova | Out-Null
+          & bin\7z.exe a -t7z prova\fumetto.cb7 comicoptimizer_drop.png comicoptimizer_banner.png | Out-Null
+          Start-Process $exe -ArgumentList "--convert", "prova", "--output-dir", "prova-uscita" -Wait
+          if (-not (Test-Path "prova-uscita\fumetto.cbz")) { Get-Content $log; throw "conversione non riuscita" }
+          reg add "HKCU\Software\Shuren\ComicOptimizer" /v lingua /d it /f    # niente scelta della lingua al primo avvio
+          $app = Start-Process $exe -PassThru
+          Start-Sleep 25
+          Get-Content $log
+          if ($app.HasExited) { throw "l'app si è chiusa da sola" }
+          Stop-Process $app
+          if (-not (Select-String -Path $log -Pattern "avviato" -Quiet)) { throw "l'app non è partita" }
+          if (Select-String -Path $log -Pattern "ERROR|CRITICAL|Traceback|Fatal" -CaseSensitive -Quiet) { throw "errori nel log" }
+
+      - name: Test
+        if: always()
+        timeout-minutes: 30
+        shell: bash
+        env:
+          QT_QPA_PLATFORM: offscreen
+          PYTHONUTF8: "1"
+        run: |
+          export PATH="$PATH:$PWD/bin"
+          esito=0
+          for t in tests/test_*.py; do
+            echo "::group::$t"
+            timeout 240 python "$t" && r=ok || { r=FAIL; esito=1; }
+            echo "::endgroup::"
+            echo "$r $t"
+          done
+          exit $esito

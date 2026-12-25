@@ -6,6 +6,7 @@ import multiprocessing
 import os
 import re
 import shutil
+import subprocess
 import tempfile
 import threading
 import time
@@ -26,7 +27,7 @@ from .archives import (
     get_archive_signature,
     has_comicinfo,
 )
-from .cbz import CBZ_MARK, build_comicinfo, file_status, gia_convertito, scelto_jpg, verify_cbz
+from .cbz import CBZ_MARK, build_comicinfo, file_status, gia_convertito, read_comicinfo, scelto_jpg, verify_cbz
 from .epub import epub_meta, epub_problem
 from .config import opzione
 from .images import _prepare_page, webp_quality
@@ -52,6 +53,7 @@ from .utils import (
     make_temp_dir,
     path_size,
     run_tool,
+    tools_stopped,
 )
 from .lingua import tr
 
@@ -337,6 +339,8 @@ def _integrity_and_signature(p, completo=True):
             _ANALYSIS_CACHE[p] = (*hit[:4], has_comicinfo(p), hit[5])
         return hit[1:4]
     ok = (check_integrity if completo else check_quick)(p)
+    if tools_stopped():                               # «Ferma» ha interrotto 7z/unrar: l'esito non vale
+        raise Aborted()
     sig = _short_sig(p) if ok else None
     status = file_status(p) if ok else None
     _ANALYSIS_CACHE[p] = (key, ok, sig, status, has_comicinfo(p) if ok else False, completo)
@@ -348,14 +352,20 @@ def classify(paths, checked, log_dupes=True):
     impronta, stato) di ogni file. 5 = danneggiato, 4 = doppione (stesso nome o stesse pagine),
     altrimenti lo stato del file."""
     results, groups, by_sig = {}, {}, {}   # stesso nome (fumetto.cbr + fumetto.cbz) / stesso contenuto
-    nomi = {cbz_target(p) for p in paths if not os.path.isdir(p)}
+    nomi = {cbz_target(p): p for p in paths if not os.path.isdir(p)}
 
     def stesso_nome(p):
         # «Nome_1.cbz» è la copia che rinomina/spostamento crea se «Nome» c'è già: stesso fumetto
         # shortcut: «Serie.cbz» + «Serie_2.cbz» voluti come numeri diversi finirebbero doppioni (raro)
         t = cbz_target(p)
         base = re.sub(r"_\d+(\.cbz)$", r"\1", t)
-        return base if base != t and base in nomi else t
+        if base == t or base not in nomi:
+            return t
+        # ma due fumetti diversi con lo stesso nome (Batman 001 del 1940 e del 2011) lo dicono le info
+        a, b = read_comicinfo(p), read_comicinfo(nomi[base])
+        diversi = any(a.get(c) and b.get(c) and a[c].lower() != b[c].lower()
+                      for c in ("titolo", "num", "anno", "editore", "volume"))
+        return t if diversi else base
 
     for p in paths:
         is_ok, sig, _status = checked[p]
@@ -399,6 +409,10 @@ def esito_controllo(futuro, p, checked):
     non ferma gli altri."""
     try:
         checked[p] = futuro.result()
+    except Aborted:
+        pass
+    except subprocess.TimeoutExpired:
+        log.warning(f"Controllo di '{p}' troppo lungo: non controllato")
     except Exception as e:
         log.error(f"Controllo di '{p}' non riuscito: {e}", exc_info=True)
 
@@ -692,6 +706,7 @@ class ProcessingWorker(QThread):
             processed.add(final_p)
             out      = make_temp_dir()
             tmp_zip  = final_p + ".tmp"
+            nuovo_pronto = False
             os.makedirs(os.path.dirname(final_p) or ".", exist_ok=True)   # --output-dir: sottocartelle nuove
             start_p  = curr_p
             size_before = sum(path_size(s) for s in srcs if os.path.exists(s))
@@ -750,15 +765,17 @@ class ProcessingWorker(QThread):
                     self.file_finished.emit(s, final_p, 3 if self.to_webp else 2)
 
             except Exception as e:
-                log.error(f"  ✗ Errore elaborazione '{os.path.basename(orig_p)}': {e} "
-                          f"— originale NON modificato")
+                nuovo_pronto = isinstance(e, _NonSostituito)
+                summary['tolti'] = summary.get('tolti', False) or nuovo_pronto
+                log.error(f"  ✗ Errore elaborazione '{os.path.basename(orig_p)}': {e}"
+                          + ("" if nuovo_pronto else " — originale NON modificato"))
                 summary['errors'].append((os.path.basename(orig_p), str(e)))
                 summary['fumetti'].append({'originale': orig_p, 'esito': 'errore', 'errore': str(e)})
             finally:
                 curr_p = start_p + len(img_list)
                 self.progress_val.emit(curr_p)
                 shutil.rmtree(out, ignore_errors=True)
-                if os.path.exists(tmp_zip):
+                if os.path.exists(tmp_zip) and not nuovo_pronto:
                     try:
                         os.remove(tmp_zip)
                     except Exception:
@@ -823,7 +840,9 @@ class ProcessingWorker(QThread):
                 raise RuntimeError(tr("«{nome}» esiste già", nome=final_p))
             os.replace(tmp_zip, final_p)
             return
-        if os.path.exists(final_p):
+        # con «cancella gli originali» il file vecchio lo sostituisce os.replace, in un colpo solo
+        tolto = os.path.exists(final_p) and not opzione("lavoro/cancella_originali", False)
+        if tolto:
             # file che verrà sostituito (originale .cbz o "Sovrascrivi"): nel cestino,
             # oppure, se il cestino non c'è, messo da parte con un nome .bak (mai perso)
             if not _togli_originale(final_p):
@@ -831,7 +850,14 @@ class ProcessingWorker(QThread):
                 os.replace(final_p, bak)
                 log.warning(f"  Cestino non disponibile: il vecchio file è conservato come "
                             f"'{os.path.basename(bak)}'")
-        os.replace(tmp_zip, final_p)
+        try:
+            os.replace(tmp_zip, final_p)
+        except OSError as e:                          # es. un antivirus su Windows tiene aperto il .tmp
+            if not tolto:
+                raise                                 # il vecchio file è ancora al suo posto
+            raise _NonSostituito(tr("il fumetto nuovo è pronto ma non ha preso il suo nome ({errore}): è «{nome}», "
+                                    "togli «.tmp» dal nome. Quello vecchio è nel cestino, o accanto con «.bak».",
+                                    errore=e.strerror or e, nome=os.path.basename(tmp_zip))) from e
         for orig_p in srcs:
             if not os.path.exists(orig_p) or os.path.samefile(orig_p, final_p):
                 continue
@@ -841,6 +867,10 @@ class ProcessingWorker(QThread):
                 # mai cancellazioni definitive: l'originale resta dov'è
                 log.warning(f"  Cestino non disponibile: originale lasciato al suo posto "
                             f"'{os.path.basename(orig_p)}'")
+
+class _NonSostituito(RuntimeError):
+    """Il vecchio file è già stato tolto e il nuovo è rimasto col nome .tmp: non va cancellato."""
+
 
 def _togli_originale(path):
     """Originale già sostituito da un CBZ verificato: nel cestino, o cancellato se scelto nelle Opzioni."""
@@ -917,7 +947,7 @@ class ThumbWorker(QThread):
                 extracted = False
                 try:
                     res = run_tool(
-                        ['unrar', 'e', '-y', self.path, first, tmp + os.sep],
+                        ['unrar', 'e', '-y', '--', self.path, first, tmp + os.sep],
                         capture_output=True, timeout=15
                     )
                     extracted = bool(os.listdir(tmp))
@@ -926,9 +956,9 @@ class ThumbWorker(QThread):
                 except Exception as e:
                     log.debug(f"ThumbWorker unrar error: {e}")
                 if not extracted:
-                    try:
+                    try:                              # -spd e --: un nome con «@» o «-» davanti non è un comando
                         res = run_tool(
-                            ['7z', 'e', '-y', f'-o{tmp}', self.path, first],
+                            ['7z', 'e', '-y', f'-o{tmp}', '-spd', '--', self.path, first],
                             capture_output=True, timeout=15
                         )
                         extracted = bool(os.listdir(tmp))

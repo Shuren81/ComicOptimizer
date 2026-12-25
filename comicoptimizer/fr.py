@@ -935,12 +935,14 @@ FR = {
         'Durée\xa0: {t}',
     "<b>Recuperati da file rovinati</b> (pagine mancanti o troncate, l'originale è nel cestino):":
         "<b>Récupérées depuis des fichiers abîmés</b> (pages manquantes ou tronquées, l'original est dans la corbeille)\xa0:",
+    'il fumetto nuovo è pronto ma non ha preso il suo nome ({errore}): è «{nome}», togli «.tmp» dal nome. Quello vecchio è nel cestino, o accanto con «.bak».':
+        'la nouvelle BD est prête mais n\'a pas pu prendre son nom ({errore})\xa0: c\'est «\xa0{nome}\xa0», enlevez «\xa0.tmp\xa0» du nom. L\'ancienne est dans la corbeille, ou à côté avec «\xa0.bak\xa0».',
+    '<b>Errori</b>:':
+        '<b>Erreurs</b>\xa0:',
     '<b>Errori</b> (gli originali non sono stati toccati):':
         "<b>Erreurs</b> (les originaux n'ont pas été touchés)\xa0:",
     '… e altri {n} (vedi log)':
         '… et {n} autres (voir le journal)',
-    "<b>⚡ ComicOptimizer {versione}: la tua libreria in ordine</b><br><br>&nbsp;&nbsp;📦 <b>CB7 ed EPUB:</b> si importano anche i CB7 e gli EPUB a fumetti, con le info del libro.<br>&nbsp;&nbsp;🕘 <b>Cronologia rinomine:</b> ogni rinomina si annulla, anche dopo aver chiuso il programma.<br>&nbsp;&nbsp;🔍 <b>Info e rinomina:</b> una finestra sola per metadati, ricerca su ComicVine, MyAnimeList, AniList e ComicsBox, e nomi costruiti dai metadati.<br>&nbsp;&nbsp;📚 <b>Unisci e cartelle:</b> più fumetti in uno; una cartella di immagini diventa un fumetto.<br>&nbsp;&nbsp;🛡️ <b>Originali al sicuro:</b> il nuovo CBZ viene verificato prima di toccare l'originale, che finisce nel cestino; se il cestino non c'è, l'originale resta dov'è.<br><br>Mettiti comodo, al disordine ci pensiamo noi.":
-        "<b>⚡ ComicOptimizer {versione}\xa0: votre bibliothèque en ordre</b><br><br>&nbsp;&nbsp;📦 <b>CB7 et EPUB\xa0:</b> les CB7 et les EPUB de BD s'importent aussi, avec les infos du livre.<br>&nbsp;&nbsp;🕘 <b>Historique des renommages\xa0:</b> chaque renommage peut être annulé, même après avoir fermé le programme.<br>&nbsp;&nbsp;🔍 <b>Infos et renommage\xa0:</b> une seule fenêtre pour les métadonnées, la recherche sur ComicVine, MyAnimeList, AniList et ComicsBox, et des noms construits à partir des métadonnées.<br>&nbsp;&nbsp;📚 <b>Fusion et dossiers\xa0:</b> plusieurs BD en une seule\xa0; un dossier d'images devient une BD.<br>&nbsp;&nbsp;🛡️ <b>Originaux à l'abri\xa0:</b> le nouveau CBZ est vérifié avant de toucher à l'original, qui finit à la corbeille\xa0; s'il n'y a pas de corbeille, l'original reste où il est.<br><br>Installez-vous confortablement, on s'occupe du désordre.",
     'Versione in uso: <b>{versione}</b>':
         'Version utilisée\xa0: <b>{versione}</b>',
     'Controlla aggiornamenti':
@@ -1031,10 +1033,6 @@ FR = {
         "{n} fichiers non mis à la corbeille\xa0: le disque n'en a pas (ex.\xa0: disque réseau) ou le fichier n'est pas accessible.\nIls sont restés à leur place, rien n'a été supprimé.",
     'Spostare nel cestino {n} doppioni?':
         'Mettre {n} doublons à la corbeille\xa0?',
-    'Ottimizzazione':
-        'Optimisation',
-    'Scegli la modalità:':
-        'Choisissez le mode\xa0:',
     'Apertura...':
         'Ouverture...',
     'Apertura: Pagina {v}/{t}...':

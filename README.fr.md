@@ -2,7 +2,7 @@
 
 ![ComicOptimizer](comicoptimizer_banner.png)
 
-### 📚 ComicOptimizer v4.2.3
+### 📚 ComicOptimizer v4.2.4
 
 **L'outil complet pour gérer, réparer et optimiser votre bibliothèque de BD numériques.**
 

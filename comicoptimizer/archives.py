@@ -253,6 +253,9 @@ def has_comicinfo(path):
         return False
 
 
+TIMEOUT_CONTROLLO = 600    # come l'estrazione: un RAR enorme su un disco di rete è lento, non rotto
+
+
 def check_integrity(path):
     """
     Verifica l'integrità dell'archivio usando il formato REALE (magic bytes),
@@ -295,7 +298,7 @@ def check_integrity(path):
         try:
             res = run_tool(
                 ['unrar', 't', '-y', path],
-                capture_output=True, timeout=60
+                capture_output=True, timeout=TIMEOUT_CONTROLLO
             )
             if res.returncode == 0:
                 return True
@@ -304,23 +307,25 @@ def check_integrity(path):
             log.debug("unrar non trovato, uso 7z per il test di integrità")
         except subprocess.TimeoutExpired:
             log.warning(f"check_integrity unrar timeout su '{path}'")
-            return False
+            raise
         except Exception as e:
             log.debug(f"unrar t eccezione su '{path}': {e}")
 
     # Fallback / 7z nativo: 7z t, poi lsar -t (RAR senza unrar né il RAR di 7z, come su Debian)
     try:
-        if run_tool(['7z', 't', path], capture_output=True, timeout=60).returncode == 0:
+        if run_tool(['7z', 't', path], capture_output=True, timeout=TIMEOUT_CONTROLLO).returncode == 0:
             return True
     except subprocess.TimeoutExpired:
         log.warning(f"check_integrity 7z timeout su '{path}'")
-        return False
+        raise
     except Exception as e:
         log.debug(f"check_integrity 7z errore su '{path}': {e}")
     try:
-        return run_tool(['lsar', '-t', path], capture_output=True, timeout=60).returncode == 0
+        return run_tool(['lsar', '-t', path], capture_output=True, timeout=TIMEOUT_CONTROLLO).returncode == 0
     except FileNotFoundError:
         return False
+    except subprocess.TimeoutExpired:
+        raise
     except Exception as e:
         log.warning(f"check_integrity lsar errore su '{path}': {e}")
         return False

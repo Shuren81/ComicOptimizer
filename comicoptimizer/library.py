@@ -4,6 +4,7 @@ import ctypes
 import hashlib
 import json
 import os
+import time
 from collections import deque
 from concurrent.futures import FIRST_COMPLETED, ThreadPoolExecutor, wait
 
@@ -43,14 +44,34 @@ from .lingua import tr
 
 THUMB_W, THUMB_H = 140, 210
 THUMBS_AT_ONCE = 4
+ICONE_SUBITO = 100    # copertine messe subito in griglia; le altre un po' alla volta, senza bloccare la finestra
+
+
+GIORNO = 24 * 3600
+
+
+def _cartella_miniature():
+    return os.path.join(QStandardPaths.writableLocation(QStandardPaths.StandardLocation.CacheLocation), "thumbs")
 
 
 def thumb_path(p):
     """File della miniatura in cache: cambia se cambia il fumetto (dimensione o data)."""
     st = os.stat(p)
     key = f"{p}|{st.st_size}|{st.st_mtime_ns}".encode("utf-8", "surrogateescape")
-    base = QStandardPaths.writableLocation(QStandardPaths.StandardLocation.CacheLocation)
-    return os.path.join(base, "thumbs", hashlib.sha1(key).hexdigest() + ".jpg")
+    return os.path.join(_cartella_miniature(), hashlib.sha1(key).hexdigest() + ".jpg")
+
+
+def pulisci_miniature():
+    """All'avvio, in un thread: via le miniature che la Libreria non mostra da 90 giorni (fumetti cambiati,
+    spostati o tolti). Se servissero ancora si rifanno."""
+    try:
+        with os.scandir(_cartella_miniature()) as voci:
+            for v in voci:
+                if v.name.endswith(".jpg") and time.time() - v.stat().st_mtime > 90 * GIORNO:
+                    os.remove(v.path)
+    except OSError as e:
+        if not isinstance(e, FileNotFoundError):
+            log.debug(f"Miniature vecchie non tolte: {e}")
 
 
 def save_thumb(p, data):
@@ -384,6 +405,9 @@ class LibraryView(QWidget):
         self.dupe_of = {}                             # doppione → il file che si tiene
         self.scanner = None
         self._queue = deque()
+        self._senza_icona = deque()                   # fumetti già in griglia che aspettano la copertina
+        self._timer_icone = QTimer(self)
+        self._timer_icone.timeout.connect(self._altre_icone)
         self._elementi = {}
         self._running = set()
 
@@ -472,8 +496,6 @@ class LibraryView(QWidget):
         actions.addStretch()
         l.addLayout(actions)
 
-        # shortcut: lo spostamento trascinando sull'albero lo fa Qt (mai sovrascrive), ma non va nella
-        # cronologia e non si annulla; da passare per _do_renames se servisse annullarlo
         self.model = _Cartelle(self)
         self.model.setFilter(QDir.Filter.Dirs | QDir.Filter.NoDotAndDotDot)
         self.model.setReadOnly(False)                 # rinomina delle cartelle e spostamento trascinando
@@ -666,10 +688,12 @@ class LibraryView(QWidget):
             return
         self.paths = paths
         self._queue.clear()
+        self._senza_icona = deque(paths[ICONE_SUBITO:])
+        grigia = icona_fissa(self._placeholder)
         self.list.clear()
         self._elementi = {}                            # percorso → elemento, per le miniature
         sfondo = {p: n % 2 for n, v in enumerate(gruppi.values()) for p in v}   # gruppi a colori alterni
-        for p in paths:
+        for n, p in enumerate(paths):
             item = QListWidgetItem(os.path.basename(p))
             if sfondo.get(p):
                 item.setBackground(QBrush(QColor(tinta("#263238"))))
@@ -683,13 +707,24 @@ class LibraryView(QWidget):
             item.setToolTip(p + (f"\n{testo}" if testo else ""))
             if colore:
                 item.setForeground(QBrush(QColor(colore)))
-            item.setIcon(self._icona(p))
+            item.setIcon(self._icona(p) if n < ICONE_SUBITO else grigia)
             self.list.addItem(item)
             self._elementi[p] = item
         # niente da mostrare (non per un filtro o una ricerca): il disegno e due righe su cosa fare
         self.griglia.setCurrentWidget(self.vuota if not (paths or stati or parole) else self.list)
         self._next_thumbs()
+        self._timer_icone.start(0)
         self._conta_pagine([p for p in paths if workers.pagine_note(p) is None])
+
+    def _altre_icone(self):
+        """Le copertine dopo le prime ICONE_SUBITO, per 20 ms alla volta."""
+        fine = time.monotonic() + 0.02
+        while self._senza_icona and time.monotonic() < fine:
+            p = self._senza_icona.popleft()
+            self._elementi[p].setIcon(self._icona(p))
+        self._next_thumbs()
+        if not self._senza_icona:
+            self._timer_icone.stop()
 
     def _cached_thumb(self, p):
         try:
@@ -699,6 +734,11 @@ class LibraryView(QWidget):
         if os.path.exists(cached):
             pix = QPixmap(cached)
             if not pix.isNull():
+                try:                                  # ancora in uso: pulisci_miniature la lascia
+                    if time.time() - os.path.getmtime(cached) > 30 * GIORNO:
+                        os.utime(cached)
+                except OSError:
+                    pass
                 return pix
         self._queue.append(p)
         return None
@@ -838,6 +878,7 @@ class LibraryView(QWidget):
             self.scanner.abort()
             self.scanner.wait(15000)
         self._queue.clear()
+        self._senza_icona.clear()
         for w in list(self._running):
             w.wait(2000)
         if self._contatore:

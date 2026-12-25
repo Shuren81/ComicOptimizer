@@ -54,6 +54,10 @@ def _pdf_page_is_single_scan(page):
     page_area = page.rect.width * page.rect.height
     if page_area <= 0 or (r.width * r.height) < 0.85 * page_area:
         return None
+    # immagine coricata, capovolta o a specchio nella pagina: copiarla la lascerebbe storta
+    a, b, c, d = page.get_image_info()[0]["transform"][:4]
+    if a <= 0 or d <= 0 or abs(b) > 0.01 * a or abs(c) > 0.01 * d:
+        return None
     return xref
 
 def _pdf_extract_native(doc, page, base):

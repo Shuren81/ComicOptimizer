@@ -935,12 +935,14 @@ ES = {
         'Tiempo: {t}',
     "<b>Recuperati da file rovinati</b> (pagine mancanti o troncate, l'originale è nel cestino):":
         '<b>Recuperados de archivos dañados</b> (páginas que faltan o están truncadas, el original está en la papelera):',
+    'il fumetto nuovo è pronto ma non ha preso il suo nome ({errore}): è «{nome}», togli «.tmp» dal nome. Quello vecchio è nel cestino, o accanto con «.bak».':
+        'el cómic nuevo está listo, pero no ha podido tomar su nombre ({errore}): es «{nome}», quita «.tmp» del nombre. El antiguo está en la papelera, o al lado con «.bak».',
+    '<b>Errori</b>:':
+        '<b>Errores</b>:',
     '<b>Errori</b> (gli originali non sono stati toccati):':
         '<b>Errores</b> (los originales no se han tocado):',
     '… e altri {n} (vedi log)':
         '… y {n} más (consulta el registro)',
-    "<b>⚡ ComicOptimizer {versione}: la tua libreria in ordine</b><br><br>&nbsp;&nbsp;📦 <b>CB7 ed EPUB:</b> si importano anche i CB7 e gli EPUB a fumetti, con le info del libro.<br>&nbsp;&nbsp;🕘 <b>Cronologia rinomine:</b> ogni rinomina si annulla, anche dopo aver chiuso il programma.<br>&nbsp;&nbsp;🔍 <b>Info e rinomina:</b> una finestra sola per metadati, ricerca su ComicVine, MyAnimeList, AniList e ComicsBox, e nomi costruiti dai metadati.<br>&nbsp;&nbsp;📚 <b>Unisci e cartelle:</b> più fumetti in uno; una cartella di immagini diventa un fumetto.<br>&nbsp;&nbsp;🛡️ <b>Originali al sicuro:</b> il nuovo CBZ viene verificato prima di toccare l'originale, che finisce nel cestino; se il cestino non c'è, l'originale resta dov'è.<br><br>Mettiti comodo, al disordine ci pensiamo noi.":
-        '<b>⚡ ComicOptimizer {versione}: tu biblioteca en orden</b><br><br>&nbsp;&nbsp;📦 <b>CB7 y EPUB:</b> también se importan los CB7 y los EPUB de cómics, con la información del libro.<br>&nbsp;&nbsp;🕘 <b>Historial de cambios de nombre:</b> cada cambio se puede deshacer, incluso después de cerrar el programa.<br>&nbsp;&nbsp;🔍 <b>Información y renombrar:</b> una sola ventana para metadatos, búsqueda en ComicVine, MyAnimeList, AniList y ComicsBox, y nombres creados a partir de los metadatos.<br>&nbsp;&nbsp;📚 <b>Unir y carpetas:</b> varios cómics en uno; una carpeta de imágenes se convierte en un cómic.<br>&nbsp;&nbsp;🛡️ <b>Originales a salvo:</b> el nuevo CBZ se verifica antes de tocar el original, que acaba en la papelera; si no hay papelera, el original se queda donde está.<br><br>Ponte cómodo, del desorden nos ocupamos nosotros.',
     'Versione in uso: <b>{versione}</b>':
         'Versión en uso: <b>{versione}</b>',
     'Controlla aggiornamenti':
@@ -1031,10 +1033,6 @@ ES = {
         '{n} archivos no movidos a la papelera: el disco no tiene una (p. ej. un disco de red) o el archivo no es accesible.\nSe han quedado en su sitio, no se ha eliminado nada.',
     'Spostare nel cestino {n} doppioni?':
         '¿Mover {n} duplicados a la papelera?',
-    'Ottimizzazione':
-        'Optimización',
-    'Scegli la modalità:':
-        'Elige el modo:',
     'Apertura...':
         'Abriendo...',
     'Apertura: Pagina {v}/{t}...':
