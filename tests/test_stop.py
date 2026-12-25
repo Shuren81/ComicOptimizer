@@ -16,14 +16,12 @@ os.environ.setdefault("QT_QPA_PLATFORM", "offscreen")
 
 from PyQt6.QtWidgets import QApplication
 
+from _finti import programma_finto
+
 
 def slow_tool(work):
     """Finto 7z che ci mette 30 secondi: lo Stop deve fermarlo subito."""
-    path = os.path.join(work, "lento")
-    with open(path, "w") as f:
-        f.write("#!/bin/sh\nsleep 30\n")
-    os.chmod(path, 0o755)
-    return path
+    return programma_finto(work, "lento", "sleep 30\n", "time.sleep(30)")
 
 
 def wait(thread, seconds=10):

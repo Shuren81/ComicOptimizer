@@ -14,7 +14,8 @@ work = tempfile.mkdtemp()
 cfg = os.path.join(work, "screen.json")
 json.dump({"screens": [{"name": "s", "x": 0, "y": 0, "width": 2000, "height": 1100,
                         "logicalDpi": 96, "logicalBaseDpi": 96, "dpr": 1}]}, open(cfg, "w"))
-os.environ["QT_QPA_PLATFORM"] = f"offscreen:configfile={cfg}"
+os.chdir(work)                         # percorso relativo: Qt divide le opzioni ai «:», e su Windows c'è «C:»
+os.environ["QT_QPA_PLATFORM"] = "offscreen:configfile=screen.json"
 
 from PyQt6.QtTest import QTest
 from PyQt6.QtWidgets import QApplication

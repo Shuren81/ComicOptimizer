@@ -154,6 +154,26 @@ def test_nomi_strani(work):
         assert copertine, nome
 
 
+def test_un_solo_percorso(app, work):
+    """La libreria e l'albero scrivono la stessa cartella in due modi (su Windows «C:/…» e «C:\\…»):
+    nelle sottocartelle i fumetti devono avere lo stesso stato e il bollino delle info."""
+    from comicoptimizer import library
+    from comicoptimizer.config import SETTINGS
+    from comicoptimizer.main_window import MainWindow
+    from PyQt6.QtCore import QSettings
+    f = fumetto(os.path.join(work, "lib", "Batman", "Uno.cbz"), info="<Series>Batman</Series>")
+    QSettings(*SETTINGS).setValue("librerie", [work.replace(os.sep, "/") + "//lib"])
+    win = MainWindow()
+    v = win.library
+    scan = library.LibraryScanWorker(library.librerie())
+    scan.finished.connect(lambda ris, _f: v.results.update(ris))
+    scan.run()
+    v.show_folder(os.path.dirname(f).replace(os.sep, "/"))
+    QSettings(*SETTINGS).remove("librerie")
+    assert v.paths == [f] and v._ha_info(f) is True, (v.paths, v.results)
+    win._closing = True
+
+
 def test_libreria_grande(app, work):
     """Miniature: le vecchie si tolgono, quelle in uso no; tante copertine non bloccano la finestra."""
     from comicoptimizer import library, workers
@@ -207,6 +227,8 @@ if __name__ == "__main__":
             os.mkdir(d := os.path.join(cartella, prova.__name__))
             prova(d)
             print("ok:", prova.__name__)
+        os.mkdir(d := os.path.join(cartella, "percorsi"))
+        test_un_solo_percorso(app, d)
         os.mkdir(d := os.path.join(cartella, "grande"))
         test_libreria_grande(app, d)
     print("TUTTO OK")

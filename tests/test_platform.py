@@ -21,7 +21,7 @@ def touch_exe(path):
 
 def test_find_tool(work):
     from comicoptimizer import utils
-    utils.IS_MAC, utils.RES_DIR = True, work
+    utils.IS_WIN, utils.IS_MAC, utils.RES_DIR = False, True, work
     brew_7zz = touch_exe(os.path.join(work, "brew", "7zz"))
     utils.shutil.which = lambda n: brew_7zz if n == "7zz" else None   # niente "7z" nel PATH
 
@@ -41,8 +41,8 @@ def test_find_tool(work):
 def test_log_path(work):
     from comicoptimizer import logsetup
     logsetup.IS_FROZEN, logsetup.IS_WIN, logsetup.IS_MAC = True, False, True
-    os.environ["HOME"] = work
-    path = logsetup._log_file_path()
+    os.environ["HOME"] = os.environ["USERPROFILE"] = work
+    path = os.path.normpath(logsetup._log_file_path())
     assert path == os.path.join(work, "Library", "Logs", "ComicOptimizer", "comicoptimizer.log"), path
 
 
@@ -254,6 +254,7 @@ def test_chiusura_senza_crash(work):
     import subprocess
     import zipfile
     from PIL import Image
+    from comicoptimizer import lingua
     fumetti = []
     for n in (1, 2):
         fumetti.append(os.path.join(work, f"chiusura {n}.cbz"))
@@ -282,6 +283,7 @@ A.main()
     os.makedirs(os.path.join(work, "cfg", "Shuren"), exist_ok=True)
     with open(os.path.join(work, "cfg", "Shuren", "ComicOptimizer.conf"), "w") as f:
         f.write("[General]\nlingua=it\n")
+    lingua.salva("it")                                 # su Windows le impostazioni sono nel registro
     env = dict(os.environ, QT_QPA_PLATFORM="offscreen", XDG_CONFIG_HOME=os.path.join(work, "cfg"),
                XDG_CACHE_HOME=os.path.join(work, "cache"), XDG_STATE_HOME=os.path.join(work, "state"))
     r = subprocess.run([sys.executable, script], env=env, cwd=work, capture_output=True, timeout=90)

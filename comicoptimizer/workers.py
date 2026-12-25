@@ -221,7 +221,7 @@ def load_index():
             data = json.load(f)
         for p, (size, mtime, ok, sig, status, *resto) in data.items():
             info, completo = resto or (None, True)   # righe della 3.9.0: controllo completo, info da leggere
-            _ANALYSIS_CACHE.setdefault(p, ((size, mtime), ok, sig, status, info, completo))
+            _ANALYSIS_CACHE.setdefault(os.path.normpath(p), ((size, mtime), ok, sig, status, info, completo))
     except (OSError, ValueError, TypeError) as e:
         if not isinstance(e, FileNotFoundError):
             log.warning(f"Indice della libreria non letto: {e}")
@@ -256,8 +256,8 @@ def pagine_note(p):
         _pagine_lette.append(True)
         try:
             with open(_pagine_path(), encoding="utf-8") as f:
-                PAGINE.update(json.load(f))
-        except (OSError, ValueError) as e:
+                PAGINE.update({os.path.normpath(p): v for p, v in json.load(f).items()})
+        except (OSError, ValueError, AttributeError) as e:
             if not isinstance(e, FileNotFoundError):
                 log.warning(f"Pagine della libreria non lette: {e}")
     try:

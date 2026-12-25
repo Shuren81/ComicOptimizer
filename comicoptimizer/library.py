@@ -328,7 +328,8 @@ def librerie():
     lista = cfg.value("librerie", [], type=list)
     if not lista and cfg.value("libreria/cartella", ""):
         lista = [cfg.value("libreria/cartella")]
-    return [c for c in lista if c]
+    # normpath: su Windows Qt scrive «C:/Fumetti», e lo stesso fumetto finirebbe con due percorsi diversi
+    return [os.path.normpath(c) for c in lista if c]
 
 
 def info_libreria(cartella):
@@ -600,7 +601,8 @@ class LibraryView(QWidget):
             ev.setDropAction(Qt.DropAction.MoveAction if ev.source() else ev.proposedAction())
             ev.accept()
             if ev.type() == QEvent.Type.Drop:
-                paths = [u.toLocalFile() for u in ev.mimeData().urls()]
+                # normpath: su Windows Qt dà «C:/Fumetti/x.cbz», il resto del programma usa «C:\Fumetti\x.cbz»
+                paths = [os.path.normpath(u.toLocalFile()) for u in ev.mimeData().urls() if u.isLocalFile()]
                 if ev.source() is None:
                     self.win.import_paths(paths)
                 else:
@@ -614,6 +616,7 @@ class LibraryView(QWidget):
         Mai sovrascrivendo; nella cartella in cui sono già, o una cartella dentro sé stessa, restano dove sono."""
         if not dest or not os.path.isdir(dest) or not self.win._free():
             return
+        dest = os.path.normpath(dest)
         chiave = lambda p: os.path.normcase(os.path.abspath(p))
         piano = [(p, os.path.join(dest, os.path.basename(p))) for p in paths
                  if chiave(os.path.dirname(p)) != chiave(dest) and not in_libreria(dest, p) and chiave(p) != chiave(dest)]
@@ -647,7 +650,7 @@ class LibraryView(QWidget):
             self.show_folder(self.root)
 
     def show_folder(self, folder):
-        self.folder = folder
+        self.folder = folder = os.path.normpath(folder) if folder else folder   # l'albero dà «C:/…» anche su Windows
         self.lbl_root.setText(tr("Nessuna libreria: scegli la cartella in Opzioni, o trascina qui i file da sistemare"))
         self.lbl_root.setVisible(not folder)
         self.b_apri.setVisible(bool(folder))

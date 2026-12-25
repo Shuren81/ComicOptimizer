@@ -13,6 +13,8 @@ import zipfile
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 os.environ.setdefault("QT_QPA_PLATFORM", "offscreen")
 
+from _finti import illeggibile  # noqa: E402
+
 
 def main(work):
     # una pagina che in WebP peserebbe di più resta com'era: il fumetto convertito non deve crescere
@@ -450,12 +452,11 @@ def main(work):
     assert summ[0]["done"] == 0 and summ[0]["errors"] and open(keep, "rb").read() == before
     # file senza permesso di lettura: l'importazione lo salta e finisce
     locked = cbz(os.path.join(au, "Bloccato.cbz"), [R])
-    os.chmod(locked, 0)
     got = []
     iw = workers.ImportWorker([au])
     iw.finished.connect(lambda ok, skipped: got.append((ok, skipped)))
-    iw.run()
-    os.chmod(locked, 0o644)
+    with illeggibile(locked):
+        iw.run()
     assert got and [p for p, _ in got[0][0]] == [keep] and [p for p, _ in got[0][1]] == [locked], got
     # errore imprevisto nella preparazione: quel fumetto è saltato, "ready" arriva comunque
     real_tmp = workers.make_temp_dir
@@ -471,12 +472,11 @@ def main(work):
     png(os.path.join(fold, "1.jpg"), R)
     ci_path = os.path.join(fold, "ComicInfo.xml")
     open(ci_path, "w").write("<ComicInfo/>")
-    os.chmod(ci_path, 0)
     errs = []
     lw = workers.LoadingWorker(fold)
     lw.error.connect(errs.append)
-    lw.run()
-    os.chmod(ci_path, 0o644)
+    with illeggibile(ci_path):
+        lw.run()
     assert errs and "apertura" in errs[0]
     # Windows, disco di rete: niente "cestino" (cancellerebbe per sempre), il file resta
     assert utils._is_network_path(keep) is False                 # non Windows

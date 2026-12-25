@@ -3,6 +3,7 @@
     venv/bin/python tests/test_aggiorna.py
 """
 import os
+import pathlib
 import sys
 import tempfile
 
@@ -24,7 +25,7 @@ def test_sostituzione(work):
     nuova = os.path.join(work, "scaricata")
     open(nuova, "wb").write(b"\x7fELF nuova")
     import hashlib
-    asset = {"name": "ComicOptimizer-v9.0.0-x86_64.AppImage", "browser_download_url": "file://" + nuova,
+    asset = {"name": "ComicOptimizer-v9.0.0-x86_64.AppImage", "browser_download_url": pathlib.Path(nuova).as_uri(),
              "size": os.path.getsize(nuova), "digest": "sha256:" + hashlib.sha256(b"\x7fELF nuova").hexdigest()}
     stato = {}
     pronta = aggiorna.scarica_appimage(asset, in_uso, stato)

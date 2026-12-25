@@ -218,7 +218,7 @@ def test_vista(app, lib):
     from comicoptimizer import library as _lib
     aperte = []
     vero_apri = _lib.QDesktopServices.openUrl
-    _lib.QDesktopServices.openUrl = lambda url: aperte.append(url.toLocalFile())
+    _lib.QDesktopServices.openUrl = lambda url: aperte.append(os.path.normpath(url.toLocalFile()))
     v.b_apri.click()
     next(a for a in v.list_menu().actions() if a.text() == "Apri la cartella del fumetto").trigger()
     _lib.QDesktopServices.openUrl = vero_apri
@@ -372,7 +372,7 @@ def test_vista(app, lib):
     # i dati che trascinando arrivano all'albero sono i percorsi dei fumetti
     v.list.item(0).setSelected(True)
     urls = v.list.mimeData(v.list.selectedItems()).urls()
-    assert [u.toLocalFile() for u in urls] == [a]
+    assert [os.path.normpath(u.toLocalFile()) for u in urls] == [a]
 
     # la X della finestra principale chiude anche Info e rinomina; con modifiche non salvate chiede
     from PyQt6.QtWidgets import QMessageBox

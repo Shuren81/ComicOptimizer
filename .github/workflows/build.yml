@@ -118,6 +118,7 @@ jobs:
           esito=0
           for t in tests/test_*.py; do
             echo "::group::$t"
+            reg delete "HKCU\\Software\\Shuren" //f > /dev/null 2>&1 || true   # le impostazioni passano da un test all'altro
             timeout 240 python "$t" && r=ok || { r=FAIL; esito=1; }
             echo "::endgroup::"
             echo "$r $t"

@@ -2,6 +2,14 @@
 
 From 3.14 every entry is in English and in Italian. · Dalla 3.14 ogni voce è in inglese e in italiano.
 
+## [4.2.5] — 2026-12-25
+
+- **Fixed (Windows):** opening a subfolder of the library, its comics could lose the green ✓ for the info, their status and the duplicate mark: the same folder was written in two ways (`C:/…` and `C:\…`).
+- **Tests:** they now all run on Windows too, at every release.
+
+- **Corretto (Windows):** aprendo una sottocartella della libreria, i suoi fumetti potevano perdere il bollino verde ✓ delle info, lo stato e il segno di doppione: la stessa cartella era scritta in due modi (`C:/…` e `C:\…`).
+- **Test:** ora girano tutti anche su Windows, a ogni release.
+
 ## [4.2.4] — 2026-12-25
 
 - **Fixed:** repairing or converting a `.cbz` in place, if the new file could not take the name of the old one (on Windows, an antivirus holding it open), could lose both when *delete the originals* was on. Now the old file is replaced in a single step; with the trash, the new comic is kept and a message says where it is.

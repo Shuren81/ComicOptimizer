@@ -17,6 +17,8 @@ os.environ.setdefault("QT_QPA_PLATFORM", "offscreen")
 from PIL import Image
 from PyQt6.QtWidgets import QApplication
 
+from _finti import programma_finto
+
 
 def png(path, color):
     os.makedirs(os.path.dirname(path), exist_ok=True)
@@ -68,7 +70,7 @@ def test_cb7(work, trash):
     renamed = os.path.join(work, "Finto.cbz")
     shutil.copy(ok, renamed)                                                   # 7z con estensione .cbz
     # pagine in sottocartelle, in ordine naturale
-    assert get_archive_file_list(ok) == ["Cap 2/2.png", "Cap 2/10.png", "Cap 10/1.png"]
+    assert [n.replace("\\", "/") for n in get_archive_file_list(ok)] == ["Cap 2/2.png", "Cap 2/10.png", "Cap 10/1.png"]
     assert file_status(renamed) == 0                                           # da sistemare, non "CBZ ok"
     from comicoptimizer import archives
     assert archives.formato_effettivo(renamed) == "7z" and archives.formato_effettivo(ok) == "7z"
@@ -173,21 +175,19 @@ def test_epub(work, trash):
 def test_no_password_prompt(work):
     """7z e unrar non devono mai fermarsi a chiedere una password."""
     from comicoptimizer import utils
-    fake = os.path.join(work, "fake_tool")
-    with open(fake, "w") as f:
-        f.write('#!/bin/sh\necho "$@"\nread x && echo "ha letto da tastiera"\n')
-    os.chmod(fake, 0o755)
+    fake = programma_finto(work, "fake_tool", 'echo "$@"\nread x && echo "ha letto da tastiera"\n',
+                           "print(*sys.orig_argv[1:]); sys.stdin.readline() and print('ha letto da tastiera')")
     real = utils.find_tool
     utils.find_tool = lambda name: fake
     try:
         seven = utils.run_tool(["7z", "t", "x.cb7"], capture_output=True, text=True, timeout=10)
         rar = utils.run_tool(["unrar", "lb", "x.cbr"], capture_output=True, text=True, timeout=10)
-        lsar = utils.run_tool(["lsar", "-j", "x.cbr"], capture_output=True, text=True, timeout=10)
+        lsar = None if utils.IS_WIN else utils.run_tool(["lsar", "-j", "x.cbr"], capture_output=True, text=True, timeout=10)
     finally:
         utils.find_tool = real
     assert seven.stdout.split()[:2] == ["t", "-pComicOptimizer"] and rar.stdout.split()[:2] == ["lb", "-p-"]
-    assert lsar.stdout.split()[:3] == ["-p", "ComicOptimizer", "-j"]
-    assert "tastiera" not in seven.stdout + rar.stdout + lsar.stdout   # niente input: non resta in attesa
+    assert lsar is None or lsar.stdout.split()[:3] == ["-p", "ComicOptimizer", "-j"]
+    assert "tastiera" not in seven.stdout + rar.stdout + (lsar.stdout if lsar else "")   # niente input: non resta in attesa
 
 
 def test_accenti_su_windows(work):
@@ -196,16 +196,15 @@ def test_accenti_su_windows(work):
     from comicoptimizer import archives, utils
     png(os.path.join(work, "accenti", "Capitán Ñ", "001.png"), (9, 90, 9))
     f = seven_zip(work, "accenti.cbr", os.path.join(work, "accenti"))
-    finto = os.path.join(work, "unrar_console")
-    with open(finto, "w") as g:
-        g.write("#!/bin/sh\nprintf 'Capit\\240n \\220/001.png\\n'\n")
-    os.chmod(finto, 0o755)
+    finto = programma_finto(work, "unrar_console", "printf 'Capit\\240n \\220/001.png\\n'\n",
+                            "os.write(1, b'Capit\\xa0n \\x90/001.png\\n')")
     vero, win = utils.find_tool, archives.IS_WIN
     utils.find_tool = lambda nome: finto if nome == "unrar" else vero(nome)
     try:
+        archives.IS_WIN = False
         assert archives.get_archive_file_list(f) == ["Capit\ufffdn \ufffd/001.png"], "byte ignoti: nessun errore"
         archives.IS_WIN = True
-        assert archives.get_archive_file_list(f) == ["Capitán Ñ/001.png"]
+        assert [n.replace("\\", "/") for n in archives.get_archive_file_list(f)] == ["Capitán Ñ/001.png"]
     finally:
         utils.find_tool, archives.IS_WIN = vero, win
 
