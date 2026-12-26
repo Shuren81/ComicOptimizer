@@ -62,7 +62,13 @@ def test_vista(app, lib):
     v.show_folder(os.path.join(lib, "Robin"))
     assert v.paths == cbr[1:], v.paths
     for p in cbr:
-        os.remove(p)
+        for _ in range(100):                          # Windows: la miniatura può star ancora leggendo il file
+            try:
+                os.remove(p)
+                break
+            except PermissionError:
+                app.processEvents()
+                time.sleep(0.1)
     os.rmdir(os.path.dirname(cbr[0]))
     v.filtro.setCurrentIndex(0)
     v.show_folder(os.path.join(lib, "Batman"))
