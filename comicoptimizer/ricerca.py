@@ -971,6 +971,8 @@ def cb_cerca_autore(_chiave, nome):
     """La ricerca «Autore» del sito: gli autori con quel nome; se è uno solo, subito le sue opere."""
     if BeautifulSoup is None:
         raise ErroreRicerca(tr("Libreria 'beautifulsoup4' non installata. Esegui: pip install beautifulsoup4"))
+    if "comicsbox.it/" in nome:                       # incollato il link invece del nome
+        return cb_da_link(nome)
     uguale = " ".join(nome.lower().split())
     pagina = cb_scarica(f"{CB_SITO}search.php?stringa={urllib.parse.quote(uguale)}&criterio=autore")
     # uno solo: il sito rimanda alla sua pagina, window.location.href="\/autore\/rech_zerocalcare_michele"

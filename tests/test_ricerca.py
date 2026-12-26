@@ -770,6 +770,7 @@ class Autore(unittest.TestCase):
             autori = ricerca.cb_cerca_autore("", "penna")
             self.assertEqual([(a["etichetta"], a["autore"]) for a in autori], [("PINA PENNA", True), ("UGO PENNAC", True)])
             self.assertEqual(len(ricerca.cb_opere("", autori[0])), 6)
+            self.assertEqual(len(ricerca.cb_cerca_autore("", "https://www.comicsbox.it/autore/penna_pina2")), 6, "link al posto del nome")
 
     def test_cerca_autore_comicvine(self):
         """Autore → serie (100 per richiesta) → solo gli albi suoi, in ordine di numero."""

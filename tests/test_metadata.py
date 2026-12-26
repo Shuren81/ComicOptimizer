@@ -729,6 +729,12 @@ def test_caselle_comicsbox(app, work, md):
         s.insisti.setChecked(False)
         s.insisti.setChecked(True)                        # «Non mostrare più»: niente avviso
         assert len(avvisi) == 2, avvisi
+        # rifiuto durante una ricerca: si vede che aspetta
+        s.nome_ricerca = "ComicsBox"
+        ricerca.cb_attesa.update(fino=time.monotonic() + 30)
+        s._aggiorna_timer()
+        assert "riprovo fra" in s.stato.text(), s.stato.text()
+        ricerca.cb_attesa.clear()
         # la finestra del fumetto dopo parte dal disco, senza «Cerca»: la casella accesa deve valere anche lì
         s.reject()
         assert not ricerca.cb_insisti.is_set()

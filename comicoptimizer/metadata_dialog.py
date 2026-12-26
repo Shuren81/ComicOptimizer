@@ -829,7 +829,8 @@ class SearchDialog(QDialog):
     def _aggiorna_timer(self):
         trascorso = int(time.monotonic() - self.inizio)
         lento = tr(" (il server è lento, attendi...)") if trascorso > 20 else ""
-        self.stato.setText(tr("Ricerca su {fonte} in corso... {s}s", fonte=self.nome_ricerca, s=trascorso) + lento)
+        attesa = self._riprovo_fra() if self.nome_ricerca == "ComicsBox" else ""
+        self.stato.setText(tr("Ricerca su {fonte} in corso... {s}s", fonte=self.nome_ricerca, s=trascorso) + (attesa or lento))
         totale, fatte = cb_pagine_serie.get("totale", 0), cb_pagine_serie.get("fatte", 0)
         if totale > 1 and self.nome_ricerca == "ComicsBox":
             puntini = "." * (trascorso % 3 + 1)
