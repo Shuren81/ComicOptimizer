@@ -2,7 +2,7 @@
 
 From 3.14 every entry is in English and in Italian. · Dalla 3.14 ogni voce è in inglese e in italiano.
 
-## [4.4.0] — 2026-12-27
+## [4.4.0] — 2026-12-26
 
 - **Search by ISBN:** type or paste the ISBN of a volume in the search field (10 or 13 digits, with or without hyphens), whatever source is selected. Series, title, publisher, year and authors come from SBN, the catalog of Italian libraries; series and number from the ComicsBox pages already on disk, when the comic is there. Books published in Italy only: newsstand issues have no ISBN.
 - **Search author…** (ComicsBox, ComicVine, Metron, AniList, MangaDex and Manga Passion): type a name and choose among the author's works; if more than one author matches, choose who first. On ComicVine and Metron you get the series, then only the issues made by that author; on Manga Passion the edition, then the volume. On Metron, if the file name has series and number, that issue is found at once. The work most like your file is on top, and the last name is proposed again for the next comic.
