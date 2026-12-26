@@ -179,7 +179,9 @@ def ordina_per_parole(risultati, testo, numero=""):
         mie = cercate | dentro if fuori and fuori <= serie else cercate
         comuni = mie & parole_utili(r["etichetta"])
         numeri = sum(p.isdigit() for p in comuni)
-        anni = len(anni_cercati & set(re.findall(r"\b(?:19|20)\d\d\b", r["etichetta"])))
+        suoi = set(re.findall(r"\b(?:19|20)\d\d\b", r["etichetta"]))
+        # l'anno dopo vale meno, ma vale: un albo uscito a novembre 2022 ha in copertina gennaio 2023
+        anni = 2 * len(anni_cercati & suoi) + len({str(int(a) + 1) for a in anni_cercati} & suoi)
         return (not (serie and serie <= mie), -(len(comuni) - numeri),
                 bool(numero) and campi.get("Number") != numero, -numeri, -anni)
     return sorted(risultati, key=chiave)
@@ -194,11 +196,17 @@ def titolo_da_nome(nome):
     return con_lettere[-1] if con_lettere else nome.strip()
 
 
+def con_spazi(nome):
+    """"Action_Comics_1052" e "Action.Comics.1052.2023" con gli spazi; i punti solo se spazi non ce ne sono («1.0»)."""
+    nome = nome.replace("_", " ")
+    return nome if " " in nome.strip() else nome.replace(".", " ")
+
+
 def numero_dal_nome(nome, campo=""):
     """Il numero del fumetto nel nome del file, fuori dalle parentesi: "Flash 04 (Panini 2020) 1.0" → "4",
     "Conan_v2_19" → "19" ("v2" è il volume, "1.0" la versione). Il `campo` Number vale se è nel nome
     ("Batman 2016 025" col campo 25); un campo che il nome smentisce no. Anni solo se non c'è altro."""
-    testo = re.sub(r"[(\[].*?[)\]]", " ", nome.replace("_", " "))
+    testo = re.sub(r"[(\[].*?[)\]]", " ", con_spazi(nome))
     numeri = [str(int(n)) for n in re.findall(r"(?<![\w.])#?(\d+)(?![\w.%])", testo)]   # «100% Marvel»: nome
     if campo in numeri or not numeri:
         return campo
@@ -251,6 +259,27 @@ def numero_e_anno(query):
     return (m.group(1).strip(), m.group(2), m.group(3)) if m else None
 
 
+def serie_e_numero(query):
+    """(serie, numero o "", anno o "") dal nome di un file, senza quello che le fonti non capiscono: parentesi,
+    «(of 6)», «v1» davanti al numero. "Action Comics v1 1052 (of 1060) (2023)" → ("Action Comics", "1052", "2023")."""
+    testo = re.sub(r"(?i)(?<=\d)\s*\(?\s*of\s+\d+\)?", " ", query)
+    testo = re.sub(r"(?i)\bv\d+\s+(?=#?\d)", "", testo)
+    fuori = lambda t: " ".join(re.sub(r"[(\[].*?[)\]]", " ", t).replace("#", " ").split())
+    precisa = numero_e_anno(testo)
+    if precisa and fuori(precisa[0]):
+        return fuori(precisa[0]), precisa[1], precisa[2]
+    serie, numero = separa_numero(fuori(testo) or testo)
+    anno = re.search(r"[(\[]((?:19|20)\d\d)\b", testo)
+    return serie, pulisci_numero(numero) if numero else "", anno[1] if anno else ""
+
+
+def senza_titolo(query):
+    """"Action Comics 1052 House of Metallo (2023)" → "Action Comics 1052 (2023)"; "" se dopo il numero non c'è un titolo.
+    Solo come secondo tentativo: "Fantastic 4 Full Circle" è un nome intero."""
+    m = re.match(r"([^(\[]*?[^\W\d][^(\[]*?\s#?\d+)\s+[^\W\d][^(\[]*", query)
+    return f"{m[1]} {query[m.end():]}".strip() if m else ""
+
+
 def _cv_risultati(items, testo, numero_cercato):
     risultati = []
     for item in items:
@@ -294,14 +323,39 @@ def _cv_per_numero(chiave, serie, numero, anno):
     return _cv_risultati(items, serie.lower(), numero)
 
 
+def _cv_per_serie(chiave, serie, numero):
+    """L'albo con quel numero in tutte le serie col nome cercato, di ogni anno: la ricerca libera di ComicVine non
+    guarda il numero, e «Action Comics 1052» fra i suoi 50 risultati non c'era."""
+    for _ in range(2):                                 # la seconda col nome corretto: «Acton» → «Action»
+        volumi = _cv_json(chiave, "search", resources="volume", query=serie, limit=100, field_list="id,name")
+        nomi = [set(parole(v.get("name") or "")) for v in volumi]
+        cercate = set(parole(serie))
+        corrette = _correggi(cercate, set().union(*nomi))
+        if corrette == cercate:
+            break
+        serie = " ".join(sorted(corrette))
+    codici = [str(v["id"]) for v, nome in zip(volumi, nomi) if cercate and cercate <= nome]
+    return _cv_risultati(_cv_json(chiave, "issues", limit=100, field_list=CV_CAMPI_RICERCA,
+                                  filter=f"volume:{'|'.join(codici)},issue_number:{numero}"), serie.lower(), numero) if codici else []
+
+
 def cv_cerca(chiave, query):
-    precisa = numero_e_anno(query)
-    if precisa:
-        serie, numero, anno = precisa
-        for anno in (anno, str(int(anno) + 1)):   # ComicVine data col mese di copertina: dicembre 2026 è «2027»
-            risultati = _cv_per_numero(chiave, serie, numero, anno)
+    serie, numero, anno = serie_e_numero(query)
+    if numero and anno:
+        for a in (anno, str(int(anno) + 1)):      # ComicVine data col mese di copertina: dicembre 2026 è «2027»
+            risultati = _cv_per_numero(chiave, serie, numero, a)
+            proprio_quella = lambda r: parole(r["campi"]["Series"]) == parole(serie)
+            if risultati and not any(map(proprio_quella, risultati)):
+                # i n. 1 di un anno sono più di 300: «Batman 1 (2016)» restava fuori
+                giusti = [r for r in _cv_per_serie(chiave, serie, numero) if proprio_quella(r)]
+                risultati = next(filter(None, ([r for r in giusti if r["campi"]["Year"] == str(int(a) + piu)]
+                                               for piu in (0, 1))), risultati)
             if risultati:
                 return risultati
+    if numero:
+        risultati = _cv_per_serie(chiave, serie, numero)
+        if risultati:
+            return risultati
     testo, numero_cercato = separa_numero(query)
     url = (
             f"{CV_API}/search/?api_key={urllib.parse.quote(chiave)}&format=json&resources=issue&limit=50"
@@ -1222,8 +1276,8 @@ def _gcd_json(url, chiave="", in_cache=True):
 def gcd_cerca(chiave, query):
     """API aperte (comics.org/api): le serie uscite nel paese della lingua scelta, o in tutti se lì non ce ne sono.
     Con un numero, delle serie più simili l'albo con quel numero (la prima copertina, non le varianti)."""
-    testo, numero = separa_numero(re.sub(r"\(.*?\)", " ", query).replace("#", " ").strip())
-    numero = pulisci_numero(numero) if numero else ""
+    testo, numero, anno = serie_e_numero(query)
+    testo = testo.lower()
 
     def elenco_serie(testo, **filtri):
         try:                                          # «search»: prima le serie col nome uguale
@@ -1247,6 +1301,13 @@ def gcd_cerca(chiave, query):
                         if cercate <= parole_utili(s["name"]) and s not in trovate]
             if any(parole_utili(s["name"]) <= cercate for s in trovate):
                 break                                 # c'è proprio quella
+    if numero and trovate and not testo.startswith("the ") and not any(
+            parole_utili(s["name"]) == cercate and (s.get("issue_count") or 0) >= int(numero) for s in trovate):
+        # nessuna arriva a quel numero: forse nel nome del file manca il «The» («The Amazing Spider-Man»)
+        trovate += [s for s in elenco_serie(f"the {testo.split()[0]}", page_size=200, **paese)
+                    if cercate <= parole_utili(s["name"]) and s not in trovate]
+    if not trovate and senza_titolo(query):
+        return gcd_cerca(chiave, senza_titolo(query))
     serie = []
     for s in trovate:
         editore = (s.get("publisher") or {}).get("name") or ""
@@ -1254,8 +1315,16 @@ def gcd_cerca(chiave, query):
         serie.append({"etichetta": f"{s['name']} ({luogo})", "copertina": None, "note": [],
                       "campi": {"Series": s["name"], "Year": str(s.get("year_began") or ""), "Publisher": editore},
                       "grezzo": {"id": s["id"], "luogo": luogo, "albi": s.get("issue_count") or 0}})
-    # fra serie con lo stesso nome, prima quelle abbastanza lunghe da avere il numero
-    serie = ordina_per_parole(sorted(serie, key=lambda r: bool(numero) and r["grezzo"]["albi"] < int(numero)), query)
+
+    def adatta(r):
+        """Fra serie con lo stesso nome: con l'anno, l'ultima cominciata prima; se no quelle abbastanza lunghe da
+        avere il numero, e poi le più recenti (Action Comics del 2016 comincia dal 957)."""
+        inizio, corta = int(r["campi"]["Year"] or 0), bool(numero) and r["grezzo"]["albi"] < int(numero)
+        if anno:                                      # il n. 1 è di una serie cominciata allora, o in copertina l'anno dopo
+            primo = numero == "1"
+            return inizio > int(anno) + primo, primo and inizio != int(anno), -inizio
+        return corta, -inizio if corta else 0
+    serie = ordina_per_parole(sorted(serie, key=adatta), query)
     if not numero:
         return serie
     albi = []
@@ -1313,9 +1382,11 @@ def _mt_intestazioni(chiave):
 
 
 def mt_cerca(chiave, query):
-    testo, numero = separa_numero(re.sub(r"\(.*?\)", " ", query).replace("#", " ").strip())
-    parametri = {"series_name": testo, **({"number": pulisci_numero(numero)} if numero else {})}
+    testo, numero, _anno = serie_e_numero(query)
+    parametri = {"series_name": testo.lower(), **({"number": numero} if numero else {})}
     dati = richiesta_json(f"{METRON_API}issue/?{urllib.parse.urlencode(parametri)}", _mt_intestazioni(chiave))
+    if not dati.get("results") and senza_titolo(query):
+        return mt_cerca(chiave, senza_titolo(query))
     return ordina_per_parole(_mt_risultati(dati.get("results") or []), query)
 
 

@@ -62,6 +62,7 @@ from .ricerca import (
     cb_schede,
     isbn_da_testo,
     numero_e_anno,
+    con_spazi,
     ordina_per_parole,
     parole_utili,
     parole,
@@ -248,7 +249,7 @@ class SearchDialog(QDialog):
         self.nome_file = nome_file
         self.serie = valori.get("Series", "")
         self.numero = valori.get("Number", "")
-        dal_nome = self.dal_nome = numero_e_anno(nome_file.replace("_", " "))
+        dal_nome = self.dal_nome = numero_e_anno(con_spazi(nome_file))
         self.numero_campo = valori.get("Number", "")
         self.in_sequenza = bool(posizione)
         self.da_solo = None

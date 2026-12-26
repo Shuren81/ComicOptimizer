@@ -729,11 +729,89 @@ class TestComicVine(unittest.TestCase):
         with mock.patch.object(ricerca, "richiesta_json",
                                side_effect=lambda url, **k: (chiesti.append(url), vuota if "/issues/" in url else libera)[1]):
             risultati = ricerca.cv_cerca("k", "Batman 7 (2026)")
-        self.assertEqual(["/issues/" in u for u in chiesti], [True, True, False])   # anno, anno dopo, libera
+        # anno, anno dopo, le serie con quel nome (nessuna), libera
+        self.assertEqual(["/issues/" in u for u in chiesti], [True, True, False, False])
+        self.assertIn("resources=volume", chiesti[2])
         self.assertEqual(risultati[0]["etichetta"], "Batman #7 (2017)")
+
+    def _sito(self, volumi, albi, dell_anno=()):
+        """ComicVine finto: le serie, gli albi col numero in quelle serie, gli albi di un anno."""
+        self.chiesti = []
+
+        def risposta(url, **_k):
+            url = urllib.parse.unquote_plus(url)
+            self.chiesti.append(url)
+            voci = volumi if "resources=volume" in url else albi if "filter=volume:" in url else \
+                dell_anno if "/issues/" in url else self.fail("ricerca libera: " + url)
+            return {"status_code": 1, "number_of_total_results": len(voci), "results": list(voci)}
+        return mock.patch.object(ricerca, "richiesta_json", side_effect=risposta)
+
+    def test_numero_senza_anno(self):
+        """La ricerca libera non guarda il numero: si cercano le serie, poi il loro albo con quel numero."""
+        volumi = [{"id": 1, "name": "Action Comics"}, {"id": 2, "name": "Detective Comics"}, {"id": 3, "name": "Action Comics"}]
+        for nome in ("Action Comics 1052 (Webrip) (The Last Kryptonian DCP)", "Acton Comics 1052"):
+            with self._sito(volumi, [self._albo("Action Comics", "1052", "2023-04-01")]):
+                risultati = ricerca.cv_cerca("k", nome)
+            self.assertEqual([r["etichetta"] for r in risultati], ["Action Comics #1052 (2023)"], nome)
+            self.assertIn("filter=volume:1|3,issue_number:1052", self.chiesti[-1])
+
+    def test_numero_uno_di_un_anno(self):
+        """I n. 1 di un anno sono troppi: se la serie giusta non c'è, si passa dalle serie, e conta l'anno."""
+        with self._sito([{"id": 1, "name": "Batman"}],
+                        [self._albo("Batman", "1", "1940-04-01"), self._albo("Batman", "1", "2016-08-01")],
+                        [self._albo("Batman '66", "1", "2016-01-01")]):
+            risultati = ricerca.cv_cerca("k", "Batman 1 (2016) (Webrip)")
+        self.assertEqual([r["etichetta"] for r in risultati], ["Batman #1 (2016)"])
 
 
 class TestNumero(unittest.TestCase):
+
+    def test_serie_e_numero(self):
+        for nome, atteso in {
+                "Action Comics 1052 (Webrip) (The Last Kryptonian DCP)": ("action comics", "1052", ""),
+                "Action Comics (2023) 1052 (Webrip)": ("action comics", "1052", "2023"),
+                "Action Comics 1052 2023 Webrip The Last Kryptonian DCP": ("Action Comics", "1052", "2023"),
+                "(The Last Kryptonian DCP) Action Comics #1052": ("action comics", "1052", ""),
+                "Action Comics v1 1052 (of 1060) (2023) (digital)": ("Action Comics", "1052", "2023"),
+                "Action Comics 1052 (2023 01) (Digital) [c2c]": ("Action Comics", "1052", "2023"),
+                "Saga 1 of 6": ("saga", "1", ""), "Spider-Man 2099 1 (1992)": ("Spider-Man 2099", "1", "1992"),
+                "Conan v2": ("conan v2", "", ""), "(Solo parentesi)": ("(solo parentesi)", "", "")}.items():
+            self.assertEqual(ricerca.serie_e_numero(nome), atteso, nome)
+        self.assertEqual(ricerca.numero_dal_nome("Action.Comics.1052.2023.Webrip"), "1052")
+        self.assertEqual(ricerca.senza_titolo("Action Comics 1052 House of Metallo (2023)"), "Action Comics 1052 (2023)")
+        self.assertEqual(ricerca.senza_titolo("Action Comics 1052 (2023)"), "")
+
+    def test_anno_di_copertina_dopo_nell_ordine(self):
+        serie = [{"etichetta": f"Fantastic Four ({a}) #1", "campi": {"Series": "Fantastic Four", "Number": "1"}} for a in (1961, 2023, 2022)]
+        primo = lambda voci: ricerca.ordina_per_parole(voci, "Fantastic Four 1 (2022)", "1")[0]["etichetta"]
+        self.assertEqual(primo(serie), "Fantastic Four (2022) #1")
+        self.assertEqual(primo(serie[:2]), "Fantastic Four (2023) #1")
+
+    def test_gcd_serie_giusta(self):
+        """Con l'anno la serie in corso allora; col «The» che nel nome del file non c'è; mai una troppo corta."""
+        nomi = {1: ("Action Comics", 1938, 864), 2: ("Action Comics", 2011, 120), 3: ("Hero", 2018, 50), 4: ("The Hero", 1963, 441)}
+        aperte = []
+
+        def risposta(url, *_a):
+            if "/series/?" in url:
+                cerca = urllib.parse.parse_qs(url.split("?")[1])["search"][0]
+                return {"results": [{"id": i, "name": n, "year_began": a, "issue_count": c, "country": "us"}
+                                    for i, (n, a, c) in nomi.items() if n.lower().startswith(cerca)]}
+            aperte.append(int(url.split("/series/")[1].split("/")[0]))
+            return {"issue_descriptors": ["1052" if aperte[-1] == 2 else "300"], "active_issues": ["u"]}
+        with mock.patch.object(ricerca, "_gcd_json", side_effect=risposta):
+            for nome, serie in (("Action Comics 1052 (2023)", 2), ("Action Comics 1052", 2), ("Hero 300", 4)):
+                aperte.clear()
+                self.assertTrue(ricerca.gcd_cerca("", nome)[0]["campi"].get("Number"), nome)
+                self.assertEqual(aperte[0], serie, nome)
+
+    def test_metron_titolo_dopo_il_numero(self):
+        chiesti = []
+        albo = {"id": 1, "issue": "Action Comics (2016) #1052", "number": "1052", "series": {"name": "Action Comics"}}
+        with mock.patch.object(ricerca, "richiesta_json", side_effect=lambda url, *_a: (
+                chiesti.append(url), {"results": [albo] if "series_name=action+comics&" in url else []})[1]):
+            risultati = ricerca.mt_cerca("k", "Action Comics 1052 House of Metallo (2023)")
+        self.assertEqual((len(chiesti), len(risultati)), (2, 1))
 
     def test_separa_numero(self):
         self.assertEqual(ricerca.separa_numero("Dylan Dog #100"), ("dylan dog", "100"))
