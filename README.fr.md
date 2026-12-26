@@ -109,7 +109,7 @@ Le journal de l'AppImage se trouve dans `~/.local/state/ComicOptimizer/comicopti
 
 #### 🍎 macOS
 
-Téléchargez le `.dmg` de la [version 4.3.1](https://github.com/Shuren81/ComicOptimizer/releases/tag/v4.3.1), la dernière pour Mac : `arm64` pour Apple Silicon (M1 et suivants), `x86_64` pour Intel. Ouvrez-le et faites glisser l'application dans *Applications*.
+Téléchargez le `.dmg` de la [version 4.4.0](https://github.com/Shuren81/ComicOptimizer/releases/tag/v4.4.0), la dernière pour Mac : `arm64` pour Apple Silicon (M1 et suivants), `x86_64` pour Intel. Ouvrez-le et faites glisser l'application dans *Applications*.
 
 L'application n'est pas signée ; la première fois, macOS la bloque donc : ouvrez **Réglages Système → Confidentialité et sécurité** et cliquez sur **Ouvrir quand même** (jusqu'à macOS 14, **clic droit → Ouvrir** suffit).
 

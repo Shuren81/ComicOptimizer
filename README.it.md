@@ -109,7 +109,7 @@ Il log dell'AppImage si trova in `~/.local/state/ComicOptimizer/comicoptimizer.l
 
 #### 🍎 macOS
 
-Scarica il `.dmg` dalla [versione 4.3.1](https://github.com/Shuren81/ComicOptimizer/releases/tag/v4.3.1), l'ultima per Mac: `arm64` per Apple Silicon (M1 e successivi), `x86_64` per Intel. Aprilo e trascina l'app in *Applicazioni*.
+Scarica il `.dmg` dalla [versione 4.4.0](https://github.com/Shuren81/ComicOptimizer/releases/tag/v4.4.0), l'ultima per Mac: `arm64` per Apple Silicon (M1 e successivi), `x86_64` per Intel. Aprilo e trascina l'app in *Applicazioni*.
 
 L'app non è firmata, quindi la prima volta macOS la blocca: apri **Impostazioni di Sistema → Privacy e sicurezza** e premi **Apri comunque** (fino a macOS 14 basta **clic destro → Apri**).
 
