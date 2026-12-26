@@ -39,10 +39,12 @@ from .utils import (
     _ARCHIVE_EXTS,
     Aborted,
     _trash_file_cross_platform,
+    cammina,
     cbz_target,
     find_comicinfo,
     folder_comicinfo,
     folder_subdirs,
+    in_trash,
     fmt_size,
     allow_tools,
     get_natural_sort_key,
@@ -136,10 +138,7 @@ class ImportWorker(_Stoppable):
             if os.path.isdir(p) and is_image_folder(p):
                 all_to_check.append(p)   # cartella di sole immagini: un unico fumetto
             elif os.path.isdir(p):
-                for r, _, fs in os.walk(p):
-                    for f in fs:
-                        if f.lower().endswith(_ARCHIVE_EXTS):
-                            all_to_check.append(os.path.join(r, f))
+                all_to_check += [f for f in cammina(p) if f.lower().endswith(_ARCHIVE_EXTS)]
             elif p.lower().endswith(_ARCHIVE_EXTS):
                 all_to_check.append(p)
         total = len(all_to_check)
@@ -452,7 +451,76 @@ class AnalysisWorker(_Stoppable):
                     _ANALYSIS_CACHE.pop(p, None)
             self.cancelled.emit()
             return
-        self.finished.emit(*classify([p for p in self.paths if p in checked], checked)[:2])
+        results, n, self.dupe_of = classify([p for p in self.paths if p in checked], checked)
+        self.finished.emit(results, n)
+
+
+class CancellaDoppioni(_Stoppable):
+    """Cancella per sempre i doppioni che non hanno un cestino (disco di rete). Un file alla volta, e solo se la
+    copia che resta è integra e completa: nel dubbio il doppione resta. Stop: si ferma prima del prossimo."""
+    progress = pyqtSignal(int, int)
+    finished = pyqtSignal(list, list)                 # [cancellati], [(percorso, motivo)] dei lasciati
+
+    def __init__(self, paths, dupe_of):
+        super().__init__()
+        self.paths, self.dupe_of = paths, dupe_of
+
+    def _lavora(self):
+        cancellati, lasciati = [], []
+        for i, p in enumerate(self.paths):
+            if self.aborted:
+                break
+            self.progress.emit(i, len(self.paths))
+            try:
+                motivo = self._cancella(p)
+            except Aborted:
+                break
+            except Exception as e:                    # file in uso, senza permessi, rete caduta: il doppione resta
+                motivo = str(e)
+            if motivo:
+                log.warning(f"Doppione lasciato al suo posto: '{p}': {motivo}")
+                lasciati.append((p, motivo))
+            else:
+                cancellati.append(p)
+        self.finished.emit(cancellati, lasciati)
+
+    def _che_resta(self, p):
+        """La copia che resta: un doppione può esserlo di un altro, anche lui da cancellare."""
+        visti = set()
+        while p in self.paths and p not in visti:
+            visti.add(p)
+            p = self.dupe_of.get(p)
+        return None if p in visti else p
+
+    def _cancella(self, p):
+        """None se cancellato, se no il motivo per cui resta."""
+        resta = self._che_resta(p)
+        if not resta or not os.path.isfile(resta):
+            return tr("non trovo la copia che resta")
+        if os.path.samefile(p, resta):
+            return tr("è lo stesso file della copia che resta, visto da un altro percorso")
+        if len(get_archive_file_list(resta)) < len(get_archive_file_list(p)):
+            return tr("la copia che resta ha meno pagine")
+        if not _integrity_and_signature(resta)[0]:
+            return tr("la copia che resta è danneggiata")
+        if self.aborted:
+            raise Aborted()
+        # stesso file da due unità di rete: samefile può non accorgersene. Si rinomina, e se la copia che resta
+        # non si legge più era lei
+        prova = _free_name(p + ".doppione")
+        os.rename(p, prova)
+        try:
+            with open(resta, "rb") as f:
+                f.read(1)
+        except OSError:
+            os.rename(prova, p)
+            return tr("è lo stesso file della copia che resta, visto da un altro percorso")
+        try:
+            os.remove(prova)
+        except OSError:
+            os.rename(prova, p)
+            raise
+        log.info(f"Doppione cancellato per sempre: '{p}' (resta '{resta}')")
 
 class ProcessingWorker(QThread):
     """
@@ -883,7 +951,7 @@ class _NonSostituito(RuntimeError):
 def _togli_originale(path):
     """Originale già sostituito da un CBZ verificato: nel cestino, o cancellato se scelto nelle Opzioni."""
     if not opzione("lavoro/cancella_originali", False):
-        return _trash_file_cross_platform(path)
+        return _trash_file_cross_platform(path) or in_trash(path)
     try:
         shutil.rmtree(path) if os.path.isdir(path) else os.remove(path)
         return True

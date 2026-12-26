@@ -477,11 +477,12 @@ def test_controllo(app, lib):
     voce = next(a for a in m.actions() if a.text().startswith("Cestina doppioni"))
     assert voce.text() == "Cestina doppioni (1)"
     import logging
-    cestinati, vera_domanda, vero_cestino = [], QMessageBox.question, win.trash_files
+    cestinati, vero_exec, vero_click, vero_cestino = [], QMessageBox.exec, QMessageBox.clickedButton, win.trash_files
     vero_info, avvisi, righe = QMessageBox.information, [], []
-    QMessageBox.question = staticmethod(lambda *a, **k: QMessageBox.StandardButton.Yes)
+    QMessageBox.exec = lambda self: 0
+    QMessageBox.clickedButton = lambda self: next(b for b in self.buttons() if b.text() == "Nel cestino")
     QMessageBox.information = staticmethod(lambda *a, **k: avvisi.append(a[2]))
-    win.trash_files = lambda ps: cestinati.extend(ps) or list(ps)
+    win.trash_files = lambda ps, avvisa=True: cestinati.extend(ps) or list(ps)
     presa = logging.Handler()
     presa.emit = lambda r: righe.append(r.getMessage())
     logging.getLogger().addHandler(presa)
@@ -489,7 +490,8 @@ def test_controllo(app, lib):
         voce.trigger()
     finally:
         logging.getLogger().removeHandler(presa)
-        QMessageBox.question, win.trash_files, QMessageBox.information = vera_domanda, vero_cestino, vero_info
+        QMessageBox.exec, QMessageBox.clickedButton = vero_exec, vero_click
+        win.trash_files, QMessageBox.information = vero_cestino, vero_info
     assert cestinati == [b], cestinati
     # log e avviso: quale file è andato nel cestino e quale resta
     assert any("Doppione nel cestino" in r and b in r and a in r for r in righe), righe
@@ -908,6 +910,132 @@ def test_sposta(app, work):
     win.close()
 
 
+def test_doppioni_senza_cestino(app, lib):
+    """Disco di rete: i doppioni si cancellano per sempre solo dopo la conferma, e solo se la copia che resta è buona."""
+    from PyQt6.QtWidgets import QMessageBox
+    from comicoptimizer import main_window, workers
+    f = lambda nome, pagine=2: cbz(os.path.join(lib, nome), [(i * 9, 0, 0) for i in range(pagine)]) or os.path.join(lib, nome)
+    buono, doppio, catena = f("A.cbz"), f("A (1).cbz"), f("A (2).cbz")
+    corto, lungo = f("B.cbz", 1), f("B.CBR", 3)
+    rotto, sano = f("C.cbz"), f("C (1).cbz")
+    with open(rotto, "r+b") as g:                     # una pagina rovinata: il controllo rapido non la vede
+        g.seek(60)
+        g.write(b"\xff" * 20)
+    gemello = os.path.join(lib, "D (altra unità).cbz")
+    os.link(f("D.cbz"), gemello)
+    solo = f("E.cbz")
+    tenuti = {doppio: buono, catena: doppio, lungo: corto, sano: rotto, gemello: os.path.join(lib, "D.cbz")}
+    doppi = [doppio, catena, lungo, sano, gemello, solo]
+    win = main_window.MainWindow()
+    vero_cestino, vero_exec, vero_click = main_window._trash_file_cross_platform, QMessageBox.exec, QMessageBox.clickedButton
+    vero_info, avvisi, scelta = QMessageBox.information, [], []
+    main_window._trash_file_cross_platform = lambda p: False
+    QMessageBox.exec = lambda self: 0
+    QMessageBox.clickedButton = lambda self: (lambda t: next(b for b in self.buttons() if b.text() == t))(scelta.pop(0))
+    QMessageBox.information = staticmethod(lambda *a, **k: avvisi.append(a[2]))
+    try:
+        scelta += ["Annulla", "Nel cestino", "Annulla"]
+        win.cestina_doppioni(doppi, tenuti)           # niente; poi il cestino, che non c'è, e niente
+        win.cestina_doppioni(doppi, tenuti)
+        attendi(app, lambda: False, 0.3)
+        assert all(map(os.path.exists, doppi)) and not avvisi, "senza conferma non si tocca niente"
+        scelta += ["Nel cestino", "Cancella per sempre"]
+        win.cestina_doppioni(doppi, tenuti)
+        assert win._busy(), "un lavoro alla volta"
+        assert attendi(app, lambda: avvisi, 20)
+        assert [p for p in doppi if not os.path.exists(p)] == [doppio, catena], avvisi
+        assert all(map(os.path.exists, set(tenuti.values()) - {doppio})) and not win._busy()
+        assert "2 doppioni cancellati per sempre" in avvisi[0] and "4 lasciati" in avvisi[0], avvisi
+        # stesso file da due unità di rete, senza che samefile se ne accorga: torna al suo posto
+        x = f("F.cbz")
+        vero_open = open
+        w = workers.CancellaDoppioni([x], {x: buono})
+
+        def sparito(p, *a, **k):
+            if p == buono and not os.path.exists(x):
+                raise FileNotFoundError(p)
+            return vero_open(p, *a, **k)
+        workers.open = sparito
+        try:
+            assert "stesso file" in w._cancella(x) and os.path.exists(x)
+        finally:
+            del workers.open
+        # A di B e B di A: nessuna copia resterebbe
+        assert workers.CancellaDoppioni([x, buono], {x: buono, buono: x})._cancella(x) and os.path.exists(x)
+        assert not [n for n in os.listdir(lib) if ".doppione" in n]
+    finally:
+        main_window._trash_file_cross_platform, QMessageBox.exec = vero_cestino, vero_exec
+        QMessageBox.clickedButton, QMessageBox.information = vero_click, vero_info
+    win.library.stop()
+    win.close()
+
+
+def test_doppioni_in_trash(app, lib):
+    """Doppioni nella cartella TRASH della libreria: stesse sottocartelle, mai sovrascrivendo, non si ricontrollano
+    né si reimportano, e la Cronologia li riporta indietro."""
+    from PyQt6.QtCore import QSettings
+    from PyQt6.QtWidgets import QMessageBox
+    from comicoptimizer import history, library, workers
+    from comicoptimizer.config import SETTINGS
+    from comicoptimizer.main_window import MainWindow
+    buono = cbz(os.path.join(lib, "Serie", "A.cbz"), [(1, 2, 3)])
+    doppio = cbz(os.path.join(lib, "Serie", "A (1).cbz"), [(1, 2, 3)])
+    gia = cbz(os.path.join(lib, "TRASH", "Serie", "A (1).cbz"), [(9, 9, 9)])      # uno di prima, con lo stesso nome
+    fuori = cbz(os.path.join(os.path.dirname(lib), "sciolti", "X.cbz"), [(1, 2, 3)])
+    QSettings(*SETTINGS).setValue("librerie", [lib])
+    win = MainWindow()
+    vero_exec, vero_click, vero_info = QMessageBox.exec, QMessageBox.clickedButton, QMessageBox.information
+    QMessageBox.exec = lambda self: 0
+    QMessageBox.clickedButton = lambda self: next(b for b in self.buttons() if b.text() == "Nella cartella TRASH")
+    QMessageBox.information = staticmethod(lambda *a, **k: None)
+    try:
+        win.cestina_doppioni([doppio, fuori], {doppio: buono, fuori: buono})
+    finally:
+        QMessageBox.exec, QMessageBox.clickedButton, QMessageBox.information = vero_exec, vero_click, vero_info
+    messo = os.path.join(lib, "TRASH", "Serie", "A (1)_1.cbz")
+    assert os.path.exists(messo) and os.path.exists(gia) and not os.path.exists(doppio) and os.path.exists(buono)
+    assert os.path.exists(os.path.join(os.path.dirname(fuori), "TRASH", "X.cbz")), "fuori dalla libreria: accanto"
+    assert library.list_comics(lib, True) == [buono], "TRASH non si controlla"
+    assert library.list_comics(os.path.join(lib, "TRASH"), True) == [gia, messo], "aperta di proposito si vede"
+    trovati = []
+    w = workers.ImportWorker([lib])
+    w.finished.connect(lambda validi, saltati: trovati.extend(p for p, _n in validi))
+    w.run()
+    assert trovati == [buono], trovati
+    assert dict(history.batches()[0]["pending"]) == {doppio: messo, fuori: os.path.join(os.path.dirname(fuori), "TRASH", "X.cbz")}
+
+    # primo avvio: si chiede una volta sola. Abilitata, prende tutto quello che non ha un cestino
+    from comicoptimizer import main_window
+    cfg, chieste, risposta = QSettings(*SETTINGS), [], ["No, grazie"]
+    QMessageBox.exec = lambda self: chieste.append(self.informativeText()) or 0
+    QMessageBox.clickedButton = lambda self: next(b for b in self.buttons() if b.text() == risposta[0])
+    vero_mw, vero_w = main_window._trash_file_cross_platform, workers._trash_file_cross_platform
+    main_window._trash_file_cross_platform = workers._trash_file_cross_platform = lambda p: False
+    try:
+        win.proponi_trash()
+        win.proponi_trash()
+        assert len(chieste) == 1 and "RICORDATI DI SVUOTARLA" in chieste[0]
+        orig = cbz(os.path.join(lib, "Serie", "B.cbr"), [(1, 2, 3)])
+        assert not workers._togli_originale(orig) and os.path.exists(orig), "non abilitata: resta dov'è"
+        cfg.remove("lavoro/trash")
+        risposta[0] = "Abilita la cartella TRASH"
+        win.proponi_trash()
+        assert workers._togli_originale(orig) and not os.path.exists(orig)
+        assert os.path.exists(os.path.join(lib, "TRASH", "Serie", "B.cbr"))
+        altro = cbz(os.path.join(lib, "Serie", "C.v2.cbz"), [(1, 2, 3)])
+        assert win.trash_files([altro]) == [altro] and os.path.exists(os.path.join(lib, "TRASH", "Serie", "C.v2.cbz"))
+        cartella = os.path.join(lib, "Serie", "Vol. 1")
+        os.makedirs(cartella)
+        assert workers.in_trash(cartella) and os.path.isdir(os.path.join(lib, "TRASH", "Serie", "Vol. 1"))
+    finally:
+        QMessageBox.exec, QMessageBox.clickedButton = vero_exec, vero_click
+        main_window._trash_file_cross_platform, workers._trash_file_cross_platform = vero_mw, vero_w
+        cfg.remove("lavoro/trash")
+    QSettings(*SETTINGS).remove("librerie")
+    win.library.stop()
+    win.close()
+
+
 def main():
     work = tempfile.mkdtemp(prefix="comicopt_library_")
     try:
@@ -921,7 +1049,7 @@ def main():
         history.HISTORY_PATH = os.path.join(work, "rinomine.jsonl")
         from comicoptimizer import main_window   # niente nel cestino vero: si cancella e basta
         main_window._trash_file_cross_platform = lambda p: (shutil.rmtree(p) if os.path.isdir(p) else os.remove(p)) or True
-        for prova in (test_vista, test_controllo, test_doppioni_e_indice, test_icona_fissa, test_thread_finito, test_cartelle_vuote,
+        for prova in (test_vista, test_controllo, test_doppioni_e_indice, test_doppioni_senza_cestino, test_doppioni_in_trash, test_icona_fissa, test_thread_finito, test_cartelle_vuote,
                       test_sposta):
             cartella = os.path.join(work, prova.__name__)
             os.makedirs(cartella)

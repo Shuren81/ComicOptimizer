@@ -455,8 +455,42 @@ DE = {
         '{n} Duplikate in den Papierkorb verschoben: Bei Bedarf kannst du sie dort wiederherstellen.',
     'Cestina doppioni':
         'Duplikate in den Papierkorb',
-    'Spostare nel cestino {n} doppioni?\nDi ogni gruppo resta la copia con le info (ComicInfo), poi quella col nome più corto.':
-        '{n} Duplikate in den Papierkorb verschieben?\nAus jeder Gruppe bleibt das Exemplar mit den Infos (ComicInfo), sonst das mit dem kürzesten Namen.',
+    'Dove il cestino non c\'è (NAS, dischi di rete) usa una cartella TRASH nella libreria: ricordati di svuotarla':
+        'Wo es keinen Papierkorb gibt (NAS, Netzlaufwerke), einen Ordner TRASH in der Bibliothek verwenden: Denk daran, ihn zu leeren',
+    'Cartella TRASH':
+        'Ordner TRASH',
+    'Se il tuo sistema non usa il cestino (per esempio un NAS o un disco di rete) e non vuoi cancellare subito i file per sempre, abilita la cartella TRASH: quello che togli finisce lì, dentro la libreria.':
+        'Wenn dein System keinen Papierkorb hat (zum Beispiel ein NAS oder ein Netzlaufwerk) und du Dateien nicht sofort endgültig löschen willst, aktiviere den Ordner TRASH: Was du entfernst, landet dort, in der Bibliothek.',
+    '<b>RICORDATI DI SVUOTARLA DOPO AVERLA CONTROLLATA:</b> il programma non la svuota da solo.<br><br>Dove il cestino c\'è, si usa sempre quello. Si cambia nelle Opzioni.':
+        '<b>DENK DARAN, IHN NACH DEM PRÜFEN ZU LEEREN:</b> Das Programm leert ihn nie von selbst.<br><br>Wo es einen Papierkorb gibt, wird immer dieser verwendet. Das lässt sich in den Optionen ändern.',
+    'Abilita la cartella TRASH':
+        'Ordner TRASH aktivieren',
+    'No, grazie':
+        'Nein, danke',
+    'Nel cestino':
+        'In den Papierkorb',
+    'Nella cartella TRASH':
+        'In den Ordner TRASH',
+    'Cancella per sempre':
+        'Endgültig löschen',
+    'Togliere {n} doppioni?\nDi ogni gruppo resta la copia con le info (ComicInfo), poi quella col nome più corto.\n\nLa cartella TRASH sta dentro la libreria (o accanto ai file): il programma non la controlla, la svuoti tu quando vuoi, e dalla Cronologia si torna indietro.':
+        '{n} Duplikate entfernen?\nVon jeder Gruppe bleibt die Kopie mit den Infos (ComicInfo), sonst die mit dem kürzesten Namen.\n\nDer Ordner TRASH liegt in der Bibliothek (oder neben den Dateien): Das Programm prüft ihn nicht, du leerst ihn, wann du willst, und über den Verlauf lässt sich alles rückgängig machen.',
+    '{n} doppioni non si possono mettere nel cestino: il disco non ne ha uno (es. disco di rete) o il file non è accessibile.\n\nPuoi metterli nella cartella TRASH, o cancellarli per sempre: in quel caso non si potranno recuperare.\nPrima di cancellare ogni doppione si controlla che la copia che resta sia integra e non abbia meno pagine: nel dubbio il doppione resta.':
+        '{n} Duplikate können nicht in den Papierkorb: Das Laufwerk hat keinen (z. B. ein Netzlaufwerk) oder die Datei ist nicht zugänglich.\n\nDu kannst sie in den Ordner TRASH verschieben oder endgültig löschen: Dann lassen sie sich nicht wiederherstellen.\nVor dem Löschen jedes Duplikats wird geprüft, ob die verbleibende Kopie intakt ist und nicht weniger Seiten hat: Im Zweifel bleibt das Duplikat.',
+    'Cancello i doppioni: {v}/{t}':
+        'Duplikate werden gelöscht: {v}/{t}',
+    '{n} doppioni cancellati per sempre.':
+        '{n} Duplikate endgültig gelöscht.',
+    '{n} lasciati al loro posto (tutti nel log):':
+        '{n} an ihrem Platz gelassen (alle im Log):',
+    'non trovo la copia che resta':
+        'die verbleibende Kopie wurde nicht gefunden',
+    'è lo stesso file della copia che resta, visto da un altro percorso':
+        'es ist dieselbe Datei wie die verbleibende Kopie, über einen anderen Pfad',
+    'la copia che resta ha meno pagine':
+        'die verbleibende Kopie hat weniger Seiten',
+    'la copia che resta è danneggiata':
+        'die verbleibende Kopie ist beschädigt',
     'Riordina dalle info':
         'Nach den Infos einsortieren',
     'Spostare {n} fumetti?':
@@ -1045,8 +1079,6 @@ DE = {
         '… und {n} weitere',
     '{n} file non spostati nel cestino: il disco non ne ha uno (es. disco di rete) o il file non è accessibile.\nSono rimasti al loro posto, niente è stato cancellato.':
         '{n} Dateien nicht in den Papierkorb verschoben: Das Laufwerk hat keinen Papierkorb (z. B. ein Netzlaufwerk), oder die Datei ist nicht zugänglich.\nSie sind geblieben, wo sie waren, es wurde nichts gelöscht.',
-    'Spostare nel cestino {n} doppioni?':
-        '{n} Duplikate in den Papierkorb verschieben?',
     'Apertura...':
         'Wird geöffnet...',
     'Apertura: Pagina {v}/{t}...':

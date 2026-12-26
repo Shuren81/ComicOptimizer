@@ -455,8 +455,42 @@ FR = {
         '{n} doublons mis à la corbeille\xa0: au besoin, vous pouvez les y récupérer.',
     'Cestina doppioni':
         'Mettre les doublons à la corbeille',
-    'Spostare nel cestino {n} doppioni?\nDi ogni gruppo resta la copia con le info (ComicInfo), poi quella col nome più corto.':
-        'Mettre {n} doublons à la corbeille\xa0?\nDans chaque groupe, on garde la copie avec les infos (ComicInfo), puis celle au nom le plus court.',
+    'Dove il cestino non c\'è (NAS, dischi di rete) usa una cartella TRASH nella libreria: ricordati di svuotarla':
+        'Là où il n\'y a pas de corbeille (NAS, disques réseau), utiliser un dossier TRASH dans la bibliothèque\xa0: pensez à le vider',
+    'Cartella TRASH':
+        'Dossier TRASH',
+    'Se il tuo sistema non usa il cestino (per esempio un NAS o un disco di rete) e non vuoi cancellare subito i file per sempre, abilita la cartella TRASH: quello che togli finisce lì, dentro la libreria.':
+        'Si votre système n\'a pas de corbeille (par exemple un NAS ou un disque réseau) et que vous ne voulez pas supprimer tout de suite les fichiers définitivement, activez le dossier TRASH\xa0: ce que vous retirez va là, dans la bibliothèque.',
+    '<b>RICORDATI DI SVUOTARLA DOPO AVERLA CONTROLLATA:</b> il programma non la svuota da solo.<br><br>Dove il cestino c\'è, si usa sempre quello. Si cambia nelle Opzioni.':
+        '<b>PENSEZ À LE VIDER APRÈS L\'AVOIR VÉRIFIÉ\xa0:</b> le programme ne le vide jamais tout seul.<br><br>Là où il y a une corbeille, c\'est toujours elle qui sert. Cela se change dans les Options.',
+    'Abilita la cartella TRASH':
+        'Activer le dossier TRASH',
+    'No, grazie':
+        'Non, merci',
+    'Nel cestino':
+        'À la corbeille',
+    'Nella cartella TRASH':
+        'Dans le dossier TRASH',
+    'Cancella per sempre':
+        'Supprimer définitivement',
+    'Togliere {n} doppioni?\nDi ogni gruppo resta la copia con le info (ComicInfo), poi quella col nome più corto.\n\nLa cartella TRASH sta dentro la libreria (o accanto ai file): il programma non la controlla, la svuoti tu quando vuoi, e dalla Cronologia si torna indietro.':
+        'Retirer {n} doublons\xa0?\nDans chaque groupe, on garde la copie avec les infos (ComicInfo), puis celle au nom le plus court.\n\nLe dossier TRASH se trouve dans la bibliothèque (ou à côté des fichiers)\xa0: le programme ne l\'analyse pas, vous le videz quand vous voulez, et l\'Historique permet de revenir en arrière.',
+    '{n} doppioni non si possono mettere nel cestino: il disco non ne ha uno (es. disco di rete) o il file non è accessibile.\n\nPuoi metterli nella cartella TRASH, o cancellarli per sempre: in quel caso non si potranno recuperare.\nPrima di cancellare ogni doppione si controlla che la copia che resta sia integra e non abbia meno pagine: nel dubbio il doppione resta.':
+        '{n} doublons ne peuvent pas aller à la corbeille\xa0: le disque n\'en a pas (par ex. un disque réseau) ou le fichier n\'est pas accessible.\n\nVous pouvez les mettre dans le dossier TRASH, ou les supprimer définitivement\xa0: dans ce cas, ils ne pourront pas être récupérés.\nAvant de supprimer chaque doublon, le programme vérifie que la copie gardée est intacte et n\'a pas moins de pages\xa0: dans le doute, le doublon reste.',
+    'Cancello i doppioni: {v}/{t}':
+        'Suppression des doublons\xa0: {v}/{t}',
+    '{n} doppioni cancellati per sempre.':
+        '{n} doublons supprimés définitivement.',
+    '{n} lasciati al loro posto (tutti nel log):':
+        '{n} laissés à leur place (tous dans le journal)\xa0:',
+    'non trovo la copia che resta':
+        'la copie à garder est introuvable',
+    'è lo stesso file della copia che resta, visto da un altro percorso':
+        'c\'est le même fichier que la copie à garder, vu par un autre chemin',
+    'la copia che resta ha meno pagine':
+        'la copie à garder a moins de pages',
+    'la copia che resta è danneggiata':
+        'la copie à garder est endommagée',
     'Riordina dalle info':
         "Ranger d'après les infos",
     'Spostare {n} fumetti?':
@@ -1045,8 +1079,6 @@ FR = {
         '… et {n} autres',
     '{n} file non spostati nel cestino: il disco non ne ha uno (es. disco di rete) o il file non è accessibile.\nSono rimasti al loro posto, niente è stato cancellato.':
         "{n} fichiers non mis à la corbeille\xa0: le disque n'en a pas (ex.\xa0: disque réseau) ou le fichier n'est pas accessible.\nIls sont restés à leur place, rien n'a été supprimé.",
-    'Spostare nel cestino {n} doppioni?':
-        'Mettre {n} doublons à la corbeille\xa0?',
     'Apertura...':
         'Ouverture...',
     'Apertura: Pagina {v}/{t}...':

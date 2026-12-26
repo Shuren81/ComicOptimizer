@@ -455,8 +455,42 @@ PT_BR = {
         '{n} duplicados movidos para a lixeira: se precisar, dá para recuperá-los de lá.',
     'Cestina doppioni':
         'Mover duplicados para a lixeira',
-    'Spostare nel cestino {n} doppioni?\nDi ogni gruppo resta la copia con le info (ComicInfo), poi quella col nome più corto.':
-        'Mover {n} duplicados para a lixeira?\nDe cada grupo fica a cópia com as informações (ComicInfo) e, depois, a de nome mais curto.',
+    'Dove il cestino non c\'è (NAS, dischi di rete) usa una cartella TRASH nella libreria: ricordati di svuotarla':
+        'Onde não há lixeira (NAS, discos de rede), usar uma pasta TRASH na biblioteca: lembre-se de esvaziá-la',
+    'Cartella TRASH':
+        'Pasta TRASH',
+    'Se il tuo sistema non usa il cestino (per esempio un NAS o un disco di rete) e non vuoi cancellare subito i file per sempre, abilita la cartella TRASH: quello che togli finisce lì, dentro la libreria.':
+        'Se o seu sistema não usa a lixeira (por exemplo, um NAS ou um disco de rede) e você não quer excluir os arquivos para sempre de imediato, ative a pasta TRASH: o que você remover vai para lá, dentro da biblioteca.',
+    '<b>RICORDATI DI SVUOTARLA DOPO AVERLA CONTROLLATA:</b> il programma non la svuota da solo.<br><br>Dove il cestino c\'è, si usa sempre quello. Si cambia nelle Opzioni.':
+        '<b>LEMBRE-SE DE ESVAZIÁ-LA DEPOIS DE CONFERIR:</b> o programa não a esvazia sozinho.<br><br>Onde há lixeira, é sempre ela que se usa. Dá para mudar nas Opções.',
+    'Abilita la cartella TRASH':
+        'Ativar a pasta TRASH',
+    'No, grazie':
+        'Não, obrigado',
+    'Nel cestino':
+        'Para a lixeira',
+    'Nella cartella TRASH':
+        'Para a pasta TRASH',
+    'Cancella per sempre':
+        'Excluir para sempre',
+    'Togliere {n} doppioni?\nDi ogni gruppo resta la copia con le info (ComicInfo), poi quella col nome più corto.\n\nLa cartella TRASH sta dentro la libreria (o accanto ai file): il programma non la controlla, la svuoti tu quando vuoi, e dalla Cronologia si torna indietro.':
+        'Remover {n} duplicados?\nDe cada grupo fica a cópia com as informações (ComicInfo) ou, se não houver, a de nome mais curto.\n\nA pasta TRASH fica dentro da biblioteca (ou ao lado dos arquivos): o programa não a verifica, você a esvazia quando quiser, e dá para desfazer pelo Histórico.',
+    '{n} doppioni non si possono mettere nel cestino: il disco non ne ha uno (es. disco di rete) o il file non è accessibile.\n\nPuoi metterli nella cartella TRASH, o cancellarli per sempre: in quel caso non si potranno recuperare.\nPrima di cancellare ogni doppione si controlla che la copia che resta sia integra e non abbia meno pagine: nel dubbio il doppione resta.':
+        '{n} duplicados não podem ir para a lixeira: o disco não tem uma (ex.: disco de rede) ou o arquivo não está acessível.\n\nVocê pode colocá-los na pasta TRASH ou excluí-los para sempre: nesse caso não será possível recuperá-los.\nAntes de excluir cada duplicado, o programa verifica se a cópia que fica está íntegra e não tem menos páginas: na dúvida, o duplicado fica.',
+    'Cancello i doppioni: {v}/{t}':
+        'Excluindo duplicados: {v}/{t}',
+    '{n} doppioni cancellati per sempre.':
+        '{n} duplicados excluídos para sempre.',
+    '{n} lasciati al loro posto (tutti nel log):':
+        '{n} deixados no lugar (todos no log):',
+    'non trovo la copia che resta':
+        'a cópia que fica não foi encontrada',
+    'è lo stesso file della copia che resta, visto da un altro percorso':
+        'é o mesmo arquivo da cópia que fica, visto por outro caminho',
+    'la copia che resta ha meno pagine':
+        'a cópia que fica tem menos páginas',
+    'la copia che resta è danneggiata':
+        'a cópia que fica está danificada',
     'Riordina dalle info':
         'Organizar pelas informações',
     'Spostare {n} fumetti?':
@@ -1045,8 +1079,6 @@ PT_BR = {
         '… e mais {n}',
     '{n} file non spostati nel cestino: il disco non ne ha uno (es. disco di rete) o il file non è accessibile.\nSono rimasti al loro posto, niente è stato cancellato.':
         '{n} arquivos não movidos para a lixeira: o disco não tem uma (ex.: disco de rede) ou o arquivo não está acessível.\nEles ficaram onde estavam, nada foi excluído.',
-    'Spostare nel cestino {n} doppioni?':
-        'Mover {n} duplicados para a lixeira?',
     'Apertura...':
         'Abrindo...',
     'Apertura: Pagina {v}/{t}...':

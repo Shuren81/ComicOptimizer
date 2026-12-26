@@ -189,6 +189,7 @@ def main():
             if os.environ.pop(aggiorna.VARIABILE_AVANZI, None):   # la finestra c'è: la versione di prima non serve più
                 threading.Thread(target=aggiorna.togli_avanzi, name="avanzi", daemon=True).start()
             win.check_deps()
+            win.proponi_trash()
             if opzione("avvio/benvenuto", True):
                 win.show_benvenuto()
         QTimer.singleShot(400, dopo_la_finestra)

@@ -455,8 +455,42 @@ ES = {
         '{n} duplicados movidos a la papelera: si hace falta, se recuperan desde ahí.',
     'Cestina doppioni':
         'Duplicados a la papelera',
-    'Spostare nel cestino {n} doppioni?\nDi ogni gruppo resta la copia con le info (ComicInfo), poi quella col nome più corto.':
-        '¿Mover {n} duplicados a la papelera?\nDe cada grupo se conserva la copia con la información (ComicInfo) y, si no, la del nombre más corto.',
+    'Dove il cestino non c\'è (NAS, dischi di rete) usa una cartella TRASH nella libreria: ricordati di svuotarla':
+        'Donde no hay papelera (NAS, discos de red), usar una carpeta TRASH en la biblioteca: acuérdate de vaciarla',
+    'Cartella TRASH':
+        'Carpeta TRASH',
+    'Se il tuo sistema non usa il cestino (per esempio un NAS o un disco di rete) e non vuoi cancellare subito i file per sempre, abilita la cartella TRASH: quello che togli finisce lì, dentro la libreria.':
+        'Si tu sistema no usa la papelera (por ejemplo, un NAS o un disco de red) y no quieres borrar los archivos para siempre de inmediato, activa la carpeta TRASH: lo que quites va allí, dentro de la biblioteca.',
+    '<b>RICORDATI DI SVUOTARLA DOPO AVERLA CONTROLLATA:</b> il programma non la svuota da solo.<br><br>Dove il cestino c\'è, si usa sempre quello. Si cambia nelle Opzioni.':
+        '<b>ACUÉRDATE DE VACIARLA DESPUÉS DE REVISARLA:</b> el programa no la vacía solo.<br><br>Donde hay papelera, siempre se usa esa. Se cambia en Opciones.',
+    'Abilita la cartella TRASH':
+        'Activar la carpeta TRASH',
+    'No, grazie':
+        'No, gracias',
+    'Nel cestino':
+        'A la papelera',
+    'Nella cartella TRASH':
+        'A la carpeta TRASH',
+    'Cancella per sempre':
+        'Borrar para siempre',
+    'Togliere {n} doppioni?\nDi ogni gruppo resta la copia con le info (ComicInfo), poi quella col nome più corto.\n\nLa cartella TRASH sta dentro la libreria (o accanto ai file): il programma non la controlla, la svuoti tu quando vuoi, e dalla Cronologia si torna indietro.':
+        '¿Quitar {n} duplicados?\nDe cada grupo queda la copia con la información (ComicInfo) o, si no hay, la del nombre más corto.\n\nLa carpeta TRASH está dentro de la biblioteca (o junto a los archivos): el programa no la revisa, la vacías cuando quieras, y se puede deshacer desde el Historial.',
+    '{n} doppioni non si possono mettere nel cestino: il disco non ne ha uno (es. disco di rete) o il file non è accessibile.\n\nPuoi metterli nella cartella TRASH, o cancellarli per sempre: in quel caso non si potranno recuperare.\nPrima di cancellare ogni doppione si controlla che la copia che resta sia integra e non abbia meno pagine: nel dubbio il doppione resta.':
+        '{n} duplicados no se pueden mover a la papelera: el disco no tiene (p. ej., un disco de red) o el archivo no es accesible.\n\nPuedes ponerlos en la carpeta TRASH o borrarlos para siempre: en ese caso no se podrán recuperar.\nAntes de borrar cada duplicado se comprueba que la copia que queda esté íntegra y no tenga menos páginas: en caso de duda, el duplicado se queda.',
+    'Cancello i doppioni: {v}/{t}':
+        'Borrando duplicados: {v}/{t}',
+    '{n} doppioni cancellati per sempre.':
+        '{n} duplicados borrados para siempre.',
+    '{n} lasciati al loro posto (tutti nel log):':
+        '{n} se han quedado en su sitio (todos en el registro):',
+    'non trovo la copia che resta':
+        'no se encuentra la copia que queda',
+    'è lo stesso file della copia che resta, visto da un altro percorso':
+        'es el mismo archivo que la copia que queda, visto desde otra ruta',
+    'la copia che resta ha meno pagine':
+        'la copia que queda tiene menos páginas',
+    'la copia che resta è danneggiata':
+        'la copia que queda está dañada',
     'Riordina dalle info':
         'Ordenar según la información',
     'Spostare {n} fumetti?':
@@ -1045,8 +1079,6 @@ ES = {
         '… y {n} más',
     '{n} file non spostati nel cestino: il disco non ne ha uno (es. disco di rete) o il file non è accessibile.\nSono rimasti al loro posto, niente è stato cancellato.':
         '{n} archivos no movidos a la papelera: el disco no tiene una (p. ej. un disco de red) o el archivo no es accesible.\nSe han quedado en su sitio, no se ha eliminado nada.',
-    'Spostare nel cestino {n} doppioni?':
-        '¿Mover {n} duplicados a la papelera?',
     'Apertura...':
         'Abriendo...',
     'Apertura: Pagina {v}/{t}...':

@@ -282,8 +282,11 @@ A.main()
     # lingua già scelta: niente finestra della lingua al primo avvio
     os.makedirs(os.path.join(work, "cfg", "Shuren"), exist_ok=True)
     with open(os.path.join(work, "cfg", "Shuren", "ComicOptimizer.conf"), "w") as f:
-        f.write("[General]\nlingua=it\n")
+        f.write("[General]\nlingua=it\n[lavoro]\ntrash=false\n")   # né l'avviso della cartella TRASH
     lingua.salva("it")                                 # su Windows le impostazioni sono nel registro
+    from PyQt6.QtCore import QSettings
+    from comicoptimizer.config import SETTINGS
+    QSettings(*SETTINGS).setValue("lavoro/trash", False)
     env = dict(os.environ, QT_QPA_PLATFORM="offscreen", XDG_CONFIG_HOME=os.path.join(work, "cfg"),
                XDG_CACHE_HOME=os.path.join(work, "cache"), XDG_STATE_HOME=os.path.join(work, "state"))
     r = subprocess.run([sys.executable, script], env=env, cwd=work, capture_output=True, timeout=90)

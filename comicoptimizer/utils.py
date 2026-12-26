@@ -282,6 +282,46 @@ def list_page_files(folder):
     pages.sort(key=get_natural_sort_key)
     return pages
 
+TRASH = "TRASH"    # cartella dei doppioni messi da parte (MainWindow.cestina_doppioni): la svuota l'utente
+
+
+def cammina(folder):
+    """I file sotto `folder`, sottocartelle comprese, senza quelli messi da parte in una cartella TRASH
+    (tornerebbero fra i doppioni). Aperta di proposito, TRASH si legge come le altre."""
+    for r, ds, fs in os.walk(folder):
+        ds[:] = [d for d in ds if d != TRASH]
+        for f in fs:
+            yield os.path.join(r, f)
+
+
+def percorso_in_trash(path, presi=()):
+    """Dove va `path` nella cartella TRASH della sua libreria, con le stesse sottocartelle (fuori da una libreria:
+    accanto). Mai un nome che c'è già, sul disco o fra i `presi` (normcase)."""
+    from .library import in_libreria, librerie        # qui: library.py importa questo modulo
+    radice = max((r for r in librerie() if in_libreria(path, r)), key=len, default=os.path.dirname(path))
+    base, est = os.path.join(radice, TRASH, os.path.relpath(path, radice)), ""
+    if not os.path.isdir(path):
+        base, est = os.path.splitext(base)
+    dest, n = base + est, 1
+    while os.path.exists(dest) or os.path.normcase(dest) in presi:
+        dest, n = f"{base}_{n}{est}", n + 1
+    return dest
+
+
+def in_trash(path):
+    """Il cestino non c'è: nella cartella TRASH, se è abilitata. False se il file è rimasto dov'era."""
+    if not config.opzione("lavoro/trash", False):
+        return False
+    dest = percorso_in_trash(path)
+    try:
+        os.makedirs(os.path.dirname(dest), exist_ok=True)
+        os.rename(path, dest)                         # stesso disco: o tutto o niente
+    except OSError as e:
+        log.warning(f"Non messo nella cartella TRASH '{path}': {e}")
+        return False
+    log.info(f"Messo nella cartella TRASH: '{dest}'")
+    return True
+
 # --- CARTELLE DI SOLE IMMAGINI ---
 
 def is_image_folder(folder):

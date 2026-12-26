@@ -63,10 +63,13 @@ from .utils import (
     folder_subdirs,
     list_folder_pages,
     get_natural_sort_key,
+    in_trash,
+    percorso_in_trash,
 )
 from .workers import (
     AnalysisWorker,
     BatchPrepWorker,
+    CancellaDoppioni,
     ImportWorker,
     LoadingWorker,
     ProcessingWorker,
@@ -216,6 +219,7 @@ class MainWindow(QMainWindow):
         self._tray           = None    # icona di sistema, creata alla prima notifica
         self._loose_last     = set()   # cartelle con le immagini sciolte dopo le sottocartelle
         self._spostando      = False   # _do_renames al lavoro (lascia girare la finestra fra un file e l'altro)
+        self.dupe_of = {}   # lista di lavoro: doppione → copia che resta
         self._rifilata       = None    # misure della Libreria già rifilata (vedi _trim_library)
         self._esportando     = False   # «Esporta EPUB» in corso
         self._undo_batch     = None    # ultima rinomina ancora annullabile (dalla cronologia su disco)
@@ -281,7 +285,7 @@ class MainWindow(QMainWindow):
         if self.current_worker or self._spostando or self._esportando:
             return True
         with self._threads_lock:
-            return any(isinstance(t, (BatchPrepWorker, LoadingWorker)) for t in self._active_threads)
+            return any(isinstance(t, (BatchPrepWorker, LoadingWorker, CancellaDoppioni)) for t in self._active_threads)
 
     def _free(self):
         """Un lavoro alla volta: con uno già in corso avvisa e restituisce False."""
@@ -327,6 +331,8 @@ class MainWindow(QMainWindow):
         with self._threads_lock:
             threads = list(self._active_threads)
         for t in threads:
+            if isinstance(t, CancellaDoppioni):       # non comincia a cancellarne un altro
+                t.abort()
             t.quit()
             t.wait(2000)
 
@@ -616,6 +622,22 @@ class MainWindow(QMainWindow):
             QDesktopServices.openUrl(QUrl(sito))
         else:
             installa_mancanti(self, lambda: None)
+
+    def proponi_trash(self):
+        """La prima volta: la cartella TRASH per chi non ha il cestino (NAS). Poi si cambia nelle Opzioni."""
+        cfg = QSettings(*config.SETTINGS)
+        if cfg.contains("lavoro/trash"):
+            return
+        box = QMessageBox(QMessageBox.Icon.Question, tr("Cartella TRASH"), tr(
+            "Se il tuo sistema non usa il cestino (per esempio un NAS o un disco di rete) e non vuoi cancellare subito i file "
+            "per sempre, abilita la cartella TRASH: quello che togli finisce lì, dentro la libreria."), parent=self)
+        box.setInformativeText(tr("<b>RICORDATI DI SVUOTARLA DOPO AVERLA CONTROLLATA:</b> il programma non la svuota da solo."
+                                  "<br><br>Dove il cestino c'è, si usa sempre quello. Si cambia nelle Opzioni."))
+        b_si = box.addButton(tr("Abilita la cartella TRASH"), QMessageBox.ButtonRole.AcceptRole)
+        box.addButton(tr("No, grazie"), QMessageBox.ButtonRole.RejectRole)
+        box.exec()
+        if box.clickedButton():                       # programma chiuso senza rispondere: si richiede la prossima volta
+            cfg.setValue("lavoro/trash", box.clickedButton() is b_si)
 
     def init_ui(self):
         central = QWidget()
@@ -946,6 +968,7 @@ class MainWindow(QMainWindow):
 
         def done(res, d):
             self._discard_thread(aw)
+            self.dupe_of = aw.dupe_of
             self.set_working(False)
             damaged = sum(1 for s in res.values() if s == 5)
             to_fix  = sum(1 for s in res.values() if s == 0)
@@ -1783,22 +1806,23 @@ class MainWindow(QMainWindow):
             QMessageBox.information(self, tr("Spostamento"), tr("Spostati {n} fumetti.", n=len(done)))
         return done
 
-    def trash_file(self, p, togli=True):
-        """Sposta nel cestino; se non si può il file resta dov'è. True se spostato."""
+    def trash_file(self, p, togli=True, trash=True):
+        """Sposta nel cestino (o in TRASH, se abilitata); se non si può il file resta dov'è. True se spostato."""
         log.info(f"Cestino: '{os.path.basename(p)}'")
         if _trash_file_cross_platform(p):
             log.info("  → spostato nel cestino con successo.")
-            if togli:
-                self.rem(p)
-            return True
-        log.error(f"  → non spostato nel cestino, resta al suo posto: '{p}'")
-        return False
-
-    def trash_files(self, paths):
-        """Più file: un solo messaggio per quelli che non si sono potuti spostare."""
-        failed = [p for p in paths if not self.trash_file(p, togli=False)]
+        elif not (trash and in_trash(p)):
+            log.warning(f"  → non spostato nel cestino, resta al suo posto: '{p}'")
+            return False
+        if togli:
+            self.rem(p)
+        return True
+    def trash_files(self, paths, avvisa=True):
+        """Più file: un solo messaggio per quelli che non si sono potuti spostare.
+        `avvisa` False (doppioni): solo il cestino, e quello che resta lo tratta chi chiama."""
+        failed = [p for p in paths if not self.trash_file(p, togli=False, trash=avvisa)]
         self.togli([p for p in paths if p not in failed])
-        if failed:
+        if failed and avvisa:
             names = "\n".join(os.path.basename(p) for p in failed[:8])
             more = "\n" + tr("… e altri {n}", n=len(failed) - 8) if len(failed) > 8 else ""
             QMessageBox.warning(
@@ -1809,19 +1833,81 @@ class MainWindow(QMainWindow):
         self.reset_ui()
         return [p for p in paths if p not in failed]
 
-    def cestina_doppioni(self, doppi):
-        """I doppioni nel cestino: una riga nel log per ognuno (con la copia che resta) e un avviso alla fine."""
-        tenuti = self.library.dupe_of
+    def _scegli(self, icona, testo, paths, *scelte):
+        """Una domanda sui doppioni coi suoi pulsanti; restituisce quello scelto, "" con Annulla (o Esc)."""
+        box = QMessageBox(icona, tr("Cestina doppioni"), testo, parent=self)
+        box.setInformativeText("\n".join(paths[:8]) + ("\n" + tr("… e altri {n}", n=len(paths) - 8) if len(paths) > 8 else ""))
+        pulsanti = {box.addButton(s, QMessageBox.ButtonRole.ActionRole): s for s in scelte}
+        annulla = box.addButton(tr("Annulla"), QMessageBox.ButtonRole.RejectRole)
+        box.setDefaultButton(annulla)
+        box.setEscapeButton(annulla)
+        box.exec()
+        return pulsanti.get(box.clickedButton(), "")
+
+    def cestina_doppioni(self, doppi, tenuti):
+        """I doppioni nel cestino, o in una cartella TRASH: una riga nel log per ognuno e un avviso alla fine.
+        `tenuti`: doppione → copia che resta. Dove il cestino non c'è: TRASH, o cancellarli per sempre."""
+        if not self._free():
+            return
+        cestino, trash, cancella = tr("Nel cestino"), tr("Nella cartella TRASH"), tr("Cancella per sempre")
+        scelta = self._scegli(QMessageBox.Icon.Question, tr(
+            "Togliere {n} doppioni?\nDi ogni gruppo resta la copia con le info (ComicInfo), poi quella col nome più corto."
+            "\n\nLa cartella TRASH sta dentro la libreria (o accanto ai file): il programma non la controlla, la svuoti tu "
+            "quando vuoi, e dalla Cronologia si torna indietro.", n=len(doppi)), doppi, cestino, trash)
+        if scelta == cestino:
+            spostati = self.trash_files(doppi, avvisa=False)
+            for p in spostati:
+                log.info(f"Doppione nel cestino: '{p}'" + (f" (resta '{tenuti[p]}')" if p in tenuti else ""))
+            if spostati:
+                nomi = "\n".join(os.path.basename(p) for p in spostati[:8])
+                altri = "\n" + tr("… e altri {n}", n=len(spostati) - 8) if len(spostati) > 8 else ""
+                QMessageBox.information(self, tr("Cestina doppioni"),
+                                        tr("{n} doppioni spostati nel cestino: se serve si recuperano da lì.",
+                                           n=len(spostati)) + f"\n\n{nomi}{altri}")
+            fatti = set(spostati)
+            doppi = [p for p in doppi if p not in fatti]
+            scelta = doppi and trash if config.opzione("lavoro/trash", False) else doppi and self._scegli(QMessageBox.Icon.Warning, tr(
+                "{n} doppioni non si possono mettere nel cestino: il disco non ne ha uno (es. disco di rete) o il file non è "
+                "accessibile.\n\nPuoi metterli nella cartella TRASH, o cancellarli per sempre: in quel caso non si potranno "
+                "recuperare.\nPrima di cancellare ogni doppione si controlla che la copia che resta sia integra e non abbia "
+                "meno pagine: nel dubbio il doppione resta.", n=len(doppi)), doppi, trash, cancella)
+        if scelta == trash:
+            self._doppioni_in_trash(doppi)
+        elif scelta == cancella:
+            self._cancella_doppioni(doppi, tenuti)
+
+    def _doppioni_in_trash(self, doppi):
+        """Nella cartella TRASH della loro libreria, con le stesse sottocartelle (fuori da una libreria: accanto).
+        È uno spostamento come gli altri: mai sovrascrivendo, e la Cronologia lo annulla."""
+        piano, presi = [], set()
         for p in doppi:
-            log.info(f"Doppione nel cestino: '{p}'" + (f" (resta '{tenuti[p]}')" if p in tenuti else ""))
-        spostati = self.trash_files(doppi)
-        if spostati:
-            nomi = "\n".join(os.path.basename(p) for p in spostati[:8])
-            altri = "\n" + tr("… e altri {n}", n=len(spostati) - 8) if len(spostati) > 8 else ""
-            QMessageBox.information(self, tr("Cestina doppioni"),
-                                    tr("{n} doppioni spostati nel cestino: se serve si recuperano da lì.",
-                                       n=len(spostati)) + f"\n\n{nomi}{altri}")
-        return spostati
+            dest = percorso_in_trash(p, presi)
+            presi.add(os.path.normcase(dest))
+            piano.append((p, dest))
+        fatti = self._do_renames(piano, history.new_batch())
+        self.togli([nuovo for _p, nuovo in fatti])    # dalla lista di lavoro escono, come col cestino
+        self._refresh_undo()
+
+    def _cancella_doppioni(self, doppi, tenuti):
+        """Doppioni su un disco senza cestino: per sempre (già confermato)."""
+        w = CancellaDoppioni(doppi, tenuti)
+        testo = lambda v, t: self.set_working(True, tr("Cancello i doppioni: {v}/{t}", v=v, t=t), v, t)
+        testo(0, len(doppi))
+        w.progress.connect(testo)
+
+        def fine(cancellati, lasciati):
+            self._discard_thread(w)
+            self.togli(cancellati)
+            self.reset_ui()
+            esito = tr("{n} doppioni cancellati per sempre.", n=len(cancellati))
+            if lasciati:
+                esito += "\n\n" + tr("{n} lasciati al loro posto (tutti nel log):", n=len(lasciati)) + "\n"
+                esito += "\n".join(f"{os.path.basename(p)}: {motivo}" for p, motivo in lasciati[:8])
+            QMessageBox.information(self, tr("Cestina doppioni"), esito)
+        w.finished.connect(fine)
+        w.cancelled.connect(lambda: (self._discard_thread(w), self.reset_ui()))   # errore imprevisto
+        self._add_thread(w)
+        w.start()
 
     def trash_selected(self):
         if not self._free():
@@ -1854,9 +1940,7 @@ class MainWindow(QMainWindow):
         doppi = [p for p, c in cards.items() if c.status_code == 4]
         if doppi:
             menu.addSeparator()
-            menu.addAction(tr("Cestina doppioni ({n})", n=len(doppi)), lambda: self._free() and QMessageBox.question(
-                self, tr("Cestina doppioni"), tr("Spostare nel cestino {n} doppioni?", n=len(doppi)))
-                == QMessageBox.StandardButton.Yes and self.cestina_doppioni(doppi))
+            menu.addAction(tr("Cestina doppioni ({n})", n=len(doppi)), lambda: self.cestina_doppioni(doppi, self.dupe_of))
 
     def converti_jpg(self, paths):
         """«Converti in JPG»: un formato solo, per i lettori che non aprono il WebP; qualità e misura delle
@@ -2015,9 +2099,11 @@ class MainWindow(QMainWindow):
                 self.status_msg.setText(tr("Termino il fumetto in corso, poi mi fermo..."))
             return
         # importazione, analisi, estrazione, apertura dell'editor: niente è stato ancora scritto
+        # (i doppioni già cancellati li dice il riepilogo)
         with self._threads_lock:
             jobs = [t for t in self._active_threads
-                    if isinstance(t, (ImportWorker, AnalysisWorker, BatchPrepWorker, LoadingWorker))]
+                    if isinstance(t, (ImportWorker, AnalysisWorker, BatchPrepWorker, LoadingWorker,
+                                      CancellaDoppioni))]
         for t in jobs:
             t.abort()
         if jobs:

@@ -37,7 +37,7 @@ from .comicinfo import nome_da_schema
 from .config import IS_WIN, opzione
 from .metadata_dialog import SETTINGS, ConfermaRinomina, leggi_dati
 from .style import disegno, set_variant, tinta
-from .utils import _ARCHIVE_EXTS, _trash_file_cross_platform, get_natural_sort_key
+from .utils import _ARCHIVE_EXTS, _trash_file_cross_platform, cammina, get_natural_sort_key, in_trash
 from . import history, workers
 from .workers import ThumbWorker, _Stoppable
 from .lingua import tr
@@ -134,8 +134,7 @@ def list_comics(folder, recursive=False):
     """Fumetti (archivi, PDF, EPUB) della cartella, in ordine naturale.
     shortcut: le cartelle di sole immagini non compaiono, da aggiungere se servissero nella libreria"""
     if recursive:
-        found = [os.path.join(r, f) for r, _, fs in os.walk(folder) for f in fs
-                 if f.lower().endswith(_ARCHIVE_EXTS)]
+        found = [p for p in cammina(folder) if p.lower().endswith(_ARCHIVE_EXTS)]
     else:
         try:
             found = [e.path for e in os.scandir(folder) if e.is_file() and e.name.lower().endswith(_ARCHIVE_EXTS)]
@@ -939,12 +938,7 @@ class LibraryView(QWidget):
             menu.addAction(tr("Cestina doppioni ({n})", n=len(doppi)), lambda: self.cestina_doppioni(doppi))
 
     def cestina_doppioni(self, doppi):
-        if self.win._free() and QMessageBox.question(
-                self, tr("Cestina doppioni"), tr("Spostare nel cestino {n} doppioni?\n"
-                                                 "Di ogni gruppo resta la copia con le info (ComicInfo), poi quella "
-                                                 "col nome più corto.", n=len(doppi))
-                ) == QMessageBox.StandardButton.Yes:
-            self.win.cestina_doppioni(doppi)
+        self.win.cestina_doppioni(doppi, self.dupe_of)
 
     def voci_librerie(self, menu, testo, paths):
         """«Ordina in cartelle»: con una libreria sola una voce; con più librerie un sottomenu, prima quella
@@ -1071,7 +1065,7 @@ class LibraryView(QWidget):
                                 tr("Spostare nel cestino la cartella «{nome}» con tutto il suo contenuto?",
                                    nome=os.path.basename(folder))) != QMessageBox.StandardButton.Yes:
             return
-        if not _trash_file_cross_platform(folder):
+        if not (_trash_file_cross_platform(folder) or in_trash(folder)):
             QMessageBox.warning(self, tr("Cestino"), tr("La cartella non è stata spostata: il disco non ha un cestino "
                                                        "o non è accessibile. Non è stato cancellato niente."))
         elif os.path.normpath(self.folder).startswith(os.path.normpath(folder)):

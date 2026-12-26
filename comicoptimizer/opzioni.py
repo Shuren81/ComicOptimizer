@@ -156,6 +156,8 @@ class Opzioni(QDialog):
                                       "anche riparando", "lavoro/grigi")
         self.cancella = self._casella(f, "Cancella gli originali invece di spostarli nel cestino "
                                          "(definitivo, dopo la verifica del CBZ)", "lavoro/cancella_originali")
+        self.trash = self._casella(f, "Dove il cestino non c'è (NAS, dischi di rete) usa una cartella TRASH nella libreria: "
+                                      "ricordati di svuotarla", "lavoro/trash")
         self.processi = QSpinBox()
         self.processi.setRange(0, os.cpu_count() or 1)
         self.processi.setSpecialValueText(tr("Tutti meno uno"))

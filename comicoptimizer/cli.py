@@ -155,6 +155,7 @@ def main(argv):
         config.SOSTITUZIONI["webp/qualita"] = a.qualita
     # sempre, anche spenta: la cancellazione definitiva scelta nelle Opzioni vale solo per la finestra
     config.SOSTITUZIONI["lavoro/cancella_originali"] = a.cancella
+    config.SOSTITUZIONI["lavoro/trash"] = False       # senza cestino restano come .bak, come dice --help
     if a.grigi:
         config.SOSTITUZIONI["lavoro/grigi"] = True
     for h in logging.getLogger().handlers:            # sul terminale il log senza i dettagli di debug

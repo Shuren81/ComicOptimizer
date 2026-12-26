@@ -455,8 +455,42 @@ EN = {
         '{n} duplicates moved to the trash: you can restore them from there if needed.',
     'Cestina doppioni':
         'Trash duplicates',
-    'Spostare nel cestino {n} doppioni?\nDi ogni gruppo resta la copia con le info (ComicInfo), poi quella col nome più corto.':
-        'Move {n} duplicates to the trash?\nIn each group, the copy kept is the one with the info (ComicInfo), or otherwise the one with the shortest name.',
+    'Dove il cestino non c\'è (NAS, dischi di rete) usa una cartella TRASH nella libreria: ricordati di svuotarla':
+        'Where there is no trash (NAS, network drives) use a TRASH folder in the library: remember to empty it',
+    'Cartella TRASH':
+        'TRASH folder',
+    'Se il tuo sistema non usa il cestino (per esempio un NAS o un disco di rete) e non vuoi cancellare subito i file per sempre, abilita la cartella TRASH: quello che togli finisce lì, dentro la libreria.':
+        'If your system has no trash (for example a NAS or a network drive) and you don\'t want to delete files forever right away, enable the TRASH folder: what you remove goes there, inside the library.',
+    '<b>RICORDATI DI SVUOTARLA DOPO AVERLA CONTROLLATA:</b> il programma non la svuota da solo.<br><br>Dove il cestino c\'è, si usa sempre quello. Si cambia nelle Opzioni.':
+        '<b>REMEMBER TO EMPTY IT AFTER CHECKING IT:</b> the program never empties it by itself.<br><br>Where there is a trash, that is always used. You can change this in Options.',
+    'Abilita la cartella TRASH':
+        'Enable the TRASH folder',
+    'No, grazie':
+        'No, thanks',
+    'Nel cestino':
+        'To the trash',
+    'Nella cartella TRASH':
+        'To the TRASH folder',
+    'Cancella per sempre':
+        'Delete forever',
+    'Togliere {n} doppioni?\nDi ogni gruppo resta la copia con le info (ComicInfo), poi quella col nome più corto.\n\nLa cartella TRASH sta dentro la libreria (o accanto ai file): il programma non la controlla, la svuoti tu quando vuoi, e dalla Cronologia si torna indietro.':
+        'Remove {n} duplicates?\nIn each group, the copy kept is the one with the info (ComicInfo), or otherwise the one with the shortest name.\n\nThe TRASH folder is inside the library (or next to the files): the program doesn\'t check it, you empty it whenever you like, and you can undo the move from the History.',
+    '{n} doppioni non si possono mettere nel cestino: il disco non ne ha uno (es. disco di rete) o il file non è accessibile.\n\nPuoi metterli nella cartella TRASH, o cancellarli per sempre: in quel caso non si potranno recuperare.\nPrima di cancellare ogni doppione si controlla che la copia che resta sia integra e non abbia meno pagine: nel dubbio il doppione resta.':
+        '{n} duplicates can\'t go to the trash: the drive has no trash (e.g. a network drive) or the file cannot be accessed.\n\nYou can put them in the TRASH folder, or delete them forever: in that case they can\'t be recovered.\nBefore deleting each duplicate, the program checks that the copy kept is intact and doesn\'t have fewer pages: when in doubt, the duplicate stays.',
+    'Cancello i doppioni: {v}/{t}':
+        'Deleting duplicates: {v}/{t}',
+    '{n} doppioni cancellati per sempre.':
+        '{n} duplicates deleted forever.',
+    '{n} lasciati al loro posto (tutti nel log):':
+        '{n} left where they were (all listed in the log):',
+    'non trovo la copia che resta':
+        'the copy to keep was not found',
+    'è lo stesso file della copia che resta, visto da un altro percorso':
+        'it is the same file as the copy to keep, seen from another path',
+    'la copia che resta ha meno pagine':
+        'the copy to keep has fewer pages',
+    'la copia che resta è danneggiata':
+        'the copy to keep is damaged',
     'Riordina dalle info':
         'Sort based on info',
     'Spostare {n} fumetti?':
@@ -1045,8 +1079,6 @@ EN = {
         '… and {n} more',
     '{n} file non spostati nel cestino: il disco non ne ha uno (es. disco di rete) o il file non è accessibile.\nSono rimasti al loro posto, niente è stato cancellato.':
         '{n} files not moved to the trash: the drive has no trash (e.g. a network drive) or the file cannot be accessed.\nThey stayed where they were, nothing was deleted.',
-    'Spostare nel cestino {n} doppioni?':
-        'Move {n} duplicates to the trash?',
     'Apertura...':
         'Opening...',
     'Apertura: Pagina {v}/{t}...':
