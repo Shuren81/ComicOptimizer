@@ -345,6 +345,8 @@ DE = {
         'Gewählter Ordner',
     'Da convertire in WebP':
         'In WebP umzuwandeln',
+    'Solo CBR':
+        'Nur CBR',
     'Doppioni':
         'Duplikate',
     'Danneggiati':
@@ -373,6 +375,8 @@ DE = {
         '📂 Ordner öffnen',
     'Librerie, controllo della libreria, conversione WebP, Info e rinomina':
         'Bibliotheken, Prüfung der Bibliothek, WebP-Umwandlung, Infos und Umbenennen',
+    'SELEZIONA CBR':
+        'CBR AUSWÄHLEN',
     'SELEZIONA TUTTO':
         'ALLE AUSWÄHLEN',
     'Seleziona tutti i fumetti mostrati, o toglie la selezione (anche Ctrl+A)':
@@ -825,6 +829,8 @@ DE = {
         'LISTE LEEREN',
     'Ripara, converti in WebP o JPG, cestina i doppioni:\nsui selezionati, o su tutti i fumetti della lista':
         'Reparieren, in WebP oder JPG umwandeln, Duplikate in den Papierkorb:\nfür die ausgewählten oder für alle Comics der Liste',
+    'Seleziona solo i CBR e i RAR: le Azioni valgono per i selezionati':
+        'Wählt nur die CBR- und RAR-Dateien aus: Aktionen gelten für die ausgewählten',
     'Ctrl+A seleziona tutto, Esc toglie la selezione':
         'Strg+A wählt alles aus, Esc hebt die Auswahl auf',
     'Sposta nel cestino i fumetti selezionati':

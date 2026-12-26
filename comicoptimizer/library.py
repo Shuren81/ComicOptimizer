@@ -148,7 +148,9 @@ def list_comics(folder, recursive=False):
 STATI = {0: ("da sistemare", "#ff9800"), 1: ("CBZ, non WebP", "#ffc107"), 3: ("convertito", None),
          4: ("doppione", "#e040fb"), 5: ("danneggiato", "#f44336")}
 FILTRI = (("Cartella scelta", None), ("Da convertire in WebP", {0, 1}), ("Doppioni", {4}), ("Danneggiati", {5}),
-          ("Senza info (ComicInfo)", {0, 1, 3}))    # i fumetti sani senza ComicInfo.xml (vedi refresh)
+          ("Senza info (ComicInfo)", {0, 1, 3}),    # i fumetti sani senza ComicInfo.xml (vedi refresh)
+          ("Solo CBR", None))                       # dalla cartella scelta in giù, anche senza controllo
+CBR = (".cbr", ".rar")
 
 
 SCHEMA_PREDEFINITO = "<Publisher>/<Series>"
@@ -660,12 +662,13 @@ class LibraryView(QWidget):
     def refresh(self, force=False):
         """Rilegge la cartella; ricostruisce la griglia solo se i fumetti sono cambiati o con `force`.
         Senza `force` (dopo un lavoro, una rinomina, il cestino) ricontrolla la libreria: solo i file cambiati."""
-        stati = FILTRI[self.filtro.currentIndex()][1]
+        nome_filtro, stati = FILTRI[self.filtro.currentIndex()]
+        solo_cbr = nome_filtro == "Solo CBR"
         parole = self.cerca.text().lower().split()
         trovato = lambda p: all(w in os.path.basename(p).lower() for w in parole)
         gruppi = {}                                   # doppioni: ogni fumetto accanto a quello che si tiene
         if stati:
-            senza_info = FILTRI[self.filtro.currentIndex()][0].startswith("Senza info")
+            senza_info = nome_filtro.startswith("Senza info")
             paths = sorted((p for p, s in self.results.items()
                             if s in stati and in_libreria(p, self.root) and os.path.exists(p)
                             and not (senza_info and workers._ANALYSIS_CACHE.get(p, (0,) * 6)[4])),
@@ -678,6 +681,8 @@ class LibraryView(QWidget):
                           if not parole or any(trovato(p) for p in [k] + v)}   # tutto il gruppo se uno combacia
                 # un doppione può essere anche quello da tenere di un altro: una volta sola, se no si cestina due volte
                 paths = list(dict.fromkeys(p for v in gruppi.values() for p in v))
+        elif solo_cbr:
+            paths = [p for p in list_comics(self.folder, True) if p.lower().endswith(CBR)] if self.folder else []
         elif parole and self.folder == self.root and self.root:   # dalla radice: tutta la libreria
             noti = [p for p in self.results if in_libreria(p, self.root)]
             paths = sorted(noti or list_comics(self.root, True), key=get_natural_sort_key)
@@ -714,7 +719,7 @@ class LibraryView(QWidget):
             self.list.addItem(item)
             self._elementi[p] = item
         # niente da mostrare (non per un filtro o una ricerca): il disegno e due righe su cosa fare
-        self.griglia.setCurrentWidget(self.vuota if not (paths or stati or parole) else self.list)
+        self.griglia.setCurrentWidget(self.vuota if not (paths or stati or parole or solo_cbr) else self.list)
         self._next_thumbs()
         self._timer_icone.start(0)
         self._conta_pagine([p for p in paths if workers.pagine_note(p) is None])

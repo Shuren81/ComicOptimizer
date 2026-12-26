@@ -345,6 +345,8 @@ PT_BR = {
         'Pasta escolhida',
     'Da convertire in WebP':
         'A converter para WebP',
+    'Solo CBR':
+        'Somente CBR',
     'Doppioni':
         'Duplicados',
     'Danneggiati':
@@ -373,6 +375,8 @@ PT_BR = {
         '📂 Abrir pasta',
     'Librerie, controllo della libreria, conversione WebP, Info e rinomina':
         'Bibliotecas, verificação da biblioteca, conversão para WebP, Informações e renomear',
+    'SELEZIONA CBR':
+        'SELECIONAR CBR',
     'SELEZIONA TUTTO':
         'SELECIONAR TUDO',
     'Seleziona tutti i fumetti mostrati, o toglie la selezione (anche Ctrl+A)':
@@ -825,6 +829,8 @@ PT_BR = {
         'LIMPAR LISTA',
     'Ripara, converti in WebP o JPG, cestina i doppioni:\nsui selezionati, o su tutti i fumetti della lista':
         'Reparar, converter para WebP ou JPG, mover duplicados para a lixeira:\nnos selecionados ou em todos os quadrinhos da lista',
+    'Seleziona solo i CBR e i RAR: le Azioni valgono per i selezionati':
+        'Seleciona somente os CBR e RAR: as Ações valem para os selecionados',
     'Ctrl+A seleziona tutto, Esc toglie la selezione':
         'Ctrl+A seleciona tudo, Esc limpa a seleção',
     'Sposta nel cestino i fumetti selezionati':

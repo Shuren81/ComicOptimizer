@@ -100,12 +100,14 @@ def test_lazy_processing(work):
     workers.prepare_comic = counting
     before = len(glob.glob(os.path.join(tmp_root, TMP_PREFIX + "*")))
     tasks = [{"src": p, "lazy": True, "pages": 3} for p in paths]
-    done = []
+    done, stati = [], []
     pw = workers.ProcessingWorker(tasks)
     pw.job_done.connect(done.append)
+    pw.status_msg.connect(stati.append)
     pw.run()
     workers.prepare_comic = real_prepare
     assert done[0]["done"] == 5 and not done[0]["errors"], done
+    assert list(dict.fromkeys(s.split()[0] for s in stati)) == [f"[{i}/5]" for i in range(1, 6)], stati
     assert max(peak) - before <= workers.ProcessingWorker.PREFETCH + 1, peak   # mai tutti insieme
     assert len(glob.glob(os.path.join(tmp_root, TMP_PREFIX + "*"))) == before
     out = os.path.join(work, "Lazy 0.cbz")

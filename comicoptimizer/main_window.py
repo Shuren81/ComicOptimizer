@@ -48,7 +48,7 @@ from .dialogs import GITHUB, Benvenuto, HistoryDialog, LogWindow, MergeDialog, S
 from .metadata_dialog import ConfermaRinomina, MetadataDialog, in_background, info_per_conversione
 from .editor import AdvancedEditor
 from .comicinfo import dalla_cartella
-from .library import (LibraryView, cartelle_vuote, in_libreria, info_libreria, libreria_suwayomi, librerie,
+from .library import (CBR, LibraryView, cartelle_vuote, in_libreria, info_libreria, libreria_suwayomi, librerie,
                       pulisci_miniature, salva_info)
 from .logsetup import LOG_PATH, _qt_log_handler, log
 from . import utils
@@ -657,6 +657,12 @@ class MainWindow(QMainWindow):
         self.btn_sel_all.clicked.connect(
             lambda: self.select_all(not any(c.selected for c in self.cards.values())))
 
+        self.btn_sel_cbr = QPushButton(tr("SELEZIONA CBR"))
+        self.btn_sel_cbr.setMinimumHeight(42)
+        self.btn_sel_cbr.setToolTip(tr("Seleziona solo i CBR e i RAR: le Azioni valgono per i selezionati"))
+        self.btn_sel_cbr.setVisible(False)
+        self.btn_sel_cbr.clicked.connect(lambda: self.select_all(solo=CBR))
+
         self.btn_trash_sel = QPushButton(tr("CESTINA"))
         self.btn_trash_sel.setMinimumHeight(42)
         set_variant(self.btn_trash_sel, "danger")
@@ -702,6 +708,7 @@ class MainWindow(QMainWindow):
         top_bar.addWidget(self.btn_clear)
         top_bar.addWidget(self.btn_all)
         top_bar.addWidget(self.btn_sel_all)
+        top_bar.addWidget(self.btn_sel_cbr)
         top_bar.addWidget(self.btn_merge)
         top_bar.addWidget(self.btn_rename)
         top_bar.addWidget(self.btn_move)
@@ -748,7 +755,7 @@ class MainWindow(QMainWindow):
         self.status_stack.addWidget(work_w)
 
         self._vis_watcher = _VisibilityWatcher(self._refit_width, self)
-        for _b in (self.btn_sel_all, self.btn_merge, self.btn_rename, self.btn_move, self.btn_undo_rename,
+        for _b in (self.btn_sel_all, self.btn_sel_cbr, self.btn_merge, self.btn_rename, self.btn_move, self.btn_undo_rename,
                    self.btn_trash_sel):
             _b.installEventFilter(self._vis_watcher)
         self.top_bar_w = QWidget()
@@ -1321,12 +1328,15 @@ class MainWindow(QMainWindow):
         self.btn_trash_sel.setVisible(sel_n > 0)
         self.btn_move.setVisible(sel_n > 0 and bool(self.library.root))
         self.btn_sel_all.setVisible(bool(self.cards))
+        # solo con la lista mista e niente di scelto: a selezione fatta la barra serve agli altri pulsanti
+        self.btn_sel_cbr.setVisible(not sel_n and len({p.lower().endswith(CBR) for p in self.cards}) == 2)
         self.btn_sel_all.setText(tr("DESELEZIONA TUTTO") if sel_n else tr("SELEZIONA TUTTO"))
         self.btn_all.setText(tr("AZIONI ({n})", n=sel_n) if sel_n else tr("AZIONI"))   # la freccia la mette Qt (menu)
 
-    def select_all(self, on=True):
-        for c in self.cards.values():
-            c.selected = on
+    def select_all(self, on=True, solo=""):
+        """`solo`: le estensioni da selezionare (le altre no); vuoto: tutte."""
+        for p, c in self.cards.items():
+            c.selected = on and p.lower().endswith(solo)
             c.update_style()
         self.last_clicked = None
         self._update_sel_buttons()

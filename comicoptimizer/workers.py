@@ -629,6 +629,10 @@ class ProcessingWorker(QThread):
         return gia_convertito(task['src'], self.to_webp, webp_quality(), opzione("webp/lato", 0), grigi,
                               opzione("webp/ricomprimi", False))
 
+    def _stato(self, testo):
+        """Il messaggio di avanzamento, con davanti a che fumetto siamo: «[3/120] …»."""
+        self.status_msg.emit(self._quale + testo)
+
     def _task_loop(self, pool, summary, prep):
         processed, future, curr_p = set(), {}, 0
         gia = {id(t) for t in self.tasks if self._gia_fatto(t)}
@@ -637,6 +641,7 @@ class ProcessingWorker(QThread):
                 log.info("ProcessingWorker: interrotto dall'utente.")
                 summary['aborted'] = True
                 break
+            self._quale = f"[{k + 1}/{len(self.tasks)}] " if len(self.tasks) > 1 else ""
             if id(task) in gia:
                 log.info(f"Già fatto con questi parametri, saltato: '{os.path.basename(task['src'])}'")
                 summary['gia_fatti'] += 1
@@ -648,7 +653,7 @@ class ProcessingWorker(QThread):
                 for nxt in self.tasks[k:k + self.PREFETCH + 1]:
                     if nxt.get('lazy') and id(nxt) not in future and id(nxt) not in gia:
                         future[id(nxt)] = prep.submit(self._prepare_lazy, nxt)
-                self.status_msg.emit(tr("Estrazione: {nome}", nome=os.path.basename(task['src'])))
+                self._stato(tr("Estrazione: {nome}", nome=os.path.basename(task['src'])))
                 if not future.pop(id(task)).result():
                     if not self._is_running:
                         summary['aborted'] = True
@@ -798,7 +803,7 @@ class ProcessingWorker(QThread):
                 if not self._is_running:
                     return None
                 results[i] = _prepare_page(job)
-                self.status_msg.emit(tr("Ottimizzazione: {nome} ({i}/{n})", nome=name, i=i + 1, n=n))
+                self._stato(tr("Ottimizzazione: {nome} ({i}/{n})", nome=name, i=i + 1, n=n))
                 self.progress_val.emit(start_p + i + 1)
         else:
             futures = {pool.submit(_prepare_page, job): i for i, job in enumerate(jobs)}
@@ -810,9 +815,9 @@ class ProcessingWorker(QThread):
                     return None
                 results[futures[fut]] = fut.result()
                 done += 1
-                self.status_msg.emit(tr("Ottimizzazione: {nome} ({i}/{n})", nome=name, i=done, n=n) if not self.to_webp
-                                     else tr("Conversione JPG: {nome} ({i}/{n})", nome=name, i=done, n=n) if self.to_webp == "jpg"
-                                     else tr("Conversione WebP: {nome} ({i}/{n})", nome=name, i=done, n=n))
+                self._stato(tr("Ottimizzazione: {nome} ({i}/{n})", nome=name, i=done, n=n) if not self.to_webp
+                            else tr("Conversione JPG: {nome} ({i}/{n})", nome=name, i=done, n=n) if self.to_webp == "jpg"
+                            else tr("Conversione WebP: {nome} ({i}/{n})", nome=name, i=done, n=n))
                 self.progress_val.emit(start_p + done)
 
         notes = {}

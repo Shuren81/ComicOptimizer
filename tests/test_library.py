@@ -53,6 +53,18 @@ def test_vista(app, lib):
     assert v.paths == [a, b, c], v.paths
     assert v.griglia.currentWidget() is v.list
     v.chk_sub.setChecked(False)
+    # «Solo CBR»: dalla cartella aperta in giù, senza bisogno del controllo della libreria
+    cbr = [os.path.join(lib, "Batman", "Extra", "Batman 03.CBR"), os.path.join(lib, "Robin", "Robin 02.cbr")]
+    for p in cbr:
+        cbz(p, [(9, 9, 9)])
+    v.filtro.setCurrentIndex([t for t, _s in library.FILTRI].index("Solo CBR"))
+    assert v.paths == cbr, v.paths
+    v.show_folder(os.path.join(lib, "Robin"))
+    assert v.paths == cbr[1:], v.paths
+    for p in cbr:
+        os.remove(p)
+    os.rmdir(os.path.dirname(cbr[0]))
+    v.filtro.setCurrentIndex(0)
     v.show_folder(os.path.join(lib, "Batman"))
     assert v.paths == [a, b] and v.list.count() == 2
     from PyQt6.QtCore import QBuffer

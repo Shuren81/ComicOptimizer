@@ -3,6 +3,7 @@
     venv/bin/python tests/test_selection.py
 """
 import os
+import shutil
 import sys
 import tempfile
 import zipfile
@@ -146,6 +147,19 @@ def main(work):
     assert card(last_row, 0).selected and len(selected()) > 4
     mouse(grid, QEvent.Type.MouseButtonRelease, center(card(0, 1)))
     assert not sel.timer.isActive()
+
+    # «Seleziona CBR»: solo con la lista mista
+    key(Qt.Key.Key_Escape)
+    assert not w.btn_sel_cbr.isVisible()
+    cbr = os.path.join(work, "Altro.CBR")
+    shutil.copy(paths[0], cbr)
+    w.import_files([(cbr, 1)])
+    for _ in range(3):
+        QApplication.processEvents()
+    assert w.btn_sel_cbr.isVisible()
+    w.btn_sel_cbr.click()
+    assert w._selected() == [cbr] and not w.btn_sel_cbr.isVisible()
+    key(Qt.Key.Key_Escape)
 
     # le card rimosse non restano come punto di partenza dello Shift+click
     w.last_clicked = card(0, 0)
