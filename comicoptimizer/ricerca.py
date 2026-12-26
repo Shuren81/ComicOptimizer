@@ -14,6 +14,7 @@ import urllib.error
 import urllib.parse
 import urllib.request
 import zlib
+from collections import Counter
 
 from .config import APP_VERSION
 from .comicinfo import normalizza_lingua, pulisci_numero, togli_maiuscole
@@ -763,14 +764,18 @@ def _cb_corrisponde(albo, testo, numero):
 def titolo_nel_nome(r, nome):
     """Se il nome del file dice proprio quell'albo anche col numero di una collana diversa: «100% Panini Comics -
     Red Sonja 7 Rinascita» è «100% Panini Comics # 34 - Red Sonja, vol 7: Rinascita». Ci devono essere tutta la
-    serie e tutto il titolo (almeno due parole), numero compreso, e l'anno, se c'è, non deve smentirlo."""
+    serie e tutto il titolo (almeno due parole), volume compreso; se il titolo non ha numeri, quello dell'albo.
+    L'anno, se c'è, non deve smentirlo."""
     campi, nome = r["campi"], re.sub(r"\b0+(\d)", r"\1", nome.replace("_", " "))
     nel_nome, numero = parole_utili(nome), numero_dal_nome(nome)
     serie = parole_utili(campi.get("Series", ""))
     titolo = parole_utili(campi.get("Title", "")) - _CB_GENERICHE
-    anni, anno = re.findall(r"\b(?:19|20)\d\d\b", nome), campi.get("Year", "")
-    return bool(serie) and serie | titolo <= nel_nome and sum(not p.isdigit() for p in titolo - serie) >= 2 \
-        and (not numero or numero in titolo or numero == campi.get("Number")) \
+    # un anno che è nel titolo («Deadly Class 7: 1988») non è quello di uscita
+    anni, anno = set(re.findall(r"\b(?:19|20)\d\d\b", nome)) - titolo, campi.get("Year", "")
+    # «Cap 2 vol 2» ha due volte il 2: «Cap 3 vol 2» è un altro albo; e il 100 di «100% Panini» non è quello del titolo
+    numeri = lambda testo: Counter(p for p in parole(testo) if p.isdigit())
+    return bool(serie) and serie | titolo <= nel_nome and numeri(f"{campi['Series']} {campi.get('Title', '')}") <= numeri(nome) and sum(not p.isdigit() for p in titolo - serie) >= 2 \
+        and (not numero or any(p.isdigit() for p in titolo) or campi.get("Number") in nel_nome - serie) \
         and (not anni or not anno.isdigit() or any(abs(int(a) - int(anno)) <= 1 for a in anni))
 
 

@@ -737,6 +737,18 @@ class TitoloNelNome(unittest.TestCase):
                              ("Red Nova 7 Rinascita", False),                          # un'altra collana?
                              ("100% Prova Comics - Red Nova 7 Rinascita (2019)", False)):   # ristampa
             self.assertEqual(ricerca.titolo_nel_nome(albo, nome), atteso, nome)
+        def hd(numero, titolo, anno):
+            return {"campi": {"Series": "Prova Comics 100% HD", "Number": numero, "Title": titolo, "Year": anno}}
+        for uno, nome, atteso in (
+                (hd("29", "Strano Frutto", "2017"), "100_ Prova Comics HD 29 - Strano Frutto (Prova 2017-10-26)", True),   # «_» per «%»
+                (hd("29", "Strano Frutto", "2017"), "100_ Prova Comics HD 30 - Strano Frutto (Prova 2017-10-26)", False),
+                (hd("100", "Strano Frutto", "2017"), "100% Prova Comics HD 29 - Strano Frutto", False),   # il 100 è della serie
+                (hd("52", "Classe Nera, vol 7: 1988. Come sangue", "2019"), "100%_Prova_Comics_HD_52_Classe_Nera_7_1988_Come_sangue", True),
+                (hd("45", "Poteri, Cap 2 vol 2: Titani", "2011"), "Prova Comics 100% HD - Poteri, Cap 2 vol 2: Titani", True),
+                (hd("45", "Poteri, Cap 2 vol 2: Titani", "2011"), "Prova Comics 100% HD - Poteri, Cap 3 vol 2: Titani", False),
+                (hd("500", "Croce +100 - Mimo", "2019"), "Prova Comics 100% HD - Croce +101 - Mimo", False),
+                (hd("33", "Sette Eterni, vol 1: Il dio", "2017"), "100%_Prova_Comics_HD_32_Sette_Eterni_1_Il_Dio", True)):   # numerato diverso
+            self.assertEqual(ricerca.titolo_nel_nome(uno, nome), atteso, nome)
         self.assertFalse(ricerca.titolo_nel_nome({"campi": {"Series": "Nova", "Number": "1", "Title": "Fine"}}, "Nova 1 Fine"))
         self.assertFalse(ricerca.titolo_nel_nome({"campi": {"Series": "Nova", "Title": ""}}, "Nova 1"))
 
