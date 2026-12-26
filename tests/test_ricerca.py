@@ -120,7 +120,7 @@ class TestComicsBox(unittest.TestCase):
     def test_429_riprova_e_poi_si_arrende(self):
         with mock.patch.object(ricerca, "richiesta_bytes", side_effect=errore_429) as richiesta, \
                 mock.patch.object(ricerca.time, "sleep"), \
-                mock.patch.object(ricerca.cb_ferma, "wait") as attesa:
+                mock.patch.object(ricerca.cb_ferma, "wait", return_value=False) as attesa:
             with self.assertRaises(ricerca.ErroreRicerca):
                 ricerca.cb_scarica("http://x/1")
         self.assertEqual(richiesta.call_count, 3)
@@ -245,6 +245,27 @@ class TestComicsBoxLink(unittest.TestCase):
                 mock.patch.object(ricerca.cb_ferma, "wait", side_effect=attese.append):
             self.assertEqual(ricerca.cb_scarica("http://x/insisti", insisti=True), "finalmente")
         self.assertEqual(attese, [30, 45, 30])
+        # casella accesa mentre aspetta: da lì in poi insiste
+        risposte[:] = [None, None, None, None, b"finalmente"]
+        attese.clear()
+
+        def aspetta(secondi):
+            attese.append(secondi)
+            if len(attese) == 2:
+                ricerca.cb_insisti.set()
+        try:
+            with mock.patch.object(ricerca, "richiesta_bytes", side_effect=sito), \
+                    mock.patch.object(ricerca.cb_ferma, "wait", side_effect=aspetta):
+                self.assertEqual(ricerca.cb_scarica("http://x/insisti3"), "finalmente")
+        finally:
+            ricerca.cb_insisti.clear()
+        self.assertEqual(attese, [15, 30, 30, 45])
+        # finestra chiusa durante l'attesa, e subito aperta quella del prossimo fumetto: la richiesta vecchia smette
+        with mock.patch.object(ricerca, "richiesta_bytes", side_effect=errore_429) as richiesta, \
+                mock.patch.object(ricerca.cb_ferma, "wait", return_value=True):
+            with self.assertRaises(ricerca.ErroreRicerca):
+                ricerca.cb_scarica("http://x/insisti4", insisti=True)
+        self.assertEqual(richiesta.call_count, 1)
         # fermato (finestra chiusa): niente altre richieste
         ricerca.cb_ferma.set()
         try:

@@ -425,6 +425,10 @@ class SearchDialog(QDialog):
         self.timer_schede = QTimer(self)
         self.timer_schede.setInterval(500)
         self.timer_schede.timeout.connect(self._aggiorna_schede)
+        self.timer_dettagli = QTimer(self)            # «riprovo fra 30 s» anche mentre aspetta i dettagli
+        self.timer_dettagli.setInterval(1000)
+        self.timer_dettagli.timeout.connect(self._aggiorna_dettagli)
+        self.timer_dettagli.start()
         self.combo_fonte.currentTextChanged.connect(self._cambio_fonte)
         self.filtro.textChanged.connect(self._filtra)
         self.lista.currentRowChanged.connect(self._cambia_risultato)
@@ -446,6 +450,7 @@ class SearchDialog(QDialog):
         cb_insisti.clear()
         self.id_ricerca += 1                          # ricerca ancora in corso: niente avvisi a finestra chiusa
         self.timer.stop()
+        self.timer_dettagli.stop()
         super().done(esito)
 
     def _casella_comicsbox(self, chiave, casella, acceso):
@@ -474,6 +479,9 @@ class SearchDialog(QDialog):
         _settings().setValue(f"ricerca/cb_{chiave}", acceso)
         if chiave == "insisti":
             (cb_insisti.set if acceso else cb_insisti.clear)()
+            r = self._selezionato()
+            if acceso and r is not None and r.get("dettagli_stato") == "errore":
+                self._seleziona()                     # si era arreso: riprova subito
         elif acceso:
             self._scarica_schede()
         elif self._scaricando:
@@ -536,6 +544,8 @@ class SearchDialog(QDialog):
         su_comicsbox = self.combo_fonte.currentText() == "ComicsBox"
         self.insisti.setVisible(su_comicsbox)
         self.schede.setVisible(su_comicsbox)
+        # non solo con Cerca: anche i dettagli di un albo trovato sul disco si chiedono al sito
+        (cb_insisti.set if su_comicsbox and self.insisti.isChecked() else cb_insisti.clear)()
         if not su_comicsbox and self._scaricando:
             cb_ferma.set()
         elif su_comicsbox and not self._scaricando:
@@ -687,12 +697,19 @@ class SearchDialog(QDialog):
         righe = [f"{c}: {r['campi'][c]}" for c in ORDINE_ANTEPRIMA if r["campi"].get(c)]
         righe += r.get("note") or []
         if r.get("dettagli_stato") == "in corso":
-            righe.append("\n" + tr("(carico autori, trama e altri dettagli...)"))
+            righe.append("\n" + tr("(carico autori, trama e altri dettagli...)") + self._riprovo_fra())
         elif r.get("dettagli_stato") == "errore":
             righe.append("\n" + tr("(dettagli non disponibili: {errore})", errore=r.get('dettagli_errore', '')))
         if r["campi"].get("Summary"):
             righe.append(f"\nSummary:\n{r['campi']['Summary']}")
         return "\n".join(righe)
+
+    def _aggiorna_dettagli(self):
+        r = self._selezionato()
+        if r is not None and r.get("dettagli_stato") == "in corso":
+            testo = self._testo_anteprima(r)
+            if testo != self.anteprima.toPlainText():
+                self.anteprima.setPlainText(testo)
 
     def _seleziona(self):
         r = self._selezionato()
@@ -701,7 +718,7 @@ class SearchDialog(QDialog):
         self.anteprima.setPlainText(self._testo_anteprima(r))
         self._mostra_copertina(r.get("copertina"))
         f = self.fonte()
-        if f["dettagli"] and not r.get("dettagli_stato"):
+        if f["dettagli"] and r.get("dettagli_stato") in (None, "errore"):   # dopo un errore, riscegliendolo si riprova
             r["dettagli_stato"] = "in corso"
             self.anteprima.setPlainText(self._testo_anteprima(r))
             chiave = self._chiave()

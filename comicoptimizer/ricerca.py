@@ -571,13 +571,12 @@ def cb_scarica(url, insisti=None):
     # ComicsBox risponde 429 già dopo poche ricerche ravvicinate: una richiesta alla volta,
     # mai due volte la stessa pagina (anche fra un avvio e l'altro) e attesa prima di arrendersi.
     # Con `insisti` (o la casella) non ci si arrende: 30 s, 45 s, 30 s… finché risponde o si ferma
-    insisti = cb_insisti.is_set() if insisti is None else insisti
     with cb_blocco:
         if url not in cb_pagine and (salvata := _cb_cache(url)) is not None:
             cb_pagine[url] = salvata
         if url not in cb_pagine:
-            attese = itertools.cycle(CB_ATTESE_INSISTI) if insisti else iter((15, 30, None))
-            for attesa in attese:
+            attese_insisti, attese = itertools.cycle(CB_ATTESE_INSISTI), iter((15, 30))
+            while True:
                 if cb_ferma.is_set():
                     raise ErroreRicerca(tr("Download fermato."), 429)
                 try:
@@ -586,17 +585,19 @@ def cb_scarica(url, insisti=None):
                 except ErroreRicerca as e:
                     if e.codice != 429:
                         raise
+                    # a ogni rifiuto: la casella si può accendere mentre si aspetta
+                    ancora = cb_insisti.is_set() if insisti is None else insisti
+                    attesa = next(attese_insisti if ancora else attese, None)
                     if attesa is None:
                         raise ErroreRicerca(tr("ComicsBox limita le richieste troppo ravvicinate. Riprova tra un minuto."), 429)
-                    if not insisti:
-                        cb_ferma.wait(attesa)
-                        continue
                     log.info(f"ComicsBox ha rifiutato, riprovo fra {attesa} s: {url}")
                     cb_attesa.update(fino=time.monotonic() + attesa, url=url)
                     try:
-                        cb_ferma.wait(attesa)
+                        fermato = cb_ferma.wait(attesa)
                     finally:
                         cb_attesa.clear()
+                    if fermato:                       # anche se la finestra del prossimo fumetto l'ha già rispento
+                        raise ErroreRicerca(tr("Download fermato."), 429)
             _cb_cache(url, cb_pagine[url])
         return cb_pagine[url]
 

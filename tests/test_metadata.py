@@ -729,6 +729,37 @@ def test_caselle_comicsbox(app, work, md):
         s.insisti.setChecked(False)
         s.insisti.setChecked(True)                        # «Non mostrare più»: niente avviso
         assert len(avvisi) == 2, avvisi
+        # la finestra del fumetto dopo parte dal disco, senza «Cerca»: la casella accesa deve valere anche lì
+        s.reject()
+        assert not ricerca.cb_insisti.is_set()
+        s = md.SearchDialog("Flash 5", {}, None, "2 di 3")
+        assert s.insisti.isChecked() and ricerca.cb_insisti.is_set()
+        # dettagli rifiutati: riscegliendo l'albo, o accendendo la casella, si riprova
+        prove, veri = [], md.FONTI_RICERCA["ComicsBox"]["dettagli"]
+
+        def dettagli(_chiave, _r):
+            prove.append(1)
+            if len(prove) < 3:
+                raise md.ErroreRicerca("limite", 429)
+            return {"Writer": "Rossi"}
+        md.FONTI_RICERCA["ComicsBox"]["dettagli"] = dettagli
+        try:
+            r = {"etichetta": "Flash # 5", "campi": {"Series": "Flash"}, "note": [],
+                 "grezzo": {"url": "https://www.comicsbox.it/albo/FLASH_R_005"}}
+            s.risultati[:] = [r]
+            s._filtra()
+            s._primo()
+            for attese, riprova in ((1, s._seleziona), (2, lambda: (s.insisti.setChecked(False), s.insisti.setChecked(True)))):
+                assert attendi(app, lambda: r["dettagli_stato"] == "errore") and len(prove) == attese
+                riprova()
+            assert r["dettagli_stato"] == "in corso"
+            ricerca.cb_attesa.update(fino=time.monotonic() + 30)
+            s._aggiorna_dettagli()
+            assert "riprovo fra" in s.anteprima.toPlainText(), s.anteprima.toPlainText()
+            ricerca.cb_attesa.clear()
+            assert attendi(app, lambda: r["dettagli_stato"] == "ok") and r["campi"]["Writer"] == "Rossi"
+        finally:
+            md.FONTI_RICERCA["ComicsBox"]["dettagli"] = veri
         # schede: dagli albi della serie del link, in un thread, con Stop
         chiesti = []
         ricerca.cb_pagine_serie.update(codice="FLASH_R", totale=1, fatte=1)
