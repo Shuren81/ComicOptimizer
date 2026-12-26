@@ -1289,4 +1289,22 @@ DE = {
         "{n} Ergebnisse auf der Festplatte gefunden, ohne die Website aufzurufen.",
     "L'albo cercato non è sul disco: scegli tu il numero qui sotto, o cerca sul sito.":
         "Das gesuchte Heft ist nicht auf der Festplatte: Wähle unten das Heft oder suche auf der Website.",
+    'Cerca autore…':
+        'Autor suchen…',
+    'Cerca autore':
+        'Autor suchen',
+    'Scrivi il nome di un autore e scegli fra le sue opere.':
+        'Gib den Namen eines Autors ein und wähle aus seinen Werken.',
+    "Nome dell'autore:":
+        'Name des Autors:',
+    'Vedi le opere ▸':
+        'Werke anzeigen ▸',
+    'Fai doppio clic o premi «Vedi le opere».':
+        'Doppelklicke oder drücke „Werke anzeigen“.',
+    '(leggo gli albi…)':
+        '(Hefte werden gelesen…)',
+    'Scegli il numero ({n} albi):':
+        'Wähle die Nummer ({n} Hefte):',
+    '{n} autori trovati: scegli quello giusto.':
+        '{n} Autoren gefunden: Wähle den richtigen.',
 }

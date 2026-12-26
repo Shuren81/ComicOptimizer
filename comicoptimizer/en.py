@@ -1264,4 +1264,22 @@ EN = {
         "{n} results found on disk, without going to the website.",
     "L'albo cercato non è sul disco: scegli tu il numero qui sotto, o cerca sul sito.":
         "The issue you want is not on disk: choose the issue below, or search the website.",
+    'Cerca autore…':
+        'Search author…',
+    'Cerca autore':
+        'Search author',
+    'Scrivi il nome di un autore e scegli fra le sue opere.':
+        "Type an author's name and choose among their works.",
+    "Nome dell'autore:":
+        "Author's name:",
+    'Vedi le opere ▸':
+        'See their works ▸',
+    'Fai doppio clic o premi «Vedi le opere».':
+        'Double-click or press “See their works”.',
+    '(leggo gli albi…)':
+        '(reading the issues…)',
+    'Scegli il numero ({n} albi):':
+        'Choose the number ({n} issues):',
+    '{n} autori trovati: scegli quello giusto.':
+        '{n} authors found: choose the right one.',
 }

@@ -1289,4 +1289,22 @@ PT_BR = {
         "{n} resultados encontrados no disco, sem acessar o site.",
     "L'albo cercato non è sul disco: scegli tu il numero qui sotto, o cerca sul sito.":
         "A edição procurada não está no disco: escolha a edição abaixo ou busque no site.",
+    'Cerca autore…':
+        'Buscar autor…',
+    'Cerca autore':
+        'Buscar autor',
+    'Scrivi il nome di un autore e scegli fra le sue opere.':
+        'Digite o nome de um autor e escolha entre as obras dele.',
+    "Nome dell'autore:":
+        'Nome do autor:',
+    'Vedi le opere ▸':
+        'Ver as obras ▸',
+    'Fai doppio clic o premi «Vedi le opere».':
+        'Clique duas vezes ou aperte “Ver as obras”.',
+    '(leggo gli albi…)':
+        '(lendo as edições…)',
+    'Scegli il numero ({n} albi):':
+        'Escolha o número ({n} edições):',
+    '{n} autori trovati: scegli quello giusto.':
+        '{n} autores encontrados: escolha o certo.',
 }

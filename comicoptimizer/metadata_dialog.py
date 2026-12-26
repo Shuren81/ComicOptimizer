@@ -18,6 +18,7 @@ from PyQt6.QtWidgets import (
     QGridLayout,
     QGroupBox,
     QHBoxLayout,
+    QInputDialog,
     QLabel,
     QLineEdit,
     QListWidget,
@@ -234,6 +235,7 @@ def senza_zeri(testo):
 class SearchDialog(QDialog):
     """Ricerca online. Con "Applica", `scelti` contiene i campi del risultato. In una sequenza di file
     (`posizione` = "3 di 12") c'è anche "Salta": la finestra si chiude con `saltato` = True."""
+    ultimo_autore = ""                                # riproposto al fumetto dopo
 
     def __init__(self, nome_file, valori, parent=None, posizione=""):
         super().__init__(parent)
@@ -313,6 +315,11 @@ class SearchDialog(QDialog):
         self.b_ferma.setEnabled(False)
         self.b_ferma.clicked.connect(self._ferma_ricerca)
         griglia.addWidget(self.b_ferma, 4, 2)
+        self.b_autore = QPushButton(tr("Cerca autore…"))
+        self.b_autore.setToolTip(tr("Scrivi il nome di un autore e scegli fra le sue opere."))
+        self.b_autore.setAutoDefault(False)
+        self.b_autore.clicked.connect(self._chiedi_autore)
+        griglia.addWidget(self.b_autore, 4, 1, Qt.AlignmentFlag.AlignRight)
         griglia.setColumnStretch(1, 1)
         sinistra.addLayout(griglia)
 
@@ -370,7 +377,8 @@ class SearchDialog(QDialog):
         colonna.addWidget(self.albi, 1)
         self.riquadro_albi.hide()
         sinistra.addWidget(self.riquadro_albi, 1)
-        self.b_applica = QPushButton(tr("Applica ai campi e vai al prossimo") if posizione else tr("Applica ai campi"))
+        self.testo_applica = tr("Applica ai campi e vai al prossimo") if posizione else tr("Applica ai campi")
+        self.b_applica = QPushButton(self.testo_applica)
         set_variant(self.b_applica, "success")
         self.b_applica.setAutoDefault(False)
         riga = QHBoxLayout()
@@ -544,6 +552,7 @@ class SearchDialog(QDialog):
         su_comicsbox = self.combo_fonte.currentText() == "ComicsBox"
         self.insisti.setVisible(su_comicsbox)
         self.schede.setVisible(su_comicsbox)
+        self.b_autore.setVisible("autori" in f)
         # non solo con Cerca: anche i dettagli di un albo trovato sul disco si chiedono al sito
         (cb_insisti.set if su_comicsbox and self.insisti.isChecked() else cb_insisti.clear)()
         if not su_comicsbox and self._scaricando:
@@ -609,6 +618,7 @@ class SearchDialog(QDialog):
 
     def _svuota(self):
         self.risultati.clear()
+        self.b_applica.setText(self.testo_applica)
         self.serie_aperta = None
         self.riquadro_albi.hide()
         self.b_sito.hide()
@@ -631,11 +641,21 @@ class SearchDialog(QDialog):
             self._elenca_albi()
 
     def _cambia_risultato(self):
-        """Scelta una serie di ComicsBox: sotto si apre l'elenco dei suoi albi, letto dal disco."""
+        """Scelta una serie di ComicsBox: sotto si apre l'elenco dei suoi albi, letto dal disco. Lo stesso con le
+        serie di un autore su ComicVine, ma gli albi si chiedono al sito."""
         self.serie_aperta = None
         self.riquadro_albi.hide()
         r = self._selezionato()
+        autore = r is not None and r.get("autore")
+        self.b_applica.setText(tr("Vedi le opere ▸") if autore else self.testo_applica)
         if r is None:
+            return
+        if autore:
+            self.anteprima.setPlainText(r["etichetta"] + "\n\n" + tr("Fai doppio clic o premi «Vedi le opere»."))
+            self._mostra_copertina(None)
+            return
+        if "serie" in r.get("grezzo", {}):
+            self._apri_serie_autore(r)
             return
         if self.combo_fonte.currentText() != "ComicsBox" or "/serie/" not in r["grezzo"].get("url", ""):
             self._seleziona()
@@ -660,6 +680,36 @@ class SearchDialog(QDialog):
 
         in_background(self, lambda: cb_albi_salvati(r["grezzo"]["url"]), fine)
 
+    def _apri_serie_autore(self, r):
+        testo = self._testo_anteprima(r)
+        self._mostra_copertina(r.get("copertina"))
+        self.anteprima.setPlainText(testo + "\n\n" + tr("(leggo gli albi…)"))
+        f, chiave = self.fonte(), self._chiave()
+
+        def fine(esito, errore):
+            if not errore:
+                r["albi"] = esito                     # riscegliendola non si richiede
+            if self.lista.currentRow() < 0 or self._selezionato() is not r or self.serie_aperta is not None:
+                return
+            if errore:
+                log.warning(f"Albi di «{r['etichetta']}» non letti: {errore!r}")
+                self.anteprima.setPlainText(testo + "\n\n" + tr("(dettagli non disponibili: {errore})", errore=errore))
+                return
+            self.albi_serie, self.serie_aperta = esito, r
+            self.titolo_albi.setText(tr("Scegli il numero ({n} albi):", n=len(esito)))
+            self.b_altri_albi.hide()
+            self.riquadro_albi.show()
+            self._elenca_albi()
+
+        def avvia():                                  # di passaggio con le frecce: niente richieste inutili
+            if self._selezionato() is r and self.fonte() is f:
+                in_background(self, lambda: f["albi"](chiave, r), fine)
+
+        if "albi" in r:
+            fine(r["albi"], None)
+        else:
+            QTimer.singleShot(400, avvia)
+
     def _elenca_albi(self):
         """Gli albi della serie aperta che passano il filtro; già scelto il più simile al fumetto."""
         prima = self._selezionato()
@@ -668,6 +718,8 @@ class SearchDialog(QDialog):
         self.albi_visibili = [self.serie_aperta] + trovati
         testo = self._testo_cercato(cercato.strip())
         scelto = prima if any(a is prima for a in trovati) else cb_piu_simile(trovati, testo, self.numero_file)
+        if scelto is None and "serie" in self.serie_aperta.get("grezzo", {}) and len(trovati) == 1 and not self.numero_file:
+            scelto = trovati[0]                       # volume unico di un autore: è quello
         righe = [tr("— solo la serie, senza numero —")]
         for a in trovati:
             campi, data = a["campi"], a["grezzo"].get("data") or a["campi"].get("Year")
@@ -800,6 +852,7 @@ class SearchDialog(QDialog):
 
     def _ricerca_attiva(self, attiva):
         self.b_cerca.setEnabled(not attiva)
+        self.b_autore.setEnabled(not attiva)
         self.b_ferma.setEnabled(attiva)
 
     def _ferma_ricerca(self):
@@ -813,14 +866,28 @@ class SearchDialog(QDialog):
             self._ricerca_attiva(False)
             self.stato.setText(tr("Ricerca fermata."))
 
-    def cerca(self, sito=False, link=""):
-        """`sito`: senza guardare prima le pagine già salvate sul disco. `link`: questa serie, tutta, dal sito."""
+    def _chiedi_autore(self):
+        """Il nome in una finestrella: nel campo di ricerca resta il fumetto, che serve per trovare l'opera più simile.
+        Propone quello che hai scritto nel campo, o l'ultimo autore cercato."""
+        scritto = self.query.text().strip()
+        nome, ok = QInputDialog.getText(self, tr("Cerca autore"), tr("Nome dell'autore:"), text=(
+            scritto if scritto != self.query_proposta and "comicsbox.it/" not in scritto else SearchDialog.ultimo_autore))
+        if ok and nome.strip():
+            SearchDialog.ultimo_autore = nome.strip()
+            self.query.setText(self.query_proposta)
+            self.cerca(autore=nome.strip())
+
+    def cerca(self, sito=False, link="", autore=None):
+        """`sito`: senza guardare prima le pagine già salvate sul disco. `link`: questa serie, tutta, dal sito.
+        `autore`: un nome da cercare, o un autore scelto fra quelli trovati, per averne le opere."""
         if not self.b_cerca.isEnabled():
             return
         nome, f = self.combo_fonte.currentText(), self.fonte()
         chiave, query = self._chiave(), link or self.query.text().strip()
+        if autore:
+            query = autore if isinstance(autore, str) else autore["etichetta"]
         dal_disco = []
-        isbn = isbn_da_testo(query)                   # con qualunque fonte: lo conosce solo SBN
+        isbn = "" if autore else isbn_da_testo(query)             # con qualunque fonte: lo conosce solo SBN
         if not isbn and f["chiave_config"] and not chiave and not f.get("chiave_facoltativa"):
             self._apri_opzioni()                      # la chiave si inserisce lì, poi si cerca
             chiave = self._chiave()
@@ -872,11 +939,14 @@ class SearchDialog(QDialog):
                 self._mostra_dal_disco(esito, query)
             else:
                 # prima chi ha più parole in comune con la ricerca; a parità resta l'ordine della fonte
-                if f.get("memoria") is not None:
+                if esito[0].get("autore"):            # nell'ordine della fonte: prima il nome più simile
+                    self.stato.setText(tr("{n} autori trovati: scegli quello giusto.", n=len(esito)))
+                elif f.get("memoria") is not None:
                     esito = ordina_per_parole(
                         [f["memoria"].setdefault(r["grezzo"]["url"], r) for r in esito], self.testo_file, self.numero_file)
                 else:
-                    esito = ordina_per_parole(esito, query, self.numero_file)   # in cima il numero del file
+                    # in cima il numero del file; fra le opere di un autore, quella col titolo del file
+                    esito = ordina_per_parole(esito, self.testo_file if autore else query, self.numero_file)
                 self.risultati.extend(esito)
                 self._filtra()
                 self._primo()
@@ -894,6 +964,8 @@ class SearchDialog(QDialog):
         def lavoro():
             if isbn:
                 return sbn_cerca(isbn)
+            if autore:
+                return f["autori" if isinstance(autore, str) else "opere"](chiave, autore)
             if f.get("disco") and not sito and not link and (trovati := self._leggi_disco(query)):
                 dal_disco.append(True)
                 return trovati
@@ -976,6 +1048,9 @@ class SearchDialog(QDialog):
         r = self._selezionato()
         if r is None:
             QMessageBox.information(self, tr("Ricerca"), tr("Seleziona un elemento dalla lista."))
+            return
+        if r.get("autore"):
+            self.cerca(autore=r)
             return
         if r.get("dettagli_stato") == "in corso":
             QMessageBox.information(self, tr("Ricerca"), tr("Sto ancora caricando i dettagli: attendi un istante e riprova."))

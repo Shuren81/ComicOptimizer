@@ -963,6 +963,57 @@ def test_ferma_ricerca(app, work, md):
         QSettings(*md.SETTINGS).remove("ricerca/fonte")
 
 
+def test_cerca_autore(app, work, md):
+    """«Cerca autore»: nomi → opere → albi della serie; in cima l'opera del fumetto; il nome si ripropone al file dopo."""
+    voce = lambda nome, **g: {"etichetta": nome, "copertina": None, "campi": {"Series": nome}, "grezzo": g}
+    chiesti = []
+
+    def autori(_k, nome):
+        chiesti.append(nome)
+        return [{**voce("Pina Penna"), "campi": {}, "autore": True}, {**voce("Ugo Penna"), "campi": {}, "autore": True}]
+
+    def albi(_k, r):
+        chiesti.append(r["etichetta"])
+        return [{**voce("Verde #1"), "campi": {"Series": "Verde", "Number": "1"}}]
+    md.FONTI_RICERCA["Autori"] = {
+        "chiave_config": None, "etichetta_chiave": "", "aiuto": "", "url_aiuto": "", "cerca": None, "formatta_titoli": False,
+        "query_iniziale": lambda s, n: f"{s} {n}".strip(), "dettagli": lambda _k, r: {"Writer": "Penna"},
+        "autori": autori, "opere": lambda _k, a: [voce("Rosso", serie=1), voce("Verde", serie=2)], "albi": albi}
+    vero, proposti = md.QInputDialog.getText, []
+    md.QInputDialog.getText = lambda *_a, text="": (proposti.append(text) or "penna", True)
+    try:
+        QSettings(*md.SETTINGS).setValue("ricerca/fonte", "Autori")
+        s = md.SearchDialog("Verde", {})
+        s.query.setText("Penn")
+        s.b_autore.click()
+        assert attendi(app, lambda: s.lista.count() == 2) and chiesti == ["penna"] and proposti == ["Penn"]
+        assert s.query.text() == s.query_proposta == "Verde", "resta il fumetto, per trovare l'opera più simile"
+        assert s.b_applica.text().startswith("Vedi le opere") and "2 autori" in s.stato.text()
+        s.applica()                                       # non chiude: apre le opere
+        assert attendi(app, lambda: s.serie_aperta is not None) and s.scelti is None
+        assert s.visibili[0]["etichetta"] == "Verde" and s.b_applica.text() == "Applica ai campi"
+        assert s._selezionato()["campi"]["Number"] == "1", "volume unico: già scelto"
+        s.lista.setCurrentRow(1)
+        s.lista.setCurrentRow(0)                          # già letta: non si richiede
+        assert attendi(app, lambda: s._selezionato().get("dettagli_stato") == "ok") and chiesti == ["penna", "Verde"]
+        s.applica()
+        assert s.scelti == {"Series": "Verde", "Number": "1", "Writer": "Penna"}, s.scelti
+        s = md.SearchDialog("Rosso 5", {})
+        s.b_autore.click()
+        assert proposti[-1] == "penna", "l'ultimo autore"
+        attendi(app, lambda: s.lista.count() == 2)
+        s.reject()
+        QSettings(*md.SETTINGS).setValue("ricerca/fonte", "AniList")
+        s = md.SearchDialog("Rosso 5", {})
+        assert s.b_autore.isHidden()
+        s.reject()
+    finally:
+        md.QInputDialog.getText = vero
+        del md.FONTI_RICERCA["Autori"]
+        md.SearchDialog.ultimo_autore = ""
+        QSettings(*md.SETTINGS).remove("ricerca/fonte")
+
+
 def main():
     work = tempfile.mkdtemp(prefix="comicopt_metadata_")
     app = QApplication([])
@@ -971,7 +1022,7 @@ def main():
         from comicoptimizer import history, metadata_dialog as md
         history.HISTORY_PATH = os.path.join(work, "rinomine.jsonl")   # non il registro vero
         for prova in (test_finestra, test_altri_formati, test_cartella, test_suwayomi,
-                      test_prima_sul_disco, test_ferma_ricerca,   # prima di test_ricerca, che sostituisce SearchDialog.cerca
+                      test_prima_sul_disco, test_ferma_ricerca, test_cerca_autore,   # prima di test_ricerca, che sostituisce SearchDialog.cerca
                       test_ricerca, test_copertina, test_catena_e_cronologia,
                       test_caselle_comicsbox):
             cartella = os.path.join(work, prova.__name__)

@@ -292,6 +292,58 @@ def cv_cerca(chiave, query):
     return _cv_risultati(dati.get("results") or [], testo, numero_cercato)
 
 
+def _cv_json(chiave, percorso, **parametri):
+    dati = richiesta_json(f"{CV_API}/{percorso}/?" + urllib.parse.urlencode(
+        {"api_key": chiave, "format": "json", **parametri}), timeout=45)
+    controlla_stato_cv(dati)
+    return dati.get("results") or []
+
+
+def _cv_per_id(chiave, percorso, codici, campi):
+    """Le schede di tanti codici insieme: 100 per richiesta."""
+    codici = list(codici)
+    return [voce for i in range(0, len(codici), 100) for voce in _cv_json(
+        chiave, percorso, limit=100, field_list=campi, filter="id:" + "|".join(map(str, codici[i:i + 100])))]
+
+
+def cv_cerca_autore(chiave, nome):
+    """Gli autori con quel nome; se è uno solo, subito le sue serie."""
+    persone = _cv_json(chiave, "search", resources="person", query=nome, limit=50, field_list="id,name,country")
+    cercate = set(parole(nome))                       # «geoff johns» trova anche «Harold Johns»: solo se manca quello vero
+    persone = [p for p in persone if cercate <= set(parole(p.get("name") or ""))] or persone
+    autori = [{"etichetta": p["name"] + (f" ({p['country']})" if p.get("country") else ""), "copertina": None,
+               "campi": {}, "grezzo": p, "autore": True} for p in persone]
+    return cv_opere(chiave, autori[0]) if len(autori) == 1 else autori
+
+
+def cv_opere(chiave, autore):
+    """Le serie a cui ha lavorato; gli albi di una serie li legge cv_albi quando la scegli."""
+    persona = _cv_json(chiave, f"person/4040-{autore['grezzo']['id']}", field_list="volume_credits,issues") or {}
+    suoi = {a["id"] for a in persona.get("issues") or []}
+    serie = _cv_per_id(chiave, "volumes", dict.fromkeys(v["id"] for v in persona.get("volume_credits") or []),
+                       "id,name,start_year,publisher,image")
+    risultati = []
+    for v in serie:
+        editore = (v.get("publisher") or {}).get("name") or ""
+        fra_parentesi = ", ".join(filter(None, (editore, v.get("start_year"))))
+        risultati.append({"etichetta": (v.get("name") or "") + (f" ({fra_parentesi})" if fra_parentesi else ""),
+                          "copertina": (v.get("image") or {}).get("medium_url"),
+                          "campi": {"Series": v.get("name") or "", "Publisher": editore},
+                          "grezzo": {"serie": v["id"], "suoi": suoi}})
+    return sorted(risultati, key=lambda r: get_natural_sort_key(r["etichetta"]))
+
+
+def cv_albi(chiave, serie):
+    """Gli albi della serie fatti dall'autore (tutti, se ComicVine non dice quali)."""
+    volume = _cv_json(chiave, f"volume/4050-{serie['grezzo']['serie']}", field_list="issues") or {}
+    tutti = [a["id"] for a in volume.get("issues") or []]
+    codici = [c for c in tutti if c in serie["grezzo"]["suoi"]] or tutti
+    albi = _cv_risultati(_cv_per_id(chiave, "issues", codici, CV_CAMPI_RICERCA), "", "")
+    for a in albi:
+        a["campi"]["Publisher"] = serie["campi"]["Publisher"]
+    return albi
+
+
 def pulisci_descrizione_cv(testo):
     testo = re.split(r"(?i)<h[2-4][^>]*>\s*list of covers", testo or "")[0]
     testo = re.sub(r"(?is)<table.*?</table>", "", testo)
@@ -881,6 +933,27 @@ def cb_da_link(url):
     return cb_con_albi(risultati, "", tutte_le_pagine=True) if "/serie/" in url else risultati
 
 
+def cb_cerca_autore(_chiave, nome):
+    """La ricerca «Autore» del sito: gli autori con quel nome; se è uno solo, subito le sue opere."""
+    if BeautifulSoup is None:
+        raise ErroreRicerca(tr("Libreria 'beautifulsoup4' non installata. Esegui: pip install beautifulsoup4"))
+    uguale = " ".join(nome.lower().split())
+    pagina = cb_scarica(f"{CB_SITO}search.php?stringa={urllib.parse.quote(uguale)}&criterio=autore")
+    # uno solo: il sito rimanda alla sua pagina, window.location.href="\/autore\/rech_zerocalcare_michele"
+    unico = re.search(r'location\.href\s*=\s*"([^"]*autore[^"]+)"', pagina)
+    if unico:
+        return cb_opere(_chiave, {"grezzo": {"url": urllib.parse.urljoin(CB_SITO, unico[1].replace("\\/", "/"))}})
+    autori = {urllib.parse.urljoin(CB_SITO, a["href"]): a.get_text(" ", strip=True)
+              for a in BeautifulSoup(pagina, "html.parser").select("a[href*='/autore/']")}
+    cercate = set(parole(nome))                       # «johns» trova anche i Johnson: prima i Johns
+    return sorted(({"etichetta": n, "copertina": None, "campi": {}, "grezzo": {"url": u}, "autore": True}
+                   for u, n in autori.items() if n), key=lambda r: not cercate <= set(parole(r["etichetta"])))
+
+
+def cb_opere(_chiave, autore):
+    return cb_da_link(autore["grezzo"]["url"])
+
+
 def cb_cerca(_chiave, query):
     if BeautifulSoup is None:
         raise ErroreRicerca(tr("Libreria 'beautifulsoup4' non installata. Esegui: pip install beautifulsoup4"))
@@ -1448,6 +1521,9 @@ FONTI_RICERCA = {
                 "aiuto": "Chiave gratuita su comicvine.gamespot.com/api",
                 "url_aiuto": "https://comicvine.gamespot.com/api/",
                 "cerca": cv_cerca,
+                "autori": cv_cerca_autore,           # nome → autori, o le opere se l'autore è uno solo
+                "opere": cv_opere,                   # autore scelto → le sue opere
+                "albi": cv_albi,                     # serie di un autore → i suoi albi
                 "dettagli": cv_dettagli,
                 "query_iniziale": lambda serie, numero: f"{serie} {numero}".strip(),
                 "formatta_titoli": True,
@@ -1478,6 +1554,8 @@ FONTI_RICERCA = {
                 "aiuto": "Fumetti pubblicati in Italia: comicsbox.it (puoi anche incollare il link di un albo, di una serie o di un autore)",
                 "url_aiuto": CB_SITO,
                 "cerca": cb_cerca,
+                "autori": cb_cerca_autore,
+                "opere": cb_opere,
                 "dettagli": cb_dettagli,
                 "query_iniziale": lambda serie, numero: f"{serie} {numero}".strip(),
                 "formatta_titoli": False,

@@ -1289,4 +1289,22 @@ ES = {
         "{n} resultados encontrados en el disco, sin acceder al sitio.",
     "L'albo cercato non è sul disco: scegli tu il numero qui sotto, o cerca sul sito.":
         "El número buscado no está en el disco: elige el número abajo o busca en el sitio.",
+    'Cerca autore…':
+        'Buscar autor…',
+    'Cerca autore':
+        'Buscar autor',
+    'Scrivi il nome di un autore e scegli fra le sue opere.':
+        'Escribe el nombre de un autor y elige entre sus obras.',
+    "Nome dell'autore:":
+        'Nombre del autor:',
+    'Vedi le opere ▸':
+        'Ver sus obras ▸',
+    'Fai doppio clic o premi «Vedi le opere».':
+        'Haz doble clic o pulsa «Ver sus obras».',
+    '(leggo gli albi…)':
+        '(leyendo los números…)',
+    'Scegli il numero ({n} albi):':
+        'Elige el número ({n} números):',
+    '{n} autori trovati: scegli quello giusto.':
+        '{n} autores encontrados: elige el correcto.',
 }

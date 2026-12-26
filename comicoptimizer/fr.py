@@ -1289,4 +1289,22 @@ FR = {
         "{n} résultats trouvés sur le disque, sans aller sur le site.",
     "L'albo cercato non è sul disco: scegli tu il numero qui sotto, o cerca sul sito.":
         "Le numéro cherché n'est pas sur le disque\xa0: choisissez-le ci-dessous, ou cherchez sur le site.",
+    'Cerca autore…':
+        'Chercher un auteur…',
+    'Cerca autore':
+        'Chercher un auteur',
+    'Scrivi il nome di un autore e scegli fra le sue opere.':
+        "Tapez le nom d'un auteur et choisissez parmi ses œuvres.",
+    "Nome dell'autore:":
+        "Nom de l'auteur\xa0:",
+    'Vedi le opere ▸':
+        'Voir ses œuvres ▸',
+    'Fai doppio clic o premi «Vedi le opere».':
+        'Double-cliquez ou appuyez sur «\xa0Voir ses œuvres\xa0».',
+    '(leggo gli albi…)':
+        '(lecture des numéros…)',
+    'Scegli il numero ({n} albi):':
+        'Choisissez le numéro ({n} numéros)\xa0:',
+    '{n} autori trovati: scegli quello giusto.':
+        '{n} auteurs trouvés\xa0: choisissez le bon.',
 }

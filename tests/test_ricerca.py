@@ -759,6 +759,44 @@ class Autore(unittest.TestCase):
         self.assertFalse(ricerca.cb_cerca_disco("The Hero 8"), "l'originale straniero no")
 
 
+    def test_cerca_autore_comicsbox(self):
+        """Un nome solo: il sito rimanda alla pagina dell'autore. Più nomi: l'elenco, prima chi ha proprio quel cognome."""
+        pagine = {"stringa=penna%20pina&criterio=autore": '<script>window.location.href="\\/autore\\/penna_pina2";</script>',
+                  "/autore/penna_pina2": AUTORE,
+                  "stringa=penna&criterio=autore": '<a href="/autore/pennac_ugo">UGO PENNAC</a><a href="/autore/penna_pina2">PINA PENNA</a>'}
+        with mock.patch.object(ricerca, "cb_scarica", side_effect=lambda u: next(p for k, p in pagine.items() if u.endswith(k))):
+            self.assertEqual(len(ricerca.cb_cerca_autore("", "Penna  Pina")), 6, "subito le opere")
+            autori = ricerca.cb_cerca_autore("", "penna")
+            self.assertEqual([(a["etichetta"], a["autore"]) for a in autori], [("PINA PENNA", True), ("UGO PENNAC", True)])
+            self.assertEqual(len(ricerca.cb_opere("", autori[0])), 6)
+
+    def test_cerca_autore_comicvine(self):
+        """Autore → serie (100 per richiesta) → solo gli albi suoi, in ordine di numero."""
+        chieste = []
+
+        def sito(url, *_a, **_k):
+            percorso = url.split("/api/")[1].split("/?")[0]
+            par = {k: v[0] for k, v in ricerca.urllib.parse.parse_qs(url.split("?", 1)[1]).items()}
+            codici = [int(c) for c in par.get("filter", "id:")[3:].split("|") if c]
+            chieste.append((percorso, len(codici)))
+            return {"status_code": 1, "results": {
+                "search": [{"id": 7, "name": "Pina Penna", "country": "Italy"}, {"id": 8, "name": "Pina Rossi", "country": None}]
+                if par.get("query") == "pina" else [{"id": 7, "name": "Pina Penna", "country": "Italy"}, {"id": 9, "name": "Ugo Penna"}],
+                "person/4040-7": {"volume_credits": [{"id": n} for n in range(1, 131)], "issues": [{"id": 12}, {"id": 10}]},
+                "volumes": [{"id": c, "name": f"Serie {c}", "start_year": "2016", "publisher": {"name": "Prova"}, "image": None}
+                            for c in codici],
+                "volume/4050-3": {"issues": [{"id": 10}, {"id": 11}, {"id": 12}]},
+                "issues": [{"id": c, "issue_number": str(c), "name": None, "cover_date": "2017-01-01", "volume": {"name": "Serie 3"}}
+                           for c in codici][::-1]}[percorso]}
+        with mock.patch.object(ricerca, "richiesta_json", side_effect=sito):
+            self.assertEqual([a["etichetta"] for a in ricerca.cv_cerca_autore("k", "pina")], ["Pina Penna (Italy)", "Pina Rossi"])
+            serie = ricerca.cv_cerca_autore("k", "Pina Penna")      # «Ugo Penna» non è lei: subito le serie
+            self.assertEqual(chieste[-3:], [("person/4040-7", 0), ("volumes", 100), ("volumes", 30)])
+            self.assertEqual((len(serie), serie[2]["etichetta"]), (130, "Serie 3 (Prova, 2016)"))
+            albi = ricerca.cv_albi("k", serie[2])
+        self.assertEqual([(a["campi"]["Number"], a["campi"]["Publisher"]) for a in albi], [("10", "Prova"), ("12", "Prova")])
+
+
 class TitoloNelNome(unittest.TestCase):
     def test_titolo_nel_nome(self):
         albo = {"campi": {"Series": "100% Prova Comics", "Number": "34", "Title": "Red Nova, vol 7: Rinascita", "Year": "2011"}}
