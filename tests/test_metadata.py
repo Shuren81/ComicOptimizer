@@ -472,6 +472,13 @@ def test_ricerca(app, work, md):
     s2 = md.SearchDialog("Batman & Robin - Year One - Dynamic Duos 005 (2026) (digital)", {}, d, "3 di 13")
     s2.visibili = [voce("Batman and Robin: Year One - Dynamic Duos", "5")]
     assert s2._sicuro() is s2.visibili[0], "«&» e «and» sono la stessa cosa"
+    # albo di una collana, senza anno nel nome: il 7 è del titolo, il numero vero (34) lo dice la fonte
+    s2 = md.SearchDialog("100%_Prova_Comics_Red_Nova_07_Rinascita+", {}, d, "4 di 13")
+    albo = lambda n, titolo: {**voce("100% Prova Comics", n), "campi": {"Series": "100% Prova Comics", "Number": n, "Title": titolo}}
+    s2.visibili = [albo("34", "Red Nova, vol 7: Rinascita"), albo("71", "Red Nova, vol 9: La fine"), voce("100% Prova Comics", "")]
+    assert s2._sicuro() is s2.visibili[0]
+    s2.visibili.append(albo("90", "Red Nova 7: Rinascita"))
+    assert s2._sicuro() is None, "ristampa con lo stesso titolo: sceglie l'utente"
     s.auto.setChecked(False)
     assert not md.SearchDialog("x 1 (2026)", {}, d).auto.isVisibleTo(d), "un fumetto solo: niente interruttore"
 

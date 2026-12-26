@@ -68,6 +68,7 @@ from .ricerca import (
     richiesta_bytes,
     numero_dal_nome,
     titolo_da_nome,
+    titolo_nel_nome,
     sbn_cerca,
 )
 from .style import set_variant, tinta
@@ -932,15 +933,17 @@ class SearchDialog(QDialog):
         in_background(self, lambda: self._leggi_disco(query), fine)
 
     def _sicuro(self):
-        """Con l'interruttore acceso, il primo risultato se è l'unico con la serie e il numero del file; se no None."""
+        """Con l'interruttore acceso, il primo risultato se è l'unico con la serie e il numero del file, o l'unico
+        col titolo scritto per intero nel nome del file; se no None."""
+        if not (self.in_sequenza and self.auto.isChecked() and self.visibili):
+            return None
         # «Batman & Robin» nel file, «Batman and Robin» sulla fonte: «and», «e», «the» non contano
         parole_serie = lambda t: [p for p in parole(t) if p not in ("and", "e", "the")]
         serie = parole_serie(self.serie or (self.dal_nome[0] if self.dal_nome else ""))
         numero = pulisci_numero(self.numero_campo) or (self.dal_nome[1] if self.dal_nome else "")
-        if not (self.in_sequenza and self.auto.isChecked() and serie and numero):
-            return None
         giusti = [r for r in self.visibili if parole_serie(r["campi"].get("Series", "")) == serie
-                  and pulisci_numero(r["campi"].get("Number", "")) == numero]
+                  and pulisci_numero(r["campi"].get("Number", "")) == numero] if serie and numero else []
+        giusti = giusti or [r for r in self.visibili if titolo_nel_nome(r, self.nome_file)]
         return giusti[0] if len(giusti) == 1 and giusti[0] is self.visibili[0] else None
 
     def _prova_da_solo(self):

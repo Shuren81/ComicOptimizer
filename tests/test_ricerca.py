@@ -705,6 +705,21 @@ class TestNumero(unittest.TestCase):
         self.assertEqual(ricerca.separa_numero("Dylan Dog"), ("dylan dog", None))
 
 
+class TitoloNelNome(unittest.TestCase):
+    def test_titolo_nel_nome(self):
+        albo = {"campi": {"Series": "100% Prova Comics", "Number": "34", "Title": "Red Nova, vol 7: Rinascita", "Year": "2011"}}
+        for nome, atteso in (("100% Prova Comics - Red Nova 7 Rinascita+", True),
+                             ("100%_Prova_Comics_Red_Nova_07_Rinascita_Prova_2011_05_c2c", True),
+                             ("100% Prova Comics - Red Nova 8 Rinascita", False),      # un altro volume
+                             ("100% Prova Comics - Red Nova Rinascita", False),        # quale volume?
+                             ("100% Prova Comics - Red Nova 7", False),                # titolo a metà
+                             ("Red Nova 7 Rinascita", False),                          # un'altra collana?
+                             ("100% Prova Comics - Red Nova 7 Rinascita (2019)", False)):   # ristampa
+            self.assertEqual(ricerca.titolo_nel_nome(albo, nome), atteso, nome)
+        self.assertFalse(ricerca.titolo_nel_nome({"campi": {"Series": "Nova", "Number": "1", "Title": "Fine"}}, "Nova 1 Fine"))
+        self.assertFalse(ricerca.titolo_nel_nome({"campi": {"Series": "Nova", "Title": ""}}, "Nova 1"))
+
+
 class Sbn(unittest.TestCase):
     def test_isbn_da_testo(self):
         for testo in ("9788891237705", "978-88-912-3770-5", "ISBN: 978 88 912 3770 5", "8891237701"):

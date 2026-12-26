@@ -759,6 +759,20 @@ def _cb_corrisponde(albo, testo, numero):
     return all(p.isdigit() or p in _VUOTE or p in _CB_GENERICHE for p in resto)
 
 
+def titolo_nel_nome(r, nome):
+    """Se il nome del file dice proprio quell'albo anche col numero di una collana diversa: «100% Panini Comics -
+    Red Sonja 7 Rinascita» è «100% Panini Comics # 34 - Red Sonja, vol 7: Rinascita». Ci devono essere tutta la
+    serie e tutto il titolo (almeno due parole), numero compreso, e l'anno, se c'è, non deve smentirlo."""
+    campi, nome = r["campi"], re.sub(r"\b0+(\d)", r"\1", nome.replace("_", " "))
+    nel_nome, numero = parole_utili(nome), numero_dal_nome(nome)
+    serie = parole_utili(campi.get("Series", ""))
+    titolo = parole_utili(campi.get("Title", "")) - _CB_GENERICHE
+    anni, anno = re.findall(r"\b(?:19|20)\d\d\b", nome), campi.get("Year", "")
+    return bool(serie) and serie | titolo <= nel_nome and sum(not p.isdigit() for p in titolo - serie) >= 2 \
+        and (not numero or numero in titolo or numero == campi.get("Number")) \
+        and (not anni or not anno.isdigit() or any(abs(int(a) - int(anno)) <= 1 for a in anni))
+
+
 def cb_piu_simile(albi, testo, numero=""):
     """Fra gli albi quello del `testo` (nome del file o ricerca), o None se non c'è: meglio niente che uno sbagliato."""
     return next(iter(ordina_per_parole([a for a in albi if _cb_corrisponde(a, testo, numero)], testo, numero)), None)
