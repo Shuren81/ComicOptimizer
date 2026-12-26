@@ -741,7 +741,7 @@ def cb_albi_salvati(url):
 def _cb_corrisponde(albo, testo, numero):
     """Se l'albo è proprio quello del `testo`: almeno metà del titolo in comune, o il numero subito dopo la serie.
     In «100% Panini Comics Cutting Edge Volume 2» il 2 è del titolo: non vuol dire «100% Panini Comics # 2»."""
-    serie = parole(albo["campi"]["Series"])
+    serie = parole(albo["campi"].get("Series", ""))
     titolo = {p for p in parole_utili(albo["campi"].get("Title", "")) - set(serie) - _CB_GENERICHE if not p.isdigit()}
     if titolo and 2 * len(titolo & parole_utili(testo)) >= len(titolo):
         return True

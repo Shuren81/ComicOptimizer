@@ -2,6 +2,14 @@
 
 From 3.14 every entry is in English and in Italian. · Dalla 3.14 ogni voce è in inglese e in italiano.
 
+## [4.3.1] — 2026-12-26
+
+- **Fixed (ComicsBox):** with several comics in a row, the search proposed the previous comic for the next one. Now each comic is looked up on disk by itself, without going to the website, and an old result that has nothing to do with it is no longer selected.
+- **ComicsBox, more precise:** the disk search uses the whole file name, year included, even when it is written with underscores.
+
+- **Corretto (ComicsBox):** con più fumetti di fila, la ricerca riproponeva al fumetto dopo quello precedente. Ora ogni fumetto si cerca da solo sul disco, senza andare sul sito, e un vecchio risultato che non c'entra non è più selezionato.
+- **ComicsBox, più preciso:** la ricerca sul disco usa tutto il nome del file, anno compreso, anche se è scritto con i trattini bassi.
+
 ## [4.3.0] — 2026-12-26
 
 - **ComicsBox, disk first:** the search looks first in the ComicsBox pages already saved on disk (however old), by series, issue title and number, even with a partial match. The website is contacted only if nothing is found, or with the new *Search the website* button.

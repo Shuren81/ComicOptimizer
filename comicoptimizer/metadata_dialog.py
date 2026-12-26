@@ -255,7 +255,7 @@ class SearchDialog(QDialog):
         # il numero del fumetto (dal nome del file, se no dal campo): fra gli albi della stessa serie va in cima.
         # Prima il nome: un numero sbagliato rimasto nel campo non deve spostare l'ordine
         self.numero_file = numero_dal_nome(nome_file, pulisci_numero(valori.get("Number", "")))
-        self.testo_file = senza_zeri(" ".join((nome_file, self.serie, self.numero, valori.get("Title", ""))))
+        self.testo_file = senza_zeri(" ".join((nome_file.replace("_", " "), self.serie, self.numero, valori.get("Title", ""))))
         log.debug(f"Ricerca: ordino per «{self.testo_file}», numero {self.numero_file or '-'}")
         self.risultati, self.visibili = [], []
         self.copertine = {}
@@ -543,6 +543,8 @@ class SearchDialog(QDialog):
             self.query.setText(senza_zeri(titolo_da_nome(self.nome_file)))
         else:
             self.query.setText(senza_zeri(f["query_iniziale"](self.serie_iniziale, self.numero)))
+        self.query_proposta = self.query.text().strip()
+        self.fonte_disco = f.get("disco")
         self.id_ricerca += 1                          # una ricerca ancora in corso non conta più
         self.timer.stop()
         self._nascondi_banner_serie()
@@ -555,7 +557,15 @@ class SearchDialog(QDialog):
                     r["dettagli_stato"] = None        # scheda rimasta a metà: si riprova
             self.risultati.extend(ordina_per_parole(f["memoria"].values(), self.testo_file, self.numero_file))
             self._filtra()
-            self._primo()
+            if not self.fonte_disco:
+                self._primo()
+            else:                                     # quelli di un altro fumetto non si selezionano da soli
+                giusto = cb_piu_simile([r for r in self.risultati if "/albo/" in r["grezzo"]["url"]],
+                                       self.testo_file, self.numero_file)
+                if giusto is not None:
+                    self.lista.setCurrentRow(next(i for i, r in enumerate(self.visibili) if r is giusto))
+                if self.query_proposta:
+                    self._disco_da_solo()
             self.stato.setText(tr("{n} risultati già trovati, i più simili in cima. Se manca, premi Cerca.",
                                   n=len(self.risultati)))
 
@@ -643,7 +653,7 @@ class SearchDialog(QDialog):
         filtro, cercato = self.filtro.text(), self.query.text()
         trovati = [a for a in self.albi_serie if passa_filtro(filtro, a["etichetta"])]
         self.albi_visibili = [self.serie_aperta] + trovati
-        testo = self.testo_file if "comicsbox.it/" in cercato else cercato
+        testo = self._testo_cercato(cercato.strip())
         scelto = prima if any(a is prima for a in trovati) else cb_piu_simile(trovati, testo, self.numero_file)
         righe = [tr("— solo la serie, senza numero —")]
         for a in trovati:
@@ -832,27 +842,17 @@ class SearchDialog(QDialog):
                 QMessageBox.information(self, tr("Risultati"), tr("Nessun risultato su {fonte} per questa ricerca.", fonte=nome))
                 return
             if dal_disco:
-                self.stato.setText(tr("{n} risultati trovati sul disco, senza andare sul sito.", n=len(esito)))
-                self.b_sito.show()
-            # prima chi ha più parole in comune con la ricerca; a parità resta l'ordine della fonte
-            if f.get("memoria") is not None:
-                esito = [f["memoria"].setdefault(r["grezzo"]["url"], r) for r in esito]
-                esito = ordina_per_parole(esito, self.testo_file, self.numero_file)
-                if dal_disco:                         # sono tanti: conta il testo cercato, a parità il nome del file
-                    esito = ordina_per_parole(esito, query, self.numero_file)
-                    # prima l'albo cercato, poi le serie: da lì si sceglie il numero. Se l'albo non c'è, in cima la
-                    # serie: un albo a caso già selezionato si applicherebbe per sbaglio
-                    e_serie = lambda r: "/serie/" in r["grezzo"]["url"]
-                    giusto = cb_piu_simile([r for r in esito if not e_serie(r)], query, self.numero_file)
-                    esito.sort(key=lambda r: 0 if r is giusto else 1 if e_serie(r) else 2)
-                    if giusto is None and e_serie(esito[0]) and parole_utili(query) - parole_utili(esito[0]["etichetta"]):
-                        self.stato.setText(tr("L'albo cercato non è sul disco: scegli tu il numero qui sotto, "
-                                              "o cerca sul sito."))
+                self._mostra_dal_disco(esito, query)
             else:
-                esito = ordina_per_parole(esito, query, self.numero_file)   # in cima il numero del file
-            self.risultati.extend(esito)
-            self._filtra()
-            self._primo()
+                # prima chi ha più parole in comune con la ricerca; a parità resta l'ordine della fonte
+                if f.get("memoria") is not None:
+                    esito = ordina_per_parole(
+                        [f["memoria"].setdefault(r["grezzo"]["url"], r) for r in esito], self.testo_file, self.numero_file)
+                else:
+                    esito = ordina_per_parole(esito, query, self.numero_file)   # in cima il numero del file
+                self.risultati.extend(esito)
+                self._filtra()
+                self._primo()
             if fermata:                               # elenco a metà: niente schede né scelta automatica
                 self.stato.setText(tr("Ricerca fermata: {n} risultati letti finora.", n=len(self.risultati)))
                 return
@@ -865,12 +865,60 @@ class SearchDialog(QDialog):
             self._prova_da_solo()
 
         def lavoro():
-            if f.get("disco") and not sito and not link and (trovati := f["disco"](query)):
+            if f.get("disco") and not sito and not link and (trovati := self._leggi_disco(query)):
                 dal_disco.append(True)
                 return trovati
             return f["cerca"](chiave, query)
 
         in_background(self, lavoro, fine)
+
+    def _testo_cercato(self, query):
+        """Finché la ricerca è quella proposta conta tutto il nome del file, che dice di più; se l'hai cambiata, quella."""
+        return self.testo_file if query == self.query_proposta or "comicsbox.it/" in query else query
+
+    def _leggi_disco(self, query):
+        """Le pagine già salvate che corrispondono (gira in un thread); [] per un link."""
+        if "comicsbox.it/" in query:
+            return []
+        disco = self.fonte_disco
+        return disco(self._testo_cercato(query)) or disco(query)
+
+    def _mostra_dal_disco(self, esito, query):
+        """Prima l'albo cercato, poi le serie: da lì si sceglie il numero. Se l'albo non c'è, in cima la serie:
+        un albo a caso già selezionato si applicherebbe per sbaglio."""
+        memoria, testo = self.fonte()["memoria"], self._testo_cercato(query)
+        e_serie = lambda r: "/serie/" in r["grezzo"]["url"]
+        # anche fra i risultati di prima: quelli trovati dalla ricerca del sito non sono negli elenchi sul disco
+        gia_trovato = cb_piu_simile([r for r in memoria.values() if not e_serie(r)], testo, self.numero_file)
+        esito = [memoria.setdefault(r["grezzo"]["url"], r) for r in esito]
+        if gia_trovato is not None and not any(r is gia_trovato for r in esito):
+            esito.append(gia_trovato)
+        esito = ordina_per_parole(esito, testo, self.numero_file)
+        giusto = cb_piu_simile([r for r in esito if not e_serie(r)], testo, self.numero_file)
+        esito.sort(key=lambda r: 0 if r is giusto else 1 if e_serie(r) else 2)
+        manca = giusto is None and e_serie(esito[0]) and parole_utili(testo) - parole_utili(esito[0]["etichetta"])
+        self.stato.setText(tr("L'albo cercato non è sul disco: scegli tu il numero qui sotto, o cerca sul sito.") if manca
+                           else tr("{n} risultati trovati sul disco, senza andare sul sito.", n=len(esito)))
+        self.b_sito.show()
+        self.risultati.extend(esito)
+        self._filtra()
+        self._primo()
+
+    def _disco_da_solo(self):
+        """Fumetto nuovo con i risultati di quello di prima in memoria: si guarda subito sul disco, mai sul sito."""
+        mio_id, query = self.id_ricerca, self.query.text().strip()
+
+        def fine(esito, errore):
+            if errore:
+                log.warning(f"ComicsBox: pagine salvate non lette: {errore!r}")
+            if not esito or mio_id != self.id_ricerca:
+                return                                # restano i risultati di prima, o ne hai già cercati altri
+            self._svuota()
+            self._mostra_dal_disco(esito, query)
+            self.da_solo = self._sicuro()
+            self._prova_da_solo()
+
+        in_background(self, lambda: self._leggi_disco(query), fine)
 
     def _sicuro(self):
         """Con l'interruttore acceso, il primo risultato se è l'unico con la serie e il numero del file; se no None."""

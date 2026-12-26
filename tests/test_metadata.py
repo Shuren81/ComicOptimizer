@@ -794,6 +794,22 @@ def test_prima_sul_disco(app, work, md):
         assert s._selezionato()["grezzo"]["url"] == urls[0] and "non è sul disco" in s.stato.text(), s.stato.text()
         s.reject()
         ricerca.cb_ferma.clear()
+        # il fumetto dopo, col precedente in memoria: si cerca da solo sul disco, e se non c'è niente il precedente
+        # resta nell'elenco ma non è selezionato (si applicherebbe a un altro fumetto)
+        solo = ricerca.cb_albi_salvati(urls[0])[0][0]
+        for nome, serie, atteso in (("100%_Prova_Cutting_Edge_Volume_2_c2c.cbz", "", urls[2]),
+                                    ("100%_Prova_Cutting_Edge_Volume_2_c2c.cbz", "100% Prova", urls[2]),
+                                    ("Tutt'altro 7.cbz", "", None)):
+            ricerca.cb_memoria.clear()
+            ricerca.cb_memoria[solo["grezzo"]["url"]] = dict(solo)
+            s = md.SearchDialog(nome, {"Series": serie}, None, "2 di 3")
+            attendi(app, lambda: s.lista.count() > 1, 1)
+            r = s._selezionato()
+            assert (r and r["grezzo"]["url"]) == atteso, (nome, serie, r)
+            assert atteso or s.lista.count() == 1
+            s.reject()
+            ricerca.cb_ferma.clear()
+        assert not chiesti, chiesti
         albi = ricerca.cb_albi_salvati(urls[0])[0]
         for testo, numero, atteso in (("100% Prova 2 Altro titolo c2c", "2", "2"), ("100% Prova", "100", None),
                                       ("100% Prova", "2", "2"), ("100% Prova Edge 2", "2", "80")):
