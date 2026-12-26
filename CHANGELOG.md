@@ -6,10 +6,14 @@ From 3.14 every entry is in English and in Italian. · Dalla 3.14 ogni voce è i
 
 - **Search by ISBN:** type or paste the ISBN of a volume in the search field (10 or 13 digits, with or without hyphens), whatever source is selected. Series, title, publisher, year and authors come from SBN, the catalog of Italian libraries; series and number from the ComicsBox pages already on disk, when the comic is there. Books published in Italy only: newsstand issues have no ISBN.
 - **New *GTIN* field** in *Info and rename*: it holds the ISBN, in the standard ComicInfo.xml field.
+- **Windows, *Update app* does it all:** it downloads the new version, checks it, replaces the program folder and restarts it. Your own files in the folder stay; if something goes wrong the previous version comes back. It works from this version on: to get here from an older one, download the zip by hand once more.
+- **Mac, *Update app*:** it now looks for the latest release that has the `.dmg` for your processor, instead of announcing versions that didn't come out for Mac.
 - **Fixed:** the window no longer gets wider and narrower for an instant when the Library is refreshed, for example after moving comics.
 
 - **Ricerca per ISBN:** scrivi o incolla l'ISBN di un volume nel campo di ricerca (10 o 13 cifre, con o senza trattini), con qualunque fonte. Serie, titolo, editore, anno e autori arrivano da SBN, il catalogo delle biblioteche italiane; serie e numero dalle pagine di ComicsBox già sul disco, se l'albo c'è. Solo volumi pubblicati in Italia: gli albi da edicola non hanno l'ISBN.
 - **Nuovo campo *GTIN*** in *Info e rinomina*: contiene l'ISBN, nel campo standard di ComicInfo.xml.
+- **Windows, *Aggiorna app* fa tutto da solo:** scarica la versione nuova, la controlla, sostituisce la cartella del programma e lo riavvia. I tuoi file nella cartella restano; se qualcosa va storto torna la versione di prima. Vale da questa versione in poi: per arrivarci da una più vecchia, scarica ancora una volta lo zip a mano.
+- **Mac, *Aggiorna app*:** ora cerca l'ultima release che ha il `.dmg` per il tuo processore, invece di annunciare versioni non uscite per Mac.
 - **Corretto:** la finestra non si allarga e si stringe più per un attimo quando la Libreria si aggiorna, per esempio dopo aver spostato dei fumetti.
 
 ## [4.3.2] — 2026-12-26

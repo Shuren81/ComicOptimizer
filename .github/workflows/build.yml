@@ -106,6 +106,39 @@ jobs:
           if (-not (Select-String -Path $log -Pattern "avviato" -Quiet)) { throw "l'app non è partita" }
           if (Select-String -Path $log -Pattern "ERROR|CRITICAL|Traceback|Fatal" -CaseSensitive -Quiet) { throw "errori nel log" }
 
+      - name: Prova dell'aggiornamento (programma aperto, sostituito e riavviato)
+        shell: pwsh
+        timeout-minutes: 5
+        run: |
+          $cart = "$env:RUNNER_TEMP\Prova è\Comic Optimizer"
+          New-Item -ItemType Directory (Split-Path $cart) | Out-Null
+          Copy-Item dist\ComicOptimizer $cart -Recurse
+          Set-Content "$cart\_internal\solo-vecchia.txt" "x"      # c'è solo nella versione da sostituire
+          Set-Content "$cart\miei appunti.txt" "x"                # un file dell'utente: deve restare
+          $log = "$env:LOCALAPPDATA\ComicOptimizer\comicoptimizer.log"
+          Remove-Item "$log*"
+          $vecchio = Start-Process "$cart\ComicOptimizer.exe" -PassThru
+          Start-Sleep 12
+          Copy-Item $env:ZIP_NAME "$cart\scaricato.nuova"
+          $env:EXE = "$cart\ComicOptimizer.exe"
+          python -c "import os; from comicoptimizer import aggiorna as a; e = os.environ['EXE']; a.estrai_zip(os.path.join(os.path.dirname(e), 'scaricato.nuova'), e)"
+          if ($LASTEXITCODE) { throw "zip non estratto" }
+          Start-Process "$cart\_nuova\ComicOptimizer\ComicOptimizer.exe" -ArgumentList "--sostituisci"
+          Start-Sleep 8
+          if (-not (Test-Path "$cart\_internal\solo-vecchia.txt")) { throw "sostituito col programma ancora aperto" }
+          Stop-Process $vecchio
+          for ($i = 0; $i -lt 90 -and ((Test-Path "$cart\_nuova") -or (Test-Path "$cart\_vecchia") -or (Test-Path "$cart\_internal\solo-vecchia.txt")); $i++) { Start-Sleep 1 }
+          "Finito dopo $i secondi"
+          Get-Content $log
+          Get-ChildItem $cart | Format-Table Name, Length
+          $aperti = @(Get-Process ComicOptimizer -ErrorAction SilentlyContinue)
+          $aperti | Format-Table Id, Path
+          if ($i -ge 90) { throw "sostituzione o pulizia non finita" }
+          if (-not (Test-Path "$cart\miei appunti.txt")) { throw "tolto un file dell'utente" }
+          if (-not ($aperti | Where-Object Path -eq "$cart\ComicOptimizer.exe")) { throw "il programma nuovo non è aperto" }
+          $aperti | Stop-Process
+          if (Select-String -Path $log -Pattern "ERROR|CRITICAL|Traceback|Fatal" -CaseSensitive -Quiet) { throw "errori nel log" }
+
       - name: Test
         if: always()
         timeout-minutes: 30

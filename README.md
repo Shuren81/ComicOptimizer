@@ -87,6 +87,8 @@ Download it from the [Releases](https://github.com/Shuren81/ComicOptimizer/relea
 
 Download the **ComicOptimizer-…-windows.zip** file, extract the WHOLE folder and run `ComicOptimizer.exe`. 7-Zip is already included, nothing else to install.
 
+*Update app* downloads the new version, checks it, replaces the program folder and restarts it (from 4.4 on; from an older version, download the zip by hand once more). Your own files in the folder stay, and if something goes wrong the previous version comes back. If the folder can't be written to (e.g. *Program Files*), it opens the download page.
+
 At the first start Windows may show "Windows protected your PC" because the executable is not signed: click **More info → Run anyway**.
 
 On Windows the log is in `%LOCALAPPDATA%\ComicOptimizer\comicoptimizer.log`.
@@ -112,6 +114,7 @@ Download the `.dmg` from [version 4.3.1](https://github.com/Shuren81/ComicOptimi
 The app isn't signed, so the first time macOS blocks it: open **System Settings → Privacy & Security** and click **Open Anyway** (up to macOS 14, **right click → Open** is enough).
 
 **Not every release has a Mac version.** A new one comes out only with new features or major fixes, not for fixes that concern only Windows or Linux. If the latest release has no `.dmg`, use the version linked here.
+On a Mac *Update app* looks for the latest release that has the `.dmg` for your processor, and opens its page.
 
 On a Mac the log is in `~/Library/Logs/ComicOptimizer`.
 

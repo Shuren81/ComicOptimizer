@@ -87,6 +87,8 @@ La versione per Windows si scarica dalla pagina [Releases](https://github.com/Sh
 
 Scarica lo zip **ComicOptimizer-…-windows.zip**, estrai TUTTA la cartella e avvia `ComicOptimizer.exe`. 7-Zip è già incluso, non serve installare nulla.
 
+*Aggiorna app* scarica la versione nuova, la controlla, sostituisce la cartella del programma e lo riavvia (dalla 4.4 in poi: da una versione più vecchia, scarica ancora una volta lo zip a mano). I tuoi file nella cartella restano, e se qualcosa va storto torna la versione di prima. Se la cartella non si può scrivere (es. *Programmi*), apre la pagina di download.
+
 Al primo avvio Windows può mostrare l'avviso "Windows ha protetto il PC" perché l'eseguibile non è firmato: clicca **Ulteriori informazioni → Esegui comunque**.
 
 Il log su Windows si trova in `%LOCALAPPDATA%\ComicOptimizer\comicoptimizer.log`.
@@ -112,6 +114,7 @@ Scarica il `.dmg` dalla [versione 4.3.1](https://github.com/Shuren81/ComicOptimi
 L'app non è firmata, quindi la prima volta macOS la blocca: apri **Impostazioni di Sistema → Privacy e sicurezza** e premi **Apri comunque** (fino a macOS 14 basta **clic destro → Apri**).
 
 **Non tutte le release hanno la versione per Mac.** Ne esce una nuova solo con funzioni nuove o correzioni importanti, non per le correzioni che riguardano solo Windows o Linux. Se nell'ultima release il `.dmg` non c'è, usa la versione indicata qui.
+Su Mac *Aggiorna app* cerca l'ultima release che ha il `.dmg` per il tuo processore e ne apre la pagina.
 
 Su Mac il log è in `~/Library/Logs/ComicOptimizer`.
 

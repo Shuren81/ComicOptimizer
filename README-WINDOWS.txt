@@ -10,6 +10,8 @@ the program is not digitally signed (a signature costs a lot for a free
 project). Click "More info" → "Run anyway".
 
 - 7-Zip is already included: nothing else to install.
+- To update: "Update app" in the window. It replaces this folder
+  and restarts by itself.
 - Replaced originals go to the Recycle Bin: empty it to free up space.
 - The log is in: %LOCALAPPDATA%\ComicOptimizer\comicoptimizer.log
   (it is kept on exit: untick "Keep log" at the bottom to delete it).

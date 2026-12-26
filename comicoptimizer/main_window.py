@@ -1178,15 +1178,19 @@ class MainWindow(QMainWindow):
         if not aggiorna.piu_nuova(tag, APP_VERSION):
             QMessageBox.information(self, tr("Aggiorna app"), tr("Hai già l'ultima versione ({versione}).", versione=APP_VERSION))
             return
-        appimage, asset = aggiorna.appimage_in_uso(), aggiorna.asset_appimage(release)
-        if not (appimage and asset):           # Windows, macOS o programma avviato dai sorgenti
+        exe = aggiorna.exe_in_uso()                   # solo su Windows
+        in_uso = exe or aggiorna.appimage_in_uso()
+        asset = aggiorna.asset_per(release, in_uso) if in_uso else None
+        if not asset:            # macOS, programma avviato dai sorgenti, o cartella di Windows non scrivibile
             if QMessageBox.question(self, tr("Aggiorna app"), tr("È disponibile la versione {versione}.\n"
                                     "Apro la pagina per scaricarla?", versione=tag)) == QMessageBox.StandardButton.Yes:
                 QDesktopServices.openUrl(QUrl(release["html_url"]))
             return
-        if QMessageBox.question(self, tr("Aggiorna app"), tr("È disponibile la versione {versione}.\n"
-                                "Scarico e sostituisco ora l'AppImage?\n{percorso}", versione=tag, percorso=appimage)
-                                ) != QMessageBox.StandardButton.Yes:
+        domanda = tr("È disponibile la versione {versione}.\nScarico e sostituisco ora il programma?\n{percorso}",
+                     versione=tag, percorso=os.path.dirname(exe)) if exe else \
+            tr("È disponibile la versione {versione}.\nScarico e sostituisco ora l'AppImage?\n{percorso}",
+               versione=tag, percorso=in_uso)
+        if QMessageBox.question(self, tr("Aggiorna app"), domanda) != QMessageBox.StandardButton.Yes:
             return
         # spento fino alla fine: premuto di nuovo durante il download partiva un secondo download
         # sullo stesso file temporaneo (visto: «Errno 2 … AppImage.nuova» dopo l'aggiornamento riuscito)
@@ -1231,18 +1235,22 @@ class MainWindow(QMainWindow):
             box = QMessageBox(QMessageBox.Icon.Question, tr("Aggiorna app"), tr("Scaricata la versione {versione}.", versione=tag),
                               parent=self)
             riavvia = box.addButton(tr("Aggiorna e riavvia"), QMessageBox.ButtonRole.AcceptRole)
-            dopo = box.addButton(tr("Aggiorna, riavvio dopo"), QMessageBox.ButtonRole.ActionRole)
+            # su Windows si sostituisce solo a programma chiuso
+            dopo = None if exe else box.addButton(tr("Aggiorna, riavvio dopo"), QMessageBox.ButtonRole.ActionRole)
             box.addButton(tr("Annulla aggiornamento"), QMessageBox.ButtonRole.RejectRole)   # anche Esc e la X
             box.exec()
             scelto = box.clickedButton()
-            if scelto not in (riavvia, dopo):
-                os.remove(nuova)
+            if exe and scelto is riavvia and self.close():
+                aggiorna.avvia(os.path.join(nuova, aggiorna.ESEGUIBILE), "--sostituisci")
+                return
+            if exe or scelto not in (riavvia, dopo):  # annullato, o la finestra è rimasta aperta (lavoro in corso)
+                aggiorna.scarta(nuova)
                 log.info("Aggiornamento annullato dopo il download")
                 QMessageBox.information(self, tr("Aggiorna app"), tr("Aggiornamento annullato: il file scaricato è "
                                         "stato tolto, la versione attuale non è stata toccata."))
                 return
             try:
-                nuova = aggiorna.installa_appimage(nuova, appimage)
+                nuova = aggiorna.installa_appimage(nuova, in_uso)
             except OSError as e:
                 log.error(f"Aggiornamento non installato: {e}")
                 QMessageBox.warning(self, tr("Aggiorna app"), tr("Aggiornamento non installato:\n{errore}", errore=e))
@@ -1252,7 +1260,11 @@ class MainWindow(QMainWindow):
                 subprocess.Popen([nuova], start_new_session=True)
                 self.close()
 
-        in_background(self, lambda: aggiorna.scarica_appimage(asset, appimage, stato), fine)
+        def lavoro():
+            scaricata = aggiorna.scarica(asset, in_uso, stato)
+            return aggiorna.estrai_zip(scaricata, in_uso) if exe else scaricata
+
+        in_background(self, lavoro, fine)
 
     def show_benvenuto(self):
         Benvenuto(self).show()
@@ -1275,6 +1287,7 @@ class MainWindow(QMainWindow):
                "<b>Ricerca online, solo se la usi tu:</b> la <i>Ricerca online</i>, nella finestra Info e rinomina, "
                "invia alla fonte scelta (ComicVine, MyAnimeList, AniList, ComicsBox, Metron, Grand Comics Database, MangaDex, Manga Passion) <b>il testo che vedi e "
                "confermi</b>, con la tua chiave API se la fonte ne chiede una, e ne scarica schede e copertine. "
+               "Se cerchi per ISBN, solo l'ISBN va a SBN, il catalogo delle biblioteche italiane. "
                "Mai i file o il percorso.<br><br>"
                "<b>Invio del log, solo se lo scegli tu:</b> dopo un errore il programma può proporti di mandare "
                "il log allo sviluppatore (con i nomi di fumetti e cartelle, mai i fumetti). Parte solo se premi "

@@ -12,7 +12,7 @@ from PyQt6.QtCore import PYQT_VERSION_STR, QT_VERSION_STR, QEvent, QObject, QThr
 from PyQt6.QtGui import QColor, QIcon, QPalette
 from PyQt6.QtWidgets import QAbstractButton, QApplication, QMenu, QMessageBox
 
-from . import config
+from . import aggiorna, config
 from .config import APP_VERSION, RES_DIR, opzione
 from .logsetup import LOG_PATH, log
 from .main_window import MainWindow
@@ -111,6 +111,10 @@ def tema(app):
 
 
 def main():
+    if sys.argv[1:] == ["--sostituisci"]:             # Windows: l'exe nuovo prende il posto di quello vecchio
+        codice = aggiorna.sostituisci_e_riavvia()
+        logging.shutdown()
+        os._exit(codice)
     if len(sys.argv) > 1 and sys.argv[1].startswith("-"):   # riga di comando (--convert…): niente finestra
         from .cli import main as riga_di_comando
         if sys.stdout is None:                        # exe di Windows senza console: si legge il log
@@ -182,6 +186,8 @@ def main():
         win.show()
 
         def dopo_la_finestra():                       # poi i programmi mancanti, poi il benvenuto
+            if os.environ.pop(aggiorna.VARIABILE_AVANZI, None):   # la finestra c'è: la versione di prima non serve più
+                threading.Thread(target=aggiorna.togli_avanzi, name="avanzi", daemon=True).start()
             win.check_deps()
             if opzione("avvio/benvenuto", True):
                 win.show_benvenuto()
