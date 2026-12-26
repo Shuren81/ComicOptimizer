@@ -154,6 +154,56 @@ def test_nomi_strani(work):
         assert copertine, nome
 
 
+def test_pagine_in_parallelo(app, work):
+    """Scala di grigi (anche come opzione, riparando) ed EPUB: più pagine insieme, ma in ordine e come una alla volta."""
+    import io
+    from PIL import Image
+    from comicoptimizer import config, epub_export, images, workers
+    from comicoptimizer.epub import epub_pages
+
+    def crea(nome, tinta):
+        p = os.path.join(work, nome)
+        with zipfile.ZipFile(p, "w") as z:
+            for i in range(24):                       # larghezza diversa per ogni pagina: si vede se si scambiano
+                b = io.BytesIO()
+                Image.new("RGB", (100 + i, 150), tinta(i)).save(b, "WEBP", quality=80)
+                z.writestr(f"{i:03}.webp", b.getvalue())
+        return p
+    colore, neutro = (lambda i: (200, 10 * i, 30)), (lambda i: (9 * i, 9 * i, 9 * i))
+    veri = workers.ProcessPoolExecutor
+    creati = []
+    workers.ProcessPoolExecutor = lambda *a, **k: creati.append(1) or veri(*a, **k)
+    config.SOSTITUZIONI["lavoro/processi"] = 4
+    try:
+        for nome, tinta, grigi, opzione in (("Azione.cbz", colore, True, False), ("Opzione.cbz", neutro, False, True),
+                                            ("Riparato.cbz", colore, False, False)):
+            config.SOSTITUZIONI["lavoro/grigi"] = opzione
+            p, creati[:] = crea(nome, tinta), []
+            d = os.path.join(work, nome + "_una")
+            os.makedirs(d)
+            attese = []
+            with zipfile.ZipFile(p) as z:
+                for i, n in enumerate(sorted(z.namelist())):
+                    z.extract(n, d)
+                    fatta = images._prepare_page((os.path.join(d, n), os.path.join(d, f"u{i}"), False,
+                                                  images.webp_quality(), 0, False, 2 if grigi else int(opzione)))[0]
+                    attese.append(open(fatta, "rb").read())
+            esito = []
+            w = workers.ProcessingWorker([{"src": p, "lazy": True, "pages": 24, "grigi": grigi}])
+            w.job_done.connect(esito.append)
+            w.run()
+            assert esito[0]["done"] == 1 and not esito[0]["errors"], esito
+            with zipfile.ZipFile(p) as z:
+                assert [z.read(n) for n in sorted(z.namelist()) if n.endswith(".webp")] == attese, nome
+            assert bool(creati) == (grigi or opzione), "riparando e basta le pagine si copiano: niente processi"
+        epub = epub_export.crea_epub(crea("Libro.cbz", colore), work)
+        with zipfile.ZipFile(epub) as z:
+            assert [Image.open(io.BytesIO(z.read(n))).width for n in epub_pages(epub)] == [100 + i for i in range(24)]
+    finally:
+        workers.ProcessPoolExecutor = veri
+        config.SOSTITUZIONI.clear()
+
+
 def test_un_solo_percorso(app, work):
     """La libreria e l'albero scrivono la stessa cartella in due modi (su Windows «C:/…» e «C:\\…»):
     nelle sottocartelle i fumetti devono avere lo stesso stato e il bollino delle info."""
@@ -227,6 +277,8 @@ if __name__ == "__main__":
             os.mkdir(d := os.path.join(cartella, prova.__name__))
             prova(d)
             print("ok:", prova.__name__)
+        os.mkdir(d := os.path.join(cartella, "parallelo"))
+        test_pagine_in_parallelo(app, d)
         os.mkdir(d := os.path.join(cartella, "percorsi"))
         test_un_solo_percorso(app, d)
         os.mkdir(d := os.path.join(cartella, "grande"))

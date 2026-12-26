@@ -12,6 +12,11 @@ def webp_quality():
     """Qualità WebP scelta nelle Opzioni (Medio se mai scelta)."""
     return opzione("webp/qualita", WEBP_QUALITY)
 
+
+def quanti_processi():
+    """Pagine da preparare insieme: la scelta delle Opzioni, 0 = tutti i core meno uno, libero per l'interfaccia."""
+    return opzione("lavoro/processi", 0) or max(1, (os.cpu_count() or 2) - 1)
+
 # --- ELABORAZIONE PAGINE (eseguita in processi separati, su più core) ---
 
 def dritta(img):

@@ -2,6 +2,14 @@
 
 From 3.14 every entry is in English and in Italian. · Dalla 3.14 ogni voce è in inglese e in italiano.
 
+## [4.3.2] — 2026-12-26
+
+- **Faster:** *Convert to grayscale* now prepares several pages at once, like WebP and JPG already did: about 6 times faster on a 16-core PC with WebP pages. The same goes for the *grayscale* option when repairing. The pages come out identical.
+- **Faster:** *Export EPUB* also works on several pages at once, about twice as fast with WebP pages.
+
+- **Più veloce:** *Converti in scala di grigi* ora prepara più pagine insieme, come già facevano WebP e JPG: circa 6 volte più veloce su un PC con 16 core e pagine WebP. Vale anche per l'opzione *scala di grigi* quando si ripara. Le pagine escono identiche.
+- **Più veloce:** anche *Esporta EPUB* lavora su più pagine insieme, circa il doppio più veloce con le pagine WebP.
+
 ## [4.3.1] — 2026-12-26
 
 - **Fixed (ComicsBox):** with several comics in a row, the search proposed the previous comic for the next one. Now each comic is looked up on disk by itself, without going to the website, and an old result that has nothing to do with it is no longer selected.

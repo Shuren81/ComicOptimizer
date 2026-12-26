@@ -5,6 +5,7 @@ import io
 import os
 import uuid
 import zipfile
+from concurrent.futures import ThreadPoolExecutor
 from datetime import datetime, timezone
 from html import escape
 
@@ -13,7 +14,7 @@ from PIL import Image
 from .archives import get_archive_file_list
 from .cbz import read_comicinfo
 from .epub import epub_pages
-from .images import _to_saveable_rgb, dritta
+from .images import _to_saveable_rgb, dritta, quanti_processi
 from .utils import clean_filename
 
 
@@ -122,7 +123,9 @@ def crea_epub(cbz, cartella, lato=0, grigi=False, per_serie=False):
     parziale = dest + ".part"
     pagine = []
     try:
-        with zipfile.ZipFile(cbz) as z, zipfile.ZipFile(parziale, "w", zipfile.ZIP_DEFLATED) as out:
+        # thread e non processi: Pillow lavora fuori dal GIL, e chiudendo il programma non resta niente in giro
+        with zipfile.ZipFile(cbz) as z, zipfile.ZipFile(parziale, "w", zipfile.ZIP_DEFLATED) as out, \
+                ThreadPoolExecutor(quanti_processi()) as pool:
             # «mimetype» per primo e non compresso: è così che un lettore riconosce l'EPUB
             out.writestr(zipfile.ZipInfo("mimetype"), "application/epub+zip", compress_type=zipfile.ZIP_STORED)
             out.writestr("META-INF/container.xml",
@@ -130,8 +133,7 @@ def crea_epub(cbz, cartella, lato=0, grigi=False, per_serie=False):
                          '<container version="1.0" xmlns="urn:oasis:names:tc:opendocument:xmlns:container">'
                          '<rootfiles><rootfile full-path="OEBPS/content.opf" '
                          'media-type="application/oebps-package+xml"/></rootfiles></container>\n')
-            for i, nome in enumerate(nomi, 1):
-                dati, ext, w, h = _pagina(z.read(nome), lato, grigi)
+            for i, (dati, ext, w, h) in enumerate(pool.map(lambda nome: _pagina(z.read(nome), lato, grigi), nomi), 1):
                 file = f"{i:04d}{ext}"
                 # le immagini sono già compresse: comprimerle di nuovo fa solo perdere tempo
                 out.writestr(f"OEBPS/images/{file}", dati, compress_type=zipfile.ZIP_STORED)

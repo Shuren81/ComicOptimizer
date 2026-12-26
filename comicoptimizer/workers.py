@@ -30,7 +30,7 @@ from .archives import (
 from .cbz import CBZ_MARK, build_comicinfo, file_status, gia_convertito, read_comicinfo, scelto_jpg, verify_cbz
 from .epub import epub_meta, epub_problem
 from .config import opzione
-from .images import _prepare_page, webp_quality
+from .images import _prepare_page, quanti_processi, webp_quality
 from . import history
 from .logsetup import log
 from .pdf import fitz
@@ -516,11 +516,12 @@ class ProcessingWorker(QThread):
         }
         pool = None
         try:
-            if self.to_webp:
-                # 0 = tutti meno uno: un core libero per l'interfaccia
-                workers = opzione("lavoro/processi", 0) or max(1, (os.cpu_count() or 2) - 1)
+            # riparando le pagine si copiano e basta: più processi servono solo se si ricomprimono
+            if self.to_webp or opzione("lavoro/grigi", False) or any(t.get('grigi') for t in self.tasks):
+                workers = quanti_processi()
                 pool = ProcessPoolExecutor(max_workers=workers,
                                            mp_context=multiprocessing.get_context("spawn"))
+            if self.to_webp:
                 lato = opzione("webp/lato", 0)
                 log.info(f"Conversione {self.formato} su {workers} processi paralleli: qualità {webp_quality()}, "
                          f"lato massimo {f'{lato} px' if lato else 'originale'}, "
@@ -809,7 +810,8 @@ class ProcessingWorker(QThread):
                     return None
                 results[futures[fut]] = fut.result()
                 done += 1
-                self.status_msg.emit(tr("Conversione JPG: {nome} ({i}/{n})", nome=name, i=done, n=n) if self.to_webp == "jpg"
+                self.status_msg.emit(tr("Ottimizzazione: {nome} ({i}/{n})", nome=name, i=done, n=n) if not self.to_webp
+                                     else tr("Conversione JPG: {nome} ({i}/{n})", nome=name, i=done, n=n) if self.to_webp == "jpg"
                                      else tr("Conversione WebP: {nome} ({i}/{n})", nome=name, i=done, n=n))
                 self.progress_val.emit(start_p + done)
 
