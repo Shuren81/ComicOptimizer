@@ -2,7 +2,7 @@
 
 ![ComicOptimizer](comicoptimizer_banner.png)
 
-### 📚 ComicOptimizer v4.2.5
+### 📚 ComicOptimizer v4.3.0
 
 **Das komplette Werkzeug, um deine digitale Comic-Bibliothek zu verwalten, zu reparieren und zu optimieren.**
 
@@ -30,6 +30,8 @@ Mit Leidenschaft entwickelt von **Michele** *"Shuren"* **Bancheri**: ComicOptimi
 <img src="docs/schermate/de/info.png" alt="Infos und Umbenennen" width="49%"> <img src="docs/schermate/de/lavoro.png" alt="Arbeitsliste" width="49%">
 
 ### 🆕 Neuigkeiten
+
+**v4.3: ComicsBox sucht zuerst auf der Festplatte.** Die Suche schaut zuerst in die bereits gespeicherten ComicsBox-Seiten, nach Serie, Titel und Nummer des Hefts, auch bei teilweiser Übereinstimmung; die Website wird nur aufgerufen, wenn nichts gefunden wird, oder mit *Auf der Website suchen*. Wählst du eine Serie, öffnet sich die Liste ihrer Hefte (Nummer, Titel, Datum), das der Datei ähnlichste ist schon ausgewählt.
 
 **v4.2: Umwandlung in JPG.** *AKTIONEN → In JPG umwandeln*, in der Bibliothek und in der Werkstatt, macht aus allen Seiten JPG: für Reader, die kein WebP öffnen, oder für Comics mit Bildern in verschiedenen Formaten. Qualität und Größe (*Lesen auf*) sind die für WebP gewählten, und Seiten, die schon JPG sind, werden ohne Qualitätsverlust kopiert.
 

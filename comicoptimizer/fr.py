@@ -1265,4 +1265,20 @@ FR = {
         "Conversion en JPG\xa0: {nome} ({i}/{n})",
     'convertiti in JPG':
         "converties en JPG",
+    "Cerca sul sito":
+        "Rechercher sur le site",
+    "I risultati vengono dalle pagine di ComicsBox già salvate sul disco.\nSe manca quello giusto, cerca sul sito.":
+        "Les résultats viennent des pages de ComicsBox déjà enregistrées sur le disque.\nS'il manque le bon, cherchez sur le site.",
+    "Leggi tutti i numeri dal sito":
+        "Lire tous les numéros du site",
+    "Scegli il numero ({n} albi sul disco):":
+        "Choisissez le numéro ({n} numéros sur le disque)\xa0:",
+    "Nessun albo di questa serie sul disco.":
+        "Aucun numéro de cette série sur le disque.",
+    "— solo la serie, senza numero —":
+        "— seulement la série, sans numéro —",
+    "{n} risultati trovati sul disco, senza andare sul sito.":
+        "{n} résultats trouvés sur le disque, sans aller sur le site.",
+    "L'albo cercato non è sul disco: scegli tu il numero qui sotto, o cerca sul sito.":
+        "Le numéro cherché n'est pas sur le disque\xa0: choisissez-le ci-dessous, ou cherchez sur le site.",
 }

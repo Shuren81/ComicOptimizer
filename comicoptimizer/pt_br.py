@@ -1265,4 +1265,20 @@ PT_BR = {
         "Conversão para JPG: {nome} ({i}/{n})",
     'convertiti in JPG':
         "convertidos para JPG",
+    "Cerca sul sito":
+        "Buscar no site",
+    "I risultati vengono dalle pagine di ComicsBox già salvate sul disco.\nSe manca quello giusto, cerca sul sito.":
+        "Os resultados vêm das páginas do ComicsBox já salvas no disco.\nSe faltar o certo, busque no site.",
+    "Leggi tutti i numeri dal sito":
+        "Ler todas as edições do site",
+    "Scegli il numero ({n} albi sul disco):":
+        "Escolha a edição ({n} edições no disco):",
+    "Nessun albo di questa serie sul disco.":
+        "Nenhuma edição desta série no disco.",
+    "— solo la serie, senza numero —":
+        "— só a série, sem edição —",
+    "{n} risultati trovati sul disco, senza andare sul sito.":
+        "{n} resultados encontrados no disco, sem acessar o site.",
+    "L'albo cercato non è sul disco: scegli tu il numero qui sotto, o cerca sul sito.":
+        "A edição procurada não está no disco: escolha a edição abaixo ou busque no site.",
 }

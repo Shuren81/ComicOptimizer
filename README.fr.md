@@ -2,7 +2,7 @@
 
 ![ComicOptimizer](comicoptimizer_banner.png)
 
-### 📚 ComicOptimizer v4.2.5
+### 📚 ComicOptimizer v4.3.0
 
 **L'outil complet pour gérer, réparer et optimiser votre bibliothèque de BD numériques.**
 
@@ -30,6 +30,8 @@ Développé avec passion par **Michele** *"Shuren"* **Bancheri**, ComicOptimizer
 <img src="docs/schermate/fr/info.png" alt="Infos et renommage" width="49%"> <img src="docs/schermate/fr/lavoro.png" alt="Liste de travail" width="49%">
 
 ### 🆕 Nouveautés
+
+**v4.3 : ComicsBox cherche d'abord sur le disque.** La recherche regarde d'abord les pages de ComicsBox déjà enregistrées sur le disque, par série, titre et numéro, même avec une correspondance partielle ; elle ne va sur le site que si elle ne trouve rien, ou avec *Rechercher sur le site*. Choisir une série ouvre la liste de ses numéros (numéro, titre, date), avec le plus proche du fichier déjà sélectionné.
 
 **v4.2 : conversion en JPG.** *ACTIONS → Convertir en JPG*, dans la Bibliothèque et dans l'Atelier, passe toutes les pages en JPG : pour les liseuses qui n'ouvrent pas le WebP, ou pour les BD dont les images sont dans des formats différents. La qualité et la taille *Lire sur* sont celles choisies pour le WebP, et les pages déjà en JPG sont copiées sans perte de qualité.
 

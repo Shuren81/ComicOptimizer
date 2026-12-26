@@ -724,6 +724,103 @@ def test_caselle_comicsbox(app, work, md):
     QSettings(*md.SETTINGS).setValue("ricerca/fonte", "Finta")
 
 
+def test_prima_sul_disco(app, work, md):
+    """ComicsBox: si cerca prima nelle pagine salvate, anche scadute, col titolo degli albi; scelta la serie si sceglie
+    il numero. Il sito si legge solo se sul disco non c'è niente, o con i due pulsanti."""
+    import zlib
+    from comicoptimizer import ricerca
+    S = ricerca.CB_SITO
+
+    def riga(n, titolo, data):
+        return (f'<tr><td><a href="/albo/CENTO_P_{n:03}">{n}</a></td><td><span class="title2"><a href="/albo/CENTO_P_{n:03}">'
+                f'100% Prova # {n}</a></span></td><td>{titolo}</td><td>{data}</td></tr>')
+    titolo = "<title>100% Prova :: ComicsBox</title>"
+    altre = '<a href="serie.php?serie=CENTO_P&limite=50">Last</a>'
+    pagine = {f"{S}serie/CENTO_P": titolo + altre + "<table>" + riga(2, "Mass Effect", "Aug 2010")
+              + riga(10, "Cutting Edge, vol 1", "Oct 2014") + "</table>",
+              f"{S}serie.php?serie=CENTO_P&limite=50": titolo + "<table>" + riga(80, "Cutting Edge, vol 2", "Oct 2015") + "</table>",
+              f"{S}albo/CENTO_P_080": "<title>100% Prova # 80 - Cutting Edge, vol 2 :: ComicsBox</title>"
+              '<div id="intestazione"><h1>100% Prova # 80</h1></div><div id="data_issue">Ottobre 2015</div>',
+              f"{S}albo/SOLA_P_005": "<title>Sola # 5 - Titolo :: ComicsBox</title>"}
+    chiesti, vera, cache = [], ricerca._cb_richiesta, ricerca.CB_CACHE
+
+    def sito(url):
+        chiesti.append(url)
+        return pagine.get(url, "<html></html>")
+
+    def salva(*urls):
+        with ricerca.sqlite3.connect(ricerca.CB_CACHE) as db:
+            for u in urls:                            # di un mese fa: per la ricerca normale sarebbero scadute
+                db.execute("REPLACE INTO pagine VALUES (?, ?, ?)",
+                           (u, time.time() - 30 * 86400, zlib.compress(pagine[u].encode())))
+    ricerca._cb_richiesta, ricerca.CB_CACHE = sito, os.path.join(work, "disco.sqlite")
+    ricerca.cb_pagine.clear()
+    ricerca.cb_memoria.clear()
+    QSettings(*md.SETTINGS).setValue("ricerca/fonte", "ComicsBox")
+    try:
+        assert ricerca.cb_cerca_disco("Prova") == [], "disco vuoto"
+        urls = list(pagine)
+        salva(urls[0], urls[2], urls[3])              # manca la seconda pagina della serie
+        assert not ricerca.cb_albi_salvati(urls[0])[1], "serie incompleta"
+        salva(urls[1])
+        assert ricerca.cb_cerca_disco("Sola 7") == [], "un altro albo della serie non basta"
+        assert [r["campi"]["Number"] for r in ricerca.cb_cerca_disco("Sola 5")] == ["5"]
+        assert ricerca.cb_cerca_disco("Altra serie 3") == ricerca.cb_cerca_disco(urls[0]) == []
+
+        s = md.SearchDialog("100%_Prova_Cutting_Edge_Volume_2_Prova_2015_10_c2c.cbz", {})
+        s.b_cerca.click()
+        assert attendi(app, lambda: s.lista.count() == 4), s.lista.count()
+        assert s._selezionato()["grezzo"]["url"] == urls[2] and not s.b_sito.isHidden() and s.riquadro_albi.isHidden()
+        # la serie: sotto i suoi albi in ordine, già scelto quello del file; il filtro cerca fra loro
+        assert s.visibili[1]["grezzo"]["url"] == urls[0], "la serie subito sotto"
+        s.lista.setCurrentRow(1)
+        assert attendi(app, lambda: s.albi.count() == 4)
+        assert [s.albi.item(i).text() for i in (1, 3)] == ["2 - Mass Effect - Aug 2010", "80 - Cutting Edge, vol 2 - Oct 2015"]
+        assert s.albi.currentRow() == 3 and s.b_altri_albi.isHidden()
+        s.filtro.setText("mass")
+        assert s.albi.count() == 2 and s.serie_aperta is not None
+        s.filtro.clear()
+        s.albi.setCurrentRow(0)
+        assert s._selezionato() is s.serie_aperta
+        s.albi.setCurrentRow(3)
+        assert attendi(app, lambda: s._selezionato().get("dettagli_stato") == "ok")
+        s.applica()
+        assert (s.scelti["Series"], s.scelti["Number"], s.scelti["Year"]) == ("100% Prova", "80", "2015"), s.scelti
+        assert not chiesti, chiesti
+        # l'albo del file non è sul disco: in cima la serie, non il # 2 solo perché il nome dice «Volume 2»
+        s = md.SearchDialog("100%_Prova_Fuori_Catalogo_Volume_2_c2c.cbz", {})
+        s.b_cerca.click()
+        assert attendi(app, lambda: s.albi.count() == 4)
+        assert s._selezionato()["grezzo"]["url"] == urls[0] and "non è sul disco" in s.stato.text(), s.stato.text()
+        s.reject()
+        ricerca.cb_ferma.clear()
+        albi = ricerca.cb_albi_salvati(urls[0])[0]
+        for testo, numero, atteso in (("100% Prova 2 Altro titolo c2c", "2", "2"), ("100% Prova", "100", None),
+                                      ("100% Prova", "2", "2"), ("100% Prova Edge 2", "2", "80")):
+            trovato = ricerca.cb_piu_simile(albi, testo, numero)
+            assert (trovato and trovato["campi"]["Number"]) == atteso, (testo, trovato)
+        # niente sul disco: si va sul sito; e con «Cerca sul sito» sempre
+        ricerca.CB_PAUSA, pausa = 0, ricerca.CB_PAUSA
+        s = md.SearchDialog("x.cbz", {})
+        md.QMessageBox.information, info = (lambda *a: None), md.QMessageBox.information
+        try:
+            for testo, bottone in (("Altra serie", s.b_cerca), ("100% Prova", s.b_sito)):
+                chiesti.clear()
+                s.query.setText(testo)
+                bottone.click()
+                assert attendi(app, s.b_cerca.isEnabled) and "search.php" in chiesti[0], (testo, chiesti)
+        finally:
+            md.QMessageBox.information, ricerca.CB_PAUSA = info, pausa
+        s.reject()
+    finally:
+        ricerca._cb_richiesta, ricerca.CB_CACHE = vera, cache
+        ricerca.cb_pagine.clear()
+        ricerca.cb_memoria.clear()
+        ricerca._cb_lette.clear()
+        ricerca.cb_ferma.clear()
+        QSettings(*md.SETTINGS).remove("ricerca/fonte")
+
+
 def test_ferma_ricerca(app, work, md):
     """«Ferma la ricerca»: ComicsBox esce subito dall'attesa e tiene gli albi già letti, le altre fonti ignorano
     la risposta; mai un avviso, nemmeno chiudendo durante l'attesa. Poi le schede si leggono di nuovo."""
@@ -797,7 +894,7 @@ def main():
         from comicoptimizer import history, metadata_dialog as md
         history.HISTORY_PATH = os.path.join(work, "rinomine.jsonl")   # non il registro vero
         for prova in (test_finestra, test_altri_formati, test_cartella, test_suwayomi,
-                      test_ferma_ricerca,   # prima di test_ricerca, che sostituisce SearchDialog.cerca
+                      test_prima_sul_disco, test_ferma_ricerca,   # prima di test_ricerca, che sostituisce SearchDialog.cerca
                       test_ricerca, test_copertina, test_catena_e_cronologia,
                       test_caselle_comicsbox):
             cartella = os.path.join(work, prova.__name__)

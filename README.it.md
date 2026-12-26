@@ -2,7 +2,7 @@
 
 ![ComicOptimizer](comicoptimizer_banner.png)
 
-### 📚 ComicOptimizer v4.2.5
+### 📚 ComicOptimizer v4.3.0
 
 **La soluzione definitiva per la gestione, riparazione e ottimizzazione della tua libreria di fumetti digitali.**
 
@@ -30,6 +30,8 @@ Sviluppato con passione da **Michele** *"Shuren"* **Bancheri**, ComicOptimizer n
 <img src="docs/schermate/it/info.png" alt="Info e rinomina" width="49%"> <img src="docs/schermate/it/lavoro.png" alt="Lista di lavoro" width="49%">
 
 ### 🆕 Novità
+
+**v4.3: ComicsBox cerca prima sul disco.** La ricerca guarda prima le pagine di ComicsBox già salvate sul disco, per serie, titolo e numero dell'albo, anche con una corrispondenza parziale; va sul sito solo se non trova niente, o con *Cerca sul sito*. Scegliendo una serie si apre l'elenco dei suoi albi (numero, titolo, data), con quello più simile al file già selezionato.
 
 **v4.2: conversione in JPG.** *AZIONI → Converti in JPG*, in Libreria e in Officina, porta tutte le pagine in JPG: per i lettori che non aprono il WebP, o per i fumetti con immagini in formati diversi. Usa la qualità e la misura *Leggi su* scelte per il WebP, e le pagine già in JPG si copiano senza perdere qualità.
 

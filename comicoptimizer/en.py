@@ -1240,4 +1240,20 @@ EN = {
         "JPG conversion: {nome} ({i}/{n})",
     'convertiti in JPG':
         "converted to JPG",
+    "Cerca sul sito":
+        "Search the website",
+    "I risultati vengono dalle pagine di ComicsBox già salvate sul disco.\nSe manca quello giusto, cerca sul sito.":
+        "The results come from the ComicsBox pages already saved on disk.\nIf the right one is missing, search the website.",
+    "Leggi tutti i numeri dal sito":
+        "Read all issues from the website",
+    "Scegli il numero ({n} albi sul disco):":
+        "Choose the issue ({n} issues on disk):",
+    "Nessun albo di questa serie sul disco.":
+        "No issues of this series on disk.",
+    "— solo la serie, senza numero —":
+        "— only the series, no issue —",
+    "{n} risultati trovati sul disco, senza andare sul sito.":
+        "{n} results found on disk, without going to the website.",
+    "L'albo cercato non è sul disco: scegli tu il numero qui sotto, o cerca sul sito.":
+        "The issue you want is not on disk: choose the issue below, or search the website.",
 }

@@ -51,14 +51,17 @@ from .ricerca import (
     FONTE_PREDEFINITA,
     FONTI_RICERCA,
     ErroreRicerca,
+    cb_albi_salvati,
     cb_attesa,
     cb_ferma,
     cb_insisti,
     cb_pagine_serie,
+    cb_piu_simile,
     cb_scarica_schede,
     cb_schede,
     numero_e_anno,
     ordina_per_parole,
+    parole_utili,
     parole,
     passa_filtro,
     richiesta_bytes,
@@ -313,7 +316,17 @@ class SearchDialog(QDialog):
         self.stato = QLabel()
         self.stato.setWordWrap(True)
         self.stato.setStyleSheet(tinta("color: #00e5ff; font-weight: bold;"))
-        sinistra.addWidget(self.stato)
+        self.b_sito = QPushButton(tr("Cerca sul sito"))
+        self.b_sito.setProperty("sz", "small")
+        self.b_sito.setToolTip(tr("I risultati vengono dalle pagine di ComicsBox già salvate sul disco.\n"
+                                  "Se manca quello giusto, cerca sul sito."))
+        self.b_sito.setAutoDefault(False)
+        self.b_sito.hide()
+        self.b_sito.clicked.connect(lambda: self.cerca(sito=True))
+        riga_stato = QHBoxLayout()
+        riga_stato.addWidget(self.stato, 1)
+        riga_stato.addWidget(self.b_sito)
+        sinistra.addLayout(riga_stato)
         # link di una serie lunga su ComicsBox: si vede che lavora (pagina 3 di 16), poi sparisce da solo
         self.banner_serie = QLabel()
         self.banner_serie.setWordWrap(True)
@@ -335,6 +348,25 @@ class SearchDialog(QDialog):
         sinistra.addWidget(self.filtro)
         self.lista = QListWidget()
         sinistra.addWidget(self.lista, 1)
+        # ComicsBox: scelta una serie, qui sotto i suoi albi già salvati sul disco
+        self.serie_aperta, self.albi_serie, self.albi_visibili = None, [], []
+        self.riquadro_albi = QWidget()
+        colonna = QVBoxLayout(self.riquadro_albi)
+        colonna.setContentsMargins(0, 0, 0, 0)
+        riga_albi = QHBoxLayout()
+        self.titolo_albi = QLabel()
+        self.titolo_albi.setWordWrap(True)
+        riga_albi.addWidget(self.titolo_albi, 1)
+        self.b_altri_albi = QPushButton(tr("Leggi tutti i numeri dal sito"))
+        self.b_altri_albi.setProperty("sz", "small")
+        self.b_altri_albi.setAutoDefault(False)
+        self.b_altri_albi.clicked.connect(lambda: self.cerca(link=self.serie_aperta["grezzo"]["url"]))
+        riga_albi.addWidget(self.b_altri_albi)
+        colonna.addLayout(riga_albi)
+        self.albi = QListWidget()
+        colonna.addWidget(self.albi, 1)
+        self.riquadro_albi.hide()
+        sinistra.addWidget(self.riquadro_albi, 1)
         self.b_applica = QPushButton(tr("Applica ai campi e vai al prossimo") if posizione else tr("Applica ai campi"))
         set_variant(self.b_applica, "success")
         self.b_applica.setAutoDefault(False)
@@ -392,11 +424,13 @@ class SearchDialog(QDialog):
         self.timer_schede.timeout.connect(self._aggiorna_schede)
         self.combo_fonte.currentTextChanged.connect(self._cambio_fonte)
         self.filtro.textChanged.connect(self._filtra)
-        self.lista.currentRowChanged.connect(self._seleziona)
-        self.b_cerca.clicked.connect(self.cerca)
+        self.lista.currentRowChanged.connect(self._cambia_risultato)
+        self.albi.currentRowChanged.connect(self._seleziona)
+        self.b_cerca.clicked.connect(lambda: self.cerca())
         self.query.returnPressed.connect(self.cerca)
         self.b_applica.clicked.connect(self.applica)
         self.lista.itemDoubleClicked.connect(lambda _item: self.applica())
+        self.albi.itemDoubleClicked.connect(lambda _item: self.applica())
         self._prepara_fonte()
         self.query.setFocus()
         QTimer.singleShot(0, self._scarica_schede)   # serie già letta in una ricerca prima: si riprende da lì
@@ -552,6 +586,9 @@ class SearchDialog(QDialog):
 
     def _svuota(self):
         self.risultati.clear()
+        self.serie_aperta = None
+        self.riquadro_albi.hide()
+        self.b_sito.hide()
         self.filtro.clear()
         self._filtra()
         self.anteprima.clear()
@@ -559,11 +596,66 @@ class SearchDialog(QDialog):
 
     def _filtra(self):
         testo = self.filtro.text()
-        self.visibili = [r for r in self.risultati if passa_filtro(testo, r["etichetta"])]
+        aperta = self.serie_aperta                    # resta visibile: il filtro cerca anche fra i suoi albi
+        self.visibili = [r for r in self.risultati if r is aperta or passa_filtro(testo, r["etichetta"])]
         self.lista.blockSignals(True)
         self.lista.clear()
         self.lista.addItems(r["etichetta"] for r in self.visibili)
+        if aperta is not None:
+            self.lista.setCurrentRow(next(i for i, r in enumerate(self.visibili) if r is aperta))
         self.lista.blockSignals(False)
+        if aperta is not None:
+            self._elenca_albi()
+
+    def _cambia_risultato(self):
+        """Scelta una serie di ComicsBox: sotto si apre l'elenco dei suoi albi, letto dal disco."""
+        self.serie_aperta = None
+        self.riquadro_albi.hide()
+        r = self._selezionato()
+        if r is None:
+            return
+        if self.combo_fonte.currentText() != "ComicsBox" or "/serie/" not in r["grezzo"].get("url", ""):
+            self._seleziona()
+            return
+        self.anteprima.setPlainText(self._testo_anteprima(r))
+        self._mostra_copertina(r.get("copertina"))
+
+        def fine(esito, errore):
+            if self.lista.currentRow() < 0 or self._selezionato() is not r or self.serie_aperta is not None:
+                return                                # nel frattempo ne hai scelto un altro
+            if errore:
+                log.warning(f"ComicsBox: albi salvati non letti: {errore!r}")
+            albi, completa = esito or ([], False)
+            memoria = self.fonte()["memoria"]
+            self.albi_serie = [memoria.get(a["grezzo"]["url"], a) for a in albi]
+            self.serie_aperta = r
+            self.titolo_albi.setText(tr("Scegli il numero ({n} albi sul disco):", n=len(albi)) if albi
+                                     else tr("Nessun albo di questa serie sul disco."))
+            self.b_altri_albi.setVisible(not completa)
+            self.riquadro_albi.show()
+            self._elenca_albi()
+
+        in_background(self, lambda: cb_albi_salvati(r["grezzo"]["url"]), fine)
+
+    def _elenca_albi(self):
+        """Gli albi della serie aperta che passano il filtro; già scelto il più simile al fumetto."""
+        prima = self._selezionato()
+        filtro, cercato = self.filtro.text(), self.query.text()
+        trovati = [a for a in self.albi_serie if passa_filtro(filtro, a["etichetta"])]
+        self.albi_visibili = [self.serie_aperta] + trovati
+        testo = self.testo_file if "comicsbox.it/" in cercato else cercato
+        scelto = prima if any(a is prima for a in trovati) else cb_piu_simile(trovati, testo, self.numero_file)
+        righe = [tr("— solo la serie, senza numero —")]
+        for a in trovati:
+            campi, data = a["campi"], a["grezzo"].get("data") or a["campi"].get("Year")
+            righe.append(" - ".join(filter(None, (campi.get("Number"), campi.get("Title"), data))) or a["etichetta"])
+        self.albi.blockSignals(True)
+        self.albi.clear()
+        self.albi.addItems(righe)
+        self.albi.setCurrentRow(next((i for i, a in enumerate(self.albi_visibili) if a is scelto), 0))
+        self.albi.blockSignals(False)
+        self.albi.scrollToItem(self.albi.currentItem(), QAbstractItemView.ScrollHint.PositionAtCenter)
+        self._seleziona()
 
     def _primo(self):
         """Il risultato più simile è già selezionato: se è giusto basta "Applica"."""
@@ -571,6 +663,10 @@ class SearchDialog(QDialog):
             self.lista.setCurrentRow(0)
 
     def _selezionato(self):
+        """L'albo scelto sotto, se è aperta una serie; se no il risultato scelto nell'elenco."""
+        riga = self.albi.currentRow()
+        if self.serie_aperta is not None and 0 <= riga < len(self.albi_visibili):
+            return self.albi_visibili[riga]
         riga = self.lista.currentRow()
         return self.visibili[riga] if 0 <= riga < len(self.visibili) else None
 
@@ -608,6 +704,8 @@ class SearchDialog(QDialog):
                     self.anteprima.setPlainText(self._testo_anteprima(r))
                     self._mostra_copertina(r.get("copertina"))
                     self._prova_da_solo()
+                    if r is self.serie_aperta and not self.albi_serie and not errore:
+                        self._cambia_risultato()      # la pagina della serie ora è sul disco, con i primi albi
 
             def avvia():
                 if self._selezionato() is r:
@@ -685,11 +783,13 @@ class SearchDialog(QDialog):
             self._ricerca_attiva(False)
             self.stato.setText(tr("Ricerca fermata."))
 
-    def cerca(self):
+    def cerca(self, sito=False, link=""):
+        """`sito`: senza guardare prima le pagine già salvate sul disco. `link`: questa serie, tutta, dal sito."""
         if not self.b_cerca.isEnabled():
             return
         nome, f = self.combo_fonte.currentText(), self.fonte()
-        chiave, query = self._chiave(), self.query.text().strip()
+        chiave, query = self._chiave(), link or self.query.text().strip()
+        dal_disco = []
         if f["chiave_config"] and not chiave and not f.get("chiave_facoltativa"):
             self._apri_opzioni()                      # la chiave si inserisce lì, poi si cerca
             chiave = self._chiave()
@@ -731,10 +831,23 @@ class SearchDialog(QDialog):
             if not esito:
                 QMessageBox.information(self, tr("Risultati"), tr("Nessun risultato su {fonte} per questa ricerca.", fonte=nome))
                 return
+            if dal_disco:
+                self.stato.setText(tr("{n} risultati trovati sul disco, senza andare sul sito.", n=len(esito)))
+                self.b_sito.show()
             # prima chi ha più parole in comune con la ricerca; a parità resta l'ordine della fonte
             if f.get("memoria") is not None:
-                esito = ordina_per_parole(
-                    [f["memoria"].setdefault(r["grezzo"]["url"], r) for r in esito], self.testo_file, self.numero_file)
+                esito = [f["memoria"].setdefault(r["grezzo"]["url"], r) for r in esito]
+                esito = ordina_per_parole(esito, self.testo_file, self.numero_file)
+                if dal_disco:                         # sono tanti: conta il testo cercato, a parità il nome del file
+                    esito = ordina_per_parole(esito, query, self.numero_file)
+                    # prima l'albo cercato, poi le serie: da lì si sceglie il numero. Se l'albo non c'è, in cima la
+                    # serie: un albo a caso già selezionato si applicherebbe per sbaglio
+                    e_serie = lambda r: "/serie/" in r["grezzo"]["url"]
+                    giusto = cb_piu_simile([r for r in esito if not e_serie(r)], query, self.numero_file)
+                    esito.sort(key=lambda r: 0 if r is giusto else 1 if e_serie(r) else 2)
+                    if giusto is None and e_serie(esito[0]) and parole_utili(query) - parole_utili(esito[0]["etichetta"]):
+                        self.stato.setText(tr("L'albo cercato non è sul disco: scegli tu il numero qui sotto, "
+                                              "o cerca sul sito."))
             else:
                 esito = ordina_per_parole(esito, query, self.numero_file)   # in cima il numero del file
             self.risultati.extend(esito)
@@ -751,7 +864,13 @@ class SearchDialog(QDialog):
             self.da_solo = self._sicuro()
             self._prova_da_solo()
 
-        in_background(self, lambda: f["cerca"](chiave, query), fine)
+        def lavoro():
+            if f.get("disco") and not sito and not link and (trovati := f["disco"](query)):
+                dal_disco.append(True)
+                return trovati
+            return f["cerca"](chiave, query)
+
+        in_background(self, lavoro, fine)
 
     def _sicuro(self):
         """Con l'interruttore acceso, il primo risultato se è l'unico con la serie e il numero del file; se no None."""

@@ -2,6 +2,16 @@
 
 From 3.14 every entry is in English and in Italian. · Dalla 3.14 ogni voce è in inglese e in italiano.
 
+## [4.3.0] — 2026-12-26
+
+- **ComicsBox, disk first:** the search looks first in the ComicsBox pages already saved on disk (however old), by series, issue title and number, even with a partial match. The website is contacted only if nothing is found, or with the new *Search the website* button.
+- **ComicsBox, choose the issue:** selecting a series opens the list of its saved issues with number, title and date; the one most like the file is already selected, and *Filter the results* works there too. If the issue is not on disk it says so instead of selecting a random one, and *Read all issues from the website* gets the missing ones.
+- **ComicsBox, titles:** the issues of a series now show their title and date, not just the number (`100% Panini Comics # 380 - Cutting Edge, vol 2`).
+
+- **ComicsBox, prima il disco:** la ricerca guarda prima le pagine di ComicsBox già salvate sul disco (di qualunque età), per serie, titolo e numero dell'albo, anche con una corrispondenza parziale. Va sul sito solo se non trova niente, o con il nuovo pulsante *Cerca sul sito*.
+- **ComicsBox, scelta del numero:** selezionando una serie si apre l'elenco dei suoi albi salvati con numero, titolo e data; il più simile al file è già selezionato, e *Filtra i risultati* vale anche lì. Se l'albo del file non è sul disco lo dice, invece di selezionarne uno a caso, e *Leggi tutti i numeri dal sito* scarica quelli che mancano.
+- **ComicsBox, titoli:** gli albi di una serie ora mostrano titolo e data, non solo il numero (`100% Panini Comics # 380 - Cutting Edge, vol 2`).
+
 ## [4.2.5] — 2026-12-25
 
 - **Fixed (Windows):** opening a subfolder of the library, its comics could lose the green ✓ for the info, their status and the duplicate mark: the same folder was written in two ways (`C:/…` and `C:\…`).

@@ -1265,4 +1265,20 @@ ES = {
         "Conversión a JPG: {nome} ({i}/{n})",
     'convertiti in JPG':
         "convertidos a JPG",
+    "Cerca sul sito":
+        "Buscar en el sitio",
+    "I risultati vengono dalle pagine di ComicsBox già salvate sul disco.\nSe manca quello giusto, cerca sul sito.":
+        "Los resultados vienen de las páginas de ComicsBox ya guardadas en el disco.\nSi falta el correcto, busca en el sitio.",
+    "Leggi tutti i numeri dal sito":
+        "Leer todos los números del sitio",
+    "Scegli il numero ({n} albi sul disco):":
+        "Elige el número ({n} números en el disco):",
+    "Nessun albo di questa serie sul disco.":
+        "Ningún número de esta serie en el disco.",
+    "— solo la serie, senza numero —":
+        "— solo la serie, sin número —",
+    "{n} risultati trovati sul disco, senza andare sul sito.":
+        "{n} resultados encontrados en el disco, sin acceder al sitio.",
+    "L'albo cercato non è sul disco: scegli tu il numero qui sotto, o cerca sul sito.":
+        "El número buscado no está en el disco: elige el número abajo o busca en el sitio.",
 }

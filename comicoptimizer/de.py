@@ -1265,4 +1265,20 @@ DE = {
         "JPG-Umwandlung: {nome} ({i}/{n})",
     'convertiti in JPG':
         "in JPG umgewandelt",
+    "Cerca sul sito":
+        "Auf der Website suchen",
+    "I risultati vengono dalle pagine di ComicsBox già salvate sul disco.\nSe manca quello giusto, cerca sul sito.":
+        "Die Ergebnisse stammen aus den bereits gespeicherten ComicsBox-Seiten.\nFehlt das richtige, suche auf der Website.",
+    "Leggi tutti i numeri dal sito":
+        "Alle Hefte von der Website lesen",
+    "Scegli il numero ({n} albi sul disco):":
+        "Wähle das Heft ({n} Hefte auf der Festplatte):",
+    "Nessun albo di questa serie sul disco.":
+        "Keine Hefte dieser Serie auf der Festplatte.",
+    "— solo la serie, senza numero —":
+        "— nur die Serie, ohne Heft —",
+    "{n} risultati trovati sul disco, senza andare sul sito.":
+        "{n} Ergebnisse auf der Festplatte gefunden, ohne die Website aufzurufen.",
+    "L'albo cercato non è sul disco: scegli tu il numero qui sotto, o cerca sul sito.":
+        "Das gesuchte Heft ist nicht auf der Festplatte: Wähle unten das Heft oder suche auf der Website.",
 }

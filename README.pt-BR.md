@@ -2,7 +2,7 @@
 
 ![ComicOptimizer](comicoptimizer_banner.png)
 
-### 📚 ComicOptimizer v4.2.5
+### 📚 ComicOptimizer v4.3.0
 
 **A ferramenta completa para organizar, reparar e otimizar a sua biblioteca de quadrinhos digitais.**
 
@@ -30,6 +30,8 @@ Criado com paixão por **Michele** *"Shuren"* **Bancheri**, o ComicOptimizer nas
 <img src="docs/schermate/pt_BR/info.png" alt="Informações e renomear" width="49%"> <img src="docs/schermate/pt_BR/lavoro.png" alt="Lista de trabalho" width="49%">
 
 ### 🆕 Novidades
+
+**v4.3: o ComicsBox busca primeiro no disco.** A busca olha primeiro as páginas do ComicsBox já salvas no disco, por série, título e número da edição, mesmo com correspondência parcial; só acessa o site se não encontrar nada, ou com *Buscar no site*. Ao escolher uma série, abre-se a lista das edições (número, título, data), com a mais parecida com o arquivo já selecionada.
 
 **v4.2: conversão para JPG.** *AÇÕES → Converter para JPG*, na Biblioteca e na Oficina, deixa todas as páginas em JPG: para leitores que não abrem WebP ou para quadrinhos com imagens em formatos diferentes. Usa a qualidade e o tamanho *Ler em* escolhidos para o WebP, e as páginas que já estão em JPG são copiadas sem perder qualidade.
 
