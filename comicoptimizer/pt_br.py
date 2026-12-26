@@ -533,8 +533,8 @@ PT_BR = {
         'Chave (não é necessária):',
     'Manga: trama in inglese, autori e personaggi':
         'Mangá: enredo em inglês, autores e personagens',
-    'Fumetti pubblicati in Italia: comicsbox.it (puoi anche incollare il link di un albo o di una serie)':
-        'Quadrinhos publicados na Itália: comicsbox.it (você também pode colar o link de uma edição ou de uma série)',
+    'Fumetti pubblicati in Italia: comicsbox.it (puoi anche incollare il link di un albo, di una serie o di un autore)':
+        'Quadrinhos publicados na Itália: comicsbox.it (você também pode colar o link de uma edição, de uma série ou de um autor)',
     'Metron (utente e password):':
         'Metron (usuário e senha):',
     'Account gratuito su metron.cloud (se usi un token, scrivilo solo nel campo Password)':

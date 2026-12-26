@@ -533,8 +533,8 @@ FR = {
         'Clé (pas nécessaire)\xa0:',
     'Manga: trama in inglese, autori e personaggi':
         'Mangas\xa0: résumé en anglais, auteurs et personnages',
-    'Fumetti pubblicati in Italia: comicsbox.it (puoi anche incollare il link di un albo o di una serie)':
-        "BD publiées en Italie\xa0: comicsbox.it (vous pouvez aussi coller le lien d'un numéro ou d'une série)",
+    'Fumetti pubblicati in Italia: comicsbox.it (puoi anche incollare il link di un albo, di una serie o di un autore)':
+        "BD publiées en Italie\xa0: comicsbox.it (vous pouvez aussi coller le lien d'un numéro, d'une série ou d'un auteur)",
     'Metron (utente e password):':
         'Metron (utilisateur et mot de passe)\xa0:',
     'Account gratuito su metron.cloud (se usi un token, scrivilo solo nel campo Password)':

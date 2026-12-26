@@ -533,8 +533,8 @@ EN = {
         'API key (not required):',
     'Manga: trama in inglese, autori e personaggi':
         'Manga: plot in English, creators and characters',
-    'Fumetti pubblicati in Italia: comicsbox.it (puoi anche incollare il link di un albo o di una serie)':
-        'Comics published in Italy: comicsbox.it (you can also paste a link to an issue or a series)',
+    'Fumetti pubblicati in Italia: comicsbox.it (puoi anche incollare il link di un albo, di una serie o di un autore)':
+        'Comics published in Italy: comicsbox.it (you can also paste a link to an issue, a series or an author)',
     'Metron (utente e password):':
         'Metron (username and password):',
     'Account gratuito su metron.cloud (se usi un token, scrivilo solo nel campo Password)':

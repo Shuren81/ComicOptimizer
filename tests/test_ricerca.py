@@ -726,6 +726,39 @@ class TestNumero(unittest.TestCase):
         self.assertEqual(ricerca.separa_numero("Dylan Dog"), ("dylan dog", None))
 
 
+AUTORE = """<title>Penna (Pina) :: ComicsBox</title><ul>
+<li><strong>Una storia</strong><br><em>Prima pubblicazione: </em> <a href='/albo/ROSSOBLU_001'>Rosso e Blu - Rosso e Blu</a>, Prova
+ Editore <span>(Nov 2012)</span><br><em>Ristampa:</em> <a href='/albo/COLLANA_003'>Collana # 3 - Rosso E Blu</a>, Prova Editore (Nov 2025); <a href='/albo/ROSSOBLUN_001'>Rosso e Blu (n.ed.)</a>, Prova Editore (Ott 2026)</li>
+<li><strong>Un'altra</strong><br><em>Prima pubblicazione: </em> <a href='/albo/ROSSOBLU_001'>Rosso e Blu - Rosso e Blu</a>, Prova Editore <span>(Nov 2012)</span></li>
+<li><strong>Hero</strong><br><em>Prima pubblicazione: </em> <a href='/albo/HEROUSA_008'>The Hero # 8</a>, US Comics <span>(Mar 2011)</span><br>
+<em>Pubblicazione italiana:</em> <a href='/serie/OMNI_R'>Omnibus</a> # <a href='/albo/OMNI_R_022'>22</a>, <a href='/albo/OMNI_R_036'>36</a>, Leone (Dic 2016/Dic 2019)</li>
+</ul><div>Cover</div><ul><li><a href="/albo/ROSSOBLU_001">Rosso e Blu # 1</a></li><li><a href="/albo/ROSSOBLU_001B">Rosso e Blu # 1</a></li>
+<li><a href="/albo/FINE_001">La fine # 1</a></li></ul>"""
+
+
+class Autore(unittest.TestCase):
+    def test_link_di_un_autore(self):
+        """Le opere una volta sola, con editore e data; poi si ritrovano sul disco anche riaprendo il programma."""
+        link = "https://www.comicsbox.it/autore/penna_pina"
+        with mock.patch.object(ricerca, "richiesta_bytes", return_value=AUTORE.encode()) as richiesta:
+            opere = ricerca.cb_cerca("", link)
+            self.assertEqual(richiesta.call_count, 1, "una pagina sola")
+        self.assertEqual([r["etichetta"] for r in opere], [
+            "Rosso e Blu (Prova Editore) (Nov 2012)", "Collana # 3 - Rosso E Blu (Prova Editore) (Nov 2025)",
+            "Rosso e Blu (n.ed.) (Prova Editore) (Ott 2026)", "Omnibus # 22", "Omnibus # 36 (Leone) (Dic 2019)", "La fine # 1"])
+        self.assertEqual(opere[1]["campi"], {"Series": "Collana", "Number": "3", "Title": "Rosso E Blu",
+                                             "Publisher": "Prova Editore", "Year": "2025"})
+        self.assertEqual(opere[2]["campi"]["Series"], "Rosso e Blu (n.ed.)")
+        self.assertFalse(ricerca.cb_pagine_serie, "«Scarica le schede» resta solo per le serie")
+        ricerca.cb_pagine.clear()                         # programma riaperto: dal disco, senza il sito
+        nome = "Penna - Rosso e Blu (2012)"
+        with mock.patch.object(ricerca, "richiesta_bytes", side_effect=AssertionError("va sul sito")):
+            trovati = ricerca.cb_cerca_disco(nome)
+        self.assertEqual(ricerca.cb_piu_simile(trovati, nome)["grezzo"]["url"], "https://www.comicsbox.it/albo/ROSSOBLU_001")
+        self.assertIsNone(ricerca.cb_piu_simile(opere[:1], "Penna - Rosso (2012)"), "volume unico: serve tutto il nome")
+        self.assertFalse(ricerca.cb_cerca_disco("The Hero 8"), "l'originale straniero no")
+
+
 class TitoloNelNome(unittest.TestCase):
     def test_titolo_nel_nome(self):
         albo = {"campi": {"Series": "100% Prova Comics", "Number": "34", "Title": "Red Nova, vol 7: Rinascita", "Year": "2011"}}

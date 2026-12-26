@@ -670,6 +670,38 @@ def _cb_risultato(url, titolo, data=""):
             "note": [f"Scheda ComicsBox: {url}"], "grezzo": {"url": url, "data": data}}
 
 
+def cb_opere_autore(pagina):
+    """Gli albi della bibliografia di un autore, ognuno una volta: dopo ogni link ci sono editore e data,
+    «, Bao Publishing (Ott 2020)». Nell'etichetta resta l'editore, per distinguere le ristampe."""
+    opere, serie, voce = {}, "", ""                   # serie: quella di «DC Omnibus # 22, 36»; voce: «Ristampa:», …
+    for nodo in BeautifulSoup(pagina, "html.parser").select("em, a[href*='/serie/'], a[href*='/albo/']"):
+        titolo = nodo.get_text(" ", strip=True)
+        if nodo.name == "em":
+            # originale straniero uscito anche in Italia: si tiene solo l'edizione italiana
+            voce = titolo if (li := nodo.find_parent("li")) and "Pubblicazione italiana" in li.get_text() else ""
+            continue
+        if "/serie/" in nodo["href"]:
+            serie = titolo
+            continue
+        url = urllib.parse.urljoin(CB_SITO, nodo["href"])
+        if voce.startswith("Prima pubblicazione"):
+            continue
+        dopo = ""
+        for vicino in nodo.next_siblings:
+            if vicino.name in ("a", "br"):
+                break
+            dopo += vicino.get_text()
+        titolo = f"{serie} # {titolo}" if titolo.isdigit() else re.sub(r"^(.+) - \1$", r"\1", titolo)
+        # «Rw Lion (Dic 2016/Dic 2019)»: le date sono degli albi in fila, questo è l'ultimo
+        m = re.match(r"\s*,\s*(.*?)\s*\((?:[^()]*/)?((?:\w+ )?\d{4})\)", " ".join(dopo.split()))
+        # in fondo ci sono le copertine, senza data: ACCA_001B è una variante di ACCA_001
+        if not m and re.sub(r"(_\d+)[A-Z]$", r"\1", url) in opere:
+            continue
+        if titolo and (url not in opere or m and not opere[url]["grezzo"]["data"]):
+            opere[url] = _cb_risultato(url, f"{titolo} ({m[1]})" if m and m[1] else titolo, m[2] if m else "")
+    return list(opere.values())
+
+
 # ---- ricerca nelle pagine già salvate sul disco, senza andare sul sito
 CB_MASSIMO_DISCO = 50     # albi mostrati da una ricerca sul disco; gli altri si vedono scegliendo la serie
 _cb_lette = {}            # indirizzo → (quando, codice della serie, risultati, ultima pagina): si rileggono solo le nuove
@@ -682,6 +714,8 @@ def cb_salvata(url):
 
 
 def _cb_leggi_salvata(url, pagina):
+    if "/autore/" in url:
+        return "", cb_opere_autore(pagina), 0
     m = re.search(r"<title>(.*?)</title>", pagina, re.S | re.I)
     titolo = " ".join(html.unescape(m.group(1)).split(" :: ")[0].split()) if m else ""
     if "/albo/" in url:
@@ -702,7 +736,7 @@ def cb_archivio():
         with sqlite3.connect(CB_CACHE) as db:
             db.execute("CREATE TABLE IF NOT EXISTS pagine (url TEXT PRIMARY KEY, quando REAL, html BLOB)")
             salvate = dict(db.execute("SELECT url, quando FROM pagine WHERE url LIKE '%/albo/%' OR url LIKE '%/serie/%' "
-                                      "OR url LIKE '%/serie.php?%'"))
+                                      "OR url LIKE '%/serie.php?%' OR url LIKE '%/autore/%'"))
             for url in [u for u, quando in salvate.items() if _cb_lette.get(u, (None,))[0] != quando]:
                 (blob,) = db.execute("SELECT html FROM pagine WHERE url = ?", (url,)).fetchone()
                 _cb_lette[url] = (salvate[url], *_cb_leggi_salvata(url, zlib.decompress(blob).decode()))
@@ -710,9 +744,15 @@ def cb_archivio():
         log.warning(f"Ricerca online: cache non disponibile ({e})")
         return {}
     archivio, ultime = {}, {}
-    # prima gli elenchi delle serie (hanno anche la data), poi le schede degli albi
-    for url in sorted(salvate, key=lambda u: "/albo/" in u):
+    # prima gli elenchi delle serie e degli autori (hanno anche la data), poi le schede degli albi
+    for url in sorted(salvate, key=lambda u: ("/albo/" in u, "/autore/" in u)):
         _quando, codice, risultati, ultima = _cb_lette[url]
+        if "/autore/" in url:                         # albi di tante serie diverse
+            for r in risultati:
+                codice = r["grezzo"]["url"].rsplit("/", 1)[-1].rsplit("_", 1)[0]
+                archivio.setdefault(codice, {"serie": None, "albi": {}, "completa": False})["albi"] \
+                    .setdefault(r["grezzo"]["url"], r)
+            continue
         voce = archivio.setdefault(codice, {"serie": None, "albi": {}, "completa": False})
         ultime[codice] = max(ultima, ultime.get(codice, 0))
         for r in risultati:
@@ -723,7 +763,7 @@ def cb_archivio():
     for codice, voce in archivio.items():
         voce["completa"] = f"{CB_SITO}serie/{codice}" in salvate and all(
             f"{CB_SITO}serie.php?serie={codice}&limite={n}" in salvate
-            for n in range(CB_PER_PAGINA, ultime[codice] + 1, CB_PER_PAGINA))
+            for n in range(CB_PER_PAGINA, ultime.get(codice, 0) + 1, CB_PER_PAGINA))
     return archivio
 
 
@@ -747,6 +787,8 @@ def _cb_corrisponde(albo, testo, numero):
     titolo = {p for p in parole_utili(albo["campi"].get("Title", "")) - set(serie) - _CB_GENERICHE if not p.isdigit()}
     if titolo and 2 * len(titolo & parole_utili(testo)) >= len(titolo):
         return True
+    if not titolo and not albo["campi"].get("Number"):   # volume unico: tutto il nome
+        return bool(parole_utili(" ".join(serie))) and parole_utili(" ".join(serie)) <= parole_utili(testo)
     numero = numero.lower()
     if not numero or albo["campi"].get("Number", "").lower() != numero:
         return False
@@ -803,7 +845,9 @@ def cb_cerca_disco(query):
             albi += voce["albi"].values()
             continue
         for a in voce["albi"].values():
-            titolo = parole_utili(a["campi"].get("Title", "")) - _CB_GENERICHE
+            # volume unico («Kobane Calling»): il titolo è il nome della serie
+            unico = a["campi"]["Series"] if not a["campi"].get("Number") else ""
+            titolo = parole_utili(a["campi"].get("Title") or unico) - _CB_GENERICHE
             parole_titolo = {p for p in titolo if not p.isdigit()}
             if (cercate <= parole_utili(a["etichetta"]) or len(parole_titolo) >= 2 and titolo <= cercate
                     # albo salvato da solo, senza l'elenco della serie: vale solo se è proprio quel numero
@@ -823,10 +867,12 @@ def cb_ordina(risultati, query):
 
 
 def cb_da_link(url):
-    """Link di una scheda copiato dal browser: solo quella scheda, o la serie con i suoi albi
+    """Link di una scheda copiato dal browser: solo quella scheda, la serie con i suoi albi o le opere di un autore
     (i dati completi li legge cb_dettagli)."""
     url = CB_SITO + re.sub(r"^(https?://)?(www\.)?comicsbox\.it/", "", url).split("#")[0]
     cb_pagine_serie.clear()
+    if "/autore/" in url:
+        return cb_opere_autore(cb_scarica(url))
     titolo = BeautifulSoup(cb_scarica(url), "html.parser").title
     etichetta = titolo.get_text(strip=True).split(" :: ")[0] if titolo else url
     risultati = [{"etichetta": etichetta, "copertina": None, "campi": cb_analizza_etichetta(etichetta),
@@ -1429,7 +1475,7 @@ FONTI_RICERCA = {
         "ComicsBox": {
                 "chiave_config": None,
                 "etichetta_chiave": "Chiave (non serve):",
-                "aiuto": "Fumetti pubblicati in Italia: comicsbox.it (puoi anche incollare il link di un albo o di una serie)",
+                "aiuto": "Fumetti pubblicati in Italia: comicsbox.it (puoi anche incollare il link di un albo, di una serie o di un autore)",
                 "url_aiuto": CB_SITO,
                 "cerca": cb_cerca,
                 "dettagli": cb_dettagli,
