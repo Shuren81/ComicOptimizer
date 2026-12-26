@@ -2,7 +2,7 @@
 
 ![ComicOptimizer](comicoptimizer_banner.png)
 
-### 📚 ComicOptimizer v4.3.2
+### 📚 ComicOptimizer v4.4.0
 
 **The complete tool to manage, repair and optimize your digital comic library.**
 
@@ -30,6 +30,8 @@ Built with passion by **Michele** *"Shuren"* **Bancheri**, ComicOptimizer was bo
 <img src="docs/schermate/en/info.png" alt="Info and rename" width="49%"> <img src="docs/schermate/en/lavoro.png" alt="Work list" width="49%">
 
 ### 🆕 What's new
+
+**v4.4: search by ISBN.** Type or paste the ISBN of a volume in the search field (10 or 13 digits, with or without hyphens), whatever source is selected: series, title, publisher, year and authors come from SBN, the catalog of Italian libraries, and the number from the ComicsBox pages already on disk, when the comic is there. The ISBN is saved in the new *GTIN* field. It works for books published in Italy; newsstand issues have no ISBN. Grayscale conversion and EPUB export are also much faster.
 
 **v4.3: ComicsBox searches your disk first.** The search first looks in the ComicsBox pages already saved on disk, by series, issue title and number, even with a partial match; the website is contacted only if nothing is found, or with *Search the website*. Choosing a series opens the list of its issues (number, title, date), with the one most like the file already selected.
 
@@ -169,7 +171,7 @@ comicoptimizer/
   dialogs.py              log window, stop, merge, history, welcome, language choice, generic widgets
   metadata_dialog.py      Info and rename window, online search
   comicinfo.py            reading and writing ComicInfo.xml, names from patterns
-  ricerca.py              search sources: ComicVine, MyAnimeList, AniList, ComicsBox, Metron, GCD, MangaDex, Manga Passion
+  ricerca.py              search sources: ComicVine, MyAnimeList, AniList, ComicsBox, Metron, GCD, MangaDex, Manga Passion, SBN (ISBN)
   card.py                 a comic's card in the grid
   editor.py               advanced page editor
   library.py              Library: tree, thumbnails, check, moves into folders
@@ -201,7 +203,7 @@ The Windows script uses the same options as the automatic build on GitHub (`.git
 
 ### 🛡️ Privacy and security
 
-**100% local:** no data or image is uploaded to external servers. Everything happens on your PC. First exception, only if you use it: the *Online search* (Info and rename window) sends to the chosen source (ComicVine, MyAnimeList, AniList, ComicsBox, Metron, Grand Comics Database, MangaDex or Manga Passion) **the text you see and confirm**, with your API key or account if the source needs one, and downloads its entries and covers (ComicsBox pages stay in a local cache, `comicsbox.sqlite` next to the log: issue pages and full series pages for good, searches and the newest page of a series for a day; Grand Comics Database series are kept there for a day too). Never the files or their path. A second exception, again only if you choose it: after an error the program may offer to send the log to the developer (to their Telegram bot; it holds the names of comics and folders, never the comics, and your home folder becomes `~`). It is sent only if you press *Send*, and *Show what will be sent* lets you see all of it first. Turn it off in *Options → Log*. Third exception: *Update app*, when you press it, asks GitHub for the latest version, and what the program is missing is downloaded only if you agree to install it. Apart from these cases, the app does not use the Internet.
+**100% local:** no data or image is uploaded to external servers. Everything happens on your PC. First exception, only if you use it: the *Online search* (Info and rename window) sends to the chosen source (ComicVine, MyAnimeList, AniList, ComicsBox, Metron, Grand Comics Database, MangaDex or Manga Passion) **the text you see and confirm**, with your API key or account if the source needs one, and downloads its entries and covers (ComicsBox pages stay in a local cache, `comicsbox.sqlite` next to the log: issue pages and full series pages for good, searches and the newest page of a series for a day; Grand Comics Database series are kept there for a day too). Never the files or their path. A second exception, again only if you choose it: after an error the program may offer to send the log to the developer (to their Telegram bot; it holds the names of comics and folders, never the comics, and your home folder becomes `~`). It is sent only if you press *Send*, and *Show what will be sent* lets you see all of it first. Turn it off in *Options → Log*. Third exception: *Update app*, when you press it, asks GitHub for the latest version, and what the program is missing is downloaded only if you agree to install it. Apart from these cases, the app does not use the Internet. If you search by ISBN, only the ISBN is sent, to SBN (`opac.sbn.it`), the catalog of Italian libraries.
 
 **Resilience:** if you stop a job, your original files stay intact: they go to the trash only after the new archive has been created and verified. If the trash is not available (for example on a network disk) the original stays where it is: nothing is ever deleted for good, unless you choose it in Options (and even then only after the new CBZ is verified). Temporary folders are always cleaned up.
 

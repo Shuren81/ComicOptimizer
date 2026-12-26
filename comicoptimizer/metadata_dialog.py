@@ -59,6 +59,7 @@ from .ricerca import (
     cb_piu_simile,
     cb_scarica_schede,
     cb_schede,
+    isbn_da_testo,
     numero_e_anno,
     ordina_per_parole,
     parole_utili,
@@ -67,6 +68,7 @@ from .ricerca import (
     richiesta_bytes,
     numero_dal_nome,
     titolo_da_nome,
+    sbn_cerca,
 )
 from .style import set_variant, tinta
 from .utils import get_natural_sort_key, split_name
@@ -301,7 +303,7 @@ class SearchDialog(QDialog):
         self.query = QLineEdit()
         self.b_cerca = QPushButton(tr("Cerca"))
         self.b_cerca.setAutoDefault(False)
-        griglia.addWidget(QLabel(tr("Cerca serie o albo:")), 3, 0)
+        griglia.addWidget(QLabel(tr("Cerca serie, albo o ISBN:")), 3, 0)
         griglia.addWidget(self.query, 3, 1)
         griglia.addWidget(self.b_cerca, 3, 2)
         self.b_ferma = QPushButton(tr("Ferma la ricerca"))
@@ -800,7 +802,8 @@ class SearchDialog(QDialog):
         nome, f = self.combo_fonte.currentText(), self.fonte()
         chiave, query = self._chiave(), link or self.query.text().strip()
         dal_disco = []
-        if f["chiave_config"] and not chiave and not f.get("chiave_facoltativa"):
+        isbn = isbn_da_testo(query)                   # con qualunque fonte: lo conosce solo SBN
+        if not isbn and f["chiave_config"] and not chiave and not f.get("chiave_facoltativa"):
             self._apri_opzioni()                      # la chiave si inserisce lì, poi si cerca
             chiave = self._chiave()
             if not chiave:
@@ -809,6 +812,7 @@ class SearchDialog(QDialog):
             QMessageBox.warning(self, tr("Ricerca"), tr("Inserisci un termine di ricerca."))
             return
         _settings().setValue("ricerca/fonte", nome)
+        nome = "SBN" if isbn else nome
         self._svuota()
         cb_pagine_serie.clear()
         cb_ferma.clear()
@@ -841,6 +845,11 @@ class SearchDialog(QDialog):
             if not esito:
                 QMessageBox.information(self, tr("Risultati"), tr("Nessun risultato su {fonte} per questa ricerca.", fonte=nome))
                 return
+            if isbn:                                  # non nella memoria di ComicsBox: è un'altra fonte
+                self.risultati.extend(esito)
+                self._filtra()
+                self._primo()
+                return
             if dal_disco:
                 self._mostra_dal_disco(esito, query)
             else:
@@ -865,6 +874,8 @@ class SearchDialog(QDialog):
             self._prova_da_solo()
 
         def lavoro():
+            if isbn:
+                return sbn_cerca(isbn)
             if f.get("disco") and not sito and not link and (trovati := self._leggi_disco(query)):
                 dal_disco.append(True)
                 return trovati

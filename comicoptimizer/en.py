@@ -573,8 +573,10 @@ EN = {
         'Enter key…',
     'Cerca':
         'Search',
-    'Cerca serie o albo:':
-        'Search for a series or issue:',
+    'Cerca serie, albo o ISBN:':
+        'Search series, issue or ISBN:',
+    'Serie e numero da ComicsBox: {url}':
+        'Series and number from ComicsBox: {url}',
     'Filtra i risultati:':
         'Filter the results:',
     'Applica ai campi e vai al prossimo':

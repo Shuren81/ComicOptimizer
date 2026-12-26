@@ -573,8 +573,10 @@ PT_BR = {
         'Inserir a chave…',
     'Cerca':
         'Buscar',
-    'Cerca serie o albo:':
-        'Buscar série ou edição:',
+    'Cerca serie, albo o ISBN:':
+        'Buscar série, edição ou ISBN:',
+    'Serie e numero da ComicsBox: {url}':
+        'Série e número do ComicsBox: {url}',
     'Filtra i risultati:':
         'Filtrar os resultados:',
     'Applica ai campi e vai al prossimo':

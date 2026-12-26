@@ -573,8 +573,10 @@ DE = {
         'Schlüssel eingeben…',
     'Cerca':
         'Suchen',
-    'Cerca serie o albo:':
-        'Serie oder Heft suchen:',
+    'Cerca serie, albo o ISBN:':
+        'Serie, Heft oder ISBN suchen:',
+    'Serie e numero da ComicsBox: {url}':
+        'Serie und Nummer von ComicsBox: {url}',
     'Filtra i risultati:':
         'Ergebnisse filtern:',
     'Applica ai campi e vai al prossimo':

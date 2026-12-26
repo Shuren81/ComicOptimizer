@@ -2,7 +2,7 @@
 
 ![ComicOptimizer](comicoptimizer_banner.png)
 
-### 📚 ComicOptimizer v4.3.2
+### 📚 ComicOptimizer v4.4.0
 
 **La herramienta completa para organizar, reparar y optimizar tu biblioteca de cómics digitales.**
 
@@ -30,6 +30,8 @@ Creado con pasión por **Michele** *"Shuren"* **Bancheri**, ComicOptimizer naci�
 <img src="docs/schermate/es/info.png" alt="Información y renombrar" width="49%"> <img src="docs/schermate/es/lavoro.png" alt="Lista de trabajo" width="49%">
 
 ### 🆕 Novedades
+
+**v4.4: búsqueda por ISBN.** Escribe o pega el ISBN de un tomo en el campo de búsqueda (10 o 13 cifras, con o sin guiones), con cualquier fuente: serie, título, editorial, año y autores llegan de SBN, el catálogo de las bibliotecas italianas, y el número de las páginas de ComicsBox ya guardadas en el disco, si el cómic está ahí. El ISBN se guarda en el nuevo campo *GTIN*. Sirve para los tomos publicados en Italia; los números de quiosco no tienen ISBN. La conversión a escala de grises y la exportación a EPUB también son mucho más rápidas.
 
 **v4.3: ComicsBox busca primero en el disco.** La búsqueda mira primero las páginas de ComicsBox ya guardadas en el disco, por serie, título y número, aunque la coincidencia sea parcial; solo accede al sitio si no encuentra nada, o con *Buscar en el sitio*. Al elegir una serie se abre la lista de sus números (número, título, fecha), con el más parecido al archivo ya seleccionado.
 
@@ -169,7 +171,7 @@ comicoptimizer/
   dialogs.py              ventana del registro, detención, unión, historial, bienvenida, elección del idioma, widgets genéricos
   metadata_dialog.py      ventana Información y renombrar, búsqueda en línea
   comicinfo.py            lectura y escritura del ComicInfo.xml, nombres a partir de los patrones
-  ricerca.py              fuentes de búsqueda: ComicVine, MyAnimeList, AniList, ComicsBox, Metron, GCD, MangaDex, Manga Passion
+  ricerca.py              fuentes de búsqueda: ComicVine, MyAnimeList, AniList, ComicsBox, Metron, GCD, MangaDex, Manga Passion, SBN (ISBN)
   card.py                 tarjeta de un cómic en la cuadrícula
   editor.py               editor avanzado de las páginas
   library.py              Biblioteca: árbol, miniaturas, comprobación, traslados a carpetas
@@ -201,7 +203,7 @@ El script para Windows usa las mismas opciones que la compilación automática e
 
 ### 🛡️ Privacidad y seguridad
 
-**100 % local:** ningún dato ni imagen se sube a servidores externos. Todo ocurre en tu PC. Primera excepción, solo si la usas: la *Búsqueda en línea* (ventana Información y renombrar) envía a la fuente elegida (ComicVine, MyAnimeList, AniList, ComicsBox, Metron, Grand Comics Database, MangaDex o Manga Passion) **el texto que ves y confirmas**, con tu clave de API o tu cuenta si la fuente las pide, y descarga sus fichas y portadas (las páginas de ComicsBox se quedan en una caché local, `comicsbox.sqlite`, junto al registro: las fichas de los números y las páginas completas de las series para siempre; las búsquedas y la página más reciente de una serie, un día; las series de Grand Comics Database también se guardan ahí un día). Nunca los archivos ni su ruta. Una segunda excepción, también solo si tú quieres: después de un error, el programa puede proponerte enviar el registro al desarrollador (a su bot de Telegram; contiene los nombres de cómics y carpetas, nunca los cómics, y tu carpeta personal pasa a ser `~`). Solo se envía si pulsas *Enviar*, y con *Mostrar lo que se envía* ves antes todo el contenido. Se desactiva en *Opciones → Registro*. Tercera excepción: *Actualizar*, cuando lo pulsas, consulta en GitHub cuál es la última versión, y lo que le falta al programa solo se descarga si aceptas instalarlo. Aparte de estos casos, el programa no usa Internet.
+**100 % local:** ningún dato ni imagen se sube a servidores externos. Todo ocurre en tu PC. Primera excepción, solo si la usas: la *Búsqueda en línea* (ventana Información y renombrar) envía a la fuente elegida (ComicVine, MyAnimeList, AniList, ComicsBox, Metron, Grand Comics Database, MangaDex o Manga Passion) **el texto que ves y confirmas**, con tu clave de API o tu cuenta si la fuente las pide, y descarga sus fichas y portadas (las páginas de ComicsBox se quedan en una caché local, `comicsbox.sqlite`, junto al registro: las fichas de los números y las páginas completas de las series para siempre; las búsquedas y la página más reciente de una serie, un día; las series de Grand Comics Database también se guardan ahí un día). Nunca los archivos ni su ruta. Una segunda excepción, también solo si tú quieres: después de un error, el programa puede proponerte enviar el registro al desarrollador (a su bot de Telegram; contiene los nombres de cómics y carpetas, nunca los cómics, y tu carpeta personal pasa a ser `~`). Solo se envía si pulsas *Enviar*, y con *Mostrar lo que se envía* ves antes todo el contenido. Se desactiva en *Opciones → Registro*. Tercera excepción: *Actualizar*, cuando lo pulsas, consulta en GitHub cuál es la última versión, y lo que le falta al programa solo se descarga si aceptas instalarlo. Aparte de estos casos, el programa no usa Internet. Si buscas por ISBN, solo se envía el ISBN, a SBN (`opac.sbn.it`), el catálogo de las bibliotecas italianas.
 
 **Resiliencia:** si detienes un trabajo, tus archivos originales quedan intactos: van a la papelera solo después de crear y comprobar el archivo nuevo. Si la papelera no está disponible (por ejemplo, en un disco de red), el original se queda donde está: nada se elimina definitivamente, salvo que lo elijas en Opciones (e incluso entonces, solo después de comprobar el nuevo CBZ). Las carpetas temporales se limpian siempre.
 

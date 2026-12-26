@@ -26,10 +26,10 @@ LINGUE = {
 }
 
 ROMANI_MINUSCOLI = re.compile(r"^(?=[ivx]{2,}$)x{0,3}(?:ix|iv|v?i{0,3})$")
-CAMPI_NON_TESTO = {"Year", "LanguageISO", "Number", "Count", "Manga"}
+CAMPI_NON_TESTO = {"Year", "LanguageISO", "Number", "Count", "GTIN", "Manga"}
 # I campi della finestra Info e rinomina
 CAMPI = ("Title", "Series", "Volume", "Writer", "Penciller", "Publisher", "Format", "StoryArc",
-         "Characters", "Teams", "Year", "LanguageISO", "Number", "Count", "Summary", "Manga")
+         "Characters", "Teams", "Year", "LanguageISO", "Number", "Count", "GTIN", "Summary", "Manga")
 # ordine dello schema ComicInfo (alcuni programmi lo vogliono); gli elementi sconosciuti vanno in fondo
 CI_ORDER = ("Title", "Series", "Number", "Count", "Volume", "AlternateSeries", "AlternateNumber",
             "AlternateCount", "Summary", "Notes", "Year", "Month", "Day", "Writer", "Penciller",

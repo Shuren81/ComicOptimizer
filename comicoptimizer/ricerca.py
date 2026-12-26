@@ -16,7 +16,7 @@ import urllib.request
 import zlib
 
 from .config import APP_VERSION
-from .comicinfo import pulisci_numero, togli_maiuscole
+from .comicinfo import normalizza_lingua, pulisci_numero, togli_maiuscole
 from .logsetup import LOG_PATH, log
 from .lingua import attiva, tr
 from .utils import get_natural_sort_key
@@ -1284,6 +1284,94 @@ def mp_dettagli(_chiave, risultato):
     if not volume:
         return {}
     return {"Summary": pulisci_html(richiesta_json(f"{MP_API}volumes/{volume}").get("description") or "")}
+
+
+# ---------------------------------------------------------------- SBN, il catalogo delle biblioteche italiane: per ISBN
+SBN_API = "https://opac.sbn.it/opacmobilegw/"
+SBN_SCHEDE = 5            # schede aperte per un ISBN: più biblioteche possono averlo catalogato in modo diverso
+
+
+def isbn_da_testo(testo):
+    """Le 13 cifre se il testo è un ISBN giusto (con o senza trattini, anche a 10 cifre), se no ""."""
+    cifre = re.sub(r"[\s\-–]", "", re.sub(r"(?i)^\s*isbn(?:-1[03])?\s*:?", "", testo)).upper()
+    controllo = lambda c: str(-sum(int(n) * (3 if i % 2 else 1) for i, n in enumerate(c)) % 10)
+    if re.fullmatch(r"97[89][0-9]{10}", cifre):
+        return cifre if controllo(cifre[:12]) == cifre[12] else ""
+    if re.fullmatch(r"[0-9]{9}[0-9X]", cifre) and \
+            sum((10 - i) * (10 if n == "X" else int(n)) for i, n in enumerate(cifre)) % 11 == 0:
+        return "978" + cifre[:9] + controllo("978" + cifre[:9])
+    return ""
+
+
+def _sbn_campi(scheda, isbn):
+    intero = " ".join(re.sub(r"[\x80-\x9f]", "", scheda.get("titolo") or "").split())   # segni degli articoli
+    titolo, _, resto = re.sub(r"\s*/\s+", " / ", intero).partition(" / ")
+    titolo = re.split(r"\.?\s+- ", titolo)[0].strip() if not resto else titolo.strip()
+    numero = ""
+    # «1: I guerrieri…», «[2] Dragon Ball…», «1»; ma «300» è un titolo
+    if m := re.match(r"\[(\d+)\]\s*|(\d{1,3})\s*:\s*|(\d{1,2})$", titolo):
+        numero, titolo = next(g for g in m.groups() if g), titolo[m.end():]
+    serie, _, della_collana = (scheda.get("collezione") or "").partition(" ; ")   # «Le avventure di Asterix ; 30»
+    if della_collana.strip().isdigit():
+        numero = della_collana.strip()
+    # nelle schede vecchie editore e anno stanno in fondo al titolo
+    edito = next(filter(None, (re.search(r"[^:]\s:\s([^:,/]+),\s*[^\d,]{0,2}(\d{4})", t)
+                               for t in (scheda.get("pubblicazione") or "", resto or intero))), None)
+    scrittori, disegnatori = [], []
+    for voce in scheda.get("nomi") or []:
+        ruolo, nome = re.match(r"(?:\[(.*?)\])?\s*(.*)", voce).groups()
+        elenco = scrittori if re.search(r"(?i)scenegg|autore|sogg|test", ruolo or "") else \
+            disegnatori if re.search(r"(?i)disegn|illustr", ruolo or "") else None
+        if elenco is not None:
+            elenco.append(_sbn_nome(nome))
+    if not scrittori and scheda.get("autorePrincipale"):
+        scrittori.append(_sbn_nome(scheda["autorePrincipale"]))
+    return {"Series": serie.strip(), "Number": pulisci_numero(numero), "Title": titolo[:1].upper() + titolo[1:],
+            "Year": edito.group(2) if edito else "", "Publisher": edito.group(1).strip() if edito else "",
+            "Writer": ", ".join(unici(scrittori)), "Penciller": ", ".join(unici(disegnatori)),
+            "LanguageISO": normalizza_lingua(scheda.get("linguaPubblicazione") or "") or "", "GTIN": isbn}
+
+
+def _sbn_nome(nome):
+    """«Kennedy, Mike <sceneggiatore>» → «Mike Kennedy»."""
+    cognome, _, resto = re.sub(r"\s*<.*?>", "", nome).strip().partition(", ")
+    return f"{resto} {cognome}".strip()
+
+
+def _sbn_dal_disco(risultato):
+    """SBN spesso non ha serie e numero: se l'albo è fra le pagine di ComicsBox già salvate si prendono da lì."""
+    campi = risultato["campi"]
+    testo = f"{campi['Series']} {campi['Title']}".strip()
+    if not parole_utili(campi["Title"]):
+        return
+    albi = [r for r in cb_cerca_disco(testo) if "/albo/" in r["grezzo"]["url"]
+            and abs(int(r["campi"].get("Year") or campi["Year"] or 0) - int(campi["Year"] or r["campi"].get("Year") or 0)) <= 1]
+    albo = cb_piu_simile(albi, testo)
+    if albo is None:
+        return
+    url = albo["grezzo"]["url"]
+    if cb_salvata(url):                               # mai sul sito: solo se la scheda è già qui
+        albo["campi"].update({c: v for c, v in cb_dettagli("", albo).items() if v})
+        risultato["copertina"] = albo["copertina"]
+    campi.update({c: v for c, v in albo["campi"].items() if v and (c in ("Series", "Number") or not campi.get(c))})
+    risultato["note"].append(tr("Serie e numero da ComicsBox: {url}", url=url))
+
+
+def sbn_cerca(isbn):
+    """I volumi con quell'ISBN. Niente copertine: SBN le prende da un altro sito con una chiave sua."""
+    chiedi = lambda cosa, **valori: richiesta_json(f"{SBN_API}{cosa}.json?" + urllib.parse.urlencode(valori),
+                                                   {"User-Agent": USER_AGENT_MD})
+    risultati = []
+    for breve in (chiedi("search", isbn=isbn).get("briefRecords") or [])[:SBN_SCHEDE]:
+        campi = _sbn_campi(chiedi("full", bid=breve["codiceIdentificativo"].replace("\\", "")), isbn)
+        r = {"copertina": None, "campi": campi, "note": [], "grezzo": {}, "dettagli_stato": "ok"}
+        _sbn_dal_disco(r)
+        nome = " ".join(filter(None, (campi["Series"], campi["Number"] and f"#{campi['Number']}")))
+        edito = ", ".join(filter(None, (campi["Publisher"], campi["Year"])))
+        r["etichetta"] = (" - ".join(filter(None, (nome, campi["Title"]))) or isbn) + (f" ({edito})" if edito else "")
+        if not any(r["campi"] == altro["campi"] for altro in risultati):
+            risultati.append(r)
+    return sorted(risultati, key=lambda r: -sum(map(bool, r["campi"].values())))   # prima la scheda più completa
 
 
 # ---------------------------------------------------------------- elenco delle fonti

@@ -2,6 +2,16 @@
 
 From 3.14 every entry is in English and in Italian. · Dalla 3.14 ogni voce è in inglese e in italiano.
 
+## [4.4.0] — 2026-12-26
+
+- **Search by ISBN:** type or paste the ISBN of a volume in the search field (10 or 13 digits, with or without hyphens), whatever source is selected. Series, title, publisher, year and authors come from SBN, the catalog of Italian libraries; series and number from the ComicsBox pages already on disk, when the comic is there. Books published in Italy only: newsstand issues have no ISBN.
+- **New *GTIN* field** in *Info and rename*: it holds the ISBN, in the standard ComicInfo.xml field.
+- **Fixed:** the window no longer gets wider and narrower for an instant when the Library is refreshed, for example after moving comics.
+
+- **Ricerca per ISBN:** scrivi o incolla l'ISBN di un volume nel campo di ricerca (10 o 13 cifre, con o senza trattini), con qualunque fonte. Serie, titolo, editore, anno e autori arrivano da SBN, il catalogo delle biblioteche italiane; serie e numero dalle pagine di ComicsBox già sul disco, se l'albo c'è. Solo volumi pubblicati in Italia: gli albi da edicola non hanno l'ISBN.
+- **Nuovo campo *GTIN*** in *Info e rinomina*: contiene l'ISBN, nel campo standard di ComicInfo.xml.
+- **Corretto:** la finestra non si allarga e si stringe più per un attimo quando la Libreria si aggiorna, per esempio dopo aver spostato dei fumetti.
+
 ## [4.3.2] — 2026-12-26
 
 - **Faster:** *Convert to grayscale* now prepares several pages at once, like WebP and JPG already did: about 6 times faster on a 16-core PC with WebP pages. The same goes for the *grayscale* option when repairing. The pages come out identical.

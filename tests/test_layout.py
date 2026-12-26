@@ -77,7 +77,42 @@ def main(work):
     assert w._cols_fit_screen() == 1
     fake_screen(1920, 2000)   # alto: tre righe della Libreria senza abbassare il banner
     banner_and_empty_grid(work)
+    libreria_ferma(work)
     print("TUTTO OK")
+
+
+def libreria_ferma(work):
+    """Aggiornando la Libreria la finestra resta della sua misura: allargarla e rifilarla ogni volta si vedeva."""
+    import time
+    fake_screen(1920, 2000)
+    w = window_with(0, work)
+
+    def gira(secondi):
+        fine = time.monotonic() + secondi
+        while time.monotonic() < fine:
+            QApplication.processEvents()
+            time.sleep(0.005)
+    w.show_view(w.library)
+    gira(0.6)
+    misure = []
+    vero = w.resizeEvent
+
+    def segna(e):
+        misure.append((e.size().width(), e.size().height()))
+        vero(e)
+    w.resizeEvent = segna
+    prima = (w.width(), w.height())
+    for aggiorna in (w.refresh_grid, w._refit_width, w.refresh_grid):
+        aggiorna()
+        gira(0.2)
+    assert (w.width(), w.height()) == prima and not [m for m in misure if m != prima], (prima, misure)
+    # ma se cambia la grandezza delle copertine si rifila di nuovo
+    fake_screen(700, 900)
+    w.refresh_grid()
+    gira(0.3)
+    assert w.width() <= 700, w.width()
+    w._closing = True
+    w.close()
 
 
 def banner_and_empty_grid(work):

@@ -2,7 +2,7 @@
 
 ![ComicOptimizer](comicoptimizer_banner.png)
 
-### 📚 ComicOptimizer v4.3.2
+### 📚 ComicOptimizer v4.4.0
 
 **Das komplette Werkzeug, um deine digitale Comic-Bibliothek zu verwalten, zu reparieren und zu optimieren.**
 
@@ -30,6 +30,8 @@ Mit Leidenschaft entwickelt von **Michele** *"Shuren"* **Bancheri**: ComicOptimi
 <img src="docs/schermate/de/info.png" alt="Infos und Umbenennen" width="49%"> <img src="docs/schermate/de/lavoro.png" alt="Arbeitsliste" width="49%">
 
 ### 🆕 Neuigkeiten
+
+**v4.4: Suche nach ISBN.** Gib die ISBN eines Bandes in das Suchfeld ein oder füge sie ein (10 oder 13 Ziffern, mit oder ohne Bindestriche), egal welche Quelle gewählt ist: Serie, Titel, Verlag, Jahr und Autoren kommen aus SBN, dem Katalog der italienischen Bibliotheken, und die Nummer aus den bereits gespeicherten ComicsBox-Seiten, wenn das Heft dabei ist. Die ISBN steht im neuen Feld *GTIN*. Das gilt für in Italien erschienene Bände; Kioskhefte haben keine ISBN. Auch die Umwandlung in Graustufen und der EPUB-Export sind viel schneller.
 
 **v4.3: ComicsBox sucht zuerst auf der Festplatte.** Die Suche schaut zuerst in die bereits gespeicherten ComicsBox-Seiten, nach Serie, Titel und Nummer des Hefts, auch bei teilweiser Übereinstimmung; die Website wird nur aufgerufen, wenn nichts gefunden wird, oder mit *Auf der Website suchen*. Wählst du eine Serie, öffnet sich die Liste ihrer Hefte (Nummer, Titel, Datum), das der Datei ähnlichste ist schon ausgewählt.
 
@@ -169,7 +171,7 @@ comicoptimizer/
   dialogs.py              Protokollfenster, Anhalten, Zusammenfügen, Verlauf, Begrüßung, Sprachwahl, allgemeine Widgets
   metadata_dialog.py      Fenster Infos und Umbenennen, Online-Suche
   comicinfo.py            Lesen und Schreiben der ComicInfo.xml, Namen aus Mustern
-  ricerca.py              Suchquellen: ComicVine, MyAnimeList, AniList, ComicsBox, Metron, GCD, MangaDex, Manga Passion
+  ricerca.py              Suchquellen: ComicVine, MyAnimeList, AniList, ComicsBox, Metron, GCD, MangaDex, Manga Passion, SBN (ISBN)
   card.py                 Karte eines Comics im Raster
   editor.py               erweiterter Seiten-Editor
   library.py              Bibliothek: Baum, Vorschaubilder, Prüfung, Verschieben in Ordner
@@ -201,7 +203,7 @@ Das Windows-Skript verwendet dieselben Optionen wie der automatische Build auf G
 
 ### 🛡️ Datenschutz und Sicherheit
 
-**100 % lokal:** Weder Daten noch Bilder werden auf fremde Server hochgeladen. Alles geschieht auf deinem PC. Erste Ausnahme, nur wenn du sie nutzt: Die *Online-Suche* (Fenster Infos und Umbenennen) sendet an die gewählte Quelle (ComicVine, MyAnimeList, AniList, ComicsBox, Metron, Grand Comics Database, MangaDex oder Manga Passion) **den Text, den du siehst und bestätigst**, mit deinem API-Schlüssel oder Konto, falls die Quelle das verlangt, und lädt deren Einträge und Cover herunter (Seiten von ComicsBox bleiben in einem lokalen Cache, `comicsbox.sqlite` neben dem Protokoll: Einträge der Hefte und volle Serienseiten dauerhaft, Suchen und die neueste Seite einer Serie einen Tag lang; auch Serien von Grand Comics Database bleiben dort einen Tag). Niemals die Dateien oder ihren Pfad. Eine zweite Ausnahme, ebenfalls nur auf deinen Wunsch: Nach einem Fehler kann das Programm anbieten, das Protokoll an den Entwickler zu senden (an seinen Telegram-Bot; es enthält die Namen von Comics und Ordnern, nie die Comics selbst, und dein persönlicher Ordner wird zu `~`). Gesendet wird es nur, wenn du auf *Senden* klickst, und mit *Zeigen, was gesendet wird* siehst du vorher den ganzen Inhalt. Abschalten kannst du das unter *Optionen → Protokoll*. Dritte Ausnahme: *App aktualisieren* fragt, wenn du darauf klickst, bei GitHub nach der neuesten Version, und was dem Programm fehlt, wird nur heruntergeladen, wenn du der Installation zustimmst. Abgesehen von diesen Fällen nutzt das Programm kein Internet.
+**100 % lokal:** Weder Daten noch Bilder werden auf fremde Server hochgeladen. Alles geschieht auf deinem PC. Erste Ausnahme, nur wenn du sie nutzt: Die *Online-Suche* (Fenster Infos und Umbenennen) sendet an die gewählte Quelle (ComicVine, MyAnimeList, AniList, ComicsBox, Metron, Grand Comics Database, MangaDex oder Manga Passion) **den Text, den du siehst und bestätigst**, mit deinem API-Schlüssel oder Konto, falls die Quelle das verlangt, und lädt deren Einträge und Cover herunter (Seiten von ComicsBox bleiben in einem lokalen Cache, `comicsbox.sqlite` neben dem Protokoll: Einträge der Hefte und volle Serienseiten dauerhaft, Suchen und die neueste Seite einer Serie einen Tag lang; auch Serien von Grand Comics Database bleiben dort einen Tag). Niemals die Dateien oder ihren Pfad. Eine zweite Ausnahme, ebenfalls nur auf deinen Wunsch: Nach einem Fehler kann das Programm anbieten, das Protokoll an den Entwickler zu senden (an seinen Telegram-Bot; es enthält die Namen von Comics und Ordnern, nie die Comics selbst, und dein persönlicher Ordner wird zu `~`). Gesendet wird es nur, wenn du auf *Senden* klickst, und mit *Zeigen, was gesendet wird* siehst du vorher den ganzen Inhalt. Abschalten kannst du das unter *Optionen → Protokoll*. Dritte Ausnahme: *App aktualisieren* fragt, wenn du darauf klickst, bei GitHub nach der neuesten Version, und was dem Programm fehlt, wird nur heruntergeladen, wenn du der Installation zustimmst. Abgesehen von diesen Fällen nutzt das Programm kein Internet. Bei der Suche nach ISBN wird nur die ISBN gesendet, an SBN (`opac.sbn.it`), den Katalog der italienischen Bibliotheken.
 
 **Ausfallsicherheit:** Wenn du eine Arbeit abbrichst, bleiben deine Originaldateien unversehrt: Sie kommen erst in den Papierkorb, wenn das neue Archiv erstellt und geprüft ist. Ist der Papierkorb nicht verfügbar (zum Beispiel auf einem Netzlaufwerk), bleibt das Original, wo es ist: Nichts wird endgültig gelöscht, außer du wählst das in den Optionen (und auch dann erst nach der Prüfung des neuen CBZ). Temporäre Ordner werden immer aufgeräumt.
 

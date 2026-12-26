@@ -22,7 +22,7 @@ INFO_FIELDS = (("titolo", "Series"), ("num", "Number"), ("sottotitolo", "Title")
                ("autore", "Writer"), ("editore", "Publisher"), ("edizione", "Format"),
                ("lingua", "LanguageISO"), ("disegnatore", "Penciller"), ("volume", "Volume"),
                ("arco", "StoryArc"), ("personaggi", "Characters"), ("team", "Teams"),
-               ("totale", "Count"), ("trama", "Summary"))
+               ("totale", "Count"), ("trama", "Summary"), ("isbn", "GTIN"))
 def _set_info(root, info):
     """Scrive i campi della finestra Info: un campo vuoto toglie l'elemento; gli altri restano."""
     for role, tag in INFO_FIELDS:

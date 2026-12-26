@@ -216,6 +216,7 @@ class MainWindow(QMainWindow):
         self._tray           = None    # icona di sistema, creata alla prima notifica
         self._loose_last     = set()   # cartelle con le immagini sciolte dopo le sottocartelle
         self._spostando      = False   # _do_renames al lavoro (lascia girare la finestra fra un file e l'altro)
+        self._rifilata       = None    # misure della Libreria già rifilata (vedi _trim_library)
         self._esportando     = False   # «Esporta EPUB» in corso
         self._undo_batch     = None    # ultima rinomina ancora annullabile (dalla cronologia su disco)
         self._thumb_queue    = deque() # miniature in attesa: ne girano poche alla volta
@@ -487,6 +488,10 @@ class MainWindow(QMainWindow):
         min_bars_w = max(self.top_bar_w.minimumSizeHint().width(),
                          self.footer_w.minimumSizeHint().width())
         w = min(max(self._win_width_for_cols(cols), min_bars_w + 30), screen.width())
+        if self._rifilata and self._rifilata == self._misure_libreria(w):
+            QTimer.singleShot(0, self._trim_library)      # già alla misura giusta: allargarla e rifilarla si vedrebbe
+            return
+        self._rifilata = None
         h = self.height() if self.isVisible() else min(800, screen.height())
         self.setFixedWidth(w)
         if not self._banner.isNull():
@@ -503,7 +508,7 @@ class MainWindow(QMainWindow):
         self._fit_height()
         self._dentro_schermo()
         if self.views.currentWidget() is self.library:
-            QTimer.singleShot(0, self._trim_library)      # dopo il ridimensionamento
+            QTimer.singleShot(0, lambda: self._trim_library(w))   # dopo il ridimensionamento
 
     def _cornice(self):
         """Altezza di barra del titolo e bordi (se il sistema non l'ha ancora detta, quella tipica)."""
@@ -527,7 +532,12 @@ class MainWindow(QMainWindow):
         bordo = 2 * lst.frameWidth()
         return g.width() - bordo - lst.verticalScrollBar().sizeHint().width(), g.height() - bordo
 
-    def _trim_library(self):
+    def _misure_libreria(self, piena):
+        """Da cosa dipende la misura rifilata della Libreria: se niente è cambiato la finestra resta com'è."""
+        return (self.views.currentWidget() is self.library, piena, self.size(), self._avail(),
+                self._area_copertine(), self.library.list.gridSize())
+
+    def _trim_library(self, piena=0):
         """La Libreria finisce poco dopo l'ultima copertina: via lo spazio che non basta per un'altra."""
         lst = self.library.list
         if self.isMaximized() or self.views.currentWidget() is not self.library or not self.library.isVisible():
@@ -557,11 +567,14 @@ class MainWindow(QMainWindow):
             rows -= 1
         self.setFixedHeight(other + rows * gh + 8)
         self._dentro_schermo()
+        if piena:
+            self.centralWidget().layout().activate()
+            self._rifilata = self._misure_libreria(piena)
 
     def _fit_height(self):
         """Con dei fumetti, una fila intera di card deve stare senza barra di scorrimento:
         la finestra si allunga (fin dove arriva lo schermo), poi se serve il banner si abbassa."""
-        if not self.cards or self.isMaximized():
+        if not self.cards or self.isMaximized() or self.views.currentWidget() is self.library:   # lì: _trim_library
             return
         self.centralWidget().layout().activate()
         m = self.grid_l.contentsMargins()

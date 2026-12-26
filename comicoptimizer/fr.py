@@ -573,8 +573,10 @@ FR = {
         'Saisir la clé…',
     'Cerca':
         'Rechercher',
-    'Cerca serie o albo:':
-        'Rechercher une série ou un numéro\xa0:',
+    'Cerca serie, albo o ISBN:':
+        'Chercher série, album ou ISBN :',
+    'Serie e numero da ComicsBox: {url}':
+        'Série et numéro de ComicsBox : {url}',
     'Filtra i risultati:':
         'Filtrer les résultats\xa0:',
     'Applica ai campi e vai al prossimo':

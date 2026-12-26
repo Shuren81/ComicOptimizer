@@ -374,6 +374,29 @@ def test_ricerca(app, work, md):
     s.applica()
     assert s.scelti["Series"] == "ROBIN" and s.scelti["Writer"] == "Morrison"
 
+    # un ISBN va a SBN con qualunque fonte, anche senza la chiave, e arriva fino al file (GTIN)
+    vera, chiesti = md.sbn_cerca, []
+    md.sbn_cerca = lambda isbn: chiesti.append(isbn) or [
+        {"etichetta": "Libro", "copertina": None, "note": [], "grezzo": {}, "dettagli_stato": "ok",
+         "campi": {"Title": "Libro", "Number": "", "GTIN": isbn}}]
+    md.salva_chiave("chiave_finta", "")
+    try:
+        sb = md.SearchDialog("ricerca", {}, d)
+        sb.query.setText("978-88-912-3770-5")
+        sb.cerca()
+        assert attendi(app, lambda: sb.lista.count() == 1) and chiesti == ["9788891237705"]
+        sb.applica()
+        assert sb.scelti == {"Title": "Libro", "GTIN": "9788891237705"}, sb.scelti
+        assert sb.combo_fonte.currentText() == "Finta" and len(chiamate) == 1, "la fonte scelta non cambia"
+    finally:
+        md.sbn_cerca = vera
+        md.salva_chiave("chiave_finta", "segreta")
+    isbn = cbz(os.path.join(work, "isbn.cbz"), "<ComicInfo><Series>x</Series></ComicInfo>")
+    md.scrivi_cbz(isbn, {"GTIN": "9788891237705"})
+    assert md.read_comicinfo(isbn)["isbn"] == "9788891237705"
+    from comicoptimizer.cbz import build_comicinfo         # la strada di CBR e PDF: le info si scrivono convertendo
+    assert b"<GTIN>9788891237705</GTIN>" in build_comicinfo(None, 3, info=md.info_per_conversione({"GTIN": "9788891237705"}))
+
     # link di una serie lunga su ComicsBox: il riquadro con le pagine lette, solo se le pagine sono più di una
     s.inizio, s.nome_ricerca = time.monotonic(), "ComicsBox"
     md.cb_pagine_serie.update(fatte=2, totale=16)

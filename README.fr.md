@@ -2,7 +2,7 @@
 
 ![ComicOptimizer](comicoptimizer_banner.png)
 
-### 📚 ComicOptimizer v4.3.2
+### 📚 ComicOptimizer v4.4.0
 
 **L'outil complet pour gérer, réparer et optimiser votre bibliothèque de BD numériques.**
 
@@ -30,6 +30,8 @@ Développé avec passion par **Michele** *"Shuren"* **Bancheri**, ComicOptimizer
 <img src="docs/schermate/fr/info.png" alt="Infos et renommage" width="49%"> <img src="docs/schermate/fr/lavoro.png" alt="Liste de travail" width="49%">
 
 ### 🆕 Nouveautés
+
+**v4.4 : recherche par ISBN.** Tapez ou collez l'ISBN d'un volume dans le champ de recherche (10 ou 13 chiffres, avec ou sans tirets), quelle que soit la source : série, titre, éditeur, année et auteurs viennent de SBN, le catalogue des bibliothèques italiennes, et le numéro des pages de ComicsBox déjà sur le disque, si l'album y est. L'ISBN est enregistré dans le nouveau champ *GTIN*. Cela vaut pour les volumes publiés en Italie ; les numéros vendus en kiosque n'ont pas d'ISBN. La conversion en niveaux de gris et l'export en EPUB sont aussi beaucoup plus rapides.
 
 **v4.3 : ComicsBox cherche d'abord sur le disque.** La recherche regarde d'abord les pages de ComicsBox déjà enregistrées sur le disque, par série, titre et numéro, même avec une correspondance partielle ; elle ne va sur le site que si elle ne trouve rien, ou avec *Rechercher sur le site*. Choisir une série ouvre la liste de ses numéros (numéro, titre, date), avec le plus proche du fichier déjà sélectionné.
 
@@ -169,7 +171,7 @@ comicoptimizer/
   dialogs.py              fenêtre du journal, arrêt, fusion, historique, bienvenue, choix de la langue, widgets génériques
   metadata_dialog.py      fenêtre Infos et renommage, recherche en ligne
   comicinfo.py            lecture et écriture du ComicInfo.xml, noms à partir des modèles
-  ricerca.py              sources de recherche : ComicVine, MyAnimeList, AniList, ComicsBox, Metron, GCD, MangaDex, Manga Passion
+  ricerca.py              sources de recherche : ComicVine, MyAnimeList, AniList, ComicsBox, Metron, GCD, MangaDex, Manga Passion, SBN (ISBN)
   card.py                 carte d'une BD dans la grille
   editor.py               éditeur avancé des pages
   library.py              Bibliothèque : arborescence, miniatures, vérification, déplacements dans les dossiers
@@ -201,7 +203,7 @@ Le script pour Windows utilise les mêmes options que la compilation automatique
 
 ### 🛡️ Confidentialité et sécurité
 
-**100 % local :** aucune donnée ni image n'est envoyée à des serveurs externes. Tout se passe sur votre PC. Première exception, seulement si vous l'utilisez : la *Recherche en ligne* (fenêtre Infos et renommage) envoie à la source choisie (ComicVine, MyAnimeList, AniList, ComicsBox, Metron, Grand Comics Database, MangaDex ou Manga Passion) **le texte que vous voyez et confirmez**, avec votre clé API ou votre compte si la source le demande, et télécharge ses fiches et ses couvertures (les pages de ComicsBox restent dans un cache local, `comicsbox.sqlite`, à côté du journal : les fiches des numéros et les pages complètes des séries pour toujours, les recherches et la page la plus récente d'une série pendant un jour ; les séries de Grand Comics Database y restent aussi un jour). Jamais les fichiers ni leur chemin. Une deuxième exception, là encore seulement si vous le voulez : après une erreur, le programme peut proposer d'envoyer le journal au développeur (à son bot Telegram ; il contient les noms des BD et des dossiers, jamais les BD, et votre dossier personnel devient `~`). Il n'est envoyé que si vous cliquez sur *Envoyer*, et *Afficher ce qui sera envoyé* vous permet d'abord de tout voir. Cela se désactive dans *Options → Journal*. Troisième exception : *Mettre à jour*, quand vous cliquez dessus, demande à GitHub quelle est la dernière version, et ce qui manque au programme n'est téléchargé que si vous acceptez de l'installer. En dehors de ces cas, le programme n'utilise pas Internet.
+**100 % local :** aucune donnée ni image n'est envoyée à des serveurs externes. Tout se passe sur votre PC. Première exception, seulement si vous l'utilisez : la *Recherche en ligne* (fenêtre Infos et renommage) envoie à la source choisie (ComicVine, MyAnimeList, AniList, ComicsBox, Metron, Grand Comics Database, MangaDex ou Manga Passion) **le texte que vous voyez et confirmez**, avec votre clé API ou votre compte si la source le demande, et télécharge ses fiches et ses couvertures (les pages de ComicsBox restent dans un cache local, `comicsbox.sqlite`, à côté du journal : les fiches des numéros et les pages complètes des séries pour toujours, les recherches et la page la plus récente d'une série pendant un jour ; les séries de Grand Comics Database y restent aussi un jour). Jamais les fichiers ni leur chemin. Une deuxième exception, là encore seulement si vous le voulez : après une erreur, le programme peut proposer d'envoyer le journal au développeur (à son bot Telegram ; il contient les noms des BD et des dossiers, jamais les BD, et votre dossier personnel devient `~`). Il n'est envoyé que si vous cliquez sur *Envoyer*, et *Afficher ce qui sera envoyé* vous permet d'abord de tout voir. Cela se désactive dans *Options → Journal*. Troisième exception : *Mettre à jour*, quand vous cliquez dessus, demande à GitHub quelle est la dernière version, et ce qui manque au programme n'est téléchargé que si vous acceptez de l'installer. En dehors de ces cas, le programme n'utilise pas Internet. Si vous cherchez par ISBN, seul l'ISBN est envoyé, à SBN (`opac.sbn.it`), le catalogue des bibliothèques italiennes.
 
 **Résilience :** si vous interrompez un travail, vos fichiers originaux restent intacts : ils ne vont à la corbeille qu'une fois la nouvelle archive créée et vérifiée. Si la corbeille n'est pas disponible (par exemple sur un disque réseau), l'original reste à sa place : rien n'est supprimé définitivement, sauf si vous le choisissez dans les Options (et même alors, seulement après la vérification du nouveau CBZ). Les dossiers temporaires sont toujours nettoyés.
 

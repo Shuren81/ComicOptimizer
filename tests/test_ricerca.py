@@ -705,5 +705,49 @@ class TestNumero(unittest.TestCase):
         self.assertEqual(ricerca.separa_numero("Dylan Dog"), ("dylan dog", None))
 
 
+class Sbn(unittest.TestCase):
+    def test_isbn_da_testo(self):
+        for testo in ("9788891237705", "978-88-912-3770-5", "ISBN: 978 88 912 3770 5", "8891237701"):
+            self.assertEqual(ricerca.isbn_da_testo(testo), "9788891237705", testo)
+        for testo in ("9788891237706", "Flash 04", "Batman 2016 025", "8891237708", "", "ISBN"):
+            self.assertEqual(ricerca.isbn_da_testo(testo), "", testo)
+
+    def test_campi_dalle_schede(self):
+        campi = lambda **scheda: ricerca._sbn_campi(scheda, "9788891237705")
+        c = campi(titolo="Star Courier. Nebula : la rotta / Ada Rossi, storia", collezione="100% Prova ; 12",
+                  pubblicazione="Modena : Prova Comics, ©2018", linguaPubblicazione="ITALIANO", autorePrincipale="Rossi, Ada",
+                  nomi=["[Sceneggiatore]  Rossi, Ada <sceneggiatore>", "[Disegnatore]  Chen, Bo", "[Traduttore]  Neri, Leo"])
+        self.assertEqual(c, {"Series": "100% Prova", "Number": "12", "Title": "Star Courier. Nebula : la rotta",
+                             "Year": "2018", "Publisher": "Prova Comics", "Writer": "Ada Rossi", "Penciller": "Bo Chen",
+                             "LanguageISO": "it", "GTIN": "9788891237705"})
+        # schede fatte in altro modo: articolo segnato, numero davanti, editore in fondo al titolo, nomi senza ruolo
+        c = campi(titolo="\x881: I \x89guerrieri / Ada Rossi", nomi=["Rossi, Ada"], autorePrincipale="Rossi, Ada")
+        self.assertEqual((c["Number"], c["Title"], c["Writer"], c["Year"]), ("1", "I guerrieri", "Ada Rossi", ""))
+        c = campi(titolo="\x88[2] \x89Star Courier: la rotta/ [storia: Ada Rossi] - Ed. italiana - Bosco (PG) : Prova, 2017 - volumi 2",
+                  pubblicazione="volumi 1")
+        self.assertEqual((c["Number"], c["Title"], c["Publisher"], c["Year"]), ("2", "Star Courier: la rotta", "Prova", "2017"))
+        self.assertEqual((campi(titolo="300 / Ada Rossi")["Title"], campi(titolo="300 / Ada Rossi")["Number"]), ("300", ""))
+        self.assertEqual(campi()["GTIN"], "9788891237705")            # scheda vuota: niente errori
+
+    def test_cerca_e_completa_dal_disco(self):
+        schede = {"search": {"briefRecords": [{"codiceIdentificativo": "IT\\ICCU\\X\\1"}]},
+                  "full": {"titolo": "Star Courier : la rotta / Ada Rossi", "pubblicazione": "Modena : Prova, 2018"}}
+        chiesti = []
+
+        def finta(url, *_a):
+            chiesti.append(url)
+            return schede[url.split("/")[-1].split(".")[0]]
+        albo = ricerca._cb_risultato(ricerca.CB_SITO + "albo/P_7", "100% PROVA # 7 - Star Courier: la rotta (Prova)", "01/2018")
+        for su_disco, atteso in (([], ("", "")), ([albo], ("100% PROVA", "7"))):
+            with mock.patch.object(ricerca, "richiesta_json", finta), \
+                    mock.patch.object(ricerca, "cb_cerca_disco", lambda _q: [ricerca._cb_copia(a) for a in su_disco]), \
+                    mock.patch.object(ricerca, "cb_salvata", lambda _u: None), \
+                    mock.patch.object(ricerca, "cb_scarica", side_effect=AssertionError("mai sul sito")):
+                (r,) = ricerca.sbn_cerca("9788891237705")
+            self.assertEqual((r["campi"]["Series"], r["campi"]["Number"]), atteso)
+            self.assertEqual((r["campi"]["Title"], r["campi"]["Year"]), ("Star Courier : la rotta", "2018"))
+        self.assertIn("bid=ITICCUX1", chiesti[1])
+
+
 if __name__ == "__main__":
     unittest.main()

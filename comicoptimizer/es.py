@@ -573,8 +573,10 @@ ES = {
         'Introducir la clave…',
     'Cerca':
         'Buscar',
-    'Cerca serie o albo:':
-        'Buscar serie o número:',
+    'Cerca serie, albo o ISBN:':
+        'Buscar serie, número o ISBN:',
+    'Serie e numero da ComicsBox: {url}':
+        'Serie y número de ComicsBox: {url}',
     'Filtra i risultati:':
         'Filtrar los resultados:',
     'Applica ai campi e vai al prossimo':
