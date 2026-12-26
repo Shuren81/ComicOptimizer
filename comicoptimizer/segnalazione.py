@@ -52,8 +52,11 @@ def testo_da_inviare(nota=""):
     """Quello che parte, esattamente: versione, sistema, la nota dell'utente e il log."""
     try:
         with open(LOG_PATH, "rb") as f:
-            f.seek(max(0, os.path.getsize(LOG_PATH) - MAX_LOG))
-            righe = f.read().decode("utf-8", "replace")
+            dati = f.read()
+        if len(dati) < MAX_LOG and os.path.exists(LOG_PATH + ".1"):   # appena ruotato: il resto è nella copia
+            with open(LOG_PATH + ".1", "rb") as f:
+                dati = f.read() + dati
+        righe = dati[-MAX_LOG:].decode("utf-8", "replace")
     except OSError as e:
         righe = f"(log non leggibile: {e})"
     testa = [f"ComicOptimizer {APP_VERSION} - {platform.platform()} - Python {platform.python_version()}"]

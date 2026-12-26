@@ -54,6 +54,9 @@ def test_bot_e_testo(work):
     testo = segnalazione.testo_da_inviare("stavo convertendo")
     assert casa not in testo and "~/Fumetti/Batman 01.cbr" in testo, testo
     assert "stavo convertendo" in testo and "ComicOptimizer" in testo.splitlines()[0]
+    open(log + ".1", "w").write("[ERROR] prima della rotazione\n")
+    testo = segnalazione.testo_da_inviare()
+    assert testo.index("prima della rotazione") < testo.index("Batman 01.cbr"), "log appena ruotato: anche la copia"
 
 
 def test_invia():

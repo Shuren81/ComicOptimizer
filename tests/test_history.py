@@ -131,6 +131,35 @@ def test_log_rotation():
     from comicoptimizer import logsetup
     h = [x for x in logsetup._log_handlers if isinstance(x, logging.handlers.RotatingFileHandler)]
     assert h and h[0].maxBytes == 2_000_000 and h[0].backupCount == 3
+    assert h[0].rotator is logsetup.ruota_copiando
+
+
+def test_log_oltre_i_2_mb_su_windows(work):
+    """Il log è aperto anche da faulthandler: Windows non lo rinomina, ma le righe dopo la rotazione ci sono."""
+    import logging.handlers
+    from comicoptimizer import logsetup
+    file = os.path.join(work, "pieno.log")
+    h = logging.handlers.RotatingFileHandler(file, maxBytes=200, backupCount=3, encoding="utf-8")
+    h.rotator = logsetup.ruota_copiando
+    vero = os.rename
+
+    def windows(da, a):
+        if da == file:
+            raise PermissionError(13, "file aperto da un altro")
+        vero(da, a)
+    os.rename = windows
+    try:
+        with open(file, "a", encoding="utf-8") as crash:
+            for i in range(12):
+                h.emit(logging.LogRecord("x", logging.INFO, "", 0, f"riga {i:02d} " + "x" * 40, None, None))
+            crash.write("crash\n")
+    finally:
+        os.rename = vero
+        h.close()
+    leggi = lambda f: open(f, encoding="utf-8").read()
+    assert "riga 11" in leggi(file) and "\0" not in leggi(file) and leggi(file).endswith("crash\n")
+    tutto = "".join(leggi(f"{file}{n}") for n in (".3", ".2", ".1", "") if os.path.exists(f"{file}{n}"))
+    assert [f"riga {i:02d}" in tutto for i in range(12)] == [True] * 12, tutto
 
 
 def test_spostamento_interrotto(work):
@@ -164,4 +193,5 @@ if __name__ == "__main__":
         test_dialog(work)
         test_spostamento_interrotto(work)
         test_log_rotation()
+        test_log_oltre_i_2_mb_su_windows(work)
     print("TUTTO OK")

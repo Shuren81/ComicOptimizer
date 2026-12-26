@@ -11,6 +11,7 @@ import tempfile
 import threading
 import time
 import zipfile
+from collections import Counter
 from concurrent.futures import ProcessPoolExecutor, ThreadPoolExecutor, as_completed
 
 from PIL import Image
@@ -899,6 +900,17 @@ def _free_name(path):
         cand = f"{path}.{c}"
     return cand
 
+def _contenuto(path):
+    """Per il log: quanti file di ogni tipo ha uno ZIP senza pagine riconosciute, es. «.jxl 24, .xml 1»."""
+    try:
+        with zipfile.ZipFile(path) as z:
+            tipi = Counter(os.path.splitext(n)[1].lower() or "senza estensione"
+                           for n in z.namelist() if not n.endswith("/"))
+    except (OSError, zipfile.BadZipFile):
+        return "non è uno ZIP leggibile"
+    return ", ".join(f"{t} {n}" for t, n in tipi.most_common(5)) or "niente"
+
+
 class ThumbWorker(QThread):
     # Emette i byte raw dell'immagine invece di QPixmap
     # (QPixmap NON può essere creato fuori dal main thread in Qt6)
@@ -911,7 +923,7 @@ class ThumbWorker(QThread):
     def run(self):
         imgs = get_archive_file_list(self.path)
         if not imgs:
-            log.debug(f"ThumbWorker: nessuna immagine trovata in '{self.path}'")
+            log.debug(f"ThumbWorker: nessuna immagine trovata in '{self.path}' (contiene: {_contenuto(self.path)})")
             return
         if os.path.isdir(self.path):
             try:
@@ -960,6 +972,8 @@ class ThumbWorker(QThread):
                     extracted = bool(os.listdir(tmp))
                     if not extracted:
                         log.debug(f"ThumbWorker unrar non ha estratto '{first}'")
+                except FileNotFoundError:
+                    pass                              # unrar non c'è (normale su Windows): una riga per copertina
                 except Exception as e:
                     log.debug(f"ThumbWorker unrar error: {e}")
                 if not extracted:

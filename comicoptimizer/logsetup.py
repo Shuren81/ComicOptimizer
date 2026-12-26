@@ -4,6 +4,7 @@ import logging
 import logging.handlers
 import multiprocessing
 import os
+import shutil
 import sys
 
 from PyQt6.QtCore import QObject
@@ -38,11 +39,21 @@ def _log_file_path():
 LOG_PATH = _log_file_path()
 
 # --- LOGGING ---
+def ruota_copiando(file, copia):
+    """Copia il log pieno e lo svuota, invece di rinominarlo: faulthandler lo tiene aperto (app.py), e Windows non
+    rinomina un file aperto. Ogni riga dopo i 2 MB andava persa, senza un avviso."""
+    shutil.copyfile(file, copia)
+    os.truncate(file, 0)
+
+
 # al massimo 2 MB, più 3 copie (.1 .2 .3): con "Mantieni log" il file non cresce senza limite.
 # Solo il processo principale: i processi di lavoro (PDF, WebP) che ruotano lo stesso file
 # cancellavano quello in cui scrive l'app, e il log andava perso.
 _log_handlers = [] if multiprocessing.parent_process() else [
     logging.handlers.RotatingFileHandler(LOG_PATH, maxBytes=2_000_000, backupCount=3, encoding="utf-8")]
+
+for _h in _log_handlers:
+    _h.rotator = ruota_copiando
 
 if sys.stderr:   # nell'exe senza console sys.stderr è None
     _log_handlers.insert(0, logging.StreamHandler())
