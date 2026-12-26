@@ -660,6 +660,19 @@ class TestRicercaPerTitolo(unittest.TestCase):
         self.assertEqual(ricerca.numero_dal_nome("Senza numero", "7"), "7")
         self.assertEqual(ricerca.titolo_da_nome(nome), "Flash 04")
 
+    def test_sottotitolo_fra_parentesi_ed_errori_di_battitura(self):
+        def albi(serie, n):
+            return [{"etichetta": f"{serie} #{i} (1997)", "campi": {"Series": serie, "Number": str(i)}} for i in range(1, n)]
+        risultati = albi("Terminal City", 10) + albi("Terminal City: Aerial Graffiti", 6)
+        primo = lambda testo, n: ricerca.ordina_per_parole(risultati, testo, n)[0]["etichetta"]
+        for testo in ("Terminal City (Aerial Grafitti) 4", "Terminal City Aerial Grafitti 4", "Terminal City (Aerial Graffiti) 4"):
+            self.assertEqual(primo(testo, "4"), "Terminal City: Aerial Graffiti #4 (1997)", testo)
+        self.assertEqual(primo("Terminal City 4", "4"), "Terminal City #4 (1997)")
+        self.assertEqual(primo("Terminal City 4 (DC - Vertigo)", "4"), "Terminal City #4 (1997)")
+        # una parola giusta non si «corregge», e l'editore fra parentesi non è una serie
+        risultati = albi("Batwoman", 3) + albi("DC Comics Presents", 3) + albi("Batman", 3)
+        self.assertEqual(primo("Batman 2 (DC Comics)", "2"), "Batman #2 (1997)")
+
     def test_ordine_per_parole_in_comune_senza_scartare(self):
         risultati = [{"etichetta": e} for e in ("Altro albo", "Batman: Hush (DC)", "Batman: L'ultimo cavaliere (DC)")]
         ordinati = ricerca.ordina_per_parole(risultati, "Batman - L'ultimo cavaliere")

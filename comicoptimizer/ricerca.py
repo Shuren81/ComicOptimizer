@@ -1,4 +1,5 @@
 """Fonti di ricerca online: ComicVine, MyAnimeList e ComicsBox. Nessuna dipendenza dall'interfaccia."""
+import difflib
 import html
 import itertools
 import json
@@ -147,20 +148,39 @@ def parole_utili(testo):
     return {p for p in parole(re.sub(r"[(\[].*?[)\]]", " ", testo)) if p not in _VUOTE}
 
 
+def _correggi(cercate, note):
+    """Gli errori di battitura nel nome del file: una parola che non c'è in nessun risultato diventa quella
+    quasi uguale che c'è («grafitti» → «graffiti»). Se c'è, non si tocca: «Batman» non diventa «Batwoman»."""
+    def corretta(p):
+        if p in note or len(p) < 5 or p.isdigit():
+            return p
+        vicine = [n for n in note if n[0] == p[0] and abs(len(n) - len(p)) <= 1 and not n.isdigit()]
+        return next(iter(difflib.get_close_matches(p, vicine, 1, 0.85)), p)
+    return {corretta(p) for p in cercate}
+
+
 def ordina_per_parole(risultati, testo, numero=""):
     """Prima i risultati la cui serie sta tutta nella ricerca, poi chi ha più parole in comune, poi il `numero`
     del fumetto, poi più numeri: cercando "Absolute Superman 25", "Absolute Superman #24" viene prima di
-    "Absolute Batman #25"; per "Flash 04", "Flash #4" prima di "Conan il Barbaro #4"."""
-    cercate = parole_utili(testo)
+    "Absolute Batman #25"; per "Flash 04", "Flash #4" prima di "Conan il Barbaro #4".
+    Fra parentesi può esserci il sottotitolo: "Terminal City (Aerial Graffiti) 1" è "Terminal City: Aerial Graffiti"."""
+    risultati = list(risultati)
+    note = {p for r in risultati for p in parole(r["etichetta"])}
+    cercate = _correggi(parole_utili(testo), note)
+    fuori = {p for p in cercate if not p.isdigit()}
+    dentro = _correggi({p for p in parole(" ".join(re.findall(r"[(\[](.*?)[)\]]", testo)))
+                        if p not in _VUOTE and not p.isdigit()}, note)
     anni_cercati = set(re.findall(r"\b(?:19|20)\d\d\b", testo))   # fra parentesi, ma distinguono Batman (2016) da (2011)
 
     def chiave(r):
         campi = r.get("campi") or {}
         serie = parole_utili(campi.get("Series") or r["etichetta"].split("#")[0])
-        comuni = cercate & parole_utili(r["etichetta"])
+        # vale solo se la serie è proprio nome + sottotitolo: «Batman (DC Comics)» non è «DC Comics Presents»
+        mie = cercate | dentro if fuori and fuori <= serie else cercate
+        comuni = mie & parole_utili(r["etichetta"])
         numeri = sum(p.isdigit() for p in comuni)
         anni = len(anni_cercati & set(re.findall(r"\b(?:19|20)\d\d\b", r["etichetta"])))
-        return (not (serie and serie <= cercate), -(len(comuni) - numeri),
+        return (not (serie and serie <= mie), -(len(comuni) - numeri),
                 bool(numero) and campi.get("Number") != numero, -numeri, -anni)
     return sorted(risultati, key=chiave)
 
