@@ -292,6 +292,15 @@ def cv_cerca(chiave, query):
     return _cv_risultati(dati.get("results") or [], testo, numero_cercato)
 
 
+def _autori(chiave, nome, voci, opere):
+    """`voci`: [(nome, di dove, grezzo)] trovate dalla fonte. Un autore solo: subito le sue `opere`; se no l'elenco."""
+    cercate = set(parole(nome))                       # «geoff johns» trova anche «Harold Johns»: solo se manca quello vero
+    voci = [v for v in voci if cercate <= set(parole(v[0]))] or voci
+    autori = [{"etichetta": n + (f" ({dove})" if dove else ""), "copertina": None, "campi": {}, "grezzo": grezzo,
+               "autore": True} for n, dove, grezzo in voci]
+    return opere(chiave, autori[0]) if len(autori) == 1 else autori
+
+
 def _cv_json(chiave, percorso, **parametri):
     dati = richiesta_json(f"{CV_API}/{percorso}/?" + urllib.parse.urlencode(
         {"api_key": chiave, "format": "json", **parametri}), timeout=45)
@@ -307,13 +316,8 @@ def _cv_per_id(chiave, percorso, codici, campi):
 
 
 def cv_cerca_autore(chiave, nome):
-    """Gli autori con quel nome; se è uno solo, subito le sue serie."""
     persone = _cv_json(chiave, "search", resources="person", query=nome, limit=50, field_list="id,name,country")
-    cercate = set(parole(nome))                       # «geoff johns» trova anche «Harold Johns»: solo se manca quello vero
-    persone = [p for p in persone if cercate <= set(parole(p.get("name") or ""))] or persone
-    autori = [{"etichetta": p["name"] + (f" ({p['country']})" if p.get("country") else ""), "copertina": None,
-               "campi": {}, "grezzo": p, "autore": True} for p in persone]
-    return cv_opere(chiave, autori[0]) if len(autori) == 1 else autori
+    return _autori(chiave, nome, [(p.get("name") or "", p.get("country"), p) for p in persone], cv_opere)
 
 
 def cv_opere(chiave, autore):
@@ -475,9 +479,8 @@ def mal_cerca(client_id, query):
 
 # ---------------------------------------------------------------- AniList
 AL_API = "https://graphql.anilist.co"
-AL_QUERY = """query($q: String) {
-    Page(perPage: 20) {
-        media(search: $q, type: MANGA, sort: SEARCH_MATCH) {
+AL_CAMPI = """
+            id
             title { romaji english }
             format
             startDate { year }
@@ -487,6 +490,18 @@ AL_QUERY = """query($q: String) {
             description(asHtml: false)
             staff(perPage: 8) { edges { role node { name { full } } } }
             characters(perPage: 25, sort: [ROLE, RELEVANCE]) { nodes { name { full } } }
+"""
+AL_QUERY = """query($q: String) {
+    Page(perPage: 20) {
+        media(search: $q, type: MANGA, sort: SEARCH_MATCH) {""" + AL_CAMPI + """}
+    }
+}"""
+AL_AUTORI = "query($q: String) { Page(perPage: 25) { staff(search: $q) { id name { full } } } }"
+AL_OPERE = """query($id: Int, $pagina: Int) {
+    Staff(id: $id) {
+        staffMedia(type: MANGA, page: $pagina, perPage: 25, sort: POPULARITY_DESC) {
+            pageInfo { hasNextPage }
+            nodes {""" + AL_CAMPI + """}
         }
     }
 }"""
@@ -543,13 +558,32 @@ def al_risultato(voce):
     }
 
 
-def al_cerca(_chiave, query):
-    corpo = json.dumps({"query": AL_QUERY, "variables": {"q": query.strip()}}).encode("utf-8")
+def _al_json(query, **variabili):
+    corpo = json.dumps({"query": query, "variables": variabili}).encode("utf-8")
     dati = richiesta_json(AL_API, {"Content-Type": "application/json"}, 25, corpo)
     if dati.get("errors"):
         raise ErroreRicerca(tr("{fonte} ha risposto: {errore}", fonte="AniList",
                                 errore=dati['errors'][0].get('message') or tr('errore sconosciuto')))
-    return [al_risultato(voce) for voce in ((dati.get("data") or {}).get("Page") or {}).get("media") or []]
+    return dati.get("data") or {}
+
+
+def al_cerca(_chiave, query):
+    return [al_risultato(voce) for voce in (_al_json(AL_QUERY, q=query.strip()).get("Page") or {}).get("media") or []]
+
+
+def al_cerca_autore(chiave, nome):
+    persone = (_al_json(AL_AUTORI, q=nome).get("Page") or {}).get("staff") or []
+    return _autori(chiave, nome, [(p["name"]["full"], "", p) for p in persone], al_opere)
+
+
+def al_opere(_chiave, autore):
+    opere = {}                                        # un'opera compare una volta per ogni ruolo
+    for pagina in range(1, 21):                       # al massimo 500 opere
+        trovate = (_al_json(AL_OPERE, id=autore["grezzo"]["id"], pagina=pagina).get("Staff") or {}).get("staffMedia") or {}
+        opere.update((voce["id"], voce) for voce in trovate.get("nodes") or [])
+        if not (trovate.get("pageInfo") or {}).get("hasNextPage"):
+            break
+    return [al_risultato(voce) for voce in opere.values()]
 
 
 # ---------------------------------------------------------------- ComicsBox
@@ -1260,8 +1294,12 @@ def mt_cerca(chiave, query):
     testo, numero = separa_numero(re.sub(r"\(.*?\)", " ", query).replace("#", " ").strip())
     parametri = {"series_name": testo, **({"number": pulisci_numero(numero)} if numero else {})}
     dati = richiesta_json(f"{METRON_API}issue/?{urllib.parse.urlencode(parametri)}", _mt_intestazioni(chiave))
+    return ordina_per_parole(_mt_risultati(dati.get("results") or []), query)
+
+
+def _mt_risultati(albi):
     risultati = []
-    for albo in dati.get("results") or []:
+    for albo in albi:
         serie = albo.get("series") or {}
         anno = (albo.get("cover_date") or "")[:4]
         risultati.append({
@@ -1272,7 +1310,40 @@ def mt_cerca(chiave, query):
                           "Volume": str(serie.get("volume") or ""), "Year": anno},
                 "grezzo": {"id": albo.get("id")},
         })
-    return ordina_per_parole(risultati, query)
+    return risultati
+
+
+def _mt_tutti(chiave, percorso, **parametri):
+    """Tutte le pagine di un elenco (100 voci l'una, al massimo 20)."""
+    voci = []
+    for pagina in range(1, 21):
+        dati = richiesta_json(f"{METRON_API}{percorso}/?{urllib.parse.urlencode({**parametri, 'page': pagina})}",
+                              _mt_intestazioni(chiave))
+        voci += dati.get("results") or []
+        if not dati.get("next"):
+            break
+    return voci
+
+
+def mt_cerca_autore(chiave, nome):
+    return _autori(chiave, nome, [(p["name"], "", p) for p in _mt_tutti(chiave, "creator", name=nome)], mt_opere)
+
+
+def mt_opere(chiave, autore):
+    codice = autore["grezzo"]["id"]
+    return [{"etichetta": s["series"], "copertina": None, "note": [],
+             "campi": {"Series": re.sub(r"\s*\(\d{4}\)$", "", s["series"]), "Volume": str(s.get("volume") or "")},
+             "grezzo": {"serie": s["id"], "autore": codice}} for s in _mt_tutti(chiave, "series", creator_id=codice)]
+
+
+def mt_albi(chiave, serie):
+    return _mt_risultati(_mt_tutti(chiave, "issue", creator_id=serie["grezzo"]["autore"], series_id=serie["grezzo"]["serie"]))
+
+
+def mt_albo_autore(chiave, opera, query, numero):
+    """Gli albi dell'autore di `opera` con la serie e il numero del file: Johns + «flash» + 165 → Flash (1987) #165."""
+    serie = " ".join(p for p in parole(separa_numero(re.sub(r"\(.*?\)", " ", query))[0]) if p not in _VUOTE)
+    return _mt_risultati(_mt_tutti(chiave, "issue", creator_id=opera["grezzo"]["autore"], series_name=serie, number=numero))
 
 
 def mt_dettagli(chiave, risultato):
@@ -1361,6 +1432,23 @@ def md_cerca(_chiave, query):
     return [md_risultato(voce, query) for voce in dati.get("data") or []]
 
 
+def md_cerca_autore(chiave, nome):
+    dati = richiesta_json(f"{MD_API[:-len('manga')]}author?{urllib.parse.urlencode({'name': nome, 'limit': 50})}")
+    return _autori(chiave, nome, [(p["attributes"]["name"], "", p) for p in dati.get("data") or []], md_opere)
+
+
+def md_opere(_chiave, autore):
+    voci = []
+    for da in range(0, 500, 100):
+        parametri = [("authorOrArtist", autore["grezzo"]["id"]), ("limit", 100), ("offset", da), ("order[followedCount]", "desc"),
+                     *(("includes[]", x) for x in ("author", "artist", "cover_art"))]
+        dati = richiesta_json(f"{MD_API}?{urllib.parse.urlencode(parametri)}")
+        voci += dati.get("data") or []
+        if da + 100 >= (dati.get("total") or 0):
+            break
+    return [md_risultato(voce, "") for voce in voci]
+
+
 # ---------------------------------------------------------------- Manga Passion
 MP_API = "https://api.manga-passion.de/"
 MP_PER_PAGINA = 100       # il massimo che il sito dà in una volta
@@ -1388,8 +1476,18 @@ def mp_cerca(_chiave, query):
     testo, numero = separa_numero(re.sub(r"\(.*?\)", " ", query).replace("#", " ").strip())
     numero = pulisci_numero(numero) if numero else ""
     parametri = urllib.parse.urlencode({"title": testo, "itemsPerPage": 30, "order[titleLength]": "asc"})
+    serie = ordina_per_parole(_mp_serie(richiesta_json(f"{MP_API}editions?{parametri}")), testo)
+    if not numero:
+        return serie
+    trovati = []
+    for r in serie[:2]:
+        trovati += [a for a in mp_albi("", r) if a["campi"]["Number"] == numero][:1]
+    return trovati or serie
+
+
+def _mp_serie(edizioni):
     serie = []
-    for e in sorted(richiesta_json(f"{MP_API}editions?{parametri}"), key=lambda e: e.get("format") == MP_EBOOK):
+    for e in sorted(edizioni, key=lambda e: e.get("format") == MP_EBOOK):
         editore = ", ".join(p["name"] for p in e.get("publishers") or [])
         titolo, volumi = re.sub(r"\s*\(eBook\)$", "", e["title"].strip()), e.get("numVolumes") or 0
         if e.get("format") == MP_EBOOK and any(r["campi"]["Series"] == titolo for r in serie):
@@ -1400,22 +1498,43 @@ def mp_cerca(_chiave, query):
                                 "Count": str(volumi) if volumi else "",
                                 "Writer": _mp_autori(e, 0), "Penciller": _mp_autori(e, 1)},
                       "grezzo": {"id": e["id"]}})
-    serie = ordina_per_parole(serie, testo)
-    if not numero:
-        return serie
-    trovati = []
-    for r in serie[:2]:
-        for v in _mp_volumi(r["grezzo"]):
-            # non i cofanetti ("1-12")
-            if v.get("number") is not None and not v.get("lastNumber") and pulisci_numero(str(v["number"])) == numero:
-                anno, titolo = str(v.get("year") or ""), (v.get("title") or "").strip()
-                trovati.append({"etichetta": f"{r['campi']['Series']} #{numero}" + (f" - {titolo}" if titolo else "")
-                                + f" ({', '.join(x for x in (r['campi']['Publisher'], anno) if x)})",
-                                "copertina": v.get("cover") or r["copertina"], "note": [],
-                                "campi": {**r["campi"], "Number": numero, "Title": titolo, "Year": anno},
-                                "grezzo": {"volume": v["id"]}})
-                break
-    return trovati or serie
+    return serie
+
+
+def mp_albi(_chiave, r):
+    """I volumi di un'edizione, senza i cofanetti ("1-12")."""
+    albi = []
+    for v in _mp_volumi(r["grezzo"]):
+        if v.get("lastNumber"):
+            continue
+        numero = pulisci_numero(str(v["number"])) if v.get("number") is not None else ""
+        anno, titolo = str(v.get("year") or ""), (v.get("title") or "").strip()
+        albi.append({"etichetta": r["campi"]["Series"] + (f" #{numero}" if numero else "") + (f" - {titolo}" if titolo else "")
+                     + f" ({', '.join(x for x in (r['campi']['Publisher'], anno) if x)})",
+                     "copertina": v.get("cover") or r["copertina"], "note": [],
+                     "campi": {**r["campi"], "Number": numero, "Title": titolo, "Year": anno},
+                     "grezzo": {"volume": v["id"]}})
+    return albi
+
+
+def mp_cerca_autore(chiave, nome):
+    persone = richiesta_json(f"{MP_API}contributors?{urllib.parse.urlencode({'name': nome, 'itemsPerPage': 50})}")
+    return _autori(chiave, nome, [(p["name"], "", p) for p in persone], mp_opere)
+
+
+def mp_opere(_chiave, autore):
+    edizioni = []
+    for pagina in range(1, 6):
+        parametri = urllib.parse.urlencode({"sources.contributors.contributor.id": autore["grezzo"]["id"],
+                                            "itemsPerPage": MP_PER_PAGINA, "page": pagina})
+        nuove = richiesta_json(f"{MP_API}editions?{parametri}")
+        edizioni += nuove
+        if len(nuove) < MP_PER_PAGINA:
+            break
+    serie = _mp_serie(edizioni)
+    for r in serie:
+        r["grezzo"]["serie"] = r["grezzo"]["id"]      # scegliendola la finestra apre i suoi volumi
+    return serie
 
 
 def mp_dettagli(_chiave, risultato):
@@ -1544,6 +1663,8 @@ FONTI_RICERCA = {
                 "aiuto": "Manga: trama in inglese, autori e personaggi",
                 "url_aiuto": "https://anilist.co",
                 "cerca": al_cerca,
+                "autori": al_cerca_autore,
+                "opere": al_opere,
                 "dettagli": None,
                 "query_iniziale": lambda serie, numero: serie.strip(),
                 "formatta_titoli": False,
@@ -1570,6 +1691,10 @@ FONTI_RICERCA = {
                 "url_aiuto": "https://metron.cloud/accounts/signup/",
                 "cerca": mt_cerca,
                 "dettagli": mt_dettagli,
+                "autori": mt_cerca_autore,
+                "opere": mt_opere,
+                "albi": mt_albi,
+                "albo_autore": mt_albo_autore,       # serie e numero del file fra gli albi dell'autore
                 "query_iniziale": lambda serie, numero: f"{serie} {numero}".strip(),
                 "formatta_titoli": True,
         },
@@ -1591,6 +1716,8 @@ FONTI_RICERCA = {
                 "aiuto": "Manga: titolo e trama nella tua lingua, quando ci sono (mangadex.org)",
                 "url_aiuto": "https://mangadex.org",
                 "cerca": md_cerca,
+                "autori": md_cerca_autore,
+                "opere": md_opere,
                 "dettagli": None,
                 "query_iniziale": lambda serie, numero: serie.strip(),
                 "formatta_titoli": False,
@@ -1601,6 +1728,9 @@ FONTI_RICERCA = {
                 "aiuto": "Manga pubblicati in Germania, volume per volume (manga-passion.de)",
                 "url_aiuto": "https://www.manga-passion.de",
                 "cerca": mp_cerca,
+                "autori": mp_cerca_autore,
+                "opere": mp_opere,
+                "albi": mp_albi,
                 "dettagli": mp_dettagli,
                 "query_iniziale": lambda serie, numero: f"{serie} {numero}".strip(),
                 "formatta_titoli": False,

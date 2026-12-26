@@ -1003,7 +1003,7 @@ def test_cerca_autore(app, work, md):
         assert proposti[-1] == "penna", "l'ultimo autore"
         attendi(app, lambda: s.lista.count() == 2)
         s.reject()
-        QSettings(*md.SETTINGS).setValue("ricerca/fonte", "AniList")
+        QSettings(*md.SETTINGS).setValue("ricerca/fonte", "Grand Comics Database")
         s = md.SearchDialog("Rosso 5", {})
         assert s.b_autore.isHidden()
         s.reject()

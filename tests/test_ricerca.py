@@ -1,4 +1,5 @@
 """Controlli sulle fonti di ricerca, senza rete e senza aprire finestre: python3 -m unittest"""
+import json
 import os
 import re
 import sys
@@ -795,6 +796,53 @@ class Autore(unittest.TestCase):
             self.assertEqual((len(serie), serie[2]["etichetta"]), (130, "Serie 3 (Prova, 2016)"))
             albi = ricerca.cv_albi("k", serie[2])
         self.assertEqual([(a["campi"]["Number"], a["campi"]["Publisher"]) for a in albi], [("10", "Prova"), ("12", "Prova")])
+
+
+    def test_cerca_autore_altre_fonti(self):
+        """Metron, AniList, MangaDex e Manga Passion: un autore solo → subito le opere, lette per intero anche su più pagine."""
+        def sito(url, _intestazioni=None, _timeout=30, dati=None):
+            par = {k: v[0] for k, v in ricerca.urllib.parse.parse_qs(url.partition("?")[2]).items()}
+            if "metron" in url:
+                self.assertEqual(par.get("creator_id", "7"), "7")
+                if "/creator/" in url:
+                    return {"results": [{"id": 7, "name": "Pina Penna"}]}
+                if "/series/" in url:
+                    n = int(par["page"])
+                    return {"results": [{"id": n, "series": f"Hero ({1986 + n})", "volume": n}], "next": n < 2 and "altra"}
+                self.assertTrue(par.get("series_id") == "2" or (par.get("series_name"), par.get("number")) == ("hero", "5"), par)
+                return {"results": [{"id": 50, "issue": "Hero (1988) #5", "number": "5", "cover_date": "1989-01-01",
+                                     "series": {"name": "Hero", "volume": 2}}]}
+            if "anilist" in url:
+                richiesta = json.loads(dati)
+                if "staff(search" in richiesta["query"]:
+                    return {"data": {"Page": {"staff": [{"id": 7, "name": {"full": "Penna Pina"}}, {"id": 8, "name": {"full": "Ugo"}}]}}}
+                n = richiesta["variables"]["pagina"]
+                return {"data": {"Staff": {"staffMedia": {"pageInfo": {"hasNextPage": n < 2}, "nodes": [
+                    {"id": i, "title": {"romaji": f"Manga {i}"}} for i in (n, 9)]}}}}
+            if "mangadex" in url:
+                if "/author" in url:
+                    return {"data": [{"id": "abc", "attributes": {"name": "Pina Penna"}}]}
+                self.assertEqual(par["authorOrArtist"], "abc")
+                return {"total": 150, "data": [{"id": "m", "attributes": {"title": {"en": f"Manga {par['offset']}"}}}]}
+            if "contributors?" in url:
+                return [{"id": 7, "name": "Pina Penna"}]
+            if "/volumes?" in url:
+                return [{"id": 1, "number": 1, "title": "Uno", "year": 2003}, {"id": 2, "number": 1, "lastNumber": 3}, {"id": 3}]
+            self.assertEqual(par["sources.contributors.contributor.id"], "7")
+            return [{"id": 4, "title": "Rot", "numVolumes": 2, "publishers": [{"name": "Prova"}]}]
+        with mock.patch.object(ricerca, "richiesta_json", side_effect=sito):
+            serie = ricerca.mt_cerca_autore("u:p", "pina penna")
+            self.assertEqual([(r["etichetta"], r["campi"]["Series"]) for r in serie], [("Hero (1987)", "Hero"), ("Hero (1988)", "Hero")])
+            self.assertEqual([a["etichetta"] for a in ricerca.mt_albi("u:p", serie[1])], ["Hero (1988) #5"])
+            self.assertEqual(ricerca.mt_albo_autore("u:p", serie[0], "The Hero 5 (1989)", "5")[0]["campi"]["Number"], "5")
+            self.assertEqual([r["campi"]["Series"] for r in ricerca.al_cerca_autore("", "Pina Penna")],
+                             ["Manga 1", "Manga 9", "Manga 2"], "ognuna una volta")
+            self.assertEqual([r["campi"]["Series"] for r in ricerca.md_cerca_autore("", "Penna")], ["Manga 0", "Manga 100"])
+            (rot,) = ricerca.mp_cerca_autore("", "Penna")
+            self.assertEqual([a["etichetta"] for a in ricerca.mp_albi("", rot)], ["Rot #1 - Uno (Prova, 2003)", "Rot (Prova)"])
+        # dove compare il pulsante
+        self.assertEqual({n for n, f in ricerca.FONTI_RICERCA.items() if "autori" in f},
+                         {"ComicVine", "ComicsBox", "Metron", "AniList", "MangaDex", "Manga Passion"})
 
 
 class TitoloNelNome(unittest.TestCase):

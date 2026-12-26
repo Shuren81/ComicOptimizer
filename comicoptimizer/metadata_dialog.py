@@ -965,7 +965,10 @@ class SearchDialog(QDialog):
             if isbn:
                 return sbn_cerca(isbn)
             if autore:
-                return f["autori" if isinstance(autore, str) else "opere"](chiave, autore)
+                opere = f["autori" if isinstance(autore, str) else "opere"](chiave, autore)
+                if "albo_autore" in f and self.numero_file and opere and not opere[0].get("autore"):
+                    opere = f["albo_autore"](chiave, opere[0], self.query_proposta, self.numero_file) + opere
+                return opere
             if f.get("disco") and not sito and not link and (trovati := self._leggi_disco(query)):
                 dal_disco.append(True)
                 return trovati
