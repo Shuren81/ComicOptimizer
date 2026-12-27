@@ -645,6 +645,8 @@ PT_BR = {
         'Pegar selecionada',
     'Solo per i CBZ. Premi di nuovo per toglierla.':
         'Só para CBZ. Aperte de novo para removê-la.',
+    '⚠ Quando applica da solo passa subito al fumetto successivo: non puoi scegliere le copertine alternative. Per prenderle, spegnila.':
+        "⚠ Quando aplica sozinho, passa logo para o próximo quadrinho: não dá para escolher as capas alternativas. Para pegá-las, desligue esta opção.",
     'Mettila come copertina principale':
         'Usar como capa principal',
     'Accesa: la copertina che stai vedendo diventa la prima pagina, poi le altre prese,\npoi quella del fumetto. Spenta: vanno dopo la prima pagina, dalla 2 in poi.':

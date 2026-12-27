@@ -406,6 +406,13 @@ class SearchDialog(QDialog):
         self.auto.toggled.connect(lambda acceso: _settings().setValue("ricerca/auto", acceso))
         self.auto.setVisible(self.in_sequenza)
         sinistra.addWidget(self.auto)
+        self.avviso_auto = QLabel(tr("⚠ Quando applica da solo passa subito al fumetto successivo: non puoi scegliere le "
+                                     "copertine alternative. Per prenderle, spegnila."))
+        self.avviso_auto.setWordWrap(True)
+        self.avviso_auto.setStyleSheet("color: #ffb300;")
+        self.avviso_auto.setVisible(self.in_sequenza and self.auto.isChecked())
+        self.auto.toggled.connect(self.avviso_auto.setVisible)
+        sinistra.addWidget(self.avviso_auto)
         # solo ComicsBox: il sito rifiuta le richieste ravvicinate. Accese, avvisano dei rischi
         self.insisti = QCheckBox(tr("Insisti fino alla fine della serie (a ogni rifiuto aspetta 30 o 45 secondi)"))
         self.schede = QCheckBox(tr("Scarica anche le schede di tutti gli albi della serie (molto lento)"))

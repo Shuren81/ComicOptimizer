@@ -455,8 +455,9 @@ def test_ricerca(app, work, md):
     giusto = voce("Barbara Gordon: Breakout", "8")
     s.visibili = [giusto, voce("Barbara Gordon: Breakout", "7"), voce("Batgirl", "8")]
     s.auto.setChecked(False)
-    assert s._sicuro() is None, "interruttore spento"
+    assert s._sicuro() is None and s.avviso_auto.isHidden(), "interruttore spento"
     s.auto.setChecked(True)
+    assert not s.avviso_auto.isHidden(), "accesa: le copertine non si possono scegliere"
     assert s._sicuro() is giusto
     s.visibili.append(voce("Barbara Gordon Breakout", "008"))
     assert s._sicuro() is None, "due risultati possibili: sceglie l'utente"
