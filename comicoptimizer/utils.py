@@ -17,14 +17,15 @@ from .logsetup import log
 from .lingua import tr
 
 
-def _is_network_path(path):
-    """Windows: file su un disco di rete (NAS, unità mappata, \\\\server\\…), che non ha cestino."""
+def _senza_cestino(path):
+    """Windows: file su un disco di rete (NAS, unità mappata, \\\\server\\…) o rimovibile (chiavetta, scheda SD),
+    che non ha cestino."""
     if not IS_WIN:
         return False
     try:
         import ctypes
         root = os.path.splitdrive(os.path.abspath(path))[0] + "\\"
-        return ctypes.windll.kernel32.GetDriveTypeW(root) == 4          # DRIVE_REMOTE
+        return ctypes.windll.kernel32.GetDriveTypeW(root) in (2, 4)     # DRIVE_REMOVABLE, DRIVE_REMOTE
     except Exception as e:
         log.warning(f"Tipo di disco non riconosciuto per '{path}': {e}")
         return True                                   # nel dubbio non si cestina: il file resta
@@ -37,9 +38,9 @@ def _trash_file_cross_platform(path):
     Prova send2trash se disponibile, altrimenti fallback per piattaforma.
     False se non si può: il file resta dov'è (mai cancellazioni definitive).
     """
-    # su un disco di rete Windows "cestina" cancellando per sempre e in silenzio
-    if _is_network_path(path):
-        log.warning(f"Disco di rete senza cestino: '{path}' resta al suo posto")
+    # su un disco di rete o una chiavetta Windows "cestina" cancellando per sempre e in silenzio
+    if _senza_cestino(path):
+        log.warning(f"Disco senza cestino (di rete o rimovibile): '{path}' resta al suo posto")
         return False
     try:
         import send2trash

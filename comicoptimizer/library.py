@@ -1068,5 +1068,5 @@ class LibraryView(QWidget):
         if not (_trash_file_cross_platform(folder) or in_trash(folder)):
             QMessageBox.warning(self, tr("Cestino"), tr("La cartella non è stata spostata: il disco non ha un cestino "
                                                        "o non è accessibile. Non è stato cancellato niente."))
-        elif os.path.normpath(self.folder).startswith(os.path.normpath(folder)):
+        elif self.folder and in_libreria(os.path.join(self.folder, "x"), folder):   # lei o una cartella dentro
             self.show_folder(self.root)

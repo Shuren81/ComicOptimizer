@@ -1,6 +1,8 @@
 """Lettura e scrittura del ComicInfo.xml e pulizia dei testi. Nessuna dipendenza dall'interfaccia."""
 import os
 import re
+import shutil
+import tempfile
 import xml.etree.ElementTree as ET
 import zipfile
 
@@ -182,6 +184,26 @@ _NOSTRE_COPERTINE = re.compile(r"0 \d{3}_copertina\.\w+")
 def scrivi_cbz(percorso, valori, avanzamento=None, copertine=(), principale=False):
     """Scrive le info nel ComicInfo.xml del CBZ. `copertine` (byte di immagini) si aggiungono dopo la prima
     pagina, o davanti a tutte con `principale`: la vecchia copertina resta, subito dopo."""
+    if copertine:
+        # diversi MB in coda: interrotti a metà il CBZ non si aprirebbe più. Si lavora su una copia, verificata
+        percorso = os.path.realpath(percorso)
+        maniglia, copia = tempfile.mkstemp(".tmp", "copertine_", os.path.dirname(percorso))
+        os.close(maniglia)
+        try:
+            shutil.copy2(percorso, copia)
+            _scrivi_in_coda(copia, valori, avanzamento, copertine, principale)
+            with zipfile.ZipFile(copia) as z:
+                if z.testzip():
+                    raise zipfile.BadZipFile(f"copia rovinata: {z.testzip()}")
+            os.replace(copia, percorso)
+        except BaseException:
+            os.remove(copia)
+            raise
+    else:
+        _scrivi_in_coda(percorso, valori, avanzamento)
+
+
+def _scrivi_in_coda(percorso, valori, avanzamento=None, copertine=(), principale=False):
     radice = leggi_radice(percorso)
     if radice is None:
         radice = ET.Element("ComicInfo")
@@ -220,6 +242,8 @@ def scrivi_cbz(percorso, valori, avanzamento=None, copertine=(), principale=Fals
             z.start_dir = dimensione_iniziale
             z.writestr(nome_xml or "ComicInfo.xml", xml_bytes, compress_type=zipfile.ZIP_DEFLATED)
             if copertine:
+                if z.comment.startswith(b"ComicOptimizer") and b"webp" in z.comment:   # le copertine nuove di solito non lo sono: da riconvertire
+                    z.comment = b""
                 # cambiano nome (riscritte in coda) solo la prima pagina, se resta davanti, e le copertine già aggiunte
                 pagine = sorted(filter(is_page_file, z.namelist()), key=get_natural_sort_key)
                 davanti = [] if principale else pagine[:1]

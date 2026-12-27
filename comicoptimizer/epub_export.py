@@ -15,7 +15,7 @@ from .archives import get_archive_file_list
 from .cbz import read_comicinfo
 from .epub import epub_pages
 from .images import _to_saveable_rgb, dritta, quanti_processi
-from .utils import clean_filename
+from .utils import Aborted, clean_filename
 
 
 def destinazione_libera(cartella, cbz):
@@ -107,10 +107,11 @@ def titolo_epub(info):
     return " - ".join(x for x in (testa, info.get("sottotitolo")) if x)
 
 
-def crea_epub(cbz, cartella, lato=0, grigi=False, per_serie=False):
+def crea_epub(cbz, cartella, lato=0, grigi=False, per_serie=False, ferma=None):
     """Scrive l'EPUB del CBZ in `cartella` e restituisce il percorso. `lato`: le pagine più grandi si
     rimpiccioliscono; `grigi`: pagine in scala di grigi; `per_serie`: in una sottocartella col nome della
-    serie (Komga raggruppa per cartella). Solleva ValueError se il CBZ non ha pagine o l'EPUB non torna."""
+    serie (Komga raggruppa per cartella). `ferma`: un Event, acceso interrompe (Aborted).
+    Solleva ValueError se il CBZ non ha pagine o l'EPUB non torna."""
     nomi = get_archive_file_list(cbz)
     if not nomi:
         raise ValueError(f"nessuna pagina in '{os.path.basename(cbz)}'")
@@ -134,6 +135,8 @@ def crea_epub(cbz, cartella, lato=0, grigi=False, per_serie=False):
                          '<rootfiles><rootfile full-path="OEBPS/content.opf" '
                          'media-type="application/oebps-package+xml"/></rootfiles></container>\n')
             for i, (dati, ext, w, h) in enumerate(pool.map(lambda nome: _pagina(z.read(nome), lato, grigi), nomi), 1):
+                if ferma and ferma.is_set():
+                    raise Aborted()
                 file = f"{i:04d}{ext}"
                 # le immagini sono già compresse: comprimerle di nuovo fa solo perdere tempo
                 out.writestr(f"OEBPS/images/{file}", dati, compress_type=zipfile.ZIP_STORED)

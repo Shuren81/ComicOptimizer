@@ -10,10 +10,12 @@ import base64
 import json
 import os
 import platform
+import re
 import time
 import urllib.error
 import urllib.request
 import uuid
+from html import escape
 
 from PyQt6.QtCore import Qt
 from PyQt6.QtWidgets import (QCheckBox, QDialog, QHBoxLayout, QLabel, QMessageBox, QPlainTextEdit, QPushButton,
@@ -45,7 +47,11 @@ def puo_inviare():
 
 def _senza_home(testo):
     casa = os.path.expanduser("~")
-    return testo.replace(casa, "~").replace(casa.replace("\\", "/"), "~") if len(casa) > 1 else testo
+    if len(casa) <= 1:
+        return testo
+    testo = testo.replace(casa, "~").replace(casa.replace("\\", "/"), "~")
+    # Linux: i dischi esterni stanno in /media/<utente>/… o /run/media/<utente>/…
+    return re.sub(rf"/media/{re.escape(os.path.basename(casa))}(?![\w.-])", "/media/~", testo)
 
 
 def testo_da_inviare(nota=""):
@@ -101,7 +107,7 @@ class InviaLog(QDialog):
         self.setWindowTitle(tr("Invia il log allo sviluppatore"))
         self.resize(620, 420)
         l = QVBoxLayout(self)
-        testo = QLabel((tr("Si è verificato un errore:") + f"<br><i>{errore[:300]}</i><br><br>" if errore else "")
+        testo = QLabel((tr("Si è verificato un errore:") + f"<br><i>{escape(errore[:300])}</i><br><br>" if errore else "")
                        + tr("Vuoi mandare il log allo sviluppatore, per aiutarlo a correggerlo? Contiene i nomi "
                             "dei fumetti e delle cartelle usati, non i fumetti; la tua cartella personale diventa "
                             "~. Parte solo se premi Invia."))

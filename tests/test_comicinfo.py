@@ -61,6 +61,42 @@ class TestScrittura(unittest.TestCase):
             self.assertEqual(pagine(), [b"M", b"N", b"P1", b"C", b"A", b"B", b"P2"], prima)
             self.assertEqual(comicinfo.leggi_radice(self.percorso).findtext("PageCount"), "7")
 
+    def test_copertine_interrotte_a_meta(self):
+        """Programma ucciso mentre scrive le copertine: il fumetto resta quello di prima, byte per byte."""
+        self.crea("<ComicInfo/>")
+        with open(self.percorso, "rb") as f:
+            prima = f.read()
+        vero, visti = zipfile.ZipFile.writestr, []
+
+        def scrive(z, nome, *a, **kw):
+            vero(z, nome, *a, **kw)
+            if "copertina" in getattr(nome, "filename", nome):
+                with open(self.percorso, "rb") as f:   # quello che resterebbe sul disco spegnendo adesso
+                    visti.append(f.read() == prima)
+                if len(visti) == 2:
+                    raise KeyboardInterrupt
+        with mock.patch.object(zipfile.ZipFile, "writestr", scrive), self.assertRaises(KeyboardInterrupt):
+            comicinfo.scrivi_cbz(self.percorso, {}, copertine=[b"A" * 90000, b"B" * 90000])
+        self.assertEqual(visti, [True, True])
+        with open(self.percorso, "rb") as f:
+            self.assertEqual(f.read(), prima)
+        self.assertEqual(os.listdir(os.path.dirname(self.percorso)), ["prova.cbz"], "la copia non resta in giro")
+
+    def test_copertine_in_un_fumetto_webp(self):
+        """Con copertine JPG in più non è più «già convertito»; quelli messi in JPG apposta lo restano."""
+        from comicoptimizer.cbz import cbz_status, gia_convertito, scelto_jpg
+        jpg = b"\xff\xd8\xff" + b"x" * 10
+        for commento, stato in ((b"ComicOptimizer 4.5.0 webp q=85 lato=0 grigi=0", 1),
+                                (b"ComicOptimizer 4.5.0 jpg q=85 lato=0 grigi=0", 3)):
+            self.crea()
+            with zipfile.ZipFile(self.percorso, "a") as z:
+                z.comment = commento
+            self.assertEqual(cbz_status(self.percorso), 3)
+            comicinfo.scrivi_cbz(self.percorso, {}, copertine=[jpg])
+            self.assertEqual(cbz_status(self.percorso), stato)
+            self.assertFalse(gia_convertito(self.percorso, True, 85, 0, 0, False))
+        self.assertTrue(scelto_jpg(self.percorso))
+
     def test_comicvine_copertine_alternative(self):
         albo = {"associated_images": [{"original_url": "http://c/a.jpg"}, {"original_url": None}, {"original_url": "http://c/a.jpg"}]}
         risultato = {"grezzo": {"api_detail_url": "http://c/albo"}}

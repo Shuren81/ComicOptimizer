@@ -371,6 +371,16 @@ def test_esporta_epub(work):
     meta = epub_meta(epub)
     assert (meta["titolo"], meta["num"], meta["sottotitolo"], meta["lingua"]) == ("Star Courier", "4", "Star Courier #4 - Nebula", "it"), meta
     assert crea_epub(cbz, uscita).endswith("Star Courier 004_1.epub"), "mai sovrascrivere"
+    # programma chiuso a metà: si ferma e non lascia il file .part
+    import threading
+    from comicoptimizer.utils import Aborted
+    ferma, elenco = threading.Event(), sorted(os.listdir(uscita))
+    ferma.set()
+    try:
+        crea_epub(cbz, uscita, ferma=ferma)
+        raise AssertionError("doveva fermarsi")
+    except Aborted:
+        assert sorted(os.listdir(uscita)) == elenco
     from comicoptimizer.epub_export import titolo_epub
     assert titolo_epub({"sottotitolo": "Il ladro"}) == "Il ladro", "basta il titolo"
     assert titolo_epub({"titolo": "Lupin", "volume": "2", "num": "3", "sottotitolo": "Il ladro"}) == "Lupin Vol. 2 #3 - Il ladro"

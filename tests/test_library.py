@@ -73,6 +73,15 @@ def test_vista(app, lib):
     v.filtro.setCurrentIndex(0)
     v.show_folder(os.path.join(lib, "Batman"))
     assert v.paths == [a, b] and v.list.count() == 2
+    # cestinata un'altra cartella (anche col nome che comincia uguale) si resta qui; questa, si torna alla radice
+    from unittest import mock
+    with mock.patch.object(library, "_trash_file_cross_platform", return_value=True), \
+            mock.patch.object(library.QMessageBox, "question", return_value=library.QMessageBox.StandardButton.Yes):
+        v._trash_folder(os.path.join(lib, "Bat"))
+        assert v.folder == os.path.join(lib, "Batman"), v.folder
+        v._trash_folder(os.path.join(lib, "Batman"))
+        assert v.folder == lib, v.folder
+    v.show_folder(os.path.join(lib, "Batman"))
     from PyQt6.QtCore import QBuffer
     from PyQt6.QtGui import QImage
     img, buf = QImage(40, 60, QImage.Format.Format_RGB32), QBuffer()

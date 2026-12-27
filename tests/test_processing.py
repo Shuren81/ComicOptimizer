@@ -479,11 +479,18 @@ def main(work):
         lw.run()
     assert errs and "apertura" in errs[0]
     # Windows, disco di rete: niente "cestino" (cancellerebbe per sempre), il file resta
-    assert utils._is_network_path(keep) is False                 # non Windows
-    real_net = utils._is_network_path
-    utils._is_network_path = lambda p: True
+    assert utils._senza_cestino(keep) is False                 # non Windows
+    real_net = utils._senza_cestino
+    utils._senza_cestino = lambda p: True
     assert utils._trash_file_cross_platform(keep) is False and os.path.exists(keep)
-    utils._is_network_path = real_net
+    utils._senza_cestino = real_net
+    # e nemmeno su una chiavetta (tipo 2) ; un disco interno (3) il cestino ce l'ha
+    import ctypes
+    from unittest import mock
+    for tipo, senza in ((2, True), (3, False), (4, True)):
+        with mock.patch.object(utils, "IS_WIN", True), mock.patch.object(ctypes, "windll", create=True) as windll:
+            windll.kernel32.GetDriveTypeW.return_value = tipo
+            assert utils._senza_cestino(keep) is senza, tipo
 
     # --- editor: due immagini aggiunte con lo stesso nome restano due pagine diverse
     import comicoptimizer.editor as ed

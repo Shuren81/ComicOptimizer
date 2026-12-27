@@ -222,6 +222,8 @@ class MainWindow(QMainWindow):
         self.dupe_of = {}   # lista di lavoro: doppione → copia che resta
         self._rifilata       = None    # misure della Libreria già rifilata (vedi _trim_library)
         self._esportando     = False   # «Esporta EPUB» in corso
+        self._ferma_epub     = threading.Event()   # alla chiusura: si interrompe…
+        self._epub_finito    = threading.Event()   # …e ha già tolto il file a metà
         self._undo_batch     = None    # ultima rinomina ancora annullabile (dalla cronologia su disco)
         self._thumb_queue    = deque() # miniature in attesa: ne girano poche alla volta
         self._thumbs_running = 0
@@ -316,6 +318,9 @@ class MainWindow(QMainWindow):
             event.ignore()
             return
         self._closing = True
+        if self._esportando:
+            self._ferma_epub.set()
+            self._epub_finito.wait(15)
         if self.current_worker and self.current_worker.isRunning():
             self.current_worker.abort_now()
             # lascia al worker il tempo di cancellare le cartelle temporanee
@@ -2002,21 +2007,28 @@ class MainWindow(QMainWindow):
                                   config.opzione("epub/per_serie", False))
         log.info(f"Esporta EPUB: {len(paths)} fumetti in '{cartella}', lato={lato}, grigi={grigi}, per serie={per_serie}")
         self._esportando = True
+        self._ferma_epub.clear()
+        self._epub_finito.clear()
         self.set_working(True, tr("Esporto in EPUB {n} fumetti…", n=len(paths)))
 
         def lavoro():
             fatti, errori = [], []
             for p in paths:
+                if self._ferma_epub.is_set():
+                    break
                 try:
-                    fatti.append(crea_epub(p, cartella, lato, grigi, per_serie))
+                    fatti.append(crea_epub(p, cartella, lato, grigi, per_serie, self._ferma_epub))
                     log.info(f"  EPUB: '{os.path.basename(fatti[-1])}'")
                 except Exception as e:
                     log.warning(f"  EPUB di '{os.path.basename(p)}' non riuscito: {e}")   # nel riepilogo
                     errori.append(os.path.basename(p))
+            self._epub_finito.set()
             return fatti, errori
 
         def fine(esito, errore):
             self._esportando = False
+            if self._closing:
+                return
             self.set_working(False)
             fatti, errori = esito or ([], [str(errore)])
             testo = tr("{n} EPUB salvati in:\n{cartella}", n=len(fatti), cartella=cartella)

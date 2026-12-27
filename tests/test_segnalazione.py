@@ -53,6 +53,9 @@ def test_bot_e_testo(work):
     segnalazione.LOG_PATH = log
     testo = segnalazione.testo_da_inviare("stavo convertendo")
     assert casa not in testo and "~/Fumetti/Batman 01.cbr" in testo, testo
+    nome = os.path.basename(casa)
+    assert segnalazione._senza_home(f"/media/{nome}/HDD/x /run/media/{nome}/y /media/{nome}2/z") \
+        == f"/media/~/HDD/x /run/media/~/y /media/{nome}2/z"
     assert "stavo convertendo" in testo and "ComicOptimizer" in testo.splitlines()[0]
     open(log + ".1", "w").write("[ERROR] prima della rotazione\n")
     testo = segnalazione.testo_da_inviare()
@@ -111,9 +114,9 @@ def test_proposta(app):
     log.warning("solo un avviso")
     app.processEvents()
     assert aperte() == []
-    log.error("archivio rovinato")
+    log.error("archivio rovinato: <urlopen error>")
     app.processEvents()
-    assert len(aperte()) == 1 and "archivio rovinato" in aperte()[0].findChildren(
+    assert len(aperte()) == 1 and "archivio rovinato: &lt;urlopen error&gt;" in aperte()[0].findChildren(
         segnalazione.QLabel)[0].text()
     d = aperte()[0]
     d.non_chiedere.setChecked(True)
