@@ -232,7 +232,7 @@ def punti_pertinenza(nome, testo):
 # ---------------------------------------------------------------- ComicVine
 CV_API = "https://comicvine.gamespot.com/api"
 CV_CAMPI_RICERCA = "id,name,issue_number,cover_date,volume,image,api_detail_url"
-CV_CAMPI_DETTAGLIO = "name,issue_number,cover_date,store_date,description,person_credits,character_credits,team_credits,volume"
+CV_CAMPI_DETTAGLIO = "associated_images,name,issue_number,cover_date,store_date,description,person_credits,character_credits,team_credits,volume"
 
 
 def controlla_stato_cv(dati):
@@ -439,6 +439,8 @@ def cv_dettagli(chiave, risultato):
     )
     controlla_stato_cv(dati)
     albo = dati.get("results") or {}
+    # copertine alternative, ma anche pagine d'anteprima: ComicVine non le distingue
+    risultato["alternative"] = unici([i.get("original_url") for i in albo.get("associated_images") or []])
 
     scrittori, disegnatori = [], []
     for persona in albo.get("person_credits") or []:

@@ -9,7 +9,7 @@ import time
 
 from PyQt6 import sip
 from PyQt6.QtCore import QObject, QSettings, Qt, QTimer, QUrl, pyqtSignal
-from PyQt6.QtGui import QDesktopServices, QPixmap
+from PyQt6.QtGui import QDesktopServices, QImage, QPixmap
 from PyQt6.QtWidgets import (
     QAbstractItemView,
     QCheckBox,
@@ -245,7 +245,7 @@ class SearchDialog(QDialog):
         self.saltato = False
         fit_dialog_to_screen(self, 980, 720, min_w=640, min_h=460)
         self.scelti = None
-        self.copertina_scelta = None                  # byte della copertina, se "Prendi la copertina"
+        self.copertine_scelte = []                    # byte delle copertine prese, nell'ordine in cui vanno
         self.nome_file = nome_file
         self.serie = valori.get("Series", "")
         self.numero = valori.get("Number", "")
@@ -267,7 +267,9 @@ class SearchDialog(QDialog):
         self.copertine = {}
         self.in_download = set()
         self.copertina_corrente = None
+        self.prese = set()                            # indirizzi scelti con «Prendi tutte» e «Prendi selezionata»
         self.id_ricerca = 0
+        self.chiusa = False
         self.inizio = 0
         self.nome_ricerca = ""
         self._scaricando = False                      # «Scarica le schede di tutti gli albi» in corso
@@ -397,10 +399,6 @@ class SearchDialog(QDialog):
         b_chiudi.clicked.connect(self.reject)
         riga.addWidget(b_chiudi)
         sinistra.addLayout(riga)
-        self.prendi_copertina = QCheckBox(tr("Prendi anche la copertina (diventa la prima pagina)"))
-        self.prendi_copertina.setToolTip(tr("Solo per i CBZ. La copertina del fumetto resta, come seconda pagina:\n"
-                                            "se non la vuoi, la togli da Pagine."))
-        sinistra.addWidget(self.prendi_copertina)
         self.auto = QCheckBox(tr("Applica da solo quando un solo risultato ha serie e numero del file"))
         self.auto.setToolTip(tr("Con più fumetti di fila: se un solo risultato ha la stessa serie e lo stesso numero\n"
                                 "del file, le sue info si applicano e si passa al prossimo. Se no si ferma e scegli tu."))
@@ -422,6 +420,38 @@ class SearchDialog(QDialog):
         self.copertina.setFixedSize(180, 230)
         self.copertina.setAlignment(Qt.AlignmentFlag.AlignCenter)
         destra.addWidget(self.copertina, 0, Qt.AlignmentFlag.AlignHCenter)
+        riga_frecce, riga_prendi = QHBoxLayout(), QHBoxLayout()
+        self.b_indietro, self.b_avanti = QPushButton("◀"), QPushButton("▶")
+        self.b_indietro.setToolTip(tr("Copertina precedente"))
+        self.b_avanti.setToolTip(tr("Copertina successiva"))
+        self.b_indietro.clicked.connect(lambda: self._sfoglia(-1))
+        self.b_avanti.clicked.connect(lambda: self._sfoglia(1))
+        self.conta_copertine = QLabel()
+        riga_frecce.addStretch()
+        for w in (self.b_indietro, self.conta_copertine, self.b_avanti):
+            riga_frecce.addWidget(w)
+        riga_frecce.addStretch()
+        self.b_tutte = QPushButton(tr("Prendi tutte"))
+        self.b_tutte.setToolTip(tr("Fra le immagini di ComicVine può esserci anche qualche pagina interna:\n"
+                                   "sfogliale con le frecce e togli quelle che non vuoi."))
+        self.b_una = QPushButton(tr("Prendi selezionata"))
+        self.b_una.setToolTip(tr("Solo per i CBZ. Premi di nuovo per toglierla."))
+        self.b_tutte.clicked.connect(lambda: self._prendi(self._indirizzi()))
+        self.b_una.clicked.connect(lambda: self._prendi([self.copertina_corrente]))
+        for b in (self.b_tutte, self.b_una):
+            b.setCheckable(True)
+            riga_prendi.addWidget(b)
+        for b in (self.b_indietro, self.b_avanti, self.b_tutte, self.b_una):
+            b.setProperty("sz", "small")
+            b.setAutoDefault(False)
+        destra.addLayout(riga_frecce)
+        destra.addLayout(riga_prendi)
+        self.principale = QCheckBox(tr("Mettila come copertina principale"))
+        self.principale.setToolTip(tr("Accesa: la copertina che stai vedendo diventa la prima pagina, poi le altre prese,\n"
+                                      "poi quella del fumetto. Spenta: vanno dopo la prima pagina, dalla 2 in poi."))
+        self.principale.setChecked(_settings().value("ricerca/copertina_principale", False, type=bool))
+        self.principale.toggled.connect(lambda acceso: _settings().setValue("ricerca/copertina_principale", acceso))
+        destra.addWidget(self.principale)
         destra.addWidget(QLabel(tr("Campi da importare:")))
         self.anteprima = QTextEdit()
         self.anteprima.setReadOnly(True)
@@ -456,6 +486,7 @@ class SearchDialog(QDialog):
 
     def done(self, esito):
         cb_ferma.set()                                # niente attese né download dopo la chiusura
+        self.chiusa = True
         cb_insisti.clear()
         self.id_ricerca += 1                          # ricerca ancora in corso: niente avvisi a finestra chiusa
         self.timer.stop()
@@ -626,7 +657,7 @@ class SearchDialog(QDialog):
         self.filtro.clear()
         self._filtra()
         self.anteprima.clear()
-        self._scrivi_copertina("Nessuna copertina")
+        self._mostra_copertina(None)
 
     def _filtra(self):
         testo = self.filtro.text()
@@ -802,8 +833,70 @@ class SearchDialog(QDialog):
         self.copertina.setPixmap(QPixmap())
         self.copertina.setText(tr(testo))
 
+    def _indirizzi(self):
+        """Le copertine del risultato scelto: la principale, poi le alternative (solo ComicVine)."""
+        r = self._selezionato() or {}
+        return [u for u in (r.get("copertina"), *r.get("alternative", ())) if u]
+
+    def _sfoglia(self, passo):
+        urls = self._indirizzi()
+        if self.copertina_corrente in urls:
+            self._mostra_copertina(urls[(urls.index(self.copertina_corrente) + passo) % len(urls)])
+
+    def _prendi(self, urls):
+        """Le prende, o le toglie se erano già tutte prese."""
+        if self.prese.issuperset(urls):
+            self.prese.difference_update(urls)
+        else:
+            self.prese.update(urls)
+            self._scarica_prese()
+        self._aggiorna_prese()
+
+    def _aggiorna_prese(self):
+        urls, url = self._indirizzi(), self.copertina_corrente
+        for w in (self.b_indietro, self.conta_copertine, self.b_avanti, self.b_tutte):
+            w.setVisible(len(urls) > 1)
+        for w in (self.b_una, self.principale):
+            w.setEnabled(url in urls)
+        if url in urls:
+            self.conta_copertine.setText(f"{urls.index(url) + 1} / {len(urls)}")
+        for b, sue in ((self.b_tutte, urls), (self.b_una, [url])):
+            presa = bool(urls) and self.prese.issuperset(sue)
+            b.setChecked(presa)
+            set_variant(b, "success" if presa else "")
+
+    def _scarica(self, url, poi):
+        self.in_download.add(url)
+
+        def lavoro():
+            dati = richiesta_bytes(url, timeout=30)
+            if QImage.fromData(dati).isNull():        # una pagina d'errore non deve finire nel fumetto
+                raise ValueError("non è un'immagine")
+            return dati
+
+        def fine(esito, errore):
+            if errore:
+                log.warning(f"Copertina non scaricata: {errore!r}")
+            self.copertine[url] = None if errore else esito
+            self.in_download.discard(url)
+            poi()
+
+        in_background(self, lavoro, fine)
+
+    def _scarica_prese(self):
+        """Una alla volta, per non caricare il sito."""
+        url = next((u for u in self._indirizzi() if u in self.prese and u not in self.copertine
+                    and u not in self.in_download), None)
+        if url and not self.chiusa:
+            self._scarica(url, lambda: (self._ridisegna(url), self._scarica_prese()))
+
+    def _ridisegna(self, url):
+        if self.copertina_corrente == url:
+            self._mostra_copertina(url)
+
     def _mostra_copertina(self, url):
         self.copertina_corrente = url
+        self._aggiorna_prese()
         if not url:
             self._scrivi_copertina("Nessuna copertina")
         elif url in self.copertine:
@@ -817,15 +910,7 @@ class SearchDialog(QDialog):
         else:
             self._scrivi_copertina("Caricamento copertina...")
             if url not in self.in_download:
-                self.in_download.add(url)
-
-                def fine(esito, errore):
-                    self.copertine[url] = None if errore else esito
-                    self.in_download.discard(url)
-                    if self.copertina_corrente == url:
-                        self._mostra_copertina(url)
-
-                in_background(self, lambda: richiesta_bytes(url, timeout=15), fine)
+                self._scarica(url, lambda: self._ridisegna(url))
 
     def _aggiorna_timer(self):
         trascorso = int(time.monotonic() - self.inizio)
@@ -1043,7 +1128,7 @@ class SearchDialog(QDialog):
     def _prova_da_solo(self):
         """Applica il risultato sicuro appena ha i dettagli (autori, trama), se è ancora quello selezionato."""
         r = self.da_solo
-        if r is None or self._selezionato() is not r or self.prendi_copertina.isChecked():
+        if r is None or self._selezionato() is not r or self.prese.intersection(self._indirizzi()):
             return
         if not self.fonte()["dettagli"] or r.get("dettagli_stato") == "ok":
             self.da_solo = None
@@ -1060,16 +1145,22 @@ class SearchDialog(QDialog):
         if r.get("dettagli_stato") == "in corso":
             QMessageBox.information(self, tr("Ricerca"), tr("Sto ancora caricando i dettagli: attendi un istante e riprova."))
             return
-        if self.prendi_copertina.isChecked():
-            url = r.get("copertina")
-            if url and url in self.in_download:
-                QMessageBox.information(self, tr("Ricerca"), tr("Sto ancora scaricando la copertina: attendi un istante."))
-                return
-            self.copertina_scelta = self.copertine.get(url) if url else None
-            if not self.copertina_scelta and QMessageBox.question(
-                    self, tr("Ricerca"), tr("Questo risultato non ha una copertina. Applicare solo le info?")
-            ) != QMessageBox.StandardButton.Yes:
-                return
+        prese = [u for u in self._indirizzi() if u in self.prese]
+        if any(u not in self.copertine for u in prese):
+            self._scarica_prese()                     # scelto un altro risultato a metà, la fila si era fermata
+            QMessageBox.information(self, tr("Ricerca"), tr("Sto ancora scaricando le copertine: attendi un istante."))
+            return
+        mancanti = [u for u in prese if not self.copertine[u]]
+        if mancanti and QMessageBox.question(
+                self, tr("Ricerca"), tr("Copertine non scaricate: {n}. Applicare senza?", n=len(mancanti))
+        ) != QMessageBox.StandardButton.Yes:
+            for u in mancanti:                        # al prossimo Applica si riprova
+                del self.copertine[u]
+            self._scarica_prese()
+            return
+        if self.principale.isChecked():
+            prese.sort(key=lambda u: u != self.copertina_corrente)   # quella che si vede per prima
+        self.copertine_scelte = [self.copertine[u] for u in prese if self.copertine[u]]
         self.scelti = {}
         for campo, valore in r["campi"].items():
             if valore:
@@ -1163,7 +1254,7 @@ class MetadataDialog(QDialog):
         self.converti_webp = False
         self.alla_libreria = False   # «Chiudi» dopo un'importazione: si torna alla Libreria, la lista resta
         self._converti_dopo = False  # «Salva dati, converti e sposta» aspetta la fine del salvataggio
-        self.copertine_nuove = {}    # percorso → byte della copertina presa dalla ricerca online
+        self.copertine_nuove = {}    # percorso → (copertine prese dalla ricerca online, True se vanno davanti)
         self.toccati = set()         # campi cambiati da te nella selezione corrente
         self.automatici = set()      # riempiti dal programma: contano solo quando salvi
         self.diversi = set()
@@ -1684,10 +1775,10 @@ class MetadataDialog(QDialog):
                 QTimer.singleShot(0, finestra.cerca)
             if not finestra.exec():
                 break                                 # Chiudi
-            if finestra.copertina_scelta:
+            if finestra.copertine_scelte:
                 if file_status(percorso) in (1, 3):
-                    self.copertine_nuove[percorso] = finestra.copertina_scelta
-                    self.stato.setText(tr("Copertina presa: si aggiunge salvando."))
+                    self.copertine_nuove[percorso] = (finestra.copertine_scelte, finestra.principale.isChecked())
+                    self.stato.setText(tr("Copertine prese: {n}. Si aggiungono salvando.", n=len(finestra.copertine_scelte)))
                 else:
                     QMessageBox.information(self, tr("Ricerca"), tr("La copertina si aggiunge solo ai CBZ: «{nome}» non lo è.",
                                                                     nome=os.path.basename(percorso)))
@@ -1763,7 +1854,7 @@ class MetadataDialog(QDialog):
         def lavoro():
             problemi = {}
             with concurrent.futures.ThreadPoolExecutor(max_workers=4) as esecutore:
-                futuri = {esecutore.submit(scrivi_cbz, p, v, None, self.copertine_nuove.get(p)): p
+                futuri = {esecutore.submit(scrivi_cbz, p, v, None, *self.copertine_nuove.get(p, ())): p
                           for p, v in cbz.items()}
                 for futuro in concurrent.futures.as_completed(futuri):
                     if futuro.exception():
@@ -1867,6 +1958,8 @@ class MetadataDialog(QDialog):
                 self.disco[nuovo] = self.disco.pop(vecchio)
             if vecchio in self.conversioni:
                 self.conversioni[nuovo] = self.conversioni.pop(vecchio)
+            if vecchio in self.copertine_nuove:
+                self.copertine_nuove[nuovo] = self.copertine_nuove.pop(vecchio)
         self.selezione = [dict(fatti).get(p, p) for p in self.selezione]
         self.stato.setText(tr("Rinominati {n} file.", n=len(fatti)))
         if errori:

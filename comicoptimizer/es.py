@@ -633,10 +633,22 @@ ES = {
         'Pasa al cómic siguiente sin cambiar este',
     'Chiude la ricerca senza importare niente':
         'Cierra la búsqueda sin importar nada',
-    'Prendi anche la copertina (diventa la prima pagina)':
-        'Descargar también la portada (pasa a ser la primera página)',
-    'Solo per i CBZ. La copertina del fumetto resta, come seconda pagina:\nse non la vuoi, la togli da Pagine.':
-        'Solo para los CBZ. La portada del cómic se conserva, como segunda página:\nsi no la quieres, quítala en Páginas.',
+    'Copertina precedente':
+        'Portada anterior',
+    'Copertina successiva':
+        'Portada siguiente',
+    'Prendi tutte':
+        'Tomar todas',
+    'Fra le immagini di ComicVine può esserci anche qualche pagina interna:\nsfogliale con le frecce e togli quelle che non vuoi.':
+        'Entre las imágenes de ComicVine puede haber también páginas interiores:\nrecórrelas con las flechas y quita las que no quieras.',
+    'Prendi selezionata':
+        'Tomar seleccionada',
+    'Solo per i CBZ. Premi di nuovo per toglierla.':
+        'Solo para los CBZ. Pulsa otra vez para quitarla.',
+    'Mettila come copertina principale':
+        'Usar como portada principal',
+    'Accesa: la copertina che stai vedendo diventa la prima pagina, poi le altre prese,\npoi quella del fumetto. Spenta: vanno dopo la prima pagina, dalla 2 in poi.':
+        'Activado: la portada que estás viendo pasa a ser la primera página, luego las demás elegidas,\nluego la del cómic. Desactivado: van después de la primera página, desde la 2.',
     'Nessuna copertina':
         'Ninguna portada',
     'Campi da importare:':
@@ -681,10 +693,10 @@ ES = {
         'Selecciona un elemento de la lista.',
     'Sto ancora caricando i dettagli: attendi un istante e riprova.':
         'Aún se están cargando los detalles: espera un momento y vuelve a intentarlo.',
-    'Sto ancora scaricando la copertina: attendi un istante.':
-        'Aún se está descargando la portada: espera un momento.',
-    'Questo risultato non ha una copertina. Applicare solo le info?':
-        'Este resultado no tiene portada. ¿Aplicar solo la información?',
+    'Sto ancora scaricando le copertine: attendi un istante.':
+        'Aún se están descargando las portadas: espera un momento.',
+    'Copertine non scaricate: {n}. Applicare senza?':
+        'Portadas no descargadas: {n}. ¿Aplicar sin ellas?',
     'Conferma rinomina':
         'Confirmar cambio de nombre',
     'Rinomina':
@@ -769,8 +781,8 @@ ES = {
         '... y {n} archivos más',
     '{n} di {totale}':
         '{n} de {totale}',
-    'Copertina presa: si aggiunge salvando.':
-        'Portada elegida: se añade al guardar.',
+    'Copertine prese: {n}. Si aggiungono salvando.':
+        'Portadas elegidas: {n}. Se añaden al guardar.',
     'La copertina si aggiunge solo ai CBZ: «{nome}» non lo è.':
         'La portada solo se puede añadir a los CBZ: «{nome}» no lo es.',
     'Lingua non riconosciuta':

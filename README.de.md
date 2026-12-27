@@ -2,7 +2,7 @@
 
 ![ComicOptimizer](comicoptimizer_banner.png)
 
-### 📚 ComicOptimizer v4.4.1
+### 📚 ComicOptimizer v4.5.0
 
 **Das komplette Werkzeug, um deine digitale Comic-Bibliothek zu verwalten, zu reparieren und zu optimieren.**
 
@@ -30,6 +30,8 @@ Mit Leidenschaft entwickelt von **Michele** *"Shuren"* **Bancheri**: ComicOptimi
 <img src="docs/schermate/de/info.png" alt="Infos und Umbenennen" width="49%"> <img src="docs/schermate/de/lavoro.png" alt="Arbeitsliste" width="49%">
 
 ### 🆕 Neuigkeiten
+
+**v4.5: alternative Cover.** In der Online-Suche blätterst du mit den Pfeilen ◀ ▶ unter dem Cover durch alle, die ComicVine zum Heft hat. *Alle nehmen* oder *Ausgewähltes nehmen* fügt sie beim Speichern zum CBZ hinzu: nach der ersten Seite, ab Seite 2, oder davor, wenn du *Als Hauptcover verwenden* einschaltest. Das Cover des Comics bleibt immer erhalten. Unter den ComicVine-Bildern können auch Innenseiten sein: Schau sie dir an, bevor du alle nimmst.
 
 **v4.4: Suche nach ISBN.** Gib die ISBN eines Bandes in das Suchfeld ein oder füge sie ein (10 oder 13 Ziffern, mit oder ohne Bindestriche), egal welche Quelle gewählt ist: Serie, Titel, Verlag, Jahr und Autoren kommen aus SBN, dem Katalog der italienischen Bibliotheken, und die Nummer aus den bereits gespeicherten ComicsBox-Seiten, wenn das Heft dabei ist. Die ISBN steht im neuen Feld *GTIN*. Das gilt für in Italien erschienene Bände; Kioskhefte haben keine ISBN. Auch die Umwandlung in Graustufen und der EPUB-Export sind viel schneller. Bei ComicsBox kannst du auch den Link eines Autors einfügen (`comicsbox.it/autore/…`): Die Suche listet alle erfassten Werke mit Verlag und Datum auf. Oder drücke *Autor suchen…* und gib den Namen ein: Das geht bei ComicsBox, ComicVine, Metron, AniList, MangaDex und Manga Passion; sind die Werke Serien, wählst du danach das Heft. Um nur die CBR-Dateien zu bearbeiten, wähle in der Bibliothek den Filter *Nur CBR* (er gilt für den geöffneten Ordner und seine Unterordner) oder drücke *CBR auswählen* in der Arbeitsliste; während der Arbeit zeigt das Programm, bei welchem Comic es ist, zum Beispiel [3/120]. Duplikate können auch in einen Ordner *TRASH* in der Bibliothek verschoben werden, den das Programm nicht mehr prüft: Du leerst ihn, wann du willst. Das geht auch auf Netzlaufwerken (NAS), die keinen Papierkorb haben; dort kannst du sie auch endgültig löschen, nach einer Prüfung der verbleibenden Kopie. Beim ersten Start bietet das Programm an, den Ordner *TRASH* für alles zu aktivieren, was es entfernt, wo es keinen Papierkorb gibt (auch die Originale nach einer Konvertierung); das lässt sich in den *Optionen* ändern. Denk daran, ihn nach dem Prüfen zu leeren.
 

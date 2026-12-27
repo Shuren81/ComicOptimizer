@@ -633,10 +633,22 @@ FR = {
         'Passe à la BD suivante sans modifier celle-ci',
     'Chiude la ricerca senza importare niente':
         'Ferme la recherche sans rien importer',
-    'Prendi anche la copertina (diventa la prima pagina)':
-        'Prendre aussi la couverture (elle devient la première page)',
-    'Solo per i CBZ. La copertina del fumetto resta, come seconda pagina:\nse non la vuoi, la togli da Pagine.':
-        "Seulement pour les CBZ. La couverture de la BD reste, en deuxième page\xa0:\nsi vous n'en voulez pas, retirez-la dans Pages.",
+    'Copertina precedente':
+        'Couverture précédente',
+    'Copertina successiva':
+        'Couverture suivante',
+    'Prendi tutte':
+        'Tout prendre',
+    'Fra le immagini di ComicVine può esserci anche qualche pagina interna:\nsfogliale con le frecce e togli quelle che non vuoi.':
+        'Les images de ComicVine peuvent aussi contenir des pages intérieures\xa0:\nparcourez-les avec les flèches et retirez celles que vous ne voulez pas.',
+    'Prendi selezionata':
+        'Prendre la sélection',
+    'Solo per i CBZ. Premi di nuovo per toglierla.':
+        'Seulement pour les CBZ. Appuyez de nouveau pour la retirer.',
+    'Mettila come copertina principale':
+        'Utiliser comme couverture principale',
+    'Accesa: la copertina che stai vedendo diventa la prima pagina, poi le altre prese,\npoi quella del fumetto. Spenta: vanno dopo la prima pagina, dalla 2 in poi.':
+        'Activé\xa0: la couverture affichée devient la première page, puis les autres choisies,\npuis celle de la BD. Désactivé\xa0: elles vont après la première page, à partir de la 2.',
     'Nessuna copertina':
         'Aucune couverture',
     'Campi da importare:':
@@ -681,10 +693,10 @@ FR = {
         'Sélectionnez un élément de la liste.',
     'Sto ancora caricando i dettagli: attendi un istante e riprova.':
         'Les détails sont encore en cours de chargement\xa0: patientez un instant et réessayez.',
-    'Sto ancora scaricando la copertina: attendi un istante.':
-        'La couverture est encore en cours de téléchargement\xa0: patientez un instant.',
-    'Questo risultato non ha una copertina. Applicare solo le info?':
-        "Ce résultat n'a pas de couverture. Appliquer seulement les infos\xa0?",
+    'Sto ancora scaricando le copertine: attendi un istante.':
+        'Les couvertures sont encore en cours de téléchargement\xa0: patientez un instant.',
+    'Copertine non scaricate: {n}. Applicare senza?':
+        'Couvertures non téléchargées\xa0: {n}. Appliquer sans elles\xa0?',
     'Conferma rinomina':
         'Confirmer le renommage',
     'Rinomina':
@@ -769,8 +781,8 @@ FR = {
         '... et {n} autres fichiers',
     '{n} di {totale}':
         '{n} sur {totale}',
-    'Copertina presa: si aggiunge salvando.':
-        "Couverture récupérée\xa0: elle s'ajoute à l'enregistrement.",
+    'Copertine prese: {n}. Si aggiungono salvando.':
+        'Couvertures choisies\xa0: {n}. Elles s\'ajoutent à l\'enregistrement.',
     'La copertina si aggiunge solo ai CBZ: «{nome}» non lo è.':
         "La couverture ne s'ajoute qu'aux CBZ\xa0: «\xa0{nome}\xa0» n'en est pas un.",
     'Lingua non riconosciuta':

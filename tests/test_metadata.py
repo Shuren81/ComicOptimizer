@@ -534,26 +534,46 @@ def test_ricerca(app, work, md):
     d.toccati.clear()
     d.reject()
 
-    # "Prendi anche la copertina": salvando diventa la prima pagina del CBZ
+    # copertine: frecce, «Prendi tutte» e «Prendi selezionata», prima pagina o da pagina 2
+    md._settings().setValue("ricerca/copertina_principale", False)
     s3 = md.SearchDialog("ricerca", {}, d)
-    assert not s3.prendi_copertina.isChecked(), "spenta di serie"
     s3.risultati = s3.visibili = [{"etichetta": "X", "copertina": "http://c/1.jpg", "campi": {"Series": "X"},
-                                   "note": [], "dettagli_stato": "ok"}]
-    s3.copertine["http://c/1.jpg"] = b"\xff\xd8nuova"     # già scaricata: niente rete
+                                   "alternative": ["http://c/2.jpg", "http://c/3.jpg"], "note": [], "dettagli_stato": "ok"}]
+    s3.copertine.update({f"http://c/{n}.jpg": b"\xff\xd8nuova%d" % n for n in (1, 2, 3)})   # già scaricate: niente rete
     s3.lista.addItem("X")
     s3.lista.setCurrentRow(0)
-    s3.prendi_copertina.setChecked(True)
+    assert s3.conta_copertine.text() == "1 / 3" and not s3.b_una.isChecked() and not s3.principale.isChecked()
     s3.applica()
-    assert s3.copertina_scelta == b"\xff\xd8nuova" and s3.scelti == {"Series": "X"}
+    assert s3.copertine_scelte == [] and s3.scelti == {"Series": "X"}, "niente premuto: solo le info"
+    s3.b_tutte.click()
+    assert s3.b_tutte.isChecked() and s3.b_una.isChecked()
+    s3.b_una.click()                                  # tolta la prima
+    assert not s3.b_tutte.isChecked()
+    s3.b_indietro.click()
+    assert s3.conta_copertine.text() == "3 / 3" and s3.b_una.isChecked()
+    s3.applica()
+    assert s3.copertine_scelte == [b"\xff\xd8nuova2", b"\xff\xd8nuova3"]
+    s3.principale.setChecked(True)
+    s3.applica()
+    assert s3.copertine_scelte == [b"\xff\xd8nuova3", b"\xff\xd8nuova2"], "principale: quella che si vede"
+    s3.copertine["http://c/3.jpg"] = None             # non scaricata: si chiede, e si va avanti senza
+    domande, vera = [], md.QMessageBox.question
+    md.QMessageBox.question = lambda *a: domande.append(a) or md.QMessageBox.StandardButton.Yes
+    s3.applica()
+    md.QMessageBox.question = vera
+    assert len(domande) == 1 and s3.copertine_scelte == [b"\xff\xd8nuova2"]
+    s3.risultati = s3.visibili = [{"etichetta": "Y", "copertina": None, "campi": {}, "note": [], "dettagli_stato": "ok"}]
+    s3._mostra_copertina(None)
+    assert s3.b_avanti.isHidden() and not s3.b_una.isEnabled(), "senza copertine non si prende niente"
     d = md.MetadataDialog(fs[:1])
     md.SearchDialog.exec = lambda self: setattr(self, "scelti", {}) or setattr(
-        self, "copertina_scelta", b"\xff\xd8nuova") or 1
+        self, "copertine_scelte", [b"\xff\xd8nuova"]) or self.principale.setChecked(True) or 1
     d.apri_ricerca()
-    assert d.copertine_nuove == {fs[0]: b"\xff\xd8nuova"}
+    assert d.copertine_nuove == {fs[0]: ([b"\xff\xd8nuova"], True)}
     d.salva()
     assert attendi(app, lambda: not d.copertine_nuove)
     with zipfile.ZipFile(fs[0]) as z:
-        assert z.read("0000_copertina.jpg") == b"\xff\xd8nuova"
+        assert z.read("0 001_copertina.jpg") == b"\xff\xd8nuova"
     d.reject()
     del md.FONTI_RICERCA["Finta"]
 

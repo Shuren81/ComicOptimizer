@@ -2,7 +2,7 @@
 
 ![ComicOptimizer](comicoptimizer_banner.png)
 
-### 📚 ComicOptimizer v4.4.1
+### 📚 ComicOptimizer v4.5.0
 
 **L'outil complet pour gérer, réparer et optimiser votre bibliothèque de BD numériques.**
 
@@ -30,6 +30,8 @@ Développé avec passion par **Michele** *"Shuren"* **Bancheri**, ComicOptimizer
 <img src="docs/schermate/fr/info.png" alt="Infos et renommage" width="49%"> <img src="docs/schermate/fr/lavoro.png" alt="Liste de travail" width="49%">
 
 ### 🆕 Nouveautés
+
+**v4.5 : couvertures alternatives.** Dans la recherche en ligne, les flèches ◀ ▶ sous la couverture parcourent toutes celles que ComicVine possède pour le numéro. *Tout prendre* ou *Prendre la sélection* les ajoute au CBZ à l'enregistrement : après la première page, à partir de la 2, ou devant si vous activez *Utiliser comme couverture principale*. La couverture de la BD reste toujours. Les images de ComicVine peuvent aussi contenir des pages intérieures : jetez un œil avant de tout prendre.
 
 **v4.4 : recherche par ISBN.** Tapez ou collez l'ISBN d'un volume dans le champ de recherche (10 ou 13 chiffres, avec ou sans tirets), quelle que soit la source : série, titre, éditeur, année et auteurs viennent de SBN, le catalogue des bibliothèques italiennes, et le numéro des pages de ComicsBox déjà sur le disque, si l'album y est. L'ISBN est enregistré dans le nouveau champ *GTIN*. Cela vaut pour les volumes publiés en Italie ; les numéros vendus en kiosque n'ont pas d'ISBN. La conversion en niveaux de gris et l'export en EPUB sont aussi beaucoup plus rapides. Sur ComicsBox, vous pouvez aussi coller le lien d'un auteur (`comicsbox.it/autore/…`) : la recherche affiche toutes ses œuvres cataloguées, avec éditeur et date. Ou appuyez sur *Chercher un auteur…* et tapez le nom : cela marche sur ComicsBox, ComicVine, Metron, AniList, MangaDex et Manga Passion ; si les œuvres sont des séries, vous choisissez ensuite le numéro. Pour ne traiter que les CBR, choisissez le filtre *CBR seulement* dans la Bibliothèque (il vaut pour le dossier ouvert et ses sous-dossiers) ou appuyez sur *Sélectionner les CBR* dans la liste de travail ; pendant le travail, le programme indique à quelle BD il en est, par exemple [3/120]. Les doublons peuvent aussi aller dans un dossier *TRASH* de la bibliothèque, que le programme n'analyse plus : vous le videz quand vous voulez. Cela marche aussi sur les disques réseau (NAS), qui n'ont pas de corbeille ; là, vous pouvez aussi les supprimer définitivement, après une vérification de la copie gardée. Au premier démarrage, le programme propose d'activer le dossier *TRASH* pour tout ce qu'il retire là où il n'y a pas de corbeille (y compris les originaux après une conversion) ; cela se change dans les *Options*. Pensez à le vider après l'avoir vérifié.
 

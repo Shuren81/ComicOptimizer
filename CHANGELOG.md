@@ -2,6 +2,14 @@
 
 From 3.14 every entry is in English and in Italian. · Dalla 3.14 ogni voce è in inglese e in italiano.
 
+## [4.5.0] — 2026-12-27
+
+- **Alternate covers from ComicVine:** in the online search, arrows under the cover browse all the images ComicVine has for the issue. *Take all* or *Take selected* adds them when you save (CBZ only); press again to remove them. They go after the first page, from page 2 on; with *Use as main cover* the one you are viewing becomes the first page. The comic's own cover always stays. ComicVine doesn't tell covers from inside pages, so have a look before taking them all. *Take selected* and *Use as main cover* work with every source that has a cover, and replace the old *Also use the cover* checkbox.
+- **Fixed:** a cover you added now comes first even in comics whose pages start with `000.jpg`, and it is no longer lost if you rename the file before saving. An image that didn't download properly never ends up in the comic.
+
+- **Copertine alternative da ComicVine:** nella ricerca online le frecce sotto la copertina sfogliano tutte le immagini che ComicVine ha per l'albo. *Prendi tutte* o *Prendi selezionata* le aggiunge quando salvi (solo CBZ); premi di nuovo per toglierle. Vanno dopo la prima pagina, dalla 2 in poi; con *Mettila come copertina principale* quella che stai vedendo diventa la prima pagina. La copertina del fumetto resta sempre. ComicVine non distingue le copertine dalle pagine interne: dai un'occhiata prima di prenderle tutte. *Prendi selezionata* e *Mettila come copertina principale* valgono per ogni fonte che ha la copertina, e sostituiscono la vecchia casella *Prendi anche la copertina*.
+- **Corretto:** la copertina aggiunta ora viene prima anche nei fumetti con le pagine che iniziano da `000.jpg`, e non si perde più se rinomini il file prima di salvare. Un'immagine scaricata male non finisce mai nel fumetto.
+
 ## [4.4.1] — 2026-12-26
 
 - **Duplicates in a TRASH folder:** *Trash duplicates* can also move them to a *TRASH* folder inside the library, with the same subfolders. The program no longer checks that folder, you empty it whenever you like, and the History undoes the move. It also works on network drives (NAS) on Windows, which have no trash: there you can also delete the duplicates forever, and before each one the program checks that the copy that stays is intact, has no fewer pages and is not the same file. At the first start the program offers to enable the folder for everything it removes where there is no trash, also the originals after a conversion (then in *Options*). Remember to empty it after checking it.

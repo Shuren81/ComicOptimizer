@@ -9,7 +9,7 @@ from unittest import mock
 
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 
-from comicoptimizer import comicinfo
+from comicoptimizer import comicinfo, ricerca
 
 
 class TestScrittura(unittest.TestCase):
@@ -28,14 +28,45 @@ class TestScrittura(unittest.TestCase):
     def test_copertina_prima_pagina(self):
         self.crea("<ComicInfo><PageCount>1</PageCount><Pages><Page Image=\"0\"/></Pages></ComicInfo>")
         png = b"\x89PNG\r\n\x1a\n" + b"x" * 10
-        comicinfo.scrivi_cbz(self.percorso, {}, copertina=png)
+        comicinfo.scrivi_cbz(self.percorso, {}, copertine=[png], principale=True)
         with zipfile.ZipFile(self.percorso) as z:
             pagine = sorted(n for n in z.namelist() if n != "ComicInfo.xml")
-            self.assertEqual(pagine, ["0000_copertina.png", "001.webp"])
-            self.assertEqual(z.read("0000_copertina.png"), png)
+            self.assertEqual(pagine, ["0 001_copertina.png", "001.webp"])
+            self.assertEqual(z.read("0 001_copertina.png"), png)
         radice = comicinfo.leggi_radice(self.percorso)
         self.assertEqual(radice.findtext("PageCount"), "2")
         self.assertIsNone(radice.find("Pages"), "indici delle pagine spostati: via")
+
+    def test_copertine_da_pagina_due(self):
+        """Secondarie: dopo la prima pagina. Aggiunte in più volte, e poi una principale: l'ordine resta giusto."""
+        for prima, seconda in (("000.jpg", "001.jpg"), ("00-01.jpg", "00-02.jpg"), ("cover.jpg", "p01.jpg"),
+                               ("Serie/0000_1.jpg", "Serie/0000_2.jpg")):
+            with zipfile.ZipFile(self.percorso, "w") as z:
+                z.writestr(prima, b"P1")
+                z.writestr(seconda, b"P2")
+                z.writestr("ComicInfo.xml", "<ComicInfo><PageCount>2</PageCount></ComicInfo>")
+
+            def pagine():
+                with zipfile.ZipFile(self.percorso) as z:
+                    self.assertIsNone(z.testzip())
+                    nomi = [n for n in z.namelist() if n != "ComicInfo.xml"]
+                    self.assertEqual(sorted(nomi), sorted(nomi, key=comicinfo.get_natural_sort_key))
+                    return [z.read(n) for n in sorted(nomi)]
+
+            comicinfo.scrivi_cbz(self.percorso, {}, copertine=[b"A", b"B"])
+            self.assertEqual(pagine(), [b"P1", b"A", b"B", b"P2"], prima)
+            comicinfo.scrivi_cbz(self.percorso, {}, copertine=[b"C"])
+            self.assertEqual(pagine(), [b"P1", b"C", b"A", b"B", b"P2"], prima)
+            comicinfo.scrivi_cbz(self.percorso, {}, copertine=[b"M", b"N"], principale=True)
+            self.assertEqual(pagine(), [b"M", b"N", b"P1", b"C", b"A", b"B", b"P2"], prima)
+            self.assertEqual(comicinfo.leggi_radice(self.percorso).findtext("PageCount"), "7")
+
+    def test_comicvine_copertine_alternative(self):
+        albo = {"associated_images": [{"original_url": "http://c/a.jpg"}, {"original_url": None}, {"original_url": "http://c/a.jpg"}]}
+        risultato = {"grezzo": {"api_detail_url": "http://c/albo"}}
+        with mock.patch.object(ricerca, "richiesta_json", return_value={"status_code": 1, "results": albo}):
+            ricerca.cv_dettagli("finta", risultato)
+        self.assertEqual(risultato["alternative"], ["http://c/a.jpg"])
 
     def test_conserva_immagini_e_tag_non_gestiti(self):
         self.crea("<ComicInfo><Series>Vecchia</Series><Notes>tienimi</Notes></ComicInfo>")

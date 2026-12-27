@@ -633,10 +633,22 @@ EN = {
         'Go to the next comic without changing this one',
     'Chiude la ricerca senza importare niente':
         'Closes the search without importing anything',
-    'Prendi anche la copertina (diventa la prima pagina)':
-        'Also use the cover (it becomes the first page)',
-    'Solo per i CBZ. La copertina del fumetto resta, come seconda pagina:\nse non la vuoi, la togli da Pagine.':
-        "CBZ only. The comic's cover stays, as the second page:\nif you don't want it, remove it in Pages.",
+    'Copertina precedente':
+        'Previous cover',
+    'Copertina successiva':
+        'Next cover',
+    'Prendi tutte':
+        'Take all',
+    'Fra le immagini di ComicVine può esserci anche qualche pagina interna:\nsfogliale con le frecce e togli quelle che non vuoi.':
+        'ComicVine images may also include some inside pages:\nbrowse them with the arrows and remove the ones you do not want.',
+    'Prendi selezionata':
+        'Take selected',
+    'Solo per i CBZ. Premi di nuovo per toglierla.':
+        'CBZ only. Press again to remove it.',
+    'Mettila come copertina principale':
+        'Use as main cover',
+    'Accesa: la copertina che stai vedendo diventa la prima pagina, poi le altre prese,\npoi quella del fumetto. Spenta: vanno dopo la prima pagina, dalla 2 in poi.':
+        'On: the cover you are viewing becomes the first page, then the others you took,\nthen the one from the comic. Off: they go after the first page, from page 2 on.',
     'Nessuna copertina':
         'No cover',
     'Campi da importare:':
@@ -681,10 +693,10 @@ EN = {
         'Select an item in the list.',
     'Sto ancora caricando i dettagli: attendi un istante e riprova.':
         'Still loading the details: wait a moment and try again.',
-    'Sto ancora scaricando la copertina: attendi un istante.':
-        'Still downloading the cover: wait a moment.',
-    'Questo risultato non ha una copertina. Applicare solo le info?':
-        'This result has no cover. Apply the info only?',
+    'Sto ancora scaricando le copertine: attendi un istante.':
+        'Still downloading the covers: wait a moment.',
+    'Copertine non scaricate: {n}. Applicare senza?':
+        'Covers not downloaded: {n}. Apply without them?',
     'Conferma rinomina':
         'Confirm rename',
     'Rinomina':
@@ -769,8 +781,8 @@ EN = {
         '... and {n} more files',
     '{n} di {totale}':
         '{n} of {totale}',
-    'Copertina presa: si aggiunge salvando.':
-        'Cover selected: it will be added when you save.',
+    'Copertine prese: {n}. Si aggiungono salvando.':
+        'Covers taken: {n}. They are added when you save.',
     'La copertina si aggiunge solo ai CBZ: «{nome}» non lo è.':
         'The cover can only be added to CBZ files: “{nome}” is not one.',
     'Lingua non riconosciuta':

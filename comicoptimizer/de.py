@@ -633,10 +633,22 @@ DE = {
         'Weiter zum nächsten Comic, ohne diesen zu ändern',
     'Chiude la ricerca senza importare niente':
         'Schließt die Suche, ohne etwas zu übernehmen',
-    'Prendi anche la copertina (diventa la prima pagina)':
-        'Auch das Cover übernehmen (wird zur ersten Seite)',
-    'Solo per i CBZ. La copertina del fumetto resta, come seconda pagina:\nse non la vuoi, la togli da Pagine.':
-        'Nur für CBZ. Das Cover des Comics bleibt als zweite Seite:\nWenn du es nicht willst, entferne es unter „Seiten“.',
+    'Copertina precedente':
+        'Vorheriges Cover',
+    'Copertina successiva':
+        'Nächstes Cover',
+    'Prendi tutte':
+        'Alle nehmen',
+    'Fra le immagini di ComicVine può esserci anche qualche pagina interna:\nsfogliale con le frecce e togli quelle che non vuoi.':
+        'Unter den ComicVine-Bildern können auch Innenseiten sein:\nBlättere mit den Pfeilen und entferne, was du nicht willst.',
+    'Prendi selezionata':
+        'Ausgewähltes nehmen',
+    'Solo per i CBZ. Premi di nuovo per toglierla.':
+        'Nur für CBZ. Zum Entfernen erneut drücken.',
+    'Mettila come copertina principale':
+        'Als Hauptcover verwenden',
+    'Accesa: la copertina che stai vedendo diventa la prima pagina, poi le altre prese,\npoi quella del fumetto. Spenta: vanno dopo la prima pagina, dalla 2 in poi.':
+        'An: Das angezeigte Cover wird zur ersten Seite, dann die anderen übernommenen,\ndann das des Comics. Aus: Sie kommen nach der ersten Seite, ab Seite 2.',
     'Nessuna copertina':
         'Kein Cover',
     'Campi da importare:':
@@ -681,10 +693,10 @@ DE = {
         'Wähle einen Eintrag aus der Liste.',
     'Sto ancora caricando i dettagli: attendi un istante e riprova.':
         'Die Details werden noch geladen: Warte einen Moment und versuch es noch einmal.',
-    'Sto ancora scaricando la copertina: attendi un istante.':
-        'Das Cover wird noch heruntergeladen: Warte einen Moment.',
-    'Questo risultato non ha una copertina. Applicare solo le info?':
-        'Dieses Ergebnis hat kein Cover. Nur die Infos übernehmen?',
+    'Sto ancora scaricando le copertine: attendi un istante.':
+        'Die Cover werden noch heruntergeladen: Warte einen Moment.',
+    'Copertine non scaricate: {n}. Applicare senza?':
+        'Nicht heruntergeladene Cover: {n}. Ohne sie übernehmen?',
     'Conferma rinomina':
         'Umbenennen bestätigen',
     'Rinomina':
@@ -769,8 +781,8 @@ DE = {
         '... und {n} weitere Dateien',
     '{n} di {totale}':
         '{n} von {totale}',
-    'Copertina presa: si aggiunge salvando.':
-        'Cover übernommen: Es wird beim Speichern hinzugefügt.',
+    'Copertine prese: {n}. Si aggiungono salvando.':
+        'Übernommene Cover: {n}. Sie werden beim Speichern hinzugefügt.',
     'La copertina si aggiunge solo ai CBZ: «{nome}» non lo è.':
         'Das Cover kann nur zu CBZ hinzugefügt werden: „{nome}“ ist keines.',
     'Lingua non riconosciuta':

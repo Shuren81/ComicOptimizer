@@ -633,10 +633,22 @@ PT_BR = {
         'Passa para o próximo quadrinho sem alterar este',
     'Chiude la ricerca senza importare niente':
         'Fecha a busca sem importar nada',
-    'Prendi anche la copertina (diventa la prima pagina)':
-        'Baixar também a capa (vira a primeira página)',
-    'Solo per i CBZ. La copertina del fumetto resta, come seconda pagina:\nse non la vuoi, la togli da Pagine.':
-        'Só para CBZ. A capa do quadrinho continua, como segunda página:\nse não quiser, remova-a em Páginas.',
+    'Copertina precedente':
+        'Capa anterior',
+    'Copertina successiva':
+        'Próxima capa',
+    'Prendi tutte':
+        'Pegar todas',
+    'Fra le immagini di ComicVine può esserci anche qualche pagina interna:\nsfogliale con le frecce e togli quelle che non vuoi.':
+        'Entre as imagens do ComicVine pode haver também páginas internas:\npercorra com as setas e remova as que não quiser.',
+    'Prendi selezionata':
+        'Pegar selecionada',
+    'Solo per i CBZ. Premi di nuovo per toglierla.':
+        'Só para CBZ. Aperte de novo para removê-la.',
+    'Mettila come copertina principale':
+        'Usar como capa principal',
+    'Accesa: la copertina che stai vedendo diventa la prima pagina, poi le altre prese,\npoi quella del fumetto. Spenta: vanno dopo la prima pagina, dalla 2 in poi.':
+        'Ligado: a capa que você está vendo vira a primeira página, depois as outras escolhidas,\ndepois a do quadrinho. Desligado: ficam depois da primeira página, da 2 em diante.',
     'Nessuna copertina':
         'Nenhuma capa',
     'Campi da importare:':
@@ -681,10 +693,10 @@ PT_BR = {
         'Selecione um item da lista.',
     'Sto ancora caricando i dettagli: attendi un istante e riprova.':
         'Os detalhes ainda estão carregando: aguarde um instante e tente novamente.',
-    'Sto ancora scaricando la copertina: attendi un istante.':
-        'A capa ainda está sendo baixada: aguarde um instante.',
-    'Questo risultato non ha una copertina. Applicare solo le info?':
-        'Este resultado não tem capa. Aplicar só as informações?',
+    'Sto ancora scaricando le copertine: attendi un istante.':
+        'As capas ainda estão sendo baixadas: aguarde um instante.',
+    'Copertine non scaricate: {n}. Applicare senza?':
+        'Capas não baixadas: {n}. Aplicar sem elas?',
     'Conferma rinomina':
         'Confirmar renomeação',
     'Rinomina':
@@ -769,8 +781,8 @@ PT_BR = {
         '... e mais {n} arquivos',
     '{n} di {totale}':
         '{n} de {totale}',
-    'Copertina presa: si aggiunge salvando.':
-        'Capa baixada: será adicionada ao salvar.',
+    'Copertine prese: {n}. Si aggiungono salvando.':
+        'Capas escolhidas: {n}. Serão adicionadas ao salvar.',
     'La copertina si aggiunge solo ai CBZ: «{nome}» non lo è.':
         'A capa só pode ser adicionada a arquivos CBZ: “{nome}” não é um deles.',
     'Lingua non riconosciuta':

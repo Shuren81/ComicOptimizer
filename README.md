@@ -2,7 +2,7 @@
 
 ![ComicOptimizer](comicoptimizer_banner.png)
 
-### 📚 ComicOptimizer v4.4.1
+### 📚 ComicOptimizer v4.5.0
 
 **The complete tool to manage, repair and optimize your digital comic library.**
 
@@ -30,6 +30,8 @@ Built with passion by **Michele** *"Shuren"* **Bancheri**, ComicOptimizer was bo
 <img src="docs/schermate/en/info.png" alt="Info and rename" width="49%"> <img src="docs/schermate/en/lavoro.png" alt="Work list" width="49%">
 
 ### 🆕 What's new
+
+**v4.5: alternate covers.** In the online search, arrows ◀ ▶ under the cover browse all the covers ComicVine has for the issue. *Take all* or *Take selected* adds them to the CBZ when you save: after the first page, from page 2 on, or in front if you turn on *Use as main cover*. The comic's own cover always stays. ComicVine images may also include some inside pages: have a look before taking them all.
 
 **v4.4: search by ISBN.** Type or paste the ISBN of a volume in the search field (10 or 13 digits, with or without hyphens), whatever source is selected: series, title, publisher, year and authors come from SBN, the catalog of Italian libraries, and the number from the ComicsBox pages already on disk, when the comic is there. The ISBN is saved in the new *GTIN* field. It works for books published in Italy; newsstand issues have no ISBN. Grayscale conversion and EPUB export are also much faster. On ComicsBox you can also paste the link of an author (`comicsbox.it/autore/…`): the search lists all their catalogued works, with publisher and date. Or press *Search author…* and type the name: it works on ComicsBox, ComicVine, Metron, AniList, MangaDex and Manga Passion; where the works are series, you then choose the issue. To work only on the CBR files, pick the *CBR only* filter in the Library (it covers the open folder and its subfolders) or press *Select CBR* in the work list; while it works, the program shows which comic it is on, for example [3/120]. *Trash duplicates* can also put them in a *TRASH* folder inside the library, which the program no longer checks: you empty it whenever you like. It also works on network drives (NAS), which have no trash; there you can also delete them forever, after a check of the copy that stays. At the first start the program offers to enable the *TRASH* folder for everything it removes where there is no trash (also the originals after a conversion); you can change it in *Options*. Remember to empty it after checking it.
 

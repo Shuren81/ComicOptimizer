@@ -4,6 +4,8 @@ import re
 import xml.etree.ElementTree as ET
 import zipfile
 
+from .utils import get_natural_sort_key, is_page_file
+
 LINGUE = {
         "italiano": "it", "italian": "it", "ita": "it",
         "inglese": "en", "english": "en", "eng": "en",
@@ -168,21 +170,27 @@ def estensione_immagine(dati):
         return ".png"
     if dati[:4] == b"RIFF" and dati[8:12] == b"WEBP":
         return ".webp"
+    if dati[:4] == b"GIF8":
+        return ".gif"
     return ".jpg"
 
 
-def scrivi_cbz(percorso, valori, avanzamento=None, copertina=None):
-    """Scrive le info nel ComicInfo.xml del CBZ. `copertina` (byte di un'immagine): diventa la prima
-    pagina, prima di tutte le altre; la vecchia copertina resta come seconda."""
+# "0 " viene prima dei nomi delle pagine (000.jpg, 0000_…, lettere) in ogni ordine usato dai lettori
+_NOSTRE_COPERTINE = re.compile(r"0 \d{3}_copertina\.\w+")
+
+
+def scrivi_cbz(percorso, valori, avanzamento=None, copertine=(), principale=False):
+    """Scrive le info nel ComicInfo.xml del CBZ. `copertine` (byte di immagini) si aggiungono dopo la prima
+    pagina, o davanti a tutte con `principale`: la vecchia copertina resta, subito dopo."""
     radice = leggi_radice(percorso)
     if radice is None:
         radice = ET.Element("ComicInfo")
-    if copertina:
+    if copertine:
         conta = radice.find("PageCount")
         if conta is not None and (conta.text or "").isdigit():
-            conta.text = str(int(conta.text) + 1)
+            conta.text = str(int(conta.text) + len(copertine))
         pagine = radice.find("Pages")
-        if pagine is not None:                        # gli indici delle pagine ora sono spostati di uno
+        if pagine is not None:                        # gli indici delle pagine ora sono spostati
             radice.remove(pagine)
     for campo, testo in valori.items():
         if campo == "Number" and testo:
@@ -211,12 +219,18 @@ def scrivi_cbz(percorso, valori, avanzamento=None, copertina=None):
             # shortcut: lo spazio del vecchio XML e indice non si recupera (circa 8 KB a salvataggio), ricomprimere se mai pesasse
             z.start_dir = dimensione_iniziale
             z.writestr(nome_xml or "ComicInfo.xml", xml_bytes, compress_type=zipfile.ZIP_DEFLATED)
-            if copertina:
-                # "0000_" viene prima dei nomi delle pagine (0001…, o lettere) nell'ordine dei lettori
-                nome, n = "0000_copertina" + estensione_immagine(copertina), 1
-                while nome in z.NameToInfo:
-                    nome, n = f"0000_copertina_{n}" + estensione_immagine(copertina), n + 1
-                z.writestr(nome, copertina)
+            if copertine:
+                # cambiano nome (riscritte in coda) solo la prima pagina, se resta davanti, e le copertine già aggiunte
+                pagine = sorted(filter(is_page_file, z.namelist()), key=get_natural_sort_key)
+                davanti = [] if principale else pagine[:1]
+                spostate = davanti + [p for p in pagine if _NOSTRE_COPERTINE.fullmatch(p) and p not in davanti]
+                vecchie = [(z.read(p), os.path.splitext(p)[1]) for p in spostate]
+                nuove = [(c, estensione_immagine(c)) for c in copertine]
+                z.filelist = [v for v in z.filelist if v.filename not in spostate]
+                for p in spostate:
+                    del z.NameToInfo[p]
+                for n, (dati, est) in enumerate(vecchie[:len(davanti)] + nuove + vecchie[len(davanti):], 1):
+                    z.writestr(f"0 {n:03d}_copertina{est}", dati)
     except Exception:
         os.truncate(percorso, dimensione_iniziale)
         raise
