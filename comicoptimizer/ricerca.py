@@ -345,8 +345,8 @@ def cv_cerca(chiave, query):
         for a in (anno, str(int(anno) + 1)):      # ComicVine data col mese di copertina: dicembre 2026 è «2027»
             risultati = _cv_per_numero(chiave, serie, numero, a)
             proprio_quella = lambda r: parole(r["campi"]["Series"]) == parole(serie)
-            if risultati and not any(map(proprio_quella, risultati)):
-                # i n. 1 di un anno sono più di 300: «Batman 1 (2016)» restava fuori
+            if not any(map(proprio_quella, risultati)):
+                # i n. 1 di un anno sono più di 300: «Batman 1 (2016)» e «Absolute Batman 1 (2024)» restavano fuori
                 giusti = [r for r in _cv_per_serie(chiave, serie, numero) if proprio_quella(r)]
                 risultati = next(filter(None, ([r for r in giusti if r["campi"]["Year"] == str(int(a) + piu)]
                                                for piu in (0, 1))), risultati)
@@ -1444,6 +1444,7 @@ def mt_albo_autore(chiave, opera, query, numero):
 def mt_dettagli(chiave, risultato):
     albo = richiesta_json(f"{METRON_API}issue/{risultato['grezzo']['id']}/", _mt_intestazioni(chiave))
     risultato["copertina"] = albo.get("image") or risultato.get("copertina")
+    risultato["alternative"] = unici([v.get("image") for v in albo.get("variants") or []])
     ruoli = {"Writer": [], "Penciller": []}
     for credito in albo.get("credits") or []:
         nomi_ruoli = " ".join((r.get("name") or "").lower() for r in credito.get("role") or [])

@@ -834,7 +834,7 @@ class SearchDialog(QDialog):
         self.copertina.setText(tr(testo))
 
     def _indirizzi(self):
-        """Le copertine del risultato scelto: la principale, poi le alternative (solo ComicVine)."""
+        """Le copertine del risultato scelto: la principale, poi le alternative (ComicVine e Metron)."""
         r = self._selezionato() or {}
         return [u for u in (r.get("copertina"), *r.get("alternative", ())) if u]
 

@@ -507,11 +507,13 @@ class TestGcdMetron(unittest.TestCase):
         albo = {"title": "", "name": ["I Am Gotham, Part One"], "publisher": {"name": "DC Comics"}, "desc": "Trama",
                 "credits": [{"creator": "Tom King", "role": [{"name": "Writer"}]},
                             {"creator": "David Finch", "role": [{"name": "Penciller"}, {"name": "Cover"}]}],
-                "characters": [{"name": "Batman"}], "teams": [], "arcs": [{"name": "I Am Gotham"}]}
+                "characters": [{"name": "Batman"}], "teams": [], "arcs": [{"name": "I Am Gotham"}],
+                "variants": [{"name": "Virgin", "image": "http://m/v.jpg"}, {"name": "Senza", "image": None}]}
         with mock.patch.object(ricerca, "richiesta_json", return_value=albo):
             campi = ricerca.mt_dettagli("io:segreta", risultati[0])
         self.assertEqual((campi["Title"], campi["Writer"], campi["Penciller"], campi["StoryArc"]),
                          ("I Am Gotham, Part One", "Tom King", "David Finch", "I Am Gotham"))
+        self.assertEqual(risultati[0]["alternative"], ["http://m/v.jpg"])
 
 
 class TestMangaTradotti(unittest.TestCase):
@@ -719,7 +721,7 @@ class TestComicVine(unittest.TestCase):
         with mock.patch.object(ricerca, "richiesta_json",
                                side_effect=lambda url, **k: (chiesti.append(url), dopo if "2027-01-01|" in url else vuota)[1]):
             risultati = ricerca.cv_cerca("k", "Breakout 008 (2026) (digital)")
-        self.assertEqual(len(chiesti), 2)
+        self.assertEqual(len(chiesti), 3)             # l'anno, le serie con quel nome (nessuna), l'anno dopo
         self.assertEqual(risultati[0]["etichetta"], "Breakout #8 (2027)")
 
     def test_niente_per_numero_ricerca_libera(self):
@@ -729,9 +731,9 @@ class TestComicVine(unittest.TestCase):
         with mock.patch.object(ricerca, "richiesta_json",
                                side_effect=lambda url, **k: (chiesti.append(url), vuota if "/issues/" in url else libera)[1]):
             risultati = ricerca.cv_cerca("k", "Batman 7 (2026)")
-        # anno, anno dopo, le serie con quel nome (nessuna), libera
-        self.assertEqual(["/issues/" in u for u in chiesti], [True, True, False, False])
-        self.assertIn("resources=volume", chiesti[2])
+        # anno e anno dopo, ognuno con le serie con quel nome (nessuna), poi ancora le serie, libera
+        self.assertEqual(["/issues/" in u for u in chiesti], [True, False, True, False, False, False])
+        self.assertIn("resources=volume", chiesti[1])
         self.assertEqual(risultati[0]["etichetta"], "Batman #7 (2017)")
 
     def _sito(self, volumi, albi, dell_anno=()):
@@ -761,6 +763,9 @@ class TestComicVine(unittest.TestCase):
                         [self._albo("Batman", "1", "1940-04-01"), self._albo("Batman", "1", "2016-08-01")],
                         [self._albo("Batman '66", "1", "2016-01-01")]):
             risultati = ricerca.cv_cerca("k", "Batman 1 (2016) (Webrip)")
+        self.assertEqual([r["etichetta"] for r in risultati], ["Batman #1 (2016)"])
+        with self._sito([{"id": 1, "name": "Batman"}], [self._albo("Batman", "1", "2016-08-01"), self._albo("Batman", "1", "2017-01-01")]):
+            risultati = ricerca.cv_cerca("k", "Batman 1 (2016)")       # fra i primi 300 dell'anno nessun Batman
         self.assertEqual([r["etichetta"] for r in risultati], ["Batman #1 (2016)"])
 
 
