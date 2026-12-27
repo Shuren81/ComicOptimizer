@@ -645,8 +645,8 @@ EN = {
         'Take selected',
     'Solo per i CBZ. Premi di nuovo per toglierla.':
         'CBZ only. Press again to remove it.',
-    '⚠ Quando applica da solo passa subito al fumetto successivo: non puoi scegliere le copertine alternative. Per prenderle, spegnila.':
-        "⚠ When it applies on its own it moves straight to the next comic: you can't choose the alternate covers. To take them, turn it off.",
+    '⚠ Se è accesa, le copertine alternative vengono saltate. Spegnila per sceglierle.':
+        '⚠ While this is on, alternate covers are skipped. Turn it off to choose them.',
     'Mettila come copertina principale':
         'Use as main cover',
     'Accesa: la copertina che stai vedendo diventa la prima pagina, poi le altre prese,\npoi quella del fumetto. Spenta: vanno dopo la prima pagina, dalla 2 in poi.':

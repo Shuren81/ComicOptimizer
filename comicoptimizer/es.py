@@ -645,8 +645,8 @@ ES = {
         'Tomar seleccionada',
     'Solo per i CBZ. Premi di nuovo per toglierla.':
         'Solo para los CBZ. Pulsa otra vez para quitarla.',
-    '⚠ Quando applica da solo passa subito al fumetto successivo: non puoi scegliere le copertine alternative. Per prenderle, spegnila.':
-        "⚠ Cuando aplica solo, pasa enseguida al siguiente cómic: no puedes elegir las portadas alternativas. Para tomarlas, desactívala.",
+    '⚠ Se è accesa, le copertine alternative vengono saltate. Spegnila per sceglierle.':
+        '⚠ Con esta opción activada, las portadas alternativas se omiten. Desactívala para elegirlas.',
     'Mettila come copertina principale':
         'Usar como portada principal',
     'Accesa: la copertina che stai vedendo diventa la prima pagina, poi le altre prese,\npoi quella del fumetto. Spenta: vanno dopo la prima pagina, dalla 2 in poi.':

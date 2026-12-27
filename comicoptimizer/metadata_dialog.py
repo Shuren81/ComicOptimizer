@@ -406,8 +406,7 @@ class SearchDialog(QDialog):
         self.auto.toggled.connect(lambda acceso: _settings().setValue("ricerca/auto", acceso))
         self.auto.setVisible(self.in_sequenza)
         sinistra.addWidget(self.auto)
-        self.avviso_auto = QLabel(tr("⚠ Quando applica da solo passa subito al fumetto successivo: non puoi scegliere le "
-                                     "copertine alternative. Per prenderle, spegnila."))
+        self.avviso_auto = QLabel(tr("⚠ Se è accesa, le copertine alternative vengono saltate. Spegnila per sceglierle."))
         self.avviso_auto.setWordWrap(True)
         self.avviso_auto.setStyleSheet("color: #ffb300;")
         self.avviso_auto.setVisible(self.in_sequenza and self.auto.isChecked())

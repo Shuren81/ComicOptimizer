@@ -645,8 +645,8 @@ DE = {
         'Ausgewähltes nehmen',
     'Solo per i CBZ. Premi di nuovo per toglierla.':
         'Nur für CBZ. Zum Entfernen erneut drücken.',
-    '⚠ Quando applica da solo passa subito al fumetto successivo: non puoi scegliere le copertine alternative. Per prenderle, spegnila.':
-        "⚠ Beim automatischen Übernehmen geht es sofort zum nächsten Comic: Alternative Cover kannst du dann nicht wählen. Schalte es aus, um sie zu nehmen.",
+    '⚠ Se è accesa, le copertine alternative vengono saltate. Spegnila per sceglierle.':
+        '⚠ Solange dies an ist, werden alternative Cover übersprungen. Schalte es aus, um sie auszuwählen.',
     'Mettila come copertina principale':
         'Als Hauptcover verwenden',
     'Accesa: la copertina che stai vedendo diventa la prima pagina, poi le altre prese,\npoi quella del fumetto. Spenta: vanno dopo la prima pagina, dalla 2 in poi.':
