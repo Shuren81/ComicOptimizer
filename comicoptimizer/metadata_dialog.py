@@ -404,14 +404,14 @@ class SearchDialog(QDialog):
                                 "del file, le sue info si applicano e si passa al prossimo. Se no si ferma e scegli tu."))
         self.auto.setChecked(_settings().value("ricerca/auto", False, type=bool))
         self.auto.toggled.connect(lambda acceso: _settings().setValue("ricerca/auto", acceso))
+        sinistra.addWidget(self.auto)                 # prima di setVisible: se no si apre un attimo come finestra
         self.auto.setVisible(self.in_sequenza)
-        sinistra.addWidget(self.auto)
         self.avviso_auto = QLabel(tr("⚠ Se è accesa, le copertine alternative vengono saltate. Spegnila per sceglierle."))
         self.avviso_auto.setWordWrap(True)
         self.avviso_auto.setStyleSheet("color: #ffb300;")
+        sinistra.addWidget(self.avviso_auto)
         self.avviso_auto.setVisible(self.in_sequenza and self.auto.isChecked())
         self.auto.toggled.connect(self.avviso_auto.setVisible)
-        sinistra.addWidget(self.avviso_auto)
         # solo ComicsBox: il sito rifiuta le richieste ravvicinate. Accese, avvisano dei rischi
         self.insisti = QCheckBox(tr("Insisti fino alla fine della serie (a ogni rifiuto aspetta 30 o 45 secondi)"))
         self.schede = QCheckBox(tr("Scarica anche le schede di tutti gli albi della serie (molto lento)"))

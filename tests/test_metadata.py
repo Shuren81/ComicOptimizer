@@ -15,7 +15,7 @@ sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 os.environ.setdefault("QT_QPA_PLATFORM", "offscreen")
 
 from PIL import Image
-from PyQt6.QtCore import QEvent, QPointF, QSettings, Qt, QTimer
+from PyQt6.QtCore import QEvent, QObject, QPointF, QSettings, Qt, QTimer
 from PyQt6.QtGui import QMouseEvent
 from PyQt6.QtWidgets import QApplication, QMessageBox
 
@@ -470,6 +470,13 @@ def test_ricerca(app, work, md):
     giusto["dettagli_stato"] = "ok"
     s._prova_da_solo()
     assert s.scelti and s.scelti["Number"] == "8"
+    aperte = []                                       # costruendo la finestra niente si apre da solo per un attimo
+    spia = type("Spia", (QObject,), {"eventFilter": lambda self, o, e: bool(
+        e.type() == QEvent.Type.Show and o.isWidgetType() and o.isWindow() and aperte.append(o))})()
+    app.installEventFilter(spia)
+    md.SearchDialog("x", {}, d, "2 di 13")
+    app.removeEventFilter(spia)
+    assert not aperte, aperte
     s2 = md.SearchDialog("Batman & Robin - Year One - Dynamic Duos 005 (2026) (digital)", {}, d, "3 di 13")
     s2.visibili = [voce("Batman and Robin: Year One - Dynamic Duos", "5")]
     assert s2._sicuro() is s2.visibili[0], "«&» e «and» sono la stessa cosa"
