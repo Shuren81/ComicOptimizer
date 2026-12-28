@@ -154,16 +154,18 @@ class Opzioni(QDialog):
         self.ricomprimi = self._casella(f, "Ricomprimi anche le pagine già in WebP", "webp/ricomprimi")
         self.grigi = self._casella(f, "Salva in scala di grigi le pagine in bianco e nero (più leggere), "
                                       "anche riparando", "lavoro/grigi")
-        self.cancella = self._casella(f, "Cancella gli originali invece di spostarli nel cestino "
-                                         "(definitivo, dopo la verifica del CBZ)", "lavoro/cancella_originali")
-        self.trash = self._casella(f, "Dove il cestino non c'è (NAS, dischi di rete) usa una cartella TRASH nella libreria: "
-                                      "ricordati di svuotarla", "lavoro/trash")
         self.processi = QSpinBox()
         self.processi.setRange(0, os.cpu_count() or 1)
         self.processi.setSpecialValueText(tr("Tutti meno uno"))
         self.processi.setValue(opzione("lavoro/processi", 0))
         self.processi.setToolTip(tr("Meno processi: conversione più lenta, ma il PC resta più usabile"))
         f.addRow(tr("Processi:"), self.processi)
+
+        f = self._gruppo(l, "Cestino")
+        self.cancella = self._casella(f, "Cancella gli originali invece di spostarli nel cestino "
+                                         "(definitivo, dopo la verifica del CBZ)", "lavoro/cancella_originali")
+        self.trash = self._casella(f, "Dove il cestino non c'è (NAS, dischi di rete) usa una cartella TRASH nella libreria: "
+                                      "ricordati di svuotarla", "lavoro/trash")
 
         f = self._gruppo(l, "EPUB per i lettori")
         self.epub_fissa = self._casella(f, "Salva gli EPUB sempre in questa cartella, senza chiedere",

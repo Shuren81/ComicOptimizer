@@ -5,9 +5,11 @@ From 3.14 every entry is in English and in Italian. · Dalla 3.14 ogni voce è i
 ## [4.6.1] — 2026-12-28
 
 - **Trash duplicates asks less:** it no longer asks every time whether to use the trash or the *TRASH* folder. You confirm once and the duplicates go to the trash. Where there is no trash (NAS, network drives) they go to the *TRASH* folder if you enabled it in *Options*; otherwise the program asks what to do.
+- **Options, new *Trash* section:** the two choices about the trash (delete the originals, use the *TRASH* folder) were hidden among the conversion ones.
 - **Fixed:** in very narrow windows an empty strip could be left next to the covers in the Library.
 
 - **Cestina doppioni chiede meno:** non chiede più ogni volta se usare il cestino o la cartella *TRASH*. Confermi una volta e i doppioni vanno nel cestino. Dove il cestino non c'è (NAS, dischi di rete) vanno nella cartella *TRASH*, se l'hai abilitata nelle *Opzioni*; se no il programma chiede cosa fare.
+- **Opzioni, nuovo riquadro *Cestino*:** le due scelte sul cestino (cancellare gli originali, usare la cartella *TRASH*) erano nascoste fra quelle della conversione.
 - **Corretto:** nelle finestre molto strette poteva restare una striscia vuota accanto alle copertine della Libreria.
 
 ## [4.6.0] — 2026-12-28

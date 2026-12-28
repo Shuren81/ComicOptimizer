@@ -288,7 +288,7 @@ DE = {
     'Log':
         'Protokoll',
     'Log dettagliato: registra finestre, pulsanti e menu usati (per capire cosa succedeva prima di un crash)':
-        'Ausführliches Protokoll: zeichnet Fenster, Schaltflächen und Menüs auf (um zu sehen, was vor einem Absturz geschah)',
+        'Ausführliches Protokoll: zeichnet Fenster, Schaltflächen und Menüs auf (hilft, einen Absturz zu verstehen)',
     'Programmi esterni':
         'Externe Programme',
     'Installa mancanti':
@@ -456,7 +456,7 @@ DE = {
     'Cestina doppioni':
         'Duplikate in den Papierkorb',
     'Dove il cestino non c\'è (NAS, dischi di rete) usa una cartella TRASH nella libreria: ricordati di svuotarla':
-        'Wo es keinen Papierkorb gibt (NAS, Netzlaufwerke), einen Ordner TRASH in der Bibliothek verwenden: Denk daran, ihn zu leeren',
+        'Ohne Papierkorb (NAS, Netzlaufwerke) einen Ordner TRASH in der Bibliothek verwenden: Denk daran, ihn zu leeren',
     'Cartella TRASH':
         'Ordner TRASH',
     'Se il tuo sistema non usa il cestino (per esempio un NAS o un disco di rete) e non vuoi cancellare subito i file per sempre, abilita la cartella TRASH: quello che togli finisce lì, dentro la libreria.':
