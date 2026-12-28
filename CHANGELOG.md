@@ -9,7 +9,7 @@ From 3.14 every entry is in English and in Italian. · Dalla 3.14 ogni voce è i
 - **Fixed (ComicVine):** with the year in the search, a no. 1 could be missing, or a later edition could come up instead: "Absolute Batman 1 (2024)" gave the 2025 volumes.
 - **Welcome window:** the checkbox is now called *Show at every startup*. If you turn it off, the window still comes back after an update and once every 6 to 12 starts. Its picture no longer has Italian text: it is the same for every language.
 - **Safer covers:** covers are added to a copy, checked before it replaces the comic: if the program is killed or the network drive disconnects halfway, your comic is still whole. In a comic already in WebP the new covers are converted to WebP too, with the quality and size chosen in *Options*.
-- **Bigger covers in the online search:** the cover takes much more room and grows with the window, which now opens taller.
+- **Bigger covers in the online search:** the cover takes much more room and grows with the window, which now opens taller. The help line under the source is no longer cut off.
 - **Clearer message after *Save* in *Pages*:** it now says the comic was saved with the edited pages, not "repaired".
 - **Fixed (Windows), USB sticks and memory cards:** they usually have no trash, and Windows could delete for good, without saying so, what the program moved to it. Now they work like network drives: the file goes to the *TRASH* folder, if you enabled it, or stays where it is.
 - **Fixed (Windows):** *Move to trash* on a folder of the Library's tree gave the trash a path it couldn't find, and went through only on the second try.
@@ -21,7 +21,7 @@ From 3.14 every entry is in English and in Italian. · Dalla 3.14 ogni voce è i
 - **Corretto (ComicVine):** con l'anno nella ricerca un numero 1 poteva mancare, o al suo posto usciva un'edizione successiva: «Absolute Batman 1 (2024)» dava i volumi del 2025.
 - **Finestra di benvenuto:** la casella ora si chiama *Mostra a ogni avvio*. Se la spegni, la finestra torna comunque dopo un aggiornamento e una volta ogni 6-12 avvii. L'immagine non ha più il testo in italiano: è uguale per tutte le lingue.
 - **Copertine più sicure:** le copertine si aggiungono a una copia, controllata prima che prenda il posto del fumetto: se il programma viene chiuso di colpo o il disco di rete si stacca a metà, il fumetto resta intero. In un fumetto già in WebP anche le copertine nuove diventano WebP, con la qualità e la dimensione scelte nelle *Opzioni*.
-- **Copertine più grandi nella ricerca online:** la copertina ha molto più spazio e cresce con la finestra, che ora si apre più alta.
+- **Copertine più grandi nella ricerca online:** la copertina ha molto più spazio e cresce con la finestra, che ora si apre più alta. La riga di aiuto sotto la fonte non è più tagliata.
 - **Messaggio più chiaro dopo *Salva* in *Pagine*:** ora dice che il fumetto è stato salvato con le pagine modificate, non «riparato».
 - **Corretto (Windows), chiavette USB e schede di memoria:** di solito non hanno il cestino, e Windows poteva cancellare per sempre, senza dirlo, quello che il programma ci metteva. Ora valgono come i dischi di rete: il file va nella cartella *TRASH*, se l'hai abilitata, o resta dov'è.
 - **Corretto (Windows):** *Sposta nel cestino* su una cartella dell'albero della Libreria dava al cestino un percorso che non trovava, e riusciva solo al secondo tentativo.

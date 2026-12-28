@@ -300,6 +300,7 @@ class SearchDialog(QDialog):
         griglia.addWidget(self.b_chiave, 0, 2)
         self.aiuto = QLabel()
         self.aiuto.setTextFormat(Qt.TextFormat.PlainText)
+        self.aiuto.setWordWrap(True)                  # se no le righe lunghe (Metron, GCD) schiacciano la copertina
         self.b_aiuto = QPushButton(tr("Apri il sito"))
         self.b_aiuto.setProperty("sz", "small")
         self.b_aiuto.setAutoDefault(False)

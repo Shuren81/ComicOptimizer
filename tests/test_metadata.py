@@ -561,6 +561,20 @@ def test_ricerca(app, work, md):
         s3.resize(980, alta)
         app.processEvents()
         altezze.append(s3.copertina.etichetta.pixmap().height())
+    # le righe di aiuto lunghe (Metron, GCD) non la schiacciano, in nessuna lingua
+    from comicoptimizer import lingua
+    prima = lingua.attiva()
+    for codice in lingua.LINGUE:
+        lingua.imposta(codice)
+        s4 = md.SearchDialog("ricerca", {}, d, "2 di 13")
+        s4.show()
+        for fonte in md.FONTI_RICERCA:
+            s4.combo_fonte.setCurrentText(fonte)
+            s4.resize(980, 860)
+            app.processEvents()
+            assert s4.copertina.width() > 340, (codice, fonte, s4.copertina.width())
+        s4.reject()
+    lingua.imposta(prima)
     s3.hide()
     assert 230 < altezze[0] < altezze[1], altezze
     s3.applica()
