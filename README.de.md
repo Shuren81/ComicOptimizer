@@ -111,7 +111,7 @@ Das Protokoll des AppImage liegt in `~/.local/state/ComicOptimizer/comicoptimize
 
 #### 🍎 macOS
 
-Lade die `.dmg`-Datei der [Version 4.4.1](https://github.com/Shuren81/ComicOptimizer/releases/tag/v4.4.1) herunter, der neuesten für Mac: `arm64` für Apple Silicon (M1 und neuer), `x86_64` für Intel. Öffne sie und ziehe die App in den Ordner *Programme*.
+Lade die `.dmg`-Datei der [Version 4.5.0](https://github.com/Shuren81/ComicOptimizer/releases/tag/v4.5.0) herunter, der neuesten für Mac: `arm64` für Apple Silicon (M1 und neuer), `x86_64` für Intel. Öffne sie und ziehe die App in den Ordner *Programme*.
 
 Die App ist nicht signiert, deshalb blockiert macOS sie beim ersten Mal: Öffne **Systemeinstellungen → Datenschutz & Sicherheit** und klicke auf **Dennoch öffnen** (bis macOS 14 genügt **Rechtsklick → Öffnen**).
 
