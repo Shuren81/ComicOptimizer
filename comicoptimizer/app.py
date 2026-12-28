@@ -19,7 +19,7 @@ from .main_window import MainWindow
 from .style import EvidenziaFinestre, foglio, imposta_tema, tinta
 from .utils import cleanup_stale_temp
 from . import lingua
-from .dialogs import ScegliLingua
+from .dialogs import ScegliLingua, tocca_al_benvenuto
 from .lingua import tr
 
 
@@ -190,7 +190,7 @@ def main():
                 threading.Thread(target=aggiorna.togli_avanzi, name="avanzi", daemon=True).start()
             win.check_deps()
             win.proponi_trash()
-            if opzione("avvio/benvenuto", True):
+            if tocca_al_benvenuto():
                 win.show_benvenuto()
         QTimer.singleShot(400, dopo_la_finestra)
         codice = app.exec()

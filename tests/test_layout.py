@@ -206,6 +206,21 @@ def banner_and_empty_grid(work):
     w._closing = True
     w.close()
 
+    # benvenuto: al primo avvio, poi ogni 6-12 avvii, e subito dopo un aggiornamento; mai se è spento
+    from unittest import mock
+    from comicoptimizer.dialogs import tocca_al_benvenuto
+    avvii = [i for i in range(2000) if tocca_al_benvenuto()]
+    assert avvii[0] == 0
+    assert {b - a for a, b in zip(avvii, avvii[1:])} == set(range(6, 13)), "mai meno di 6, mai più di 12, a caso"
+    while tocca_al_benvenuto():
+        pass
+    with mock.patch.object(config, "APP_VERSION", "99.0.0"):
+        assert tocca_al_benvenuto(), "dopo un aggiornamento"
+        assert not any(tocca_al_benvenuto() for _ in range(5)), "poi si ricomincia a contare"
+        config.SOSTITUZIONI["avvio/benvenuto"] = False
+        assert not any(tocca_al_benvenuto() for _ in range(20))
+        del config.SOSTITUZIONI["avvio/benvenuto"]
+
     # Info e donazioni: immagine, link, donazioni; «Mostra all'avvio» si ricorda
     from comicoptimizer.dialogs import Benvenuto
     from PyQt6.QtWidgets import QLabel, QPushButton

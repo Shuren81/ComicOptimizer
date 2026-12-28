@@ -1,6 +1,7 @@
 """Finestre di dialogo e widget generici (log, interruzione, unione)."""
 
 import os
+import random
 
 from PyQt6.QtCore import QSettings, Qt, QUrl
 from PyQt6.QtGui import QDesktopServices, QPixmap
@@ -414,8 +415,21 @@ class ScegliLingua(QDialog):
         l.addWidget(nota)
 
 
+def tocca_al_benvenuto():
+    """Da chiamare una volta per avvio: il benvenuto si mostra al primo, dopo un aggiornamento e poi ogni 6-12
+    avvii (a caso, contati dall'ultima volta). Mai con «Mostra all'avvio» spenta."""
+    if not config.opzione("avvio/benvenuto", True):
+        return False
+    cfg = QSettings(*config.SETTINGS)
+    mancano = cfg.value("avvio/mancano", 0, type=int) - 1
+    mostra = mancano <= 0 or cfg.value("avvio/versione", "") != config.APP_VERSION
+    cfg.setValue("avvio/versione", config.APP_VERSION)
+    cfg.setValue("avvio/mancano", random.randint(6, 12) if mostra else mancano)
+    return mostra
+
+
 class Benvenuto(QDialog):
-    """All'avvio (si spegne con «Mostra all'avvio») e dal pulsante Info: cos'è, GitHub, licenza, donazioni.
+    """Ogni tanto all'avvio (vedi tocca_al_benvenuto; si spegne con «Mostra all'avvio») e dal pulsante Info: cos'è, GitHub, licenza, donazioni.
     Non modale: il programma si usa anche con la finestra aperta."""
     APERTURE_SENZA_CASELLA = 5
 
