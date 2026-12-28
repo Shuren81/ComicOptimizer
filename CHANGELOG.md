@@ -2,7 +2,7 @@
 
 From 3.14 every entry is in English and in Italian. · Dalla 3.14 ogni voce è in inglese e in italiano.
 
-## [4.5.0] — 2026-12-27
+## [4.5.0] — 2026-12-28
 
 - **Alternate covers from ComicVine and Metron:** in the online search, arrows under the cover browse all the images the source has for the issue; which source has more depends on the issue (Metron has 74 for *Absolute Batman* 1, ComicVine none). *Take all* or *Take selected* adds them when you save (CBZ only); press again to remove them. They go after the first page, from page 2 on; with *Use as main cover* the one you are viewing becomes the first page. The comic's own cover always stays. ComicVine doesn't tell covers from inside pages, so have a look before taking them all. *Take selected* and *Use as main cover* work with every source that has a cover, and replace the old *Also use the cover* checkbox. With *Apply automatically…* on, the program moves to the next comic before you can choose the covers: a note under the checkbox now says so.
 - **Fixed:** a cover you added now comes first even in comics whose pages start with `000.jpg`, and it is no longer lost if you rename the file before saving. An image that didn't download properly never ends up in the comic.
