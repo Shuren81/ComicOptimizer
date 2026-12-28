@@ -70,7 +70,7 @@ class LogWindow(QDialog):
         btn_save.clicked.connect(self._save)
 
         from .segnalazione import InviaLog, puo_inviare   # qui: segnalazione usa i dialoghi di metadata_dialog
-        btn_invia = QPushButton(tr("Invia allo sviluppatore"))
+        btn_invia = QPushButton(tr("Invia allo sviluppatore"), self)
         btn_invia.setToolTip(tr("Manda questo log allo sviluppatore (chiede prima conferma e mostra cosa parte)"))
         btn_invia.clicked.connect(lambda: InviaLog(self.parentWidget() or self).show())
         btn_invia.setVisible(puo_inviare())
@@ -462,7 +462,7 @@ class Benvenuto(QDialog):
             b.clicked.connect(lambda _c, u=url: QDesktopServices.openUrl(QUrl(u)))
             riga.addWidget(b)
         riga.addStretch(1)
-        self.mostra = QCheckBox(tr("Mostra a ogni avvio"))
+        self.mostra = QCheckBox(tr("Mostra a ogni avvio"), self)
         impostazioni = QSettings(*config.SETTINGS)
         self.mostra.setChecked(impostazioni.value("avvio/benvenuto", True, type=bool))
         self.mostra.toggled.connect(lambda on: QSettings(*config.SETTINGS).setValue("avvio/benvenuto", on))

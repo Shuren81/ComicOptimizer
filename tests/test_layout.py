@@ -234,7 +234,18 @@ def banner_and_empty_grid(work):
     b = Benvenuto()
     assert b.mostra.isHidden(), "quinta apertura: ancora senza"
     b.close()
+    # niente finestrelle vuote che si aprono per un attimo (pulsanti mostrati prima di avere una finestra)
+    from PyQt6.QtCore import QEvent, QObject
+    from comicoptimizer import dialogs, segnalazione
+    aperte = []
+    spia = type("Spia", (QObject,), {"eventFilter": lambda s, o, e: bool(
+        e.type() == QEvent.Type.Show and o.isWidgetType() and o.isWindow() and aperte.append(o))})()
+    QApplication.instance().installEventFilter(spia)
+    with mock.patch.object(segnalazione, "puo_inviare", return_value=True):
+        dialogs.LogWindow()
     b = Benvenuto()
+    QApplication.instance().removeEventFilter(spia)
+    assert not aperte, aperte
     assert not b.mostra.isHidden(), "dalla sesta c'è «Mostra a ogni avvio»"
     b.mostra.setChecked(False)
     assert not config.opzione("avvio/benvenuto", True)
