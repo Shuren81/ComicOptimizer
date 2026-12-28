@@ -544,6 +544,7 @@ class LibraryView(QWidget):
                 "li sistemiamo, li rinominiamo<br>e li mettiamo al loro posto. Tu pensa solo a leggerli.") + "</div>",
             disegno("drop"))
         self.vuota.label.setStyleSheet("color: #bbb;")
+        self.vuota.label.setWordWrap(True)            # se no, nascosta, tiene larga la griglia (vedi _trim_library)
         self.griglia = QStackedWidget()
         self.griglia.addWidget(self.list)
         self.griglia.addWidget(self.vuota)
