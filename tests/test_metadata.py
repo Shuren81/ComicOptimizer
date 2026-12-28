@@ -572,7 +572,11 @@ def test_ricerca(app, work, md):
             s4.combo_fonte.setCurrentText(fonte)
             s4.resize(980, 860)
             app.processEvents()
-            assert s4.copertina.width() > 340, (codice, fonte, s4.copertina.width())
+            larga = s4.copertina.width()
+            s4.aiuto.clear()                          # confronto senza la riga: vale con qualunque carattere
+            s4.resize(981, 860)
+            app.processEvents()
+            assert larga >= s4.copertina.width() - 5, (codice, fonte, larga, s4.copertina.width())
         s4.reject()
     lingua.imposta(prima)
     s3.hide()

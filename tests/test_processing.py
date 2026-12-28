@@ -270,6 +270,7 @@ def main(work):
         sys.platform = real_platform
         utils.subprocess.run = real_run
         del sys.modules["send2trash"]
+    evil = os.path.normpath(evil)                     # su Windows le «/» diventano «\\»
     assert seen[0][-1] == evil and not any(evil in a for a in seen[0][:-1])
 
     # --- "x.CBZ" → "x.cbz" su Windows/macOS è lo stesso file (simulato con un hard link):
