@@ -38,6 +38,7 @@ def _trash_file_cross_platform(path):
     Prova send2trash se disponibile, altrimenti fallback per piattaforma.
     False se non si può: il file resta dov'è (mai cancellazioni definitive).
     """
+    path = os.path.normpath(path)                     # Windows: Qt dà «C:/Fumetti», che send2trash non trova
     # su un disco di rete o una chiavetta Windows "cestina" cancellando per sempre e in silenzio
     if _senza_cestino(path):
         log.warning(f"Disco senza cestino (di rete o rimovibile): '{path}' resta al suo posto")

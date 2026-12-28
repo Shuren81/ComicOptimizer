@@ -9,6 +9,7 @@ From 3.14 every entry is in English and in Italian. · Dalla 3.14 ogni voce è i
 - **Fixed (ComicVine):** with the year in the search, a no. 1 could be missing, or a later edition could come up instead: "Absolute Batman 1 (2024)" gave the 2025 volumes.
 - **Safer covers:** covers are added to a copy, checked before it replaces the comic: if the program is killed or the network drive disconnects halfway, your comic is still whole. A comic already in WebP can be converted again after adding covers in another format.
 - **Fixed (Windows), USB sticks and memory cards:** they usually have no trash, and Windows could delete for good, without saying so, what the program moved to it. Now they work like network drives: the file goes to the *TRASH* folder, if you enabled it, or stays where it is.
+- **Fixed (Windows):** *Move to trash* on a folder of the Library's tree gave the trash a path it couldn't find, and went through only on the second try.
 - **Fixed, log sent to the developer:** your user name is now also hidden in the paths of external drives on Linux (`/media/<name>`), and the window always shows the whole error.
 - **Fixed:** closing the program during *Export EPUB* no longer leaves a half-written file; moving a folder to the trash no longer takes the Library back to the start when the open folder has a similar name.
 
@@ -17,6 +18,7 @@ From 3.14 every entry is in English and in Italian. · Dalla 3.14 ogni voce è i
 - **Corretto (ComicVine):** con l'anno nella ricerca un numero 1 poteva mancare, o al suo posto usciva un'edizione successiva: «Absolute Batman 1 (2024)» dava i volumi del 2025.
 - **Copertine più sicure:** le copertine si aggiungono a una copia, controllata prima che prenda il posto del fumetto: se il programma viene chiuso di colpo o il disco di rete si stacca a metà, il fumetto resta intero. Un fumetto già in WebP si può riconvertire dopo aver aggiunto copertine in un altro formato.
 - **Corretto (Windows), chiavette USB e schede di memoria:** di solito non hanno il cestino, e Windows poteva cancellare per sempre, senza dirlo, quello che il programma ci metteva. Ora valgono come i dischi di rete: il file va nella cartella *TRASH*, se l'hai abilitata, o resta dov'è.
+- **Corretto (Windows):** *Sposta nel cestino* su una cartella dell'albero della Libreria dava al cestino un percorso che non trovava, e riusciva solo al secondo tentativo.
 - **Corretto, log mandato allo sviluppatore:** il tuo nome utente è nascosto anche nei percorsi dei dischi esterni di Linux (`/media/<nome>`), e la finestra mostra sempre l'errore intero.
 - **Corretto:** chiudere il programma durante *Esporta EPUB* non lascia più un file a metà; mettere una cartella nel cestino non riporta più la Libreria all'inizio se quella aperta ha un nome simile.
 

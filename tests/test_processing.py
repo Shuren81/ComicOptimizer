@@ -484,7 +484,16 @@ def main(work):
     utils._senza_cestino = lambda p: True
     assert utils._trash_file_cross_platform(keep) is False and os.path.exists(keep)
     utils._senza_cestino = real_net
-    # e nemmeno su una chiavetta (tipo 2) ; un disco interno (3) il cestino ce l'ha
+    # il percorso arriva a send2trash normalizzato (su Windows «C:/Fumetti» diventa «C:\\Fumetti»)
+    import types
+    dati = []
+    vero_modulo, sys.modules["send2trash"] = sys.modules.get("send2trash"), types.SimpleNamespace(send2trash=dati.append)
+    try:
+        assert utils._trash_file_cross_platform(os.path.dirname(keep) + "//" + os.path.basename(keep))
+    finally:
+        sys.modules.pop("send2trash") if vero_modulo is None else sys.modules.update(send2trash=vero_modulo)
+    assert dati == [os.path.normpath(keep)], dati
+    # e nemmeno su una chiavetta (tipo 2); un disco interno (3) il cestino ce l'ha
     import ctypes
     from unittest import mock
     for tipo, senza in ((2, True), (3, False), (4, True)):
