@@ -473,8 +473,8 @@ ES = {
         'A la carpeta TRASH',
     'Cancella per sempre':
         'Borrar para siempre',
-    'Togliere {n} doppioni?\nDi ogni gruppo resta la copia con le info (ComicInfo), poi quella col nome più corto.\n\nLa cartella TRASH sta dentro la libreria (o accanto ai file): il programma non la controlla, la svuoti tu quando vuoi, e dalla Cronologia si torna indietro.':
-        '¿Quitar {n} duplicados?\nDe cada grupo queda la copia con la información (ComicInfo) o, si no hay, la del nombre más corto.\n\nLa carpeta TRASH está dentro de la biblioteca (o junto a los archivos): el programa no la revisa, la vacías cuando quieras, y se puede deshacer desde el Historial.',
+    'Togliere {n} doppioni?\nDi ogni gruppo resta la copia con le info (ComicInfo), poi quella col nome più corto.':
+        '¿Quitar {n} duplicados?\nDe cada grupo queda la copia con la información (ComicInfo) o, si no hay, la del nombre más corto.',
     '{n} doppioni non si possono mettere nel cestino: il disco non ne ha uno (es. disco di rete) o il file non è accessibile.\n\nPuoi metterli nella cartella TRASH, o cancellarli per sempre: in quel caso non si potranno recuperare.\nPrima di cancellare ogni doppione si controlla che la copia che resta sia integra e non abbia meno pagine: nel dubbio il doppione resta.':
         '{n} duplicados no se pueden mover a la papelera: el disco no tiene (p. ej., un disco de red) o el archivo no es accesible.\n\nPuedes ponerlos en la carpeta TRASH o borrarlos para siempre: en ese caso no se podrán recuperar.\nAntes de borrar cada duplicado se comprueba que la copia que queda esté íntegra y no tenga menos páginas: en caso de duda, el duplicado se queda.',
     'Cancello i doppioni: {v}/{t}':

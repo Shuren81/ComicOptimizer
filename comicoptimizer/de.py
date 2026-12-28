@@ -473,8 +473,8 @@ DE = {
         'In den Ordner TRASH',
     'Cancella per sempre':
         'Endgültig löschen',
-    'Togliere {n} doppioni?\nDi ogni gruppo resta la copia con le info (ComicInfo), poi quella col nome più corto.\n\nLa cartella TRASH sta dentro la libreria (o accanto ai file): il programma non la controlla, la svuoti tu quando vuoi, e dalla Cronologia si torna indietro.':
-        '{n} Duplikate entfernen?\nVon jeder Gruppe bleibt die Kopie mit den Infos (ComicInfo), sonst die mit dem kürzesten Namen.\n\nDer Ordner TRASH liegt in der Bibliothek (oder neben den Dateien): Das Programm prüft ihn nicht, du leerst ihn, wann du willst, und über den Verlauf lässt sich alles rückgängig machen.',
+    'Togliere {n} doppioni?\nDi ogni gruppo resta la copia con le info (ComicInfo), poi quella col nome più corto.':
+        '{n} Duplikate entfernen?\nVon jeder Gruppe bleibt die Kopie mit den Infos (ComicInfo), sonst die mit dem kürzesten Namen.',
     '{n} doppioni non si possono mettere nel cestino: il disco non ne ha uno (es. disco di rete) o il file non è accessibile.\n\nPuoi metterli nella cartella TRASH, o cancellarli per sempre: in quel caso non si potranno recuperare.\nPrima di cancellare ogni doppione si controlla che la copia che resta sia integra e non abbia meno pagine: nel dubbio il doppione resta.':
         '{n} Duplikate können nicht in den Papierkorb: Das Laufwerk hat keinen (z. B. ein Netzlaufwerk) oder die Datei ist nicht zugänglich.\n\nDu kannst sie in den Ordner TRASH verschieben oder endgültig löschen: Dann lassen sie sich nicht wiederherstellen.\nVor dem Löschen jedes Duplikats wird geprüft, ob die verbleibende Kopie intakt ist und nicht weniger Seiten hat: Im Zweifel bleibt das Duplikat.',
     'Cancello i doppioni: {v}/{t}':

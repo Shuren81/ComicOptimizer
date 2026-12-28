@@ -1835,15 +1835,14 @@ class MainWindow(QMainWindow):
         return pulsanti.get(box.clickedButton(), "")
 
     def cestina_doppioni(self, doppi, tenuti):
-        """I doppioni nel cestino, o in una cartella TRASH: una riga nel log per ognuno e un avviso alla fine.
-        `tenuti`: doppione → copia che resta. Dove il cestino non c'è: TRASH, o cancellarli per sempre."""
+        """I doppioni nel cestino: una riga nel log per ognuno e un avviso alla fine. `tenuti`: doppione → copia che
+        resta. Dove il cestino non c'è: TRASH se è abilitata, se no si chiede (TRASH, o cancellarli per sempre)."""
         if not self._free():
             return
         cestino, trash, cancella = tr("Nel cestino"), tr("Nella cartella TRASH"), tr("Cancella per sempre")
         scelta = self._scegli(QMessageBox.Icon.Question, tr(
-            "Togliere {n} doppioni?\nDi ogni gruppo resta la copia con le info (ComicInfo), poi quella col nome più corto."
-            "\n\nLa cartella TRASH sta dentro la libreria (o accanto ai file): il programma non la controlla, la svuoti tu "
-            "quando vuoi, e dalla Cronologia si torna indietro.", n=len(doppi)), doppi, cestino, trash)
+            "Togliere {n} doppioni?\nDi ogni gruppo resta la copia con le info (ComicInfo), poi quella col nome più corto.",
+            n=len(doppi)), doppi, cestino)
         if scelta == cestino:
             spostati = self.trash_files(doppi, avvisa=False)
             for p in spostati:

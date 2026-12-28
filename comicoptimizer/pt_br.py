@@ -473,8 +473,8 @@ PT_BR = {
         'Para a pasta TRASH',
     'Cancella per sempre':
         'Excluir para sempre',
-    'Togliere {n} doppioni?\nDi ogni gruppo resta la copia con le info (ComicInfo), poi quella col nome più corto.\n\nLa cartella TRASH sta dentro la libreria (o accanto ai file): il programma non la controlla, la svuoti tu quando vuoi, e dalla Cronologia si torna indietro.':
-        'Remover {n} duplicados?\nDe cada grupo fica a cópia com as informações (ComicInfo) ou, se não houver, a de nome mais curto.\n\nA pasta TRASH fica dentro da biblioteca (ou ao lado dos arquivos): o programa não a verifica, você a esvazia quando quiser, e dá para desfazer pelo Histórico.',
+    'Togliere {n} doppioni?\nDi ogni gruppo resta la copia con le info (ComicInfo), poi quella col nome più corto.':
+        'Remover {n} duplicados?\nDe cada grupo fica a cópia com as informações (ComicInfo) ou, se não houver, a de nome mais curto.',
     '{n} doppioni non si possono mettere nel cestino: il disco non ne ha uno (es. disco di rete) o il file non è accessibile.\n\nPuoi metterli nella cartella TRASH, o cancellarli per sempre: in quel caso non si potranno recuperare.\nPrima di cancellare ogni doppione si controlla che la copia che resta sia integra e non abbia meno pagine: nel dubbio il doppione resta.':
         '{n} duplicados não podem ir para a lixeira: o disco não tem uma (ex.: disco de rede) ou o arquivo não está acessível.\n\nVocê pode colocá-los na pasta TRASH ou excluí-los para sempre: nesse caso não será possível recuperá-los.\nAntes de excluir cada duplicado, o programa verifica se a cópia que fica está íntegra e não tem menos páginas: na dúvida, o duplicado fica.',
     'Cancello i doppioni: {v}/{t}':

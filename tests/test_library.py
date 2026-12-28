@@ -979,7 +979,7 @@ def test_doppioni_in_trash(app, lib):
     né si reimportano, e la Cronologia li riporta indietro."""
     from PyQt6.QtCore import QSettings
     from PyQt6.QtWidgets import QMessageBox
-    from comicoptimizer import history, library, workers
+    from comicoptimizer import history, library, main_window, workers
     from comicoptimizer.config import SETTINGS
     from comicoptimizer.main_window import MainWindow
     buono = cbz(os.path.join(lib, "Serie", "A.cbz"), [(1, 2, 3)])
@@ -989,12 +989,22 @@ def test_doppioni_in_trash(app, lib):
     QSettings(*SETTINGS).setValue("librerie", [lib])
     win = MainWindow()
     vero_exec, vero_click, vero_info = QMessageBox.exec, QMessageBox.clickedButton, QMessageBox.information
-    QMessageBox.exec = lambda self: 0
-    QMessageBox.clickedButton = lambda self: next(b for b in self.buttons() if b.text() == "Nella cartella TRASH")
+    vero_cestino, domande, scelte = main_window._trash_file_cross_platform, [], ["Nel cestino", "Nella cartella TRASH"]
+    main_window._trash_file_cross_platform = lambda p: False
+    QMessageBox.exec = lambda self: domande.append([b.text() for b in self.buttons()]) or 0
+    QMessageBox.clickedButton = lambda self: (lambda t: next(b for b in self.buttons() if b.text() == t))(scelte.pop(0))
     QMessageBox.information = staticmethod(lambda *a, **k: None)
     try:
-        win.cestina_doppioni([doppio, fuori], {doppio: buono, fuori: buono})
+        win.cestina_doppioni([doppio], {doppio: buono})
+        assert "Nella cartella TRASH" not in domande[0] and "Nella cartella TRASH" in domande[1], \
+            "TRASH si propone solo dove il cestino non c'è"
+        QSettings(*SETTINGS).setValue("lavoro/trash", True)
+        scelte.append("Nel cestino")
+        win.cestina_doppioni([fuori], {fuori: buono})
+        assert len(domande) == 3, "già abilitata: non si richiede"
     finally:
+        QSettings(*SETTINGS).remove("lavoro/trash")
+        main_window._trash_file_cross_platform = vero_cestino
         QMessageBox.exec, QMessageBox.clickedButton, QMessageBox.information = vero_exec, vero_click, vero_info
     messo = os.path.join(lib, "TRASH", "Serie", "A (1)_1.cbz")
     assert os.path.exists(messo) and os.path.exists(gia) and not os.path.exists(doppio) and os.path.exists(buono)
@@ -1006,10 +1016,10 @@ def test_doppioni_in_trash(app, lib):
     w.finished.connect(lambda validi, saltati: trovati.extend(p for p, _n in validi))
     w.run()
     assert trovati == [buono], trovati
-    assert dict(history.batches()[0]["pending"]) == {doppio: messo, fuori: os.path.join(os.path.dirname(fuori), "TRASH", "X.cbz")}
+    assert [dict(b["pending"]) for b in history.batches()[:2]] == [
+        {fuori: os.path.join(os.path.dirname(fuori), "TRASH", "X.cbz")}, {doppio: messo}]
 
     # primo avvio: si chiede una volta sola. Abilitata, prende tutto quello che non ha un cestino
-    from comicoptimizer import main_window
     cfg, chieste, risposta = QSettings(*SETTINGS), [], ["No, grazie"]
     QMessageBox.exec = lambda self: chieste.append(self.informativeText()) or 0
     QMessageBox.clickedButton = lambda self: next(b for b in self.buttons() if b.text() == risposta[0])

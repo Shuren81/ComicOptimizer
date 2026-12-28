@@ -2,6 +2,14 @@
 
 From 3.14 every entry is in English and in Italian. · Dalla 3.14 ogni voce è in inglese e in italiano.
 
+## [4.6.1] — 2026-12-28
+
+- **Trash duplicates asks less:** it no longer asks every time whether to use the trash or the *TRASH* folder. You confirm once and the duplicates go to the trash. Where there is no trash (NAS, network drives) they go to the *TRASH* folder if you enabled it in *Options*; otherwise the program asks what to do.
+- **Fixed:** in very narrow windows an empty strip could be left next to the covers in the Library.
+
+- **Cestina doppioni chiede meno:** non chiede più ogni volta se usare il cestino o la cartella *TRASH*. Confermi una volta e i doppioni vanno nel cestino. Dove il cestino non c'è (NAS, dischi di rete) vanno nella cartella *TRASH*, se l'hai abilitata nelle *Opzioni*; se no il programma chiede cosa fare.
+- **Corretto:** nelle finestre molto strette poteva restare una striscia vuota accanto alle copertine della Libreria.
+
 ## [4.6.0] — 2026-12-28
 
 - **Online search inside *Info and rename*:** it no longer opens in a separate window, it takes the place of the fields. On the left the list of comics stays in view, on the right you see both covers: the file's one (green) and the one found (yellow). If you take it and turn on *Use as main cover* it becomes green, and the file's one turns grey and says which page it moves to. *Back to the fields* (or Esc) closes only the search. Everything adapts to small monitors.

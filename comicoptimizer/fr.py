@@ -473,8 +473,8 @@ FR = {
         'Dans le dossier TRASH',
     'Cancella per sempre':
         'Supprimer définitivement',
-    'Togliere {n} doppioni?\nDi ogni gruppo resta la copia con le info (ComicInfo), poi quella col nome più corto.\n\nLa cartella TRASH sta dentro la libreria (o accanto ai file): il programma non la controlla, la svuoti tu quando vuoi, e dalla Cronologia si torna indietro.':
-        'Retirer {n} doublons\xa0?\nDans chaque groupe, on garde la copie avec les infos (ComicInfo), puis celle au nom le plus court.\n\nLe dossier TRASH se trouve dans la bibliothèque (ou à côté des fichiers)\xa0: le programme ne l\'analyse pas, vous le videz quand vous voulez, et l\'Historique permet de revenir en arrière.',
+    'Togliere {n} doppioni?\nDi ogni gruppo resta la copia con le info (ComicInfo), poi quella col nome più corto.':
+        'Retirer {n} doublons\xa0?\nDans chaque groupe, on garde la copie avec les infos (ComicInfo), puis celle au nom le plus court.',
     '{n} doppioni non si possono mettere nel cestino: il disco non ne ha uno (es. disco di rete) o il file non è accessibile.\n\nPuoi metterli nella cartella TRASH, o cancellarli per sempre: in quel caso non si potranno recuperare.\nPrima di cancellare ogni doppione si controlla che la copia che resta sia integra e non abbia meno pagine: nel dubbio il doppione resta.':
         '{n} doublons ne peuvent pas aller à la corbeille\xa0: le disque n\'en a pas (par ex. un disque réseau) ou le fichier n\'est pas accessible.\n\nVous pouvez les mettre dans le dossier TRASH, ou les supprimer définitivement\xa0: dans ce cas, ils ne pourront pas être récupérés.\nAvant de supprimer chaque doublon, le programme vérifie que la copie gardée est intacte et n\'a pas moins de pages\xa0: dans le doute, le doublon reste.',
     'Cancello i doppioni: {v}/{t}':
