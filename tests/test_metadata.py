@@ -2,6 +2,7 @@
 
     venv/bin/python tests/test_metadata.py
 """
+import io
 import logging
 import os
 import shutil
@@ -426,6 +427,22 @@ def test_ricerca(app, work, md):
         logging.getLogger().removeHandler(presa)
     assert any("Finta" in r and "«ricerca»" in r and "sito giù" in r for r in righe), "l'errore va nel log"
 
+    # la ricerca vera, dentro la finestra: Applica riempie i campi, Esc torna ai campi, la X chiude tutto
+    d.show()
+    d.toccati.clear()
+    QTimer.singleShot(50, lambda: (setattr(d.ricerca, "scelti", {"Series": "Vera"}), d.ricerca.accept()))
+    d.apri_ricerca()
+    assert d.caselle["Series"].text() == "Vera" and d.ricerca is None and d.centro.currentIndex() == 0
+    from PyQt6.QtTest import QTest
+    QTimer.singleShot(50, lambda: QTest.keyClick(d.ricerca.query, md.Qt.Key.Key_Escape))
+    d.apri_ricerca()
+    assert d.isVisible() and d.ricerca is None, "Esc chiude solo la ricerca"
+    d.toccati.clear()
+    d.pending.clear()
+    QTimer.singleShot(50, d.close)
+    d.apri_ricerca()
+    assert not d.isVisible() and d.ricerca is None, "la X chiude anche la ricerca"
+
     # Applica riempie i campi come una tua modifica
     md.SearchDialog.exec = lambda self: setattr(self, "scelti", {"Series": "Robin", "Fuori": "x"}) or 1
     d.apri_ricerca()
@@ -551,36 +568,62 @@ def test_ricerca(app, work, md):
     s3.lista.addItem("X")
     s3.lista.setCurrentRow(0)
     assert s3.conta_copertine.text() == "1 / 3" and not s3.b_una.isChecked() and not s3.principale.isChecked()
-    # la copertina cresce con la finestra
+    # dentro «Info e rinomina», al posto dei campi: le due copertine crescono con la finestra
     immagine = md.QPixmap(400, 600)
     immagine.fill()
     s3.copertina.imposta(immagine)
     altezze = []
+    d = md.MetadataDialog(fs[:2])
+    d.show()
+    d._mostra_ricerca(s3)
     s3.show()
-    for alta in (600, 860):
-        s3.resize(980, alta)
+    for alta in (600, 960):
+        d.resize(1300, alta)
         app.processEvents()
+        d.vista_copertina.imposta(immagine)
         altezze.append(s3.copertina.etichetta.pixmap().height())
+        assert d.vista_copertina.etichetta.pixmap().height() > 150
+    assert d.centro.currentWidget() is s3 and not d.lista.isEnabled() and s3.riquadro.isVisible()
+    # colori: verde la principale, gialla quella trovata, grigia quella del file che lascia il posto
+    verde, giallo, grigio = (md.RIQUADRI[c][0] for c in ("verde", "giallo", "grigio"))
+    colori = lambda: tuple(next(c for c in (verde, giallo, grigio) if c in w.styleSheet())
+                           for w in (d.gruppo_copertina, s3.riquadro))
+    assert colori() == (verde, giallo)
+    s3.b_una.click()
+    assert colori() == (verde, giallo), "presa ma non principale"
+    s3.principale.setChecked(True)
+    assert colori() == (grigio, verde) and "pagina 2" in d.titolo_copertina.text()
+    s3.b_avanti.click()
+    assert colori() == (grigio, giallo), "quella che si vede adesso non è presa"
+    s3.b_indietro.click()
+    s3.b_una.click()
+    s3.principale.setChecked(False)
+    assert colori() == (verde, giallo)
+    d._togli_ricerca()
+    assert d.centro.currentIndex() == 0 and d.lista.isEnabled() and not s3.isVisible() and not s3.riquadro.isVisible()
+    assert d.gruppo_copertina.styleSheet() == "" and d.windowTitle() == "Info e rinomina"
     # le righe di aiuto lunghe (Metron, GCD) non la schiacciano, in nessuna lingua
     from comicoptimizer import lingua
     prima = lingua.attiva()
     for codice in lingua.LINGUE:
         lingua.imposta(codice)
         s4 = md.SearchDialog("ricerca", {}, d, "2 di 13")
+        d._mostra_ricerca(s4)
         s4.show()
         for fonte in md.FONTI_RICERCA:
             s4.combo_fonte.setCurrentText(fonte)
-            s4.resize(980, 860)
+            d.resize(1300, 860)
             app.processEvents()
             larga = s4.copertina.width()
             s4.aiuto.clear()                          # confronto senza la riga: vale con qualunque carattere
-            s4.resize(981, 860)
+            d.resize(1301, 860)
             app.processEvents()
             assert larga >= s4.copertina.width() - 5, (codice, fonte, larga, s4.copertina.width())
         s4.reject()
+        d._togli_ricerca()
     lingua.imposta(prima)
-    s3.hide()
-    assert 230 < altezze[0] < altezze[1], altezze
+    d.reject()
+    assert 120 < altezze[0] < altezze[1], altezze
     s3.applica()
     assert s3.copertine_scelte == [] and s3.scelti == {"Series": "X"}, "niente premuto: solo le info"
     s3.b_tutte.click()
@@ -632,9 +675,13 @@ def test_catena_e_cronologia(app, work, md):
     lavori = []
     w.process_paths = lambda paths, webp, extra: lavori.extend({"src": p, "lazy": True, "pages": 2, **extra(p)} for p in paths)
 
+    b = io.BytesIO()
+    Image.new("RGB", (40, 60), "red").save(b, "PNG")
+
     def agisci(self):
         seleziona(self, 0)
         assert self.selezione == [cartella]
+        self.copertine_nuove[cartella] = ([b.getvalue()], True)   # presa dalla ricerca: aspetta la conversione
         scrivi(self, "Series", "Serie Cartella")
         scrivi(self, "Penciller", "Disegnatore")
         self.caselle["Summary"].setPlainText("Trama lunga")
@@ -660,6 +707,31 @@ def test_catena_e_cronologia(app, work, md):
     assert r.findtext("Series") == "Serie Cartella" and r.findtext("Penciller") == "Disegnatore"
     assert r.findtext("Summary") == "Trama lunga" and r.findtext("Manga") == "YesAndRightToLeft"
     assert not os.path.exists(cartella), "originale nel cestino"
+    with zipfile.ZipFile(finale) as z:                # la copertina presa davanti, poi le due pagine blu
+        pagine = sorted(n for n in z.namelist() if n != "ComicInfo.xml")
+        colori = [Image.open(io.BytesIO(z.read(n))).convert("RGB").getpixel((5, 5)) for n in pagine]
+    assert colori == [(255, 0, 0), (0, 0, 255), (0, 0, 255)] and r.findtext("PageCount") == "3", colori
+    # non principale: a pagina 2; senza altre modifiche basta la copertina
+    solo = os.path.join(work, "Solo copertina")
+    os.makedirs(solo)
+    for i in range(2):
+        Image.new("RGB", (40, 60), "blue").save(os.path.join(solo, f"{i}.png"))
+    lavori.clear()
+
+    def solo_copertina(self):
+        self.copertine_nuove[solo] = ([b.getvalue()], False)
+        self.converti()
+        assert attendi(app, lambda: self.da_sistemare), "niente giro senza fine fra salva e converti"
+        return 1
+
+    md.MetadataDialog.exec = solo_copertina
+    w.rename_cards([solo])
+    pw = workers.ProcessingWorker(lavori, to_webp=True)
+    pw.run()
+    with zipfile.ZipFile(solo + ".cbz") as z:
+        colori = [Image.open(io.BytesIO(z.read(n))).convert("RGB").getpixel((5, 5))[0] > 128
+                  for n in sorted(n for n in z.namelist() if n != "ComicInfo.xml")]
+        assert colori == [False, True, False] and "0002.webp" in z.namelist()
 
     # La rinomina dalla finestra finisce nella cronologia e si annulla da una finestra nuova
     def rinomina(self):

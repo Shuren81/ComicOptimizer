@@ -42,7 +42,7 @@ from . import config
 from .archives import get_archive_file_list
 from .card import ComicCard
 from .cbz import file_status
-from .config import APP_VERSION, CARD_H, CARD_MARGIN, CARD_SPACING, CARD_W, COLS_DEFAULT, COLS_MAX
+from .config import APP_VERSION, CARD_H, CARD_MARGIN, CARD_SPACING, CARD_W, COLS_MAX
 from . import aggiorna, history, segnalazione
 from .dialogs import GITHUB, Benvenuto, HistoryDialog, LogWindow, MergeDialog, StopDialog
 from .metadata_dialog import ConfermaRinomina, MetadataDialog, in_background, info_per_conversione
@@ -412,26 +412,12 @@ class MainWindow(QMainWindow):
                 + 2 * CARD_MARGIN
                 + 2)   # bordi finestra
 
-    def _cols_for_count(self, n):
-        """
-        Restituisce il numero di colonne ottimale per `n` card.
-        - Minimo: COLS_DEFAULT (4)
-        - Massimo: COLS_MAX (7)
-        - Mai più di quelle che entrano nello schermo (anche sotto il minimo)
-        """
-        # Se n è piccolo (0,1,2,3), restituisce 4.
-        # Se n è tra 4 e 7, restituisce n.
-        # Se n è superiore a 7, restituisce 7.
-        # Finestra massimizzata: tutte le colonne che stanno nella sua larghezza.
+    def _view_cols(self):
+        """Colonne di card, e quindi larghezza della finestra: la stessa per Libreria e Officina, con pochi
+        fumetti o con tanti. Massimizzata: tutte quelle che ci stanno."""
         if self.isMaximized():
             return self._cols_fit(self.width(), 50)
-        return min(max(COLS_DEFAULT, min(n, COLS_MAX)), self._cols_fit_screen())
-
-    def _view_cols(self):
-        """Colonne per la larghezza della finestra: la Libreria una in più della lista più grande."""
-        if self.views.currentWidget() is self.library and not self.isMaximized():
-            return self._cols_fit(self._avail().width(), COLS_MAX + 1)
-        return self._cols_for_count(len(self.cards))
+        return self._cols_fit(self._avail().width(), COLS_MAX)
 
     def _cols_fit(self, avail, most):
         """Quante colonne di card (al massimo `most`, almeno 1) entrano in `avail` pixel."""
@@ -440,10 +426,6 @@ class MainWindow(QMainWindow):
         while cols > 1 and self._win_width_for_cols(cols) + 12 > avail:
             cols -= 1
         return cols
-
-    def _cols_fit_screen(self):
-        """Quante colonne di card entrano nella larghezza dello schermo (almeno 1)."""
-        return self._cols_fit(self._avail().width(), COLS_MAX)
 
     def _avail(self):
         """Spazio libero del monitor in cui sta la finestra (con più monitor non è per forza il principale)."""
@@ -473,7 +455,7 @@ class MainWindow(QMainWindow):
     def resizeEvent(self, e):
         super().resizeEvent(e)
         if self.isMaximized():
-            if self.cards and self._cols_for_count(len(self.cards)) != self._grid_cols:
+            if self.cards and self._view_cols() != self._grid_cols:
                 self.refresh_grid()
             else:
                 self._apply_window_width(self._grid_cols)   # solo il banner
@@ -549,18 +531,18 @@ class MainWindow(QMainWindow):
                 self._area_copertine(), self.library.list.gridSize())
 
     def _trim_library(self, piena=0):
-        """La Libreria finisce poco dopo l'ultima copertina: via lo spazio che non basta per un'altra."""
+        """Righe e colonne intere di copertine: lo spazio che avanza ai lati va all'albero delle cartelle, che
+        invece ne cede un po' se così ci sta una copertina in più. La larghezza della finestra non cambia."""
         lst = self.library.list
         if self.isMaximized() or self.views.currentWidget() is not self.library or not self.library.isVisible():
             return
-        extra = self._area_copertine()[0] % lst.gridSize().width()
-        if extra > 8:
-            self.setFixedWidth(self.width() - extra + 8)
-            if not self._banner.isNull():
-                m = self.centralWidget().layout().contentsMargins()
-                self.title_lbl.setPixmap(self._banner.scaledToWidth(
-                    min(self.title_lbl.pixmap().width(), self.width() - m.left() - m.right()),
-                    Qt.TransformationMode.SmoothTransformation))
+        passo = lst.gridSize().width()
+        extra = self._area_copertine()[0] % passo
+        albero, griglia = self.library.split.sizes()
+        if passo - extra + 8 <= 24 and albero > 180:
+            extra -= passo                            # manca poco a una colonna in più
+        if not 0 <= extra <= 8 and albero:            # 0: albero chiuso da te, resta chiuso
+            self.library.split.setSizes([albero + extra - 8, griglia - extra + 8])
         # in altezza: LIBRARY_ROWS righe intere (meno se lo schermo è basso), mai copertine tagliate
         self.centralWidget().layout().activate()
         gh = lst.gridSize().height()
@@ -576,7 +558,10 @@ class MainWindow(QMainWindow):
         rows = LIBRARY_ROWS
         while rows > 1 and other + rows * gh + 8 > free:
             rows -= 1
-        self.setFixedHeight(other + rows * gh + 8)
+        # non setFixedHeight: con larghezza e altezza bloccate il sistema toglie il pulsante per ingrandire
+        alta = other + rows * gh + 8
+        self.setMinimumHeight(min(self.minimumHeight(), alta))
+        self.resize(self.width(), alta)
         self._dentro_schermo()
         if piena:
             self.centralWidget().layout().activate()
@@ -1636,10 +1621,10 @@ class MainWindow(QMainWindow):
         if dlg.alla_libreria:
             self.show_view(self.library)
         if dlg.da_sistemare:
-            self.sistema(dlg.paths, dlg.conversioni, dlg.converti_webp)
+            self.sistema(dlg.paths, dlg.conversioni, dlg.converti_webp, dlg.copertine_nuove)
         return dlg
 
-    def sistema(self, paths, info, webp):
+    def sistema(self, paths, info, webp, copertine={}):
         """«Salva dati, converti e sposta»: una conversione sola per fumetto (CBZ o WebP, con le info dei file non CBZ
         e il nome già scelto), poi nella libreria e fuori dalla lista. Un CBZ già a posto (o già in WebP) si
         sposta e basta; se non c'è neanche dove spostarlo resta nella lista, e lo si dice."""
@@ -1669,8 +1654,8 @@ class MainWindow(QMainWindow):
         if lavoro:
             log.info(f"Salva dati, converti e sposta: {len(lavoro)} fumetti, {len(info)} con le info, webp={webp}")
             self._fuori_dopo = True
-            self.process_paths(lavoro, webp, lambda p: {'info': info_per_conversione(info[p]), 'info_job': True}
-                               if p in info else {})
+            self.process_paths(lavoro, webp, lambda p: {'info': info_per_conversione(info[p]), 'info_job': True,
+                                                        'copertine': copertine.get(p)} if p in info else {})
 
     def _sposta_in_libreria(self):
         return config.opzione("libreria/auto", False) and bool(self.library.root)
@@ -2178,9 +2163,9 @@ class MainWindow(QMainWindow):
         cols = self._view_cols()
         self._grid_cols = cols
         self._apply_window_width(cols)
-        # massimizzata: la griglia al centro (lo spazio avanzato si divide ai due lati)
+        # la griglia al centro (lo spazio avanzato si divide ai due lati); una fila sola non piena resta a sinistra
         self.grid_l.setAlignment(Qt.AlignmentFlag.AlignTop | (
-            Qt.AlignmentFlag.AlignHCenter if self.isMaximized() else Qt.AlignmentFlag.AlignLeft))
+            Qt.AlignmentFlag.AlignHCenter if self.isMaximized() or n >= cols else Qt.AlignmentFlag.AlignLeft))
 
         for i, p in enumerate(sorted(self.cards.keys(), key=get_natural_sort_key)):
             self.grid_l.addWidget(self.cards[p], i // cols, i % cols)

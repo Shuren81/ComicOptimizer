@@ -534,7 +534,7 @@ class LibraryView(QWidget):
         self.list.setContextMenuPolicy(Qt.ContextMenuPolicy.CustomContextMenu)
         self.list.customContextMenuRequested.connect(self._list_menu)
 
-        split = QSplitter()
+        split = self.split = QSplitter()
         split.addWidget(self.tree)
         from .main_window import _EmptyArea           # qui: main_window importa questo file
         self.vuota = _EmptyArea(

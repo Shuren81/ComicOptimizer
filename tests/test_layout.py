@@ -5,6 +5,7 @@
 import os
 import sys
 import tempfile
+import time
 import zipfile
 
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
@@ -33,6 +34,13 @@ def fake_screen(width, height=None):
             return Screen()
 
     mw.QApplication = App()
+
+
+def gira(secondi):
+    fine = time.monotonic() + secondi
+    while time.monotonic() < fine:
+        QApplication.processEvents()
+        time.sleep(0.005)
 
 
 def window_with(n, work):
@@ -64,17 +72,26 @@ def main(work):
     w._closing = True
     w.close()
 
-    # schermo largo (1920 px): come prima, 7 colonne con 30 fumetti e 4 con 2
+    # schermo largo (1920 px): 8 colonne, larga uguale con 30 fumetti, con 2 e in Libreria
     fake_screen(1920)
     w = window_with(30, work)
-    assert w.grid_l.columnCount() == 7, w.grid_l.columnCount()
-    assert w._cols_for_count(2) == 4 and w._cols_for_count(5) == 5 and w._cols_for_count(0) == 4
+    assert w.grid_l.columnCount() == 8, w.grid_l.columnCount()
+    larghe = [w.width()]
+    w.show_view(w.library)
+    gira(0.3)
+    larghe.append(w.width())
+    assert w.minimumHeight() < w.maximumHeight(), "tutto bloccato: sparisce il pulsante per ingrandire"
+    w._closing = True
+    w.close()
+    w = window_with(2, work)
+    larghe.append(w.width())
+    assert len(set(larghe)) == 1, larghe
     w._closing = True
     w.close()
 
     # schermo minuscolo: almeno una colonna
     fake_screen(150)
-    assert w._cols_fit_screen() == 1
+    assert w._view_cols() == 1
     fake_screen(1920, 2000)   # alto: tre righe della Libreria senza abbassare il banner
     banner_and_empty_grid(work)
     libreria_ferma(work)
@@ -83,15 +100,9 @@ def main(work):
 
 def libreria_ferma(work):
     """Aggiornando la Libreria la finestra resta della sua misura: allargarla e rifilarla ogni volta si vedeva."""
-    import time
     fake_screen(1920, 2000)
     w = window_with(0, work)
 
-    def gira(secondi):
-        fine = time.monotonic() + secondi
-        while time.monotonic() < fine:
-            QApplication.processEvents()
-            time.sleep(0.005)
     w.show_view(w.library)
     gira(0.6)
     misure = []
@@ -172,7 +183,7 @@ def banner_and_empty_grid(work):
     w = window_with(2, work)
     card = list(w.cards.values())[0]
     before = (w.title_lbl.pixmap().height(), card.mapTo(w, QPoint(0, 0)), w.width())
-    w.top_bar_w.minimumSizeHint = lambda: QSize(1400, 50)   # pulsanti larghi come su uno schermo vero
+    w.top_bar_w.minimumSizeHint = lambda: QSize(1800, 50)   # pulsanti larghi come su uno schermo vero
     card.selected = True
     w.handle_selection(card, Qt.KeyboardModifier.NoModifier)
     QTest.qWait(QApplication.doubleClickInterval() // 2)

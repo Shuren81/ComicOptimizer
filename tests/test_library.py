@@ -113,12 +113,7 @@ def test_vista(app, lib):
     assert v.model.data(indice, Qt.ItemDataRole.ToolTipRole) == "Batman", "nome intero della cartella"
     v.show_folder(os.path.join(lib, "Batman"))
 
-    # la Libreria allarga la finestra di una colonna in più della lista più grande (se lo schermo basta)
-    from comicoptimizer import config
-    if win._cols_fit(10 ** 5, config.COLS_MAX + 1) == win._cols_fit_screen() + 1:
-        assert win._view_cols() == config.COLS_MAX + 1
-
-    # la finestra finisce poco dopo l'ultima colonna di copertine
+    # colonne intere di copertine: lo spazio che avanza lo prende l'albero delle cartelle
     win.show()
     win.show_view(v)
     assert attendi(app, lambda: v.list.viewport().width() % v.list.gridSize().width() <= 8)
@@ -129,8 +124,7 @@ def test_vista(app, lib):
     v.go_root()                                        # niente fumetti sciolti: il disegno al posto della griglia
     assert v.griglia.currentWidget() is v.vuota
     win.refresh_grid()
-    assert attendi(app, lambda: win.minimumHeight() == win.maximumHeight() == alta), \
-        "anche col disegno la finestra resta fissa, alta come con le copertine"
+    assert attendi(app, lambda: win.height() == alta), "anche col disegno la finestra è alta come con le copertine"
     v.show_folder(os.path.join(lib, "Batman"))
     win.move(0, -120)                                  # barra del titolo sopra lo schermo
     win._dentro_schermo()

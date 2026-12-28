@@ -643,8 +643,6 @@ EN = {
         'ComicVine images may also include some inside pages:\nbrowse them with the arrows and remove the ones you do not want.',
     'Prendi selezionata':
         'Take selected',
-    'Solo per i CBZ. Premi di nuovo per toglierla.':
-        'CBZ only. Press again to remove it.',
     '⚠ Se è accesa, le copertine alternative vengono saltate. Spegnila per sceglierle.':
         '⚠ While this is on, alternate covers are skipped. Turn it off to choose them.',
     'Mettila come copertina principale':
@@ -785,8 +783,6 @@ EN = {
         '{n} of {totale}',
     'Copertine prese: {n}. Si aggiungono salvando.':
         'Covers taken: {n}. They are added when you save.',
-    'La copertina si aggiunge solo ai CBZ: «{nome}» non lo è.':
-        'The cover can only be added to CBZ files: “{nome}” is not one.',
     'Lingua non riconosciuta':
         'Language not recognized',
     'Scrivi il nome (es. Italiano) o il codice (es. it). Nessun file è stato scritto.':
@@ -1244,10 +1240,10 @@ EN = {
         'Also download the entry for every issue in the series (very slow)',
     'Dopo una serie incollata come link: autori e trama di ogni albo, salvati sul disco.\nPoi applicare le info a tutta la serie è immediato.':
         'After a series pasted as a link: creators and plot of every issue, saved on disk.\nThen applying the info to the whole series is instant.',
-    'Quando ComicsBox rifiuta le richieste il programma non si arrende: aspetta 30 secondi, poi 45, e riprova finché la serie non è completa.\n\nPuò volerci molto tempo, e insistere a lungo potrebbe far bloccare il tuo indirizzo da ComicsBox per più tempo. Si ferma chiudendo la finestra di ricerca.':
-        'When ComicsBox rejects requests the program does not give up: it waits 30 seconds, then 45, and tries again until the series is complete.\n\nIt can take a long time, and persisting for a long time could get your IP address blocked by ComicsBox for longer. It stops when you close the search window.',
-    "Dopo una serie incollata come link il programma scarica la scheda di ogni albo (autori, trama): almeno 4 secondi l'una, e 30 o 45 secondi di attesa a ogni rifiuto. Per 200 albi ci vuole almeno un quarto d'ora, spesso di più.\n\nTante richieste di fila potrebbero far bloccare il tuo indirizzo da ComicsBox per un po'. Le schede scaricate restano salvate; il download va avanti solo con la finestra di ricerca aperta (Stop o chiuderla lo fermano).":
-        'After a series pasted as a link the program downloads the entry for every issue (creators, plot): at least 4 seconds each, and 30 or 45 seconds of waiting after each rejection. 200 issues take at least 15 minutes, often more.\n\nMany requests in a row could get your IP address blocked by ComicsBox for a while. The downloaded entries remain saved; the download continues only while the search window is open (Stop or closing it stops it).',
+    'Quando ComicsBox rifiuta le richieste il programma non si arrende: aspetta 30 secondi, poi 45, e riprova finché la serie non è completa.\n\nPuò volerci molto tempo, e insistere a lungo potrebbe far bloccare il tuo indirizzo da ComicsBox per più tempo. Si ferma chiudendo la ricerca.':
+        'When ComicsBox rejects requests the program does not give up: it waits 30 seconds, then 45, and tries again until the series is complete.\n\nIt can take a long time, and persisting for a long time could get your IP address blocked by ComicsBox for longer. It stops when you close the search.',
+    "Dopo una serie incollata come link il programma scarica la scheda di ogni albo (autori, trama): almeno 4 secondi l'una, e 30 o 45 secondi di attesa a ogni rifiuto. Per 200 albi ci vuole almeno un quarto d'ora, spesso di più.\n\nTante richieste di fila potrebbero far bloccare il tuo indirizzo da ComicsBox per un po'. Le schede scaricate restano salvate; il download va avanti solo con la ricerca aperta (Stop o chiuderla lo fermano).":
+        'After a series pasted as a link the program downloads the entry for every issue (creators, plot): at least 4 seconds each, and 30 or 45 seconds of waiting after each rejection. 200 issues take at least 15 minutes, often more.\n\nMany requests in a row could get your IP address blocked by ComicsBox for a while. The downloaded entries remain saved; the download continues only while the search is open (Stop or closing it stops it).',
     'ComicsBox':
         'ComicsBox',
     'Schede degli albi scaricate: {fatte} di {totale}.':
@@ -1256,8 +1252,8 @@ EN = {
         'Issue entry download stopped: {fatte} of {totale}, the downloaded entries remain saved.',
     'ComicsBox ha rifiutato: riprovo fra {s} s.':
         'ComicsBox rejected the request: trying again in {s} s.',
-    '📥 Schede degli albi: {fatte} di {totale}. Quelle già salvate sono subito pronte; il download va avanti solo con questa finestra aperta.':
-        '📥 Issue entries: {fatte} of {totale}. Those already saved are available instantly; the download continues only while this window is open.',
+    '📥 Schede degli albi: {fatte} di {totale}. Quelle già salvate sono subito pronte; il download va avanti solo con la ricerca aperta.':
+        '📥 Issue entries: {fatte} of {totale}. Those already saved are available instantly; the download continues only while the search is open.',
     '(generale)':
         '(general)',
     '«{nome}» esiste già':
@@ -1336,4 +1332,18 @@ EN = {
         'Choose the number ({n} issues):',
     '{n} autori trovati: scegli quello giusto.':
         '{n} authors found: choose the right one.',
+    'Copertina trovata':
+        'Cover found',
+    'Copertina principale':
+        'Main cover',
+    'Copertina del file':
+        "File's cover",
+    'Copertina del file (va a pagina {n})':
+        "File's cover (goes to page {n})",
+    'Torna ai campi':
+        'Back to the fields',
+    'Premi di nuovo per toglierla.':
+        'Press again to remove it.',
+    'Copertine prese: {n}. Si aggiungono con «{pulsante}».':
+        'Covers taken: {n}. They are added with “{pulsante}”.',
 }

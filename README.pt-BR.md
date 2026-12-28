@@ -2,7 +2,7 @@
 
 ![ComicOptimizer](comicoptimizer_banner.png)
 
-### 📚 ComicOptimizer v4.5.0
+### 📚 ComicOptimizer v4.6.0
 
 **A ferramenta completa para organizar, reparar e otimizar a sua biblioteca de quadrinhos digitais.**
 
@@ -30,6 +30,8 @@ Criado com paixão por **Michele** *"Shuren"* **Bancheri**, o ComicOptimizer nas
 <img src="docs/schermate/pt_BR/info.png" alt="Informações e renomear" width="49%"> <img src="docs/schermate/pt_BR/lavoro.png" alt="Lista de trabalho" width="49%">
 
 ### 🆕 Novidades
+
+**v4.6: a busca dentro de *Informações e renomear*.** A busca online não abre mais em uma janela separada: ela ocupa o lugar dos campos, com a lista de quadrinhos sempre à esquerda e as duas capas à direita. A do arquivo é verde e a encontrada é amarela; se você a pegar e ligar *Usar como capa principal*, ela fica verde, e a antiga mostra para qual página vai. *Voltar aos campos* fecha só a busca. Agora também dá para pegar capas para PDF, CBR e pastas: elas entram no novo CBZ com *Salvar informações, converter e mover ▸*. A Biblioteca e a Oficina agora têm a mesma largura, com uma capa a mais por linha.
 
 **v4.5: capas alternativas.** Na busca online, as setas ◀ ▶ embaixo da capa percorrem todas as que o ComicVine ou o Metron têm para a edição. *Pegar todas* ou *Pegar selecionada* as adiciona ao CBZ quando você salva: depois da primeira página, da 2 em diante, ou na frente se você ligar *Usar como capa principal*. A capa do quadrinho sempre continua. Em um quadrinho em WebP elas também viram WebP. Entre as imagens do ComicVine pode haver também páginas internas: dê uma olhada antes de pegar todas.
 

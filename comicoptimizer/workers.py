@@ -30,6 +30,7 @@ from .archives import (
 )
 from .cbz import CBZ_MARK, build_comicinfo, file_status, gia_convertito, read_comicinfo, scelto_jpg, verify_cbz
 from .epub import epub_meta, epub_problem
+from .comicinfo import estensione_immagine
 from .config import opzione
 from .images import _prepare_page, quanti_processi, webp_quality
 from . import history
@@ -693,7 +694,7 @@ class ProcessingWorker(QThread):
             return True
         if task.get('tieni_jpg') and scelto_jpg(task['src']):
             return True                               # «Converti WebP» su tutti: i JPG scelti apposta restano
-        if not task.get('lazy') or any(task.get(k) for k in ('info', 'dest', 'extra_srcs', 'title', 'edited')):
+        if not task.get('lazy') or any(task.get(k) for k in ('info', 'dest', 'extra_srcs', 'title', 'edited', 'copertine')):
             return False
         if not (self.to_webp or task.get('grigi')):
             return False
@@ -799,6 +800,14 @@ class ProcessingWorker(QThread):
             try:
                 if not img_list:                      # es. editor con tutte le pagine tolte
                     raise RuntimeError(tr("nessuna pagina: il fumetto non viene sostituito"))
+                if task.get('copertine'):             # prese dalla ricerca online: come scrivi_cbz sui CBZ
+                    dati, davanti = task['copertine']
+                    nuove = []
+                    for i, d in enumerate(dati):
+                        nuove.append(os.path.join(out, f"copertina_{i}{estensione_immagine(d)}"))
+                        with open(nuove[-1], "wb") as f:
+                            f.write(d)
+                    img_list = nuove + img_list if davanti else img_list[:1] + nuove + img_list[1:]
                 grigi = 2 if task.get('grigi') else (1 if opzione("lavoro/grigi", False) else 0)
                 pages = self._build_pages(pool, img_list, out, orig_p, start_p, summary, grigi)
                 if pages is None:
@@ -813,7 +822,7 @@ class ProcessingWorker(QThread):
                     ci = ci if ci and os.path.exists(ci) else None
                     if ci or task.get('info'):
                         z.writestr("ComicInfo.xml",
-                                   build_comicinfo(ci, len(pages), task.get('edited', False),
+                                   build_comicinfo(ci, len(pages), bool(task.get('edited') or task.get('copertine')),
                                                    task.get('title'), task.get('info')))
                         log.info("  ComicInfo.xml " + ("con le info nuove" if task.get('info') else "conservato"))
                     firma = self._firma(task, grigi) if task.get('tieni_originale') else self._parametri(task, grigi)

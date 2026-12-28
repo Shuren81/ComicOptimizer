@@ -2,6 +2,16 @@
 
 From 3.14 every entry is in English and in Italian. · Dalla 3.14 ogni voce è in inglese e in italiano.
 
+## [4.6.0] — 2026-12-28
+
+- **Online search inside *Info and rename*:** it no longer opens in a separate window, it takes the place of the fields. On the left the list of comics stays in view, on the right you see both covers: the file's one (green) and the one found (yellow). If you take it and turn on *Use as main cover* it becomes green, and the file's one turns grey and says which page it moves to. *Back to the fields* (or Esc) closes only the search. Everything adapts to small monitors.
+- **Covers for PDFs, CBRs and folders too:** they wait together with the info and go into the new CBZ with *Save info, convert and move ▸*, from page 2 on or in front. Before, they were dropped.
+- **Library and Workshop with the same width:** the window no longer changes width between the two, or with few comics. It is a little wider: one more cover per row in the Library (9 with medium thumbnails), up to 8 comics per row in the Workshop. On smaller screens it uses the room there is. In the Library the window height is no longer locked, so you can also resize it.
+
+- **Ricerca online dentro *Info e rinomina*:** non si apre più in una finestra a parte, prende il posto dei campi. A sinistra resta l'elenco dei fumetti, a destra si vedono tutte e due le copertine: quella del file (verde) e quella trovata (gialla). Se la prendi e accendi *Mettila come copertina principale* diventa verde, e quella del file diventa grigia e dice a che pagina va. *Torna ai campi* (o Esc) chiude solo la ricerca. Tutto si adatta ai monitor piccoli.
+- **Copertine anche per PDF, CBR e cartelle:** aspettano insieme alle info ed entrano nel CBZ nuovo con *Salva dati, converti e sposta ▸*, dalla pagina 2 in poi o davanti. Prima andavano perse.
+- **Libreria e Officina larghe uguali:** la finestra non cambia più larghezza fra le due, né con pochi fumetti. È un po' più larga: una copertina in più per riga nella Libreria (9 con le miniature medie), fino a 8 fumetti per riga in Officina. Sugli schermi più piccoli usa lo spazio che c'è. Nella Libreria l'altezza della finestra non è più bloccata: puoi anche ridimensionarla.
+
 ## [4.5.0] — 2026-12-28
 
 - **Alternate covers from ComicVine and Metron:** in the online search, arrows under the cover browse all the images the source has for the issue; which source has more depends on the issue (Metron has 74 for *Absolute Batman* 1, ComicVine none). *Take all* or *Take selected* adds them when you save (CBZ only); press again to remove them. They go after the first page, from page 2 on; with *Use as main cover* the one you are viewing becomes the first page. The comic's own cover always stays. ComicVine doesn't tell covers from inside pages, so have a look before taking them all. *Take selected* and *Use as main cover* work with every source that has a cover, and replace the old *Also use the cover* checkbox. With *Apply automatically…* on, the program moves to the next comic before you can choose the covers: a note under the checkbox now says so.

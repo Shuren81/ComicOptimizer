@@ -2,7 +2,7 @@
 
 ![ComicOptimizer](comicoptimizer_banner.png)
 
-### 📚 ComicOptimizer v4.5.0
+### 📚 ComicOptimizer v4.6.0
 
 **L'outil complet pour gérer, réparer et optimiser votre bibliothèque de BD numériques.**
 
@@ -30,6 +30,8 @@ Développé avec passion par **Michele** *"Shuren"* **Bancheri**, ComicOptimizer
 <img src="docs/schermate/fr/info.png" alt="Infos et renommage" width="49%"> <img src="docs/schermate/fr/lavoro.png" alt="Liste de travail" width="49%">
 
 ### 🆕 Nouveautés
+
+**v4.6 : la recherche dans *Infos et renommage*.** La recherche en ligne ne s'ouvre plus dans une fenêtre à part : elle prend la place des champs, avec la liste des BD toujours à gauche et les deux couvertures à droite. Celle du fichier est verte et celle trouvée est jaune ; si vous la prenez et activez *Utiliser comme couverture principale*, elle devient verte, et l'ancienne indique à quelle page elle va. *Retour aux champs* ferme seulement la recherche. Les couvertures se prennent maintenant aussi pour les PDF, les CBR et les dossiers : elles entrent dans le nouveau CBZ avec *Enregistrer les infos, convertir et déplacer ▸*. La Bibliothèque et l'Atelier ont maintenant la même largeur, avec une couverture de plus par ligne.
 
 **v4.5 : couvertures alternatives.** Dans la recherche en ligne, les flèches ◀ ▶ sous la couverture parcourent toutes celles que ComicVine ou Metron possèdent pour le numéro. *Tout prendre* ou *Prendre la sélection* les ajoute au CBZ à l'enregistrement : après la première page, à partir de la 2, ou devant si vous activez *Utiliser comme couverture principale*. La couverture de la BD reste toujours. Dans une BD en WebP, elles passent aussi en WebP. Les images de ComicVine peuvent aussi contenir des pages intérieures : jetez un œil avant de tout prendre.
 

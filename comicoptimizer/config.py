@@ -4,7 +4,7 @@ import os
 import sys
 
 # --- VERSIONE (unica fonte: usata da titolo, popup e log) ---
-APP_VERSION = "4.5.0"
+APP_VERSION = "4.6.0"
 
 # --- COSTANTI ELABORAZIONE ---
 WEBP_QUALITY  = 85       # qualità WebP (0-100), il livello Medio
@@ -65,6 +65,4 @@ CARD_SPACING = 15    # spacing tra card nella griglia
 
 CARD_MARGIN  = 15    # margine esterno della griglia
 
-COLS_DEFAULT = 4     # colonne all'avvio
-
-COLS_MAX     = 7     # massimo assoluto di colonne
+COLS_MAX     = 8     # colonne al massimo (finestra non massimizzata): con 8 in Libreria ci stanno 9 miniature medie

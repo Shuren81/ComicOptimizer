@@ -8,13 +8,14 @@ import threading
 import time
 
 from PyQt6 import sip
-from PyQt6.QtCore import QObject, QSettings, Qt, QTimer, QUrl, pyqtSignal
+from PyQt6.QtCore import QEventLoop, QObject, QSettings, Qt, QTimer, QUrl, pyqtSignal
 from PyQt6.QtGui import QDesktopServices, QImage, QPixmap
 from PyQt6.QtWidgets import (
     QAbstractItemView,
     QCheckBox,
     QComboBox,
     QDialog,
+    QFrame,
     QGridLayout,
     QGroupBox,
     QHBoxLayout,
@@ -28,6 +29,7 @@ from PyQt6.QtWidgets import (
     QPushButton,
     QScrollArea,
     QSpinBox,
+    QStackedWidget,
     QTextEdit,
     QVBoxLayout,
     QWidget,
@@ -227,23 +229,35 @@ class VistaCopertina(QScrollArea):
         self.presa = None
 
 
+# sfondo e bordo dei riquadri delle copertine durante la ricerca: verde quella che resta (o diventa) la principale
+RIQUADRI = {"verde": ("#1b5e20", "#43a047"), "giallo": ("#6b5000", "#ffca28"), "grigio": ("#263238", "#607d8b")}
+
+
+def colora_riquadro(riquadro, colore):
+    sfondo, bordo = RIQUADRI[colore]
+    riquadro.setObjectName("riquadro")
+    riquadro.setStyleSheet(f"#riquadro {{ background: {sfondo}; border: 2px solid {bordo}; border-radius: 6px; margin: 0; }}")
+
+
 def senza_zeri(testo):
     """"Green Lantern 040 (2026)" → "Green Lantern 40 (2026)": gli zeri davanti al numero confondono
     la ricerca (in cima finirebbero il 4, il 5…)."""
     return re.sub(r"\b0+(?=\d)", "", testo)
 
 
-class SearchDialog(QDialog):
-    """Ricerca online. Con "Applica", `scelti` contiene i campi del risultato. In una sequenza di file
-    (`posizione` = "3 di 12") c'è anche "Salta": la finestra si chiude con `saltato` = True."""
+class SearchDialog(QWidget):
+    """Ricerca online, dentro «Info e rinomina» al posto dei campi; `riquadro` (la copertina trovata) va nella
+    colonna delle copertine. Con "Applica", `scelti` contiene i campi del risultato. In una sequenza di file
+    (`posizione` = "3 di 12") c'è anche "Salta": la ricerca si chiude con `saltato` = True."""
     ultimo_autore = ""                                # riproposto al fumetto dopo
+    copertina_file = pyqtSignal(int)                  # la pagina dove va quella del file; 1: resta la principale
 
     def __init__(self, nome_file, valori, parent=None, posizione=""):
         super().__init__(parent)
         self.setWindowTitle(tr("Ricerca online — {posizione}: {nome}", posizione=posizione, nome=nome_file) if posizione
                             else tr("Ricerca online"))
         self.saltato = False
-        fit_dialog_to_screen(self, 980, 860, min_w=640, min_h=460)
+        self.giro, self.esito = None, 0               # vedi exec()
         self.scelti = None
         self.copertine_scelte = []                    # byte delle copertine prese, nell'ordine in cui vanno
         self.nome_file = nome_file
@@ -275,10 +289,13 @@ class SearchDialog(QDialog):
         self._scaricando = False                      # «Scarica le schede di tutti gli albi» in corso
         cb_ferma.clear()
 
-        principale = QHBoxLayout(self)
-        sinistra, destra = QVBoxLayout(), QVBoxLayout()
-        principale.addLayout(sinistra, 3)
-        principale.addLayout(destra, 2)
+        sinistra = QVBoxLayout(self)
+        sinistra.setContentsMargins(0, 0, 0, 0)
+        self.riquadro = QFrame(self)
+        destra = QVBoxLayout(self.riquadro)
+        self.titolo_copertina = QLabel(tr("Copertina trovata"))
+        self.titolo_copertina.setAlignment(Qt.AlignmentFlag.AlignCenter)
+        destra.addWidget(self.titolo_copertina)
 
         griglia = QGridLayout()
         self.combo_fonte = QComboBox()
@@ -361,7 +378,7 @@ class SearchDialog(QDialog):
         self.filtro = QLineEdit()
         sinistra.addWidget(self.filtro)
         self.lista = QListWidget()
-        sinistra.addWidget(self.lista, 1)
+        sinistra.addWidget(self.lista, 3)
         # ComicsBox: scelta una serie, qui sotto i suoi albi già salvati sul disco
         self.serie_aperta, self.albi_serie, self.albi_visibili = None, [], []
         self.riquadro_albi = QWidget()
@@ -380,7 +397,12 @@ class SearchDialog(QDialog):
         self.albi = QListWidget()
         colonna.addWidget(self.albi, 1)
         self.riquadro_albi.hide()
-        sinistra.addWidget(self.riquadro_albi, 1)
+        sinistra.addWidget(self.riquadro_albi, 3)
+        sinistra.addWidget(QLabel(tr("Campi da importare:")))
+        self.anteprima = QTextEdit()
+        self.anteprima.setReadOnly(True)
+        self.anteprima.setAcceptRichText(False)
+        sinistra.addWidget(self.anteprima, 2)
         self.testo_applica = tr("Applica ai campi e vai al prossimo") if posizione else tr("Applica ai campi")
         self.b_applica = QPushButton(self.testo_applica)
         set_variant(self.b_applica, "success")
@@ -393,7 +415,7 @@ class SearchDialog(QDialog):
             b_salta.setAutoDefault(False)
             b_salta.clicked.connect(self._salta)
             riga.addWidget(b_salta)
-        b_chiudi = QPushButton(tr("Chiudi"))
+        b_chiudi = QPushButton(tr("Torna ai campi"))
         set_variant(b_chiudi, "muted")
         b_chiudi.setToolTip(tr("Chiude la ricerca senza importare niente"))
         b_chiudi.setAutoDefault(False)
@@ -425,7 +447,7 @@ class SearchDialog(QDialog):
 
         self.copertina = VistaCopertina()             # cresce con la finestra
         self.copertina.imposta(None, "Nessuna copertina")
-        destra.addWidget(self.copertina, 3)
+        destra.addWidget(self.copertina, 1)
         riga_frecce, riga_prendi = QHBoxLayout(), QHBoxLayout()
         self.b_indietro, self.b_avanti = QPushButton("◀"), QPushButton("▶")
         self.b_indietro.setToolTip(tr("Copertina precedente"))
@@ -441,7 +463,7 @@ class SearchDialog(QDialog):
         self.b_tutte.setToolTip(tr("Fra le immagini di ComicVine può esserci anche qualche pagina interna:\n"
                                    "sfogliale con le frecce e togli quelle che non vuoi."))
         self.b_una = QPushButton(tr("Prendi selezionata"))
-        self.b_una.setToolTip(tr("Solo per i CBZ. Premi di nuovo per toglierla."))
+        self.b_una.setToolTip(tr("Premi di nuovo per toglierla."))
         self.b_tutte.clicked.connect(lambda: self._prendi(self._indirizzi()))
         self.b_una.clicked.connect(lambda: self._prendi([self.copertina_corrente]))
         for b in (self.b_tutte, self.b_una):
@@ -456,13 +478,9 @@ class SearchDialog(QDialog):
         self.principale.setToolTip(tr("Accesa: la copertina che stai vedendo diventa la prima pagina, poi le altre prese,\n"
                                       "poi quella del fumetto. Spenta: vanno dopo la prima pagina, dalla 2 in poi."))
         self.principale.setChecked(_settings().value("ricerca/copertina_principale", False, type=bool))
-        self.principale.toggled.connect(lambda acceso: _settings().setValue("ricerca/copertina_principale", acceso))
+        self.principale.toggled.connect(lambda acceso: (_settings().setValue("ricerca/copertina_principale", acceso),
+                                                        self._aggiorna_prese()))
         destra.addWidget(self.principale)
-        destra.addWidget(QLabel(tr("Campi da importare:")))
-        self.anteprima = QTextEdit()
-        self.anteprima.setReadOnly(True)
-        self.anteprima.setAcceptRichText(False)
-        destra.addWidget(self.anteprima, 1)
 
         self.timer = QTimer(self)
         self.timer.setInterval(500)
@@ -490,6 +508,20 @@ class SearchDialog(QDialog):
     def fonte(self):
         return FONTI_RICERCA[self.combo_fonte.currentText()]
 
+    def exec(self):
+        """Come QDialog.exec: torna quando si preme Applica, Salta (1) o Torna ai campi (0)."""
+        self.giro = QEventLoop(self)
+        self.show()
+        self.query.setFocus()
+        self.giro.exec()
+        return self.esito
+
+    def accept(self):
+        self.done(1)
+
+    def reject(self):
+        self.done(0)
+
     def done(self, esito):
         cb_ferma.set()                                # niente attese né download dopo la chiusura
         self.chiusa = True
@@ -497,7 +529,9 @@ class SearchDialog(QDialog):
         self.id_ricerca += 1                          # ricerca ancora in corso: niente avvisi a finestra chiusa
         self.timer.stop()
         self.timer_dettagli.stop()
-        super().done(esito)
+        self.esito = esito
+        if self.giro:
+            self.giro.quit()
 
     def _casella_comicsbox(self, chiave, casella, acceso):
         """Accesa la prima volta: un avviso con i rischi (con «Non mostrare più»); Annulla la rispegne."""
@@ -505,12 +539,12 @@ class SearchDialog(QDialog):
             testo = (tr("Quando ComicsBox rifiuta le richieste il programma non si arrende: aspetta 30 secondi, poi 45, "
                         "e riprova finché la serie non è completa.\n\nPuò volerci molto tempo, e insistere a lungo "
                         "potrebbe far bloccare il tuo indirizzo da ComicsBox per più tempo. Si ferma chiudendo la "
-                        "finestra di ricerca.") if chiave == "insisti" else
+                        "ricerca.") if chiave == "insisti" else
                      tr("Dopo una serie incollata come link il programma scarica la scheda di ogni albo (autori, "
                         "trama): almeno 4 secondi l'una, e 30 o 45 secondi di attesa a ogni rifiuto. Per 200 albi "
                         "ci vuole almeno un quarto d'ora, spesso di più.\n\nTante richieste di fila potrebbero far "
                         "bloccare il tuo indirizzo da ComicsBox per un po'. Le schede scaricate restano salvate; il "
-                        "download va avanti solo con la finestra di ricerca aperta (Stop o chiuderla lo fermano)."))
+                        "download va avanti solo con la ricerca aperta (Stop o chiuderla lo fermano)."))
             box = QMessageBox(QMessageBox.Icon.Warning, tr("ComicsBox"), testo,
                               QMessageBox.StandardButton.Ok | QMessageBox.StandardButton.Cancel, self)
             non_piu = QCheckBox(tr("Non mostrare più questo avviso"))
@@ -570,7 +604,7 @@ class SearchDialog(QDialog):
     def _aggiorna_schede(self):
         fatte, totale = cb_schede.get("fatte", 0), cb_schede.get("totale", 0)
         self.banner_serie.setText(tr("📥 Schede degli albi: {fatte} di {totale}. Quelle già salvate sono subito pronte; "
-                                     "il download va avanti solo con questa finestra aperta.", fatte=fatte, totale=totale)
+                                     "il download va avanti solo con la ricerca aperta.", fatte=fatte, totale=totale)
                                   + self._riprovo_fra())
         self.barra_serie.setRange(0, max(totale, 1))
         self.barra_serie.setValue(fatte)
@@ -869,6 +903,11 @@ class SearchDialog(QDialog):
             presa = bool(urls) and self.prese.issuperset(sue)
             b.setChecked(presa)
             set_variant(b, "success" if presa else "")
+        prese = len(self.prese.intersection(urls)) if self.principale.isChecked() else 0
+        prima = bool(prese) and url in self.prese     # quella che si vede diventa la prima pagina
+        colora_riquadro(self.riquadro, "verde" if prima else "giallo")
+        self.titolo_copertina.setText(tr("Copertina principale") if prima else tr("Copertina trovata"))
+        self.copertina_file.emit(prese + 1)
 
     def _scarica(self, url, poi):
         self.in_download.add(url)
@@ -1267,6 +1306,7 @@ class MetadataDialog(QDialog):
         self._caricamento = False
         self.percorso_copertina = None
         self.lettura_copertina = False
+        self.ricerca = None                           # la SearchDialog aperta al posto dei campi
         self.ultima_lingua = normalizza_lingua(_settings().value("metadati/ultima_lingua", "") or "") or ""
 
         principale = QHBoxLayout(self)
@@ -1276,7 +1316,9 @@ class MetadataDialog(QDialog):
         # Scorrono solo i campi: Salva e Rinomina restano sempre in vista
         campi = QWidget()
         colonna = QVBoxLayout(campi)
-        destra = QVBoxLayout()
+        pagina = QWidget()
+        destra = QVBoxLayout(pagina)
+        destra.setContentsMargins(0, 0, 0, 0)
         scorri = QScrollArea()
         scorri.setWidgetResizable(True)
         scorri.setHorizontalScrollBarPolicy(Qt.ScrollBarPolicy.ScrollBarAlwaysOff)
@@ -1284,7 +1326,9 @@ class MetadataDialog(QDialog):
         destra.addWidget(scorri, 1)
         self._costruisci_campi(colonna, destra)
         self._costruisci_rinomina(destra)
-        principale.addLayout(destra, 6)
+        self.centro = QStackedWidget()                # i campi, o la ricerca online
+        self.centro.addWidget(pagina)
+        principale.addWidget(self.centro, 6)
         self._costruisci_copertina(principale)
 
         for nome in self.paths:
@@ -1296,9 +1340,15 @@ class MetadataDialog(QDialog):
     # --- costruzione ---
 
     def _costruisci_copertina(self, principale):
-        gruppo = QGroupBox(tr("Copertina"))
-        v = QVBoxLayout(gruppo)
-        riga = QHBoxLayout()
+        self.gruppo_copertina = QGroupBox(tr("Copertina"))
+        v = QVBoxLayout(self.gruppo_copertina)
+        self.titolo_copertina = QLabel()              # solo durante la ricerca, al posto dello zoom
+        self.titolo_copertina.setAlignment(Qt.AlignmentFlag.AlignCenter)
+        self.titolo_copertina.hide()
+        v.addWidget(self.titolo_copertina)
+        self.riga_zoom = QWidget()
+        riga = QHBoxLayout(self.riga_zoom)
+        riga.setContentsMargins(0, 0, 0, 0)
         riga.addWidget(QLabel(tr("Zoom:")))
         self.combo_zoom = QComboBox()
         self.combo_zoom.addItem(tr("x1 (Adatta)"), 1)
@@ -1307,10 +1357,12 @@ class MetadataDialog(QDialog):
         self.combo_zoom.currentIndexChanged.connect(lambda: self.vista_copertina.zoom(self.combo_zoom.currentData()))
         riga.addWidget(self.combo_zoom)
         riga.addStretch()
-        v.addLayout(riga)
+        v.addWidget(self.riga_zoom)
         self.vista_copertina = VistaCopertina()
         v.addWidget(self.vista_copertina, 1)
-        principale.addWidget(gruppo, 6)
+        self.colonna_copertine = QVBoxLayout()
+        self.colonna_copertine.addWidget(self.gruppo_copertina, 5)
+        principale.addLayout(self.colonna_copertine, 6)
 
     def _costruisci_sinistra(self, l):
         l.addWidget(QLabel(tr("Fumetti (Ctrl o Maiusc per selezionarne più di uno):")))
@@ -1319,7 +1371,7 @@ class MetadataDialog(QDialog):
         self.lista.setMinimumWidth(320)               # i nomi dei file sono lunghi: mai più stretta di così
         l.addWidget(self.lista, 1)
 
-        gruppo = QGroupBox(tr("Estrazione dal nome"))
+        gruppo = self.gruppo_estrazione = QGroupBox(tr("Estrazione dal nome"))
         griglia = QGridLayout(gruppo)
         griglia.setColumnStretch(0, 1)
         griglia.setColumnStretch(1, 1)
@@ -1763,9 +1815,57 @@ class MetadataDialog(QDialog):
 
     # --- ricerca ---
 
+    def _mostra_ricerca(self, ricerca):
+        """La ricerca al posto dei campi, con le due copertine a destra. L'elenco si vede ma non si tocca."""
+        self.ricerca = ricerca
+        self.setWindowTitle(ricerca.windowTitle())
+        self.lista.setEnabled(False)
+        self.gruppo_estrazione.setEnabled(False)
+        self.combo_zoom.setCurrentIndex(0)
+        self.riga_zoom.hide()
+        self.gruppo_copertina.setTitle("")
+        self.titolo_copertina.show()
+        ricerca.copertina_file.connect(self._colora_copertina)
+        self._colora_copertina(1)
+        self.centro.addWidget(ricerca)
+        self.centro.setCurrentWidget(ricerca)
+        self.colonna_copertine.addWidget(ricerca.riquadro, 6)
+        ricerca.riquadro.show()
+
+    def _colora_copertina(self, pagina):
+        colora_riquadro(self.gruppo_copertina, "verde" if pagina == 1 else "grigio")
+        self.titolo_copertina.setText(tr("Copertina del file") if pagina == 1 else
+                                      tr("Copertina del file (va a pagina {n})", n=pagina))
+
+    def _togli_ricerca(self):
+        ricerca, self.ricerca = self.ricerca, None
+        ricerca.copertina_file.disconnect(self._colora_copertina)
+        self.centro.removeWidget(ricerca)
+        self.colonna_copertine.removeWidget(ricerca.riquadro)
+        ricerca.riquadro.setParent(ricerca)           # nascosta con lei
+        ricerca.hide()
+        self.setWindowTitle(tr("Info e rinomina"))
+        self.lista.setEnabled(True)
+        self.gruppo_estrazione.setEnabled(True)
+        self.titolo_copertina.hide()
+        self.riga_zoom.show()
+        self.gruppo_copertina.setStyleSheet("")
+        self.gruppo_copertina.setTitle(tr("Copertina"))
+
+    def keyPressEvent(self, evento):
+        if self.ricerca and evento.key() == Qt.Key.Key_Escape:
+            self.ricerca.reject()                     # Esc chiude la ricerca, non tutta la finestra
+        else:
+            super().keyPressEvent(evento)
+
+    def done(self, esito):
+        if self.ricerca:                              # chiusa con la X durante la ricerca
+            self.ricerca.reject()
+        super().done(esito)
+
     def apri_ricerca(self):
         """Ricerca online del fumetto selezionato. Con più fumetti selezionati, uno alla volta: "Applica"
-        passa al successivo (la lista e la copertina lo seguono), "Salta" lo lascia com'è, "Chiudi" smette."""
+        passa al successivo (la lista e la copertina lo seguono), "Salta" lo lascia com'è, "Torna ai campi" smette."""
         coda = list(self.selezione)
         for n, percorso in enumerate(coda, 1):
             if len(coda) > 1:
@@ -1776,15 +1876,17 @@ class MetadataDialog(QDialog):
             # (ComicsBox li tiene in memoria: rifarla chiede di nuovo le pagine al sito, che limita le richieste)
             if n > 1 and not finestra.risultati:
                 QTimer.singleShot(0, finestra.cerca)
-            if not finestra.exec():
-                break                                 # Chiudi
+            self._mostra_ricerca(finestra)
+            esito = finestra.exec()
+            self._togli_ricerca()
+            if not esito:
+                break                                 # Torna ai campi
             if finestra.copertine_scelte:
-                if file_status(percorso) in (1, 3):
-                    self.copertine_nuove[percorso] = (finestra.copertine_scelte, finestra.principale.isChecked())
-                    self.stato.setText(tr("Copertine prese: {n}. Si aggiungono salvando.", n=len(finestra.copertine_scelte)))
-                else:
-                    QMessageBox.information(self, tr("Ricerca"), tr("La copertina si aggiunge solo ai CBZ: «{nome}» non lo è.",
-                                                                    nome=os.path.basename(percorso)))
+                self.copertine_nuove[percorso] = (finestra.copertine_scelte, finestra.principale.isChecked())
+                n = len(finestra.copertine_scelte)
+                self.stato.setText(tr("Copertine prese: {n}. Si aggiungono salvando.", n=n) if file_status(percorso) in (1, 3)
+                                   else tr("Copertine prese: {n}. Si aggiungono con «{pulsante}».", n=n,
+                                           pulsante=self.b_converti.text()))
             for campo, valore in (finestra.scelti or {}).items():
                 if campo in self.caselle:
                     self.svuota[campo].setChecked(False)
@@ -1826,8 +1928,12 @@ class MetadataDialog(QDialog):
             else:
                 conversioni[p] = completi
         for p in self.copertine_nuove:
-            cbz.setdefault(p, {})
-        if self.copertine_nuove:
+            if file_status(p) in (1, 3):
+                cbz.setdefault(p, {})
+            elif p not in self.conversioni:           # come le info: entrano convertendo il file
+                conversioni.setdefault(p, dict(self._dati(p)))
+            else:
+                continue
             coinvolti.add("copertina")
         return cbz, conversioni, coinvolti, errori
 

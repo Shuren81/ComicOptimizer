@@ -643,8 +643,6 @@ PT_BR = {
         'Entre as imagens do ComicVine pode haver também páginas internas:\npercorra com as setas e remova as que não quiser.',
     'Prendi selezionata':
         'Pegar selecionada',
-    'Solo per i CBZ. Premi di nuovo per toglierla.':
-        'Só para CBZ. Aperte de novo para removê-la.',
     '⚠ Se è accesa, le copertine alternative vengono saltate. Spegnila per sceglierle.':
         '⚠ Com esta opção ligada, as capas alternativas são ignoradas. Desligue-a para escolhê-las.',
     'Mettila come copertina principale':
@@ -785,8 +783,6 @@ PT_BR = {
         '{n} de {totale}',
     'Copertine prese: {n}. Si aggiungono salvando.':
         'Capas escolhidas: {n}. Serão adicionadas ao salvar.',
-    'La copertina si aggiunge solo ai CBZ: «{nome}» non lo è.':
-        'A capa só pode ser adicionada a arquivos CBZ: “{nome}” não é um deles.',
     'Lingua non riconosciuta':
         'Idioma não reconhecido',
     'Scrivi il nome (es. Italiano) o il codice (es. it). Nessun file è stato scritto.':
@@ -1269,10 +1265,10 @@ PT_BR = {
         'Baixar também as fichas de todas as edições da série (muito lento)',
     'Dopo una serie incollata come link: autori e trama di ogni albo, salvati sul disco.\nPoi applicare le info a tutta la serie è immediato.':
         'Depois de uma série colada como link: autores e enredo de cada edição, salvos no disco.\nAí, aplicar as informações à série inteira é imediato.',
-    'Quando ComicsBox rifiuta le richieste il programma non si arrende: aspetta 30 secondi, poi 45, e riprova finché la serie non è completa.\n\nPuò volerci molto tempo, e insistere a lungo potrebbe far bloccare il tuo indirizzo da ComicsBox per più tempo. Si ferma chiudendo la finestra di ricerca.':
-        'Quando o ComicsBox recusa as solicitações, o programa não desiste: espera 30 segundos, depois 45, e tenta de novo até completar a série.\n\nPode demorar muito, e insistir por muito tempo pode fazer o ComicsBox bloquear seu endereço por mais tempo. Para interromper, feche a janela de busca.',
-    "Dopo una serie incollata come link il programma scarica la scheda di ogni albo (autori, trama): almeno 4 secondi l'una, e 30 o 45 secondi di attesa a ogni rifiuto. Per 200 albi ci vuole almeno un quarto d'ora, spesso di più.\n\nTante richieste di fila potrebbero far bloccare il tuo indirizzo da ComicsBox per un po'. Le schede scaricate restano salvate; il download va avanti solo con la finestra di ricerca aperta (Stop o chiuderla lo fermano).":
-        'Depois de uma série colada como link, o programa baixa a ficha de cada edição (autores, enredo): pelo menos 4 segundos cada, e 30 ou 45 segundos de espera a cada recusa. Para 200 edições leva pelo menos quinze minutos, muitas vezes mais.\n\nMuitas solicitações seguidas podem fazer o ComicsBox bloquear seu endereço por um tempo. As fichas baixadas ficam salvas; o download só continua com a janela de busca aberta (Parar ou fechá-la o interrompe).',
+    'Quando ComicsBox rifiuta le richieste il programma non si arrende: aspetta 30 secondi, poi 45, e riprova finché la serie non è completa.\n\nPuò volerci molto tempo, e insistere a lungo potrebbe far bloccare il tuo indirizzo da ComicsBox per più tempo. Si ferma chiudendo la ricerca.':
+        'Quando o ComicsBox recusa as solicitações, o programa não desiste: espera 30 segundos, depois 45, e tenta de novo até completar a série.\n\nPode demorar muito, e insistir por muito tempo pode fazer o ComicsBox bloquear seu endereço por mais tempo. Para interromper, feche a busca.',
+    "Dopo una serie incollata come link il programma scarica la scheda di ogni albo (autori, trama): almeno 4 secondi l'una, e 30 o 45 secondi di attesa a ogni rifiuto. Per 200 albi ci vuole almeno un quarto d'ora, spesso di più.\n\nTante richieste di fila potrebbero far bloccare il tuo indirizzo da ComicsBox per un po'. Le schede scaricate restano salvate; il download va avanti solo con la ricerca aperta (Stop o chiuderla lo fermano).":
+        'Depois de uma série colada como link, o programa baixa a ficha de cada edição (autores, enredo): pelo menos 4 segundos cada, e 30 ou 45 segundos de espera a cada recusa. Para 200 edições leva pelo menos quinze minutos, muitas vezes mais.\n\nMuitas solicitações seguidas podem fazer o ComicsBox bloquear seu endereço por um tempo. As fichas baixadas ficam salvas; o download só continua com a busca aberta (Parar ou fechá-la o interrompe).',
     'ComicsBox':
         'ComicsBox',
     'Schede degli albi scaricate: {fatte} di {totale}.':
@@ -1281,8 +1277,8 @@ PT_BR = {
         'Download das fichas interrompido: {fatte} de {totale}; as baixadas ficam salvas.',
     'ComicsBox ha rifiutato: riprovo fra {s} s.':
         'O ComicsBox recusou: nova tentativa em {s} s.',
-    '📥 Schede degli albi: {fatte} di {totale}. Quelle già salvate sono subito pronte; il download va avanti solo con questa finestra aperta.':
-        '📥 Fichas das edições: {fatte} de {totale}. As já salvas ficam prontas na hora; o download só continua com esta janela aberta.',
+    '📥 Schede degli albi: {fatte} di {totale}. Quelle già salvate sono subito pronte; il download va avanti solo con la ricerca aperta.':
+        '📥 Fichas das edições: {fatte} de {totale}. As já salvas ficam prontas na hora; o download só continua com a busca aberta.',
     '(generale)':
         '(geral)',
     '«{nome}» esiste già':
@@ -1361,4 +1357,18 @@ PT_BR = {
         'Escolha o número ({n} edições):',
     '{n} autori trovati: scegli quello giusto.':
         '{n} autores encontrados: escolha o certo.',
+    'Copertina trovata':
+        'Capa encontrada',
+    'Copertina principale':
+        'Capa principal',
+    'Copertina del file':
+        'Capa do arquivo',
+    'Copertina del file (va a pagina {n})':
+        'Capa do arquivo (vai para a página {n})',
+    'Torna ai campi':
+        'Voltar aos campos',
+    'Premi di nuovo per toglierla.':
+        'Pressione de novo para removê-la.',
+    'Copertine prese: {n}. Si aggiungono con «{pulsante}».':
+        'Capas escolhidas: {n}. São adicionadas com “{pulsante}”.',
 }

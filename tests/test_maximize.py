@@ -34,14 +34,14 @@ w.show()
 w.import_files(paths)
 QTest.qWait(100)
 normal_w = w.width()
-assert w._grid_cols == 7 and w.minimumWidth() == w.maximumWidth() == normal_w
+assert w._grid_cols == 8 and w.minimumWidth() == w.maximumWidth() == normal_w
 
 # massimizzata: più colonne, banner più largo, niente larghezza fissa
 w.showMaximized()
 QTest.qWait(300)
 m = w.centralWidget().layout().contentsMargins()
 assert w.isMaximized() and w.width() > normal_w
-assert w._grid_cols == w._cols_fit(w.width(), 50) and w._grid_cols > 7, (w._grid_cols, w.width())
+assert w._grid_cols == w._cols_fit(w.width(), 50) and w._grid_cols > 8, (w._grid_cols, w.width())
 assert w.grid_l.itemAtPosition(0, w._grid_cols - 1) is not None       # la prima fila è piena
 assert w.title_lbl.pixmap().width() == min(w.width() - m.left() - m.right(), 2000)
 assert w.grid_w.width() <= w.scroll.viewport().width()                # tutte le card visibili
@@ -52,7 +52,7 @@ assert abs(left - right) <= 20, (left, right)                         # griglia 
 # di nuovo normale: torna la larghezza calcolata
 w.showNormal()
 QTest.qWait(300)
-assert not w.isMaximized() and w._grid_cols == 7 and w.width() == normal_w
+assert not w.isMaximized() and w._grid_cols == 8 and w.width() == normal_w
 assert w.minimumWidth() == w.maximumWidth()
 w._closing = True
 print("TUTTO OK")

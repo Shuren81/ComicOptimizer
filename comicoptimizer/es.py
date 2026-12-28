@@ -643,8 +643,6 @@ ES = {
         'Entre las imágenes de ComicVine puede haber también páginas interiores:\nrecórrelas con las flechas y quita las que no quieras.',
     'Prendi selezionata':
         'Tomar seleccionada',
-    'Solo per i CBZ. Premi di nuovo per toglierla.':
-        'Solo para los CBZ. Pulsa otra vez para quitarla.',
     '⚠ Se è accesa, le copertine alternative vengono saltate. Spegnila per sceglierle.':
         '⚠ Con esta opción activada, las portadas alternativas se omiten. Desactívala para elegirlas.',
     'Mettila come copertina principale':
@@ -785,8 +783,6 @@ ES = {
         '{n} de {totale}',
     'Copertine prese: {n}. Si aggiungono salvando.':
         'Portadas elegidas: {n}. Se añaden al guardar.',
-    'La copertina si aggiunge solo ai CBZ: «{nome}» non lo è.':
-        'La portada solo se puede añadir a los CBZ: «{nome}» no lo es.',
     'Lingua non riconosciuta':
         'Idioma no reconocido',
     'Scrivi il nome (es. Italiano) o il codice (es. it). Nessun file è stato scritto.':
@@ -1269,10 +1265,10 @@ ES = {
         'Descargar también las fichas de todos los números de la serie (muy lento)',
     'Dopo una serie incollata come link: autori e trama di ogni albo, salvati sul disco.\nPoi applicare le info a tutta la serie è immediato.':
         'Después de una serie pegada como enlace: autores y argumento de cada número, guardados en el disco.\nLuego, aplicar la información a toda la serie es inmediato.',
-    'Quando ComicsBox rifiuta le richieste il programma non si arrende: aspetta 30 secondi, poi 45, e riprova finché la serie non è completa.\n\nPuò volerci molto tempo, e insistere a lungo potrebbe far bloccare il tuo indirizzo da ComicsBox per più tempo. Si ferma chiudendo la finestra di ricerca.':
-        'Cuando ComicsBox rechaza las peticiones, el programa no se rinde: espera 30 segundos, luego 45, y vuelve a intentarlo hasta completar la serie.\n\nPuede tardar mucho, e insistir durante mucho tiempo podría hacer que ComicsBox bloquee tu dirección IP durante más tiempo. Se detiene al cerrar la ventana de búsqueda.',
-    "Dopo una serie incollata come link il programma scarica la scheda di ogni albo (autori, trama): almeno 4 secondi l'una, e 30 o 45 secondi di attesa a ogni rifiuto. Per 200 albi ci vuole almeno un quarto d'ora, spesso di più.\n\nTante richieste di fila potrebbero far bloccare il tuo indirizzo da ComicsBox per un po'. Le schede scaricate restano salvate; il download va avanti solo con la finestra di ricerca aperta (Stop o chiuderla lo fermano).":
-        'Después de una serie pegada como enlace, el programa descarga la ficha de cada número (autores, argumento): al menos 4 segundos cada una, y 30 o 45 segundos de espera tras cada rechazo. Para 200 números hace falta al menos un cuarto de hora, a menudo más.\n\nMuchas peticiones seguidas podrían hacer que ComicsBox bloquee tu dirección IP durante un tiempo. Las fichas descargadas quedan guardadas; la descarga solo avanza con la ventana de búsqueda abierta (se detiene con Detener o al cerrar la ventana).',
+    'Quando ComicsBox rifiuta le richieste il programma non si arrende: aspetta 30 secondi, poi 45, e riprova finché la serie non è completa.\n\nPuò volerci molto tempo, e insistere a lungo potrebbe far bloccare il tuo indirizzo da ComicsBox per più tempo. Si ferma chiudendo la ricerca.':
+        'Cuando ComicsBox rechaza las peticiones, el programa no se rinde: espera 30 segundos, luego 45, y vuelve a intentarlo hasta completar la serie.\n\nPuede tardar mucho, e insistir durante mucho tiempo podría hacer que ComicsBox bloquee tu dirección IP durante más tiempo. Se detiene al cerrar la búsqueda.',
+    "Dopo una serie incollata come link il programma scarica la scheda di ogni albo (autori, trama): almeno 4 secondi l'una, e 30 o 45 secondi di attesa a ogni rifiuto. Per 200 albi ci vuole almeno un quarto d'ora, spesso di più.\n\nTante richieste di fila potrebbero far bloccare il tuo indirizzo da ComicsBox per un po'. Le schede scaricate restano salvate; il download va avanti solo con la ricerca aperta (Stop o chiuderla lo fermano).":
+        'Después de una serie pegada como enlace, el programa descarga la ficha de cada número (autores, argumento): al menos 4 segundos cada una, y 30 o 45 segundos de espera tras cada rechazo. Para 200 números hace falta al menos un cuarto de hora, a menudo más.\n\nMuchas peticiones seguidas podrían hacer que ComicsBox bloquee tu dirección IP durante un tiempo. Las fichas descargadas quedan guardadas; la descarga solo avanza con la búsqueda abierta (se detiene con Detener o al cerrarla).',
     'ComicsBox':
         'ComicsBox',
     'Schede degli albi scaricate: {fatte} di {totale}.':
@@ -1281,8 +1277,8 @@ ES = {
         'Descarga de las fichas detenida: {fatte} de {totale}; las descargadas quedan guardadas.',
     'ComicsBox ha rifiutato: riprovo fra {s} s.':
         'ComicsBox ha rechazado la petición: vuelvo a intentarlo en {s} s.',
-    '📥 Schede degli albi: {fatte} di {totale}. Quelle già salvate sono subito pronte; il download va avanti solo con questa finestra aperta.':
-        '📥 Fichas de los números: {fatte} de {totale}. Las ya guardadas están listas al instante; la descarga solo avanza con esta ventana abierta.',
+    '📥 Schede degli albi: {fatte} di {totale}. Quelle già salvate sono subito pronte; il download va avanti solo con la ricerca aperta.':
+        '📥 Fichas de los números: {fatte} de {totale}. Las ya guardadas están listas al instante; la descarga solo avanza con la búsqueda abierta.',
     '(generale)':
         '(general)',
     '«{nome}» esiste già':
@@ -1361,4 +1357,18 @@ ES = {
         'Elige el número ({n} números):',
     '{n} autori trovati: scegli quello giusto.':
         '{n} autores encontrados: elige el correcto.',
+    'Copertina trovata':
+        'Portada encontrada',
+    'Copertina principale':
+        'Portada principal',
+    'Copertina del file':
+        'Portada del archivo',
+    'Copertina del file (va a pagina {n})':
+        'Portada del archivo (pasa a la página {n})',
+    'Torna ai campi':
+        'Volver a los campos',
+    'Premi di nuovo per toglierla.':
+        'Pulsa de nuevo para quitarla.',
+    'Copertine prese: {n}. Si aggiungono con «{pulsante}».':
+        'Portadas elegidas: {n}. Se añaden con «{pulsante}».',
 }

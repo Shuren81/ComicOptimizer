@@ -2,7 +2,7 @@
 
 ![ComicOptimizer](comicoptimizer_banner.png)
 
-### 📚 ComicOptimizer v4.5.0
+### 📚 ComicOptimizer v4.6.0
 
 **Das komplette Werkzeug, um deine digitale Comic-Bibliothek zu verwalten, zu reparieren und zu optimieren.**
 
@@ -30,6 +30,8 @@ Mit Leidenschaft entwickelt von **Michele** *"Shuren"* **Bancheri**: ComicOptimi
 <img src="docs/schermate/de/info.png" alt="Infos und Umbenennen" width="49%"> <img src="docs/schermate/de/lavoro.png" alt="Arbeitsliste" width="49%">
 
 ### 🆕 Neuigkeiten
+
+**v4.6: die Suche in *Infos und Umbenennen*.** Die Online-Suche öffnet sich nicht mehr in einem eigenen Fenster: Sie steht an der Stelle der Felder, die Liste der Comics bleibt links und die beiden Cover stehen rechts. Das der Datei ist grün, das gefundene gelb; wenn du es übernimmst und *Als Hauptcover verwenden* einschaltest, wird es grün, und beim alten steht, auf welche Seite es kommt. *Zurück zu den Feldern* schließt nur die Suche. Cover gibt es jetzt auch für PDF, CBR und Ordner: Sie kommen mit *Infos speichern, umwandeln und verschieben ▸* in das neue CBZ. Bibliothek und Werkstatt sind jetzt gleich breit, mit einem Cover mehr pro Reihe.
 
 **v4.5: alternative Cover.** In der Online-Suche blätterst du mit den Pfeilen ◀ ▶ unter dem Cover durch alle, die ComicVine oder Metron zum Heft haben. *Alle nehmen* oder *Ausgewähltes nehmen* fügt sie beim Speichern zum CBZ hinzu: nach der ersten Seite, ab Seite 2, oder davor, wenn du *Als Hauptcover verwenden* einschaltest. Das Cover des Comics bleibt immer erhalten. In einem WebP-Comic werden auch sie zu WebP. Unter den ComicVine-Bildern können auch Innenseiten sein: Schau sie dir an, bevor du alle nimmst.
 

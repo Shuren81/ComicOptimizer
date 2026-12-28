@@ -643,8 +643,6 @@ DE = {
         'Unter den ComicVine-Bildern können auch Innenseiten sein:\nBlättere mit den Pfeilen und entferne, was du nicht willst.',
     'Prendi selezionata':
         'Ausgewähltes nehmen',
-    'Solo per i CBZ. Premi di nuovo per toglierla.':
-        'Nur für CBZ. Zum Entfernen erneut drücken.',
     '⚠ Se è accesa, le copertine alternative vengono saltate. Spegnila per sceglierle.':
         '⚠ Solange dies an ist, werden alternative Cover übersprungen. Schalte es aus, um sie auszuwählen.',
     'Mettila come copertina principale':
@@ -785,8 +783,6 @@ DE = {
         '{n} von {totale}',
     'Copertine prese: {n}. Si aggiungono salvando.':
         'Übernommene Cover: {n}. Sie werden beim Speichern hinzugefügt.',
-    'La copertina si aggiunge solo ai CBZ: «{nome}» non lo è.':
-        'Das Cover kann nur zu CBZ hinzugefügt werden: „{nome}“ ist keines.',
     'Lingua non riconosciuta':
         'Sprache nicht erkannt',
     'Scrivi il nome (es. Italiano) o il codice (es. it). Nessun file è stato scritto.':
@@ -1269,10 +1265,10 @@ DE = {
         'Auch die Einträge aller Hefte der Serie herunterladen (sehr langsam)',
     'Dopo una serie incollata come link: autori e trama di ogni albo, salvati sul disco.\nPoi applicare le info a tutta la serie è immediato.':
         'Nachdem eine Serie als Link eingefügt wurde: Autoren und Handlung jedes Hefts, auf der Festplatte gespeichert.\nDanach lassen sich die Infos sofort auf die ganze Serie anwenden.',
-    'Quando ComicsBox rifiuta le richieste il programma non si arrende: aspetta 30 secondi, poi 45, e riprova finché la serie non è completa.\n\nPuò volerci molto tempo, e insistere a lungo potrebbe far bloccare il tuo indirizzo da ComicsBox per più tempo. Si ferma chiudendo la finestra di ricerca.':
-        'Wenn ComicsBox die Anfragen ablehnt, gibt das Programm nicht auf: Es wartet 30 Sekunden, dann 45, und versucht es erneut, bis die Serie vollständig ist.\n\nDas kann sehr lange dauern, und langes Beharren könnte dazu führen, dass ComicsBox deine Adresse für längere Zeit sperrt. Halte den Vorgang an, indem du das Suchfenster schließt.',
-    "Dopo una serie incollata come link il programma scarica la scheda di ogni albo (autori, trama): almeno 4 secondi l'una, e 30 o 45 secondi di attesa a ogni rifiuto. Per 200 albi ci vuole almeno un quarto d'ora, spesso di più.\n\nTante richieste di fila potrebbero far bloccare il tuo indirizzo da ComicsBox per un po'. Le schede scaricate restano salvate; il download va avanti solo con la finestra di ricerca aperta (Stop o chiuderla lo fermano).":
-        'Nachdem eine Serie als Link eingefügt wurde, lädt das Programm den Eintrag jedes Hefts herunter (Autoren, Handlung): mindestens 4 Sekunden pro Heft und 30 oder 45 Sekunden Wartezeit nach jeder Ablehnung. Für 200 Hefte dauert das mindestens eine Viertelstunde, oft länger.\n\nViele Anfragen hintereinander könnten dazu führen, dass ComicsBox deine Adresse eine Zeit lang sperrt. Heruntergeladene Einträge bleiben gespeichert; der Download läuft nur bei geöffnetem Suchfenster weiter („Anhalten“ oder das Schließen des Fensters beendet ihn).',
+    'Quando ComicsBox rifiuta le richieste il programma non si arrende: aspetta 30 secondi, poi 45, e riprova finché la serie non è completa.\n\nPuò volerci molto tempo, e insistere a lungo potrebbe far bloccare il tuo indirizzo da ComicsBox per più tempo. Si ferma chiudendo la ricerca.':
+        'Wenn ComicsBox die Anfragen ablehnt, gibt das Programm nicht auf: Es wartet 30 Sekunden, dann 45, und versucht es erneut, bis die Serie vollständig ist.\n\nDas kann sehr lange dauern, und langes Beharren könnte dazu führen, dass ComicsBox deine Adresse für längere Zeit sperrt. Halte den Vorgang an, indem du die Suche schließt.',
+    "Dopo una serie incollata come link il programma scarica la scheda di ogni albo (autori, trama): almeno 4 secondi l'una, e 30 o 45 secondi di attesa a ogni rifiuto. Per 200 albi ci vuole almeno un quarto d'ora, spesso di più.\n\nTante richieste di fila potrebbero far bloccare il tuo indirizzo da ComicsBox per un po'. Le schede scaricate restano salvate; il download va avanti solo con la ricerca aperta (Stop o chiuderla lo fermano).":
+        'Nachdem eine Serie als Link eingefügt wurde, lädt das Programm den Eintrag jedes Hefts herunter (Autoren, Handlung): mindestens 4 Sekunden pro Heft und 30 oder 45 Sekunden Wartezeit nach jeder Ablehnung. Für 200 Hefte dauert das mindestens eine Viertelstunde, oft länger.\n\nViele Anfragen hintereinander könnten dazu führen, dass ComicsBox deine Adresse eine Zeit lang sperrt. Heruntergeladene Einträge bleiben gespeichert; der Download läuft nur bei geöffneter Suche weiter („Anhalten“ oder das Schließen der Suche beendet ihn).',
     'ComicsBox':
         'ComicsBox',
     'Schede degli albi scaricate: {fatte} di {totale}.':
@@ -1281,8 +1277,8 @@ DE = {
         'Download der Einträge angehalten: {fatte} von {totale}; die heruntergeladenen bleiben gespeichert.',
     'ComicsBox ha rifiutato: riprovo fra {s} s.':
         'ComicsBox hat abgelehnt: neuer Versuch in {s} s.',
-    '📥 Schede degli albi: {fatte} di {totale}. Quelle già salvate sono subito pronte; il download va avanti solo con questa finestra aperta.':
-        '📥 Einträge der Hefte: {fatte} von {totale}. Bereits gespeicherte sind sofort da; der Download läuft nur weiter, solange dieses Fenster offen ist.',
+    '📥 Schede degli albi: {fatte} di {totale}. Quelle già salvate sono subito pronte; il download va avanti solo con la ricerca aperta.':
+        '📥 Einträge der Hefte: {fatte} von {totale}. Bereits gespeicherte sind sofort da; der Download läuft nur weiter, solange die Suche offen ist.',
     '(generale)':
         '(allgemein)',
     '«{nome}» esiste già':
@@ -1361,4 +1357,18 @@ DE = {
         'Wähle die Nummer ({n} Hefte):',
     '{n} autori trovati: scegli quello giusto.':
         '{n} Autoren gefunden: Wähle den richtigen.',
+    'Copertina trovata':
+        'Gefundenes Cover',
+    'Copertina principale':
+        'Hauptcover',
+    'Copertina del file':
+        'Cover der Datei',
+    'Copertina del file (va a pagina {n})':
+        'Cover der Datei (kommt auf Seite {n})',
+    'Torna ai campi':
+        'Zurück zu den Feldern',
+    'Premi di nuovo per toglierla.':
+        'Erneut drücken, um es zu entfernen.',
+    'Copertine prese: {n}. Si aggiungono con «{pulsante}».':
+        'Übernommene Cover: {n}. Sie werden mit „{pulsante}“ hinzugefügt.',
 }

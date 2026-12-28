@@ -2,7 +2,7 @@
 
 ![ComicOptimizer](comicoptimizer_banner.png)
 
-### 📚 ComicOptimizer v4.5.0
+### 📚 ComicOptimizer v4.6.0
 
 **La soluzione definitiva per la gestione, riparazione e ottimizzazione della tua libreria di fumetti digitali.**
 
@@ -30,6 +30,8 @@ Sviluppato con passione da **Michele** *"Shuren"* **Bancheri**, ComicOptimizer n
 <img src="docs/schermate/it/info.png" alt="Info e rinomina" width="49%"> <img src="docs/schermate/it/lavoro.png" alt="Lista di lavoro" width="49%">
 
 ### 🆕 Novità
+
+**v4.6: la ricerca dentro *Info e rinomina*.** La ricerca online non si apre più in una finestra a parte: prende il posto dei campi, con l'elenco dei fumetti sempre a sinistra e le due copertine a destra. Quella del file è verde e quella trovata gialla; se la prendi e accendi *Mettila come copertina principale* diventa verde, e la vecchia dice a che pagina va. *Torna ai campi* chiude solo la ricerca. Le copertine ora si prendono anche per PDF, CBR e cartelle: entrano nel CBZ nuovo con *Salva dati, converti e sposta ▸*. Libreria e Officina ora sono larghe uguali, con una copertina in più per riga.
 
 **v4.5: copertine alternative.** Nella ricerca online le frecce ◀ ▶ sotto la copertina sfogliano tutte quelle che ComicVine o Metron hanno per l'albo. *Prendi tutte* o *Prendi selezionata* le aggiunge al CBZ quando salvi: dopo la prima pagina, dalla 2 in poi, oppure davanti se accendi *Mettila come copertina principale*. La copertina del fumetto resta sempre. In un fumetto in WebP diventano WebP anche loro. Fra le immagini di ComicVine può esserci anche qualche pagina interna: dai un'occhiata prima di prenderle tutte.
 
