@@ -243,7 +243,7 @@ class SearchDialog(QDialog):
         self.setWindowTitle(tr("Ricerca online — {posizione}: {nome}", posizione=posizione, nome=nome_file) if posizione
                             else tr("Ricerca online"))
         self.saltato = False
-        fit_dialog_to_screen(self, 980, 720, min_w=640, min_h=460)
+        fit_dialog_to_screen(self, 980, 860, min_w=640, min_h=460)
         self.scelti = None
         self.copertine_scelte = []                    # byte delle copertine prese, nell'ordine in cui vanno
         self.nome_file = nome_file
@@ -422,10 +422,9 @@ class SearchDialog(QDialog):
             casella.toggled.connect(lambda acceso, c=chiave, w=casella: self._casella_comicsbox(c, w, acceso))
             sinistra.addWidget(casella)
 
-        self.copertina = QLabel(tr("Nessuna copertina"))
-        self.copertina.setFixedSize(180, 230)
-        self.copertina.setAlignment(Qt.AlignmentFlag.AlignCenter)
-        destra.addWidget(self.copertina, 0, Qt.AlignmentFlag.AlignHCenter)
+        self.copertina = VistaCopertina()             # cresce con la finestra
+        self.copertina.imposta(None, "Nessuna copertina")
+        destra.addWidget(self.copertina, 3)
         riga_frecce, riga_prendi = QHBoxLayout(), QHBoxLayout()
         self.b_indietro, self.b_avanti = QPushButton("◀"), QPushButton("▶")
         self.b_indietro.setToolTip(tr("Copertina precedente"))
@@ -836,8 +835,7 @@ class SearchDialog(QDialog):
             QTimer.singleShot(400, avvia)
 
     def _scrivi_copertina(self, testo):
-        self.copertina.setPixmap(QPixmap())
-        self.copertina.setText(tr(testo))
+        self.copertina.imposta(None, testo)
 
     def _indirizzi(self):
         """Le copertine del risultato scelto: la principale, poi le alternative (ComicVine e Metron)."""
@@ -908,9 +906,7 @@ class SearchDialog(QDialog):
         elif url in self.copertine:
             immagine = QPixmap()
             if self.copertine[url] and immagine.loadFromData(self.copertine[url]):
-                self.copertina.setPixmap(immagine.scaled(
-                    self.copertina.size(), Qt.AspectRatioMode.KeepAspectRatio,
-                    Qt.TransformationMode.SmoothTransformation))
+                self.copertina.imposta(immagine)
             else:
                 self._scrivi_copertina("Copertina non disponibile")
         else:

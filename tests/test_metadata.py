@@ -551,6 +551,18 @@ def test_ricerca(app, work, md):
     s3.lista.addItem("X")
     s3.lista.setCurrentRow(0)
     assert s3.conta_copertine.text() == "1 / 3" and not s3.b_una.isChecked() and not s3.principale.isChecked()
+    # la copertina cresce con la finestra
+    immagine = md.QPixmap(400, 600)
+    immagine.fill()
+    s3.copertina.imposta(immagine)
+    altezze = []
+    s3.show()
+    for alta in (600, 860):
+        s3.resize(980, alta)
+        app.processEvents()
+        altezze.append(s3.copertina.etichetta.pixmap().height())
+    s3.hide()
+    assert 230 < altezze[0] < altezze[1], altezze
     s3.applica()
     assert s3.copertine_scelte == [] and s3.scelti == {"Series": "X"}, "niente premuto: solo le info"
     s3.b_tutte.click()
