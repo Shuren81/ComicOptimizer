@@ -206,22 +206,19 @@ def banner_and_empty_grid(work):
     w._closing = True
     w.close()
 
-    # benvenuto: al primo avvio, poi ogni 6-12 avvii, e subito dopo un aggiornamento; mai se è spento
+    # benvenuto: con la casella accesa a ogni avvio; spenta, dopo un aggiornamento e ogni 6-12 avvii
     from unittest import mock
     from comicoptimizer.dialogs import tocca_al_benvenuto
-    avvii = [i for i in range(2000) if tocca_al_benvenuto()]
-    assert avvii[0] == 0
+    assert all(tocca_al_benvenuto() for _ in range(20))
+    config.SOSTITUZIONI["avvio/benvenuto"] = False
+    avvii = [-1] + [i for i in range(2000) if tocca_al_benvenuto()]     # -1: l'ultimo con la casella accesa
     assert {b - a for a, b in zip(avvii, avvii[1:])} == set(range(6, 13)), "mai meno di 6, mai più di 12, a caso"
-    while tocca_al_benvenuto():
-        pass
     with mock.patch.object(config, "APP_VERSION", "99.0.0"):
         assert tocca_al_benvenuto(), "dopo un aggiornamento"
         assert not any(tocca_al_benvenuto() for _ in range(5)), "poi si ricomincia a contare"
-        config.SOSTITUZIONI["avvio/benvenuto"] = False
-        assert not any(tocca_al_benvenuto() for _ in range(20))
-        del config.SOSTITUZIONI["avvio/benvenuto"]
+    del config.SOSTITUZIONI["avvio/benvenuto"]
 
-    # Info e donazioni: immagine, link, donazioni; «Mostra all'avvio» si ricorda
+    # Info e donazioni: immagine, link, donazioni; «Mostra a ogni avvio» si ricorda
     from comicoptimizer.dialogs import Benvenuto
     from PyQt6.QtWidgets import QLabel, QPushButton
     b = Benvenuto()
@@ -238,7 +235,7 @@ def banner_and_empty_grid(work):
     assert b.mostra.isHidden(), "quinta apertura: ancora senza"
     b.close()
     b = Benvenuto()
-    assert not b.mostra.isHidden(), "dalla sesta c'è «Mostra all'avvio»"
+    assert not b.mostra.isHidden(), "dalla sesta c'è «Mostra a ogni avvio»"
     b.mostra.setChecked(False)
     assert not config.opzione("avvio/benvenuto", True)
     b.close()

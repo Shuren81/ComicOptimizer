@@ -416,20 +416,19 @@ class ScegliLingua(QDialog):
 
 
 def tocca_al_benvenuto():
-    """Da chiamare una volta per avvio: il benvenuto si mostra al primo, dopo un aggiornamento e poi ogni 6-12
-    avvii (a caso, contati dall'ultima volta). Mai con «Mostra all'avvio» spenta."""
-    if not config.opzione("avvio/benvenuto", True):
-        return False
+    """Da chiamare una volta per avvio. Con «Mostra a ogni avvio» accesa il benvenuto c'è sempre; spenta, solo dopo
+    un aggiornamento e ogni 6-12 avvii (a caso, contati dall'ultima volta)."""
     cfg = QSettings(*config.SETTINGS)
     mancano = cfg.value("avvio/mancano", 0, type=int) - 1
-    mostra = mancano <= 0 or cfg.value("avvio/versione", "") != config.APP_VERSION
+    mostra = (config.opzione("avvio/benvenuto", True) or mancano <= 0
+              or cfg.value("avvio/versione", "") != config.APP_VERSION)
     cfg.setValue("avvio/versione", config.APP_VERSION)
     cfg.setValue("avvio/mancano", random.randint(6, 12) if mostra else mancano)
     return mostra
 
 
 class Benvenuto(QDialog):
-    """Ogni tanto all'avvio (vedi tocca_al_benvenuto; si spegne con «Mostra all'avvio») e dal pulsante Info: cos'è, GitHub, licenza, donazioni.
+    """All'avvio (vedi tocca_al_benvenuto) e dal pulsante Info: cos'è, GitHub, licenza, donazioni.
     Non modale: il programma si usa anche con la finestra aperta."""
     APERTURE_SENZA_CASELLA = 5
 
@@ -463,7 +462,7 @@ class Benvenuto(QDialog):
             b.clicked.connect(lambda _c, u=url: QDesktopServices.openUrl(QUrl(u)))
             riga.addWidget(b)
         riga.addStretch(1)
-        self.mostra = QCheckBox(tr("Mostra all'avvio"))
+        self.mostra = QCheckBox(tr("Mostra a ogni avvio"))
         impostazioni = QSettings(*config.SETTINGS)
         self.mostra.setChecked(impostazioni.value("avvio/benvenuto", True, type=bool))
         self.mostra.toggled.connect(lambda on: QSettings(*config.SETTINGS).setValue("avvio/benvenuto", on))

@@ -165,8 +165,8 @@ ES = {
         'Te damos la bienvenida a ComicOptimizer',
     "<b>ComicOptimizer {versione}</b>: gratis e open source, lavora tutto sul tuo computer.<br>Codice sorgente, novità e segnalazioni: <a href='{github}'>github.com/Shuren81/ComicOptimizer</a><br>Licenza <a href='https://www.gnu.org/licenses/gpl-3.0.html'>GNU GPL versione 3</a>: puoi usarlo, studiarlo, modificarlo e ridistribuirlo, con la stessa licenza. È offerto così com'è, senza garanzie.<br><br>Se ti è utile, puoi sostenerlo con una donazione: aiuta a tenerlo vivo e aggiornato. Grazie!":
         "<b>ComicOptimizer {versione}</b>: gratis y de código abierto, todo funciona en tu equipo.<br>Código fuente, novedades y avisos de errores: <a href='{github}'>github.com/Shuren81/ComicOptimizer</a><br>Licencia <a href='https://www.gnu.org/licenses/gpl-3.0.html'>GNU GPL versión 3</a>: puedes usarlo, estudiarlo, modificarlo y redistribuirlo, con la misma licencia. Se ofrece tal cual, sin garantías.<br><br>Si te resulta útil, puedes apoyarlo con una donación: ayuda a mantenerlo vivo y al día. ¡Gracias!",
-    "Mostra all'avvio":
-        'Mostrar al iniciar',
+    "Mostra a ogni avvio":
+        'Mostrar en cada inicio',
     'Inizia':
         'Empezar',
     'Opzioni':

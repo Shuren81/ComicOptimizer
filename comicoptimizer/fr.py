@@ -165,8 +165,8 @@ FR = {
         'Bienvenue dans ComicOptimizer',
     "<b>ComicOptimizer {versione}</b>: gratis e open source, lavora tutto sul tuo computer.<br>Codice sorgente, novità e segnalazioni: <a href='{github}'>github.com/Shuren81/ComicOptimizer</a><br>Licenza <a href='https://www.gnu.org/licenses/gpl-3.0.html'>GNU GPL versione 3</a>: puoi usarlo, studiarlo, modificarlo e ridistribuirlo, con la stessa licenza. È offerto così com'è, senza garanzie.<br><br>Se ti è utile, puoi sostenerlo con una donazione: aiuta a tenerlo vivo e aggiornato. Grazie!":
         "<b>ComicOptimizer {versione}</b>\xa0: gratuit et open source, tout se passe sur votre ordinateur.<br>Code source, nouveautés et signalements\xa0: <a href='{github}'>github.com/Shuren81/ComicOptimizer</a><br>Licence <a href='https://www.gnu.org/licenses/gpl-3.0.html'>GNU GPL version 3</a>\xa0: vous pouvez l'utiliser, l'étudier, le modifier et le redistribuer, sous la même licence. Il est fourni tel quel, sans garantie.<br><br>S'il vous est utile, vous pouvez le soutenir par un don\xa0: cela aide à le garder vivant et à jour. Merci\xa0!",
-    "Mostra all'avvio":
-        'Afficher au démarrage',
+    "Mostra a ogni avvio":
+        'Afficher à chaque démarrage',
     'Inizia':
         'Commencer',
     'Opzioni':
