@@ -971,6 +971,8 @@ DE = {
         'Mit diesen Einstellungen schon erledigt, unverändert gelassen: {n}',
     'convertiti in scala di grigi':
         'in Graustufen umgewandelt',
+    'salvati con le pagine modificate':
+        'mit den bearbeiteten Seiten gespeichert',
     'riparati':
         'repariert',
     '{fatti} di {totale} fumetti {verbo}':

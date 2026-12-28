@@ -971,6 +971,8 @@ PT_BR = {
         'Já feitos com estas configurações, deixados como estavam: {n}',
     'convertiti in scala di grigi':
         'convertidos para escala de cinza',
+    'salvati con le pagine modificate':
+        'salvos com as páginas editadas',
     'riparati':
         'reparados',
     '{fatti} di {totale} fumetti {verbo}':

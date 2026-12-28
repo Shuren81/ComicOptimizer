@@ -155,6 +155,10 @@ def banner_and_empty_grid(work):
         c.set_status(3)
     w._on_job_done(summary)
     assert len(w.cards) == 2 and w.grid_stack.currentWidget() is w.scroll
+    testi = []
+    mw.QMessageBox.exec = lambda self: testi.append(self.text()) or 0
+    w._on_job_done({**summary, 'mode': 'pagine'})
+    assert "salvati con le pagine modificate" in testi[-1], "«Salva» in Pagine non dice «riparati»"
     for t in list(w.active_threads):
         t.wait(5000)
     w._closing = True

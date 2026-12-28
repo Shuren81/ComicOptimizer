@@ -971,6 +971,8 @@ EN = {
         'Already processed with these settings; left unchanged: {n}',
     'convertiti in scala di grigi':
         'converted to grayscale',
+    'salvati con le pagine modificate':
+        'saved with the edited pages',
     'riparati':
         'repaired',
     '{fatti} di {totale} fumetti {verbo}':

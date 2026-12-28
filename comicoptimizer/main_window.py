@@ -1037,7 +1037,7 @@ class MainWindow(QMainWindow):
             icon, title = QMessageBox.Icon.Information, tr("Lavoro completato")
 
         verb = tr({"webp": "convertiti in WebP", "jpg": "convertiti in JPG", "info": "salvati con le info",
-                   "grigi": "convertiti in scala di grigi"}.get(s['mode'], "riparati"))
+                   "grigi": "convertiti in scala di grigi", "pagine": "salvati con le pagine modificate"}.get(s['mode'], "riparati"))
         short = tr("{fatti} di {totale} fumetti {verbo}", fatti=s['done'], totale=s['total'], verbo=verb)
         if n_err:
             short += tr(", {n} con errori", n=n_err)

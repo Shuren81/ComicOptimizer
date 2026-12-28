@@ -971,6 +971,8 @@ FR = {
         'Déjà faites avec ces réglages, laissées telles quelles\xa0: {n}',
     'convertiti in scala di grigi':
         'converties en niveaux de gris',
+    'salvati con le pagine modificate':
+        'enregistrées avec les pages modifiées',
     'riparati':
         'réparées',
     '{fatti} di {totale} fumetti {verbo}':

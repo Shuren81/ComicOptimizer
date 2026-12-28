@@ -971,6 +971,8 @@ ES = {
         'Ya hechos con estos ajustes, se han dejado como estaban: {n}',
     'convertiti in scala di grigi':
         'convertidos a escala de grises',
+    'salvati con le pagine modificate':
+        'guardados con las páginas modificadas',
     'riparati':
         'reparados',
     '{fatti} di {totale} fumetti {verbo}':

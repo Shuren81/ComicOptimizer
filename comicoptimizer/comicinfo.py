@@ -1,4 +1,5 @@
 """Lettura e scrittura del ComicInfo.xml e pulizia dei testi. Nessuna dipendenza dall'interfaccia."""
+import io
 import os
 import re
 import shutil
@@ -6,6 +7,7 @@ import tempfile
 import xml.etree.ElementTree as ET
 import zipfile
 
+from .logsetup import log
 from .utils import get_natural_sort_key, is_page_file
 
 LINGUE = {
@@ -181,12 +183,35 @@ def estensione_immagine(dati):
 _NOSTRE_COPERTINE = re.compile(r"0 \d{3}_copertina\.\w+")
 
 
+def _copertina_webp(dati):
+    """La copertina in WebP, con la qualità e il lato massimo delle Opzioni; com'è se lo è già o non si converte."""
+    from PIL import Image
+    from .config import opzione
+    from .images import _to_saveable_rgb, dritta, webp_quality
+    if estensione_immagine(dati) == ".webp":
+        return dati
+    try:
+        with Image.open(io.BytesIO(dati)) as img:
+            rgb = _to_saveable_rgb(dritta(img))       # può essere la stessa `img`: si usa prima di chiuderla
+            lato, uscita = opzione("webp/lato", 0), io.BytesIO()
+            if lato:
+                rgb.thumbnail((lato, lato), Image.Resampling.LANCZOS)
+            rgb.save(uscita, "WEBP", quality=webp_quality(), method=4)
+        return uscita.getvalue()
+    except Exception as e:                            # il fumetto risulterà da riconvertire
+        log.warning(f"Copertina non convertita in WebP: {e}")
+        return dati
+
+
 def scrivi_cbz(percorso, valori, avanzamento=None, copertine=(), principale=False):
     """Scrive le info nel ComicInfo.xml del CBZ. `copertine` (byte di immagini) si aggiungono dopo la prima
     pagina, o davanti a tutte con `principale`: la vecchia copertina resta, subito dopo."""
     if copertine:
         # diversi MB in coda: interrotti a metà il CBZ non si aprirebbe più. Si lavora su una copia, verificata
         percorso = os.path.realpath(percorso)
+        from .cbz import cbz_status, scelto_jpg       # qui: cbz importa questo modulo
+        if cbz_status(percorso) == 3 and not scelto_jpg(percorso):    # fumetto in WebP: anche le copertine
+            copertine = [_copertina_webp(c) for c in copertine]
         maniglia, copia = tempfile.mkstemp(".tmp", "copertine_", os.path.dirname(percorso))
         os.close(maniglia)
         try:
@@ -242,7 +267,8 @@ def _scrivi_in_coda(percorso, valori, avanzamento=None, copertine=(), principale
             z.start_dir = dimensione_iniziale
             z.writestr(nome_xml or "ComicInfo.xml", xml_bytes, compress_type=zipfile.ZIP_DEFLATED)
             if copertine:
-                if z.comment.startswith(b"ComicOptimizer") and b"webp" in z.comment:   # le copertine nuove di solito non lo sono: da riconvertire
+                if z.comment.startswith(b"ComicOptimizer") and b"webp" in z.comment \
+                        and any(estensione_immagine(c) != ".webp" for c in copertine):   # non convertita: da rifare
                     z.comment = b""
                 # cambiano nome (riscritte in coda) solo la prima pagina, se resta davanti, e le copertine già aggiunte
                 pagine = sorted(filter(is_page_file, z.namelist()), key=get_natural_sort_key)

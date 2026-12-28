@@ -83,19 +83,34 @@ class TestScrittura(unittest.TestCase):
         self.assertEqual(os.listdir(os.path.dirname(self.percorso)), ["prova.cbz"], "la copia non resta in giro")
 
     def test_copertine_in_un_fumetto_webp(self):
-        """Con copertine JPG in più non è più «già convertito»; quelli messi in JPG apposta lo restano."""
-        from comicoptimizer.cbz import cbz_status, gia_convertito, scelto_jpg
-        jpg = b"\xff\xd8\xff" + b"x" * 10
-        for commento, stato in ((b"ComicOptimizer 4.5.0 webp q=85 lato=0 grigi=0", 1),
-                                (b"ComicOptimizer 4.5.0 jpg q=85 lato=0 grigi=0", 3)):
+        """In un fumetto WebP le copertine diventano WebP (e resta «convertito»), in uno JPG restano come sono;
+        quella che non si converte resta com'è e il fumetto torna da convertire."""
+        from PIL import Image
+        from comicoptimizer import config
+        from comicoptimizer.cbz import cbz_status, scelto_jpg
+        b = io.BytesIO()
+        Image.new("RGB", (400, 600), (200, 30, 40)).save(b, "JPEG")
+        jpg, rotta = b.getvalue(), b"\xff\xd8\xff" + b"x" * 10
+        marca = b"ComicOptimizer 4.5.0 %s q=85 lato=0 grigi=0"
+        self.addCleanup(config.SOSTITUZIONI.pop, "webp/lato", None)
+        config.SOSTITUZIONI["webp/lato"] = 300
+        for commento, copertina, stato, formato in ((marca % b"webp", jpg, 3, "WEBP"), (b"", jpg, 3, "WEBP"),
+                                                    (marca % b"jpg", jpg, 3, "JPEG"), (marca % b"webp", rotta, 1, None)):
             self.crea()
             with zipfile.ZipFile(self.percorso, "a") as z:
                 z.comment = commento
             self.assertEqual(cbz_status(self.percorso), 3)
-            comicinfo.scrivi_cbz(self.percorso, {}, copertine=[jpg])
-            self.assertEqual(cbz_status(self.percorso), stato)
-            self.assertFalse(gia_convertito(self.percorso, True, 85, 0, 0, False))
-        self.assertTrue(scelto_jpg(self.percorso))
+            comicinfo.scrivi_cbz(self.percorso, {}, copertine=[copertina])
+            self.assertEqual(cbz_status(self.percorso), stato, (commento, formato))
+            with zipfile.ZipFile(self.percorso) as z:
+                nome = next(n for n in z.namelist() if n.startswith("0 002"))
+                if not formato:
+                    self.assertEqual(z.read(nome), rotta)
+                    continue
+                with Image.open(io.BytesIO(z.read(nome))) as img:
+                    self.assertEqual((img.format, max(img.size)), (formato, 300 if formato == "WEBP" else 600))
+                self.assertTrue(nome.endswith(".webp" if formato == "WEBP" else ".jpg"))
+            self.assertEqual(scelto_jpg(self.percorso), formato == "JPEG")
 
     def test_comicvine_copertine_alternative(self):
         albo = {"associated_images": [{"original_url": "http://c/a.jpg"}, {"original_url": None}, {"original_url": "http://c/a.jpg"}]}

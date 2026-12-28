@@ -574,7 +574,9 @@ class ProcessingWorker(QThread):
         summary = {
             'mode': self.formato.lower() if self.to_webp else (
                 'info' if self.tasks and all(t.get('info_job') for t in self.tasks) else
-                'grigi' if self.tasks and all(t.get('grigi') for t in self.tasks) else 'repair'),
+                'grigi' if self.tasks and all(t.get('grigi') for t in self.tasks) else
+                # «Salva» in Pagine (l'unione ha anche il titolo)
+                'pagine' if self.tasks and all(t.get('edited') and not t.get('title') for t in self.tasks) else 'repair'),
             'total': len(self.tasks), 'done': 0, 'skipped': 0,
             'errors': [], 'pages_kept': 0, 'recuperati': [],
             'fumetti': [],                     # una riga per fumetto, per il rapporto (rapporto.py)
