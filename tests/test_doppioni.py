@@ -62,13 +62,18 @@ def test_aspetto(work):
     inglese = f("e.cbz", semi, "WEBP", info="<LanguageISO>en</LanguageISO>")
     corto = f("f.cbz", semi[:5])
     bianche = f("g.cbz", semi)
-    tutti = [jpg, webp, altro, volume, inglese, corto, bianche]
+    # stesse pagine in fondo (pubblicità), fumetti diversi
+    pubblicita2 = f("l.cbz", list(range(710, 720)) + list(range(20, 32)))
+    pubblicita3 = f("m.cbz", list(range(730, 740)) + list(range(20, 32)))
+    tutti = [jpg, webp, altro, volume, inglese, corto, bianche, pubblicita2, pubblicita3]
     for p in tutti:
         doppioni.prendi(p)
     assert not doppioni.IMPRONTE[corto][3] and all(doppioni.nota(p) for p in tutti)
     trovate = {frozenset(c) for c in doppioni.coppie_simili(tutti)}
     assert frozenset((jpg, webp)) in trovate and frozenset((webp, bianche)) in trovate, trovate
     assert frozenset((jpg, inglese)) not in trovate, "lingua diversa nelle info: un'altra edizione"
+    assert doppioni._simili(doppioni.IMPRONTE[pubblicita2], doppioni.IMPRONTE[pubblicita3])
+    assert frozenset((pubblicita2, pubblicita3)) not in trovate, "uguali solo in fondo: due numeri diversi"
     assert not any({altro, volume, corto} & c for c in trovate), trovate
     assert doppioni.gruppi([(jpg, webp), (webp, bianche)]) == [[jpg, webp, bianche]]
     if shutil.which("7z"):                            # non ZIP: le tre pagine le tira fuori 7z
@@ -76,7 +81,7 @@ def test_aspetto(work):
         with tempfile.TemporaryDirectory() as t:
             zipfile.ZipFile(jpg).extractall(t)
             subprocess.run(["7z", "a", "-t7z", cb7, "."], cwd=t, check=True, capture_output=True)
-        assert doppioni.impronta(cb7) == doppioni.IMPRONTE[jpg][2:]
+        assert doppioni.impronta(cb7) == doppioni.IMPRONTE[jpg][2:4]
     # una pagina senza disegno non dice niente, e da sola non basta
     from PIL import Image
     b = io.BytesIO()

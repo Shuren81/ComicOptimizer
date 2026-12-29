@@ -195,7 +195,7 @@ class ImportWorker(_Stoppable):
             for n, _ in enumerate(pool.map(lambda p: self._helper_started() and not doppioni.nota(p)
                                            and doppioni.prendi(p), fuori), 1):
                 self.progress.emit(n, len(fuori))
-        self.simili = doppioni.coppie_simili(noti, fuori) if fuori and not self.aborted else []
+        self.simili = doppioni.coppie_simili(noti, fuori, self._helper_started) if fuori and not self.aborted else []
 
     THREADS = 8
 

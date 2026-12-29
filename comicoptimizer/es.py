@@ -361,8 +361,8 @@ ES = {
         'Volver a señalar los duplicados',
     'Questi fumetti somigliano ad altri che hai già in libreria. Restano nella lista: controllali tu.':
         'Estos cómics se parecen a otros que ya tienes en la biblioteca. Se quedan en la lista: compruébalos tú.',
-    'Cerco in questa libreria lo stesso fumetto salvato in file diversi, per esempio uno in JPG e uno in WebP, confrontando tre pagine di ognuno.<br><br><b>Devo leggere {n} fumetti: con qualche migliaio ci vuole anche mezz\'ora o più.</b> Intanto puoi usare il programma, e fermarlo con «Ferma»: la volta dopo riprende, e poi legge solo quelli nuovi.<br><br>Comincio?':
-        'Busca en esta biblioteca el mismo cómic guardado en archivos distintos, por ejemplo uno en JPG y otro en WebP, comparando tres páginas de cada uno.<br><br><b>Hay que leer {n} cómics: con unos miles puede tardar media hora o más.</b> Mientras tanto puedes usar el programa y pararlo con «Detener»: la próxima vez continúa, y después solo lee los nuevos.<br><br>¿Empezar?',
+    'Cerco in questa libreria lo stesso fumetto salvato in file diversi, per esempio uno in JPG e uno in WebP, confrontando alcune pagine di ognuno.<br><br><b>Devo leggere {n} fumetti: con qualche migliaio ci vuole anche mezz\'ora o più.</b> Intanto puoi usare il programma, e fermarlo con «Ferma»: la volta dopo riprende, e poi legge solo quelli nuovi.<br><br>Comincio?':
+        'Busca en esta biblioteca el mismo cómic guardado en archivos distintos, por ejemplo uno en JPG y otro en WebP, comparando algunas páginas de cada uno.<br><br><b>Hay que leer {n} cómics: con unos miles puede tardar media hora o más.</b> Mientras tanto puedes usar el programa y pararlo con «Detener»: la próxima vez continúa, y después solo lee los nuevos.<br><br>¿Empezar?',
     'Solo CBR':
         'Solo CBR',
     'Doppioni':

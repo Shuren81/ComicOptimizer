@@ -359,14 +359,14 @@ class SimiliWorker(_Stoppable):
                 self.progress.emit(n, len(nuovi))
                 if n % self.SAVE_EVERY == 0 and not self.aborted:
                     doppioni.salva_impronte()
-        if nuovi:
-            doppioni.salva_impronte()
+        coppie = [] if self.aborted else doppioni.coppie_simili(self.paths, pronto=self._helper_started)
+        doppioni.salva_impronte()
         if self.aborted:
             self.cancelled.emit()
             return
         # i doppioni certi hanno già il loro filtro
         certo = lambda p, q: self.dupe_of.get(p, p) == self.dupe_of.get(q, q)
-        gruppi = doppioni.gruppi([c for c in doppioni.coppie_simili(self.paths) if not certo(*c)])
+        gruppi = doppioni.gruppi([c for c in coppie if not certo(*c)])
         log.info(f"Possibili doppioni: {len(gruppi)} gruppi")
         self.finished.emit(gruppi)
 
@@ -904,7 +904,7 @@ class LibraryView(QWidget):
         if nuovi > CHIEDI_SIMILI and QMessageBox.question(
                 self, tr("Possibili doppioni"),
                 tr("Cerco in questa libreria lo stesso fumetto salvato in file diversi, per esempio uno in JPG e uno in "
-                   "WebP, confrontando tre pagine di ognuno.<br><br><b>Devo leggere {n} fumetti: con qualche migliaio ci "
+                   "WebP, confrontando alcune pagine di ognuno.<br><br><b>Devo leggere {n} fumetti: con qualche migliaio ci "
                    "vuole anche mezz'ora o più.</b> Intanto puoi usare il programma, e fermarlo con «Ferma»: la volta "
                    "dopo riprende, e poi legge solo quelli nuovi.<br><br>Comincio?", n=nuovi)
                 ) != QMessageBox.StandardButton.Yes:

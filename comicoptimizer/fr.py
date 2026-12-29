@@ -361,8 +361,8 @@ FR = {
         'Signaler à nouveau les doublons',
     'Questi fumetti somigliano ad altri che hai già in libreria. Restano nella lista: controllali tu.':
         'Ces BD ressemblent à d\'autres que vous avez déjà dans la bibliothèque. Elles restent dans la liste\xa0: à vous de vérifier.',
-    'Cerco in questa libreria lo stesso fumetto salvato in file diversi, per esempio uno in JPG e uno in WebP, confrontando tre pagine di ognuno.<br><br><b>Devo leggere {n} fumetti: con qualche migliaio ci vuole anche mezz\'ora o più.</b> Intanto puoi usare il programma, e fermarlo con «Ferma»: la volta dopo riprende, e poi legge solo quelli nuovi.<br><br>Comincio?':
-        'Recherche dans cette bibliothèque la même BD enregistrée dans des fichiers différents, par exemple l\'une en JPG et l\'autre en WebP, en comparant trois pages de chacune.<br><br><b>Il faut lire {n} BD\xa0: avec quelques milliers, cela peut prendre une demi-heure ou plus.</b> Pendant ce temps, vous pouvez utiliser le programme et l\'arrêter avec «\xa0Arrêter\xa0»\xa0: la fois suivante il reprend, puis ne lit que les nouvelles.<br><br>Commencer\xa0?',
+    'Cerco in questa libreria lo stesso fumetto salvato in file diversi, per esempio uno in JPG e uno in WebP, confrontando alcune pagine di ognuno.<br><br><b>Devo leggere {n} fumetti: con qualche migliaio ci vuole anche mezz\'ora o più.</b> Intanto puoi usare il programma, e fermarlo con «Ferma»: la volta dopo riprende, e poi legge solo quelli nuovi.<br><br>Comincio?':
+        'Recherche dans cette bibliothèque la même BD enregistrée dans des fichiers différents, par exemple l\'une en JPG et l\'autre en WebP, en comparant quelques pages de chacune.<br><br><b>Il faut lire {n} BD\xa0: avec quelques milliers, cela peut prendre une demi-heure ou plus.</b> Pendant ce temps, vous pouvez utiliser le programme et l\'arrêter avec «\xa0Arrêter\xa0»\xa0: la fois suivante il reprend, puis ne lit que les nouvelles.<br><br>Commencer\xa0?',
     'Solo CBR':
         'CBR seulement',
     'Doppioni':

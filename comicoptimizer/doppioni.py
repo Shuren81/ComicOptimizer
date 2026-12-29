@@ -6,6 +6,7 @@ import os
 import tempfile
 import threading
 import zipfile
+from concurrent.futures import ThreadPoolExecutor
 
 from PIL import Image, ImageStat
 
@@ -18,10 +19,11 @@ from .utils import get_natural_sort_key, is_page_file, run_tool, tools_stopped
 
 DALLA_FINE = (4, 7, 10)   # quali pagine: contate dalla fine, le copertine aggiunte davanti non le spostano
 SOGLIA = 7                # bit diversi su 64. Provato su 265 fumetti veri: stesso fumetto al massimo 6, diversi almeno 20
+SOGLIA_IN_MEZZO = 10      # per le due pagine a metà fumetto, lette solo se le prime tre combaciano
 PAGINE_DIVERSE = 10       # un volume che finisce con le pagine dell'ultimo albo non è un suo doppione
 PIATTA = 5                # contrasto sotto il quale una pagina (bianca, nera) non dice niente
 
-IMPRONTE = {}             # percorso → [dimensione, data, quante pagine, [impronta o None, …]]
+IMPRONTE = {}             # percorso → [dimensione, data, quante pagine, [aspetto o None, …], {pagina dalla fine: aspetto}]
 TENUTE = []               # gruppi di percorsi da tenere: [[percorso, dimensione, data], …]
 _letti = []
 _blocco = threading.Lock()
@@ -115,15 +117,15 @@ def _aspetto(dati):
     return sum((g[y * 9 + x] > g[y * 9 + x + 1]) << (y * 8 + x) for y in range(8) for x in range(8))
 
 
-def impronta(path):
+def impronta(path, quali=DALLA_FINE):
     """[quante pagine, [aspetto, …]]; senza aspetti se non si può dire (PDF, cartella, pochi fogli, illeggibile)."""
     if os.path.isdir(path) or path.lower().endswith(".pdf"):
         return [0, []]
     try:
         nomi = get_archive_file_list(path)
-        if len(nomi) <= max(DALLA_FINE):
+        if len(nomi) <= max(quali):
             return [len(nomi), []]
-        scelte = [nomi[-1 - k] for k in sorted(DALLA_FINE, reverse=True)]   # in ordine di pagina
+        scelte = [nomi[-1 - k] for k in sorted(quali, reverse=True)]   # in ordine di pagina
         return [len(nomi), [_aspetto(d) for d in _pagine(path, scelte)]]
     except Exception as e:                            # un fumetto strano non ferma gli altri
         log.debug(f"Aspetto delle pagine non letto '{path}': {e}")
@@ -141,7 +143,7 @@ def prendi(p):
     chiave = _chiave(p)
     trovata = chiave and impronta(p)
     if trovata and not tools_stopped():               # fermato a metà: non vale
-        IMPRONTE[p] = [*chiave, *trovata]
+        IMPRONTE[p] = [*chiave, *trovata, {}]
 
 
 def segui(paths):
@@ -177,15 +179,38 @@ def _simili(a, b):
     return len(coppie) >= 2 and all((x ^ y).bit_count() <= SOGLIA for x, y in coppie)
 
 
+def _in_mezzo(a, b):
+    """Le due pagine da confrontare a metà fumetto, contate dalla fine."""
+    n = min(IMPRONTE[a][2], IMPRONTE[b][2])
+    return n // 3 + 1, n // 2 + 1
+
+
+def _conferma(a, b):
+    """Anche a metà fumetto sono uguali? Certe collane chiudono ogni numero con le stesse pagine di pubblicità."""
+    quali, visti = _in_mezzo(a, b), []
+    for p in (a, b):
+        note = IMPRONTE[p][4]
+        if any(str(k) not in note for k in quali):
+            _n, aspetti = impronta(p, quali)
+            if tools_stopped():
+                return False
+            note.update(zip(map(str, sorted(quali, reverse=True)), aspetti or (None, None)))
+        visti.append([note[str(k)] for k in quali])
+    coppie = [(x, y) for x, y in zip(*visti) if x is not None and y is not None]
+    return bool(coppie) and all((x ^ y).bit_count() <= SOGLIA_IN_MEZZO for x, y in coppie)
+
+
 def _altra_edizione(a, b):
     """Le info dicono che sono due fumetti: numero, editore o lingua diversi (se ci sono in tutti e due)."""
     return any(a.get(c) and b.get(c) and a[c].lower().lstrip("0") != b[c].lower().lstrip("0")
                for c in ("num", "editore", "lingua"))
 
 
-def coppie_simili(paths, cercati=None):
-    """Le coppie (cercato, simile) dentro `paths`; `cercati`: solo i loro simili (di partenza tutti)."""
-    noti = [p for p in paths if len(IMPRONTE.get(p, (0,) * 4)[3] or ()) == len(DALLA_FINE)]
+def coppie_simili(paths, cercati=None, pronto=lambda: True):
+    """Le coppie (cercato, simile) dentro `paths`; `cercati`: solo i loro simili (di partenza tutti).
+    `pronto`: chiamato in ogni thread di aiuto prima di leggere, False per fermarsi."""
+    confrontabile = lambda p: len(IMPRONTE.get(p, (0,) * 4)[3] or ()) == len(DALLA_FINE)
+    noti = [p for p in paths if confrontabile(p)]
     # con al massimo 7 bit diversi uno degli 8 byte è uguale: si confrontano solo quelli con un byte in comune.
     # Bastano le prime due pagine: ne devono combaciare almeno due su tre
     def cassetti(p):
@@ -201,7 +226,7 @@ def coppie_simili(paths, cercati=None):
             info[p] = read_comicinfo(p)
         return info[p]
     for p in noti if cercati is None else cercati:
-        if len(IMPRONTE.get(p, (0,) * 4)[3] or ()) != len(DALLA_FINE):
+        if not confrontabile(p):
             continue
         for q in {q for c in cassetti(p) for q in indice.get(c, ())}:
             if q == p or (q, p) in viste or not _simili(IMPRONTE[p], IMPRONTE[q]):
@@ -209,7 +234,9 @@ def coppie_simili(paths, cercati=None):
             viste.add((p, q))
             if not tenute_insieme(p, q) and not _altra_edizione(leggi(p), leggi(q)):
                 coppie.append((p, q))
-    return coppie
+    with ThreadPoolExecutor(4) as pool:
+        vere = list(pool.map(lambda c: pronto() and _conferma(*c), coppie))
+    return [c for c, vera in zip(coppie, vere) if vera]
 
 
 def gruppi(coppie):

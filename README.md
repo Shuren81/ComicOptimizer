@@ -64,7 +64,7 @@ Earlier versions: [CHANGELOG.md](CHANGELOG.md).
 ***📚 Library***
 
 * **Your collection in the program:** one or more libraries (e.g. Italian comics, manga, American comics), each with its own name, folder and folder pattern. Folder tree and thumbnails (also of all the subfolders together) with the page count and a green ✓ on the comics that have their info, with pages, Info and rename, Actions, Merge and Trash from the buttons or the right-click menu.
-* **Library check:** duplicates (inside each library, even in different folders), damaged files and comics not in WebP. The first time it reads everything, then only new or changed files; a filter shows the problems of the whole library. The *Possible duplicates* filter also finds the same comic saved in different files (e.g. JPG and WebP) by comparing how three pages look: it only shows them. *Keep all the copies* (right-click) stops marking the copies you want to keep.
+* **Library check:** duplicates (inside each library, even in different folders), damaged files and comics not in WebP. The first time it reads everything, then only new or changed files; a filter shows the problems of the whole library. The *Possible duplicates* filter also finds the same comic saved in different files (e.g. JPG and WebP) by comparing how a few pages look: it only shows them. *Keep all the copies* (right-click) stops marking the copies you want to keep.
 * **Tidy folders:** comics moved by dragging them onto the tree, or into folders built from their info (`<Publisher>/<Series>`), automatically too after fixing them. Never any overwriting; moves can be undone from the History.
 
 ***🛠️ Universal standardization***

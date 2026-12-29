@@ -361,8 +361,8 @@ EN = {
         'Mark as duplicates again',
     'Questi fumetti somigliano ad altri che hai già in libreria. Restano nella lista: controllali tu.':
         'These comics look like others you already have in the library. They stay in the list: check them yourself.',
-    'Cerco in questa libreria lo stesso fumetto salvato in file diversi, per esempio uno in JPG e uno in WebP, confrontando tre pagine di ognuno.<br><br><b>Devo leggere {n} fumetti: con qualche migliaio ci vuole anche mezz\'ora o più.</b> Intanto puoi usare il programma, e fermarlo con «Ferma»: la volta dopo riprende, e poi legge solo quelli nuovi.<br><br>Comincio?':
-        'This looks in the open library for the same comic saved in different files, for example one in JPG and one in WebP, by comparing three pages of each.<br><br><b>{n} comics have to be read: with a few thousand it can take half an hour or more.</b> Meanwhile you can use the program, and stop it with “Stop”: the next time it resumes, and after that it only reads the new ones.<br><br>Start?',
+    'Cerco in questa libreria lo stesso fumetto salvato in file diversi, per esempio uno in JPG e uno in WebP, confrontando alcune pagine di ognuno.<br><br><b>Devo leggere {n} fumetti: con qualche migliaio ci vuole anche mezz\'ora o più.</b> Intanto puoi usare il programma, e fermarlo con «Ferma»: la volta dopo riprende, e poi legge solo quelli nuovi.<br><br>Comincio?':
+        'This looks in the open library for the same comic saved in different files, for example one in JPG and one in WebP, by comparing a few pages of each.<br><br><b>{n} comics have to be read: with a few thousand it can take half an hour or more.</b> Meanwhile you can use the program, and stop it with “Stop”: the next time it resumes, and after that it only reads the new ones.<br><br>Start?',
     'Solo CBR':
         'CBR only',
     'Doppioni':
