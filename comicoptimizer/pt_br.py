@@ -355,8 +355,8 @@ PT_BR = {
         'Nenhum possível duplicado',
     'somiglia a «{nome}»':
         'parece com “{nome}”',
-    'Tieni tutte le copie':
-        'Manter todas as cópias',
+    'Non sono doppioni / tieni tutte le copie':
+        'Não são duplicados / manter todas as cópias',
     'Segnala di nuovo i doppioni':
         'Marcar os duplicados de novo',
     'Questi fumetti somigliano ad altri che hai già in libreria. Restano nella lista: controllali tu.':

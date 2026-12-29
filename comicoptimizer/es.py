@@ -355,8 +355,8 @@ ES = {
         'Ningún posible duplicado',
     'somiglia a «{nome}»':
         'se parece a «{nome}»',
-    'Tieni tutte le copie':
-        'Conservar todas las copias',
+    'Non sono doppioni / tieni tutte le copie':
+        'No son duplicados / conservar todas las copias',
     'Segnala di nuovo i doppioni':
         'Volver a señalar los duplicados',
     'Questi fumetti somigliano ad altri che hai già in libreria. Restano nella lista: controllali tu.':

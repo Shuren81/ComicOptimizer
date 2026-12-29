@@ -355,8 +355,8 @@ DE = {
         'Keine möglichen Duplikate',
     'somiglia a «{nome}»':
         'ähnelt „{nome}“',
-    'Tieni tutte le copie':
-        'Alle Kopien behalten',
+    'Non sono doppioni / tieni tutte le copie':
+        'Keine Duplikate / alle Kopien behalten',
     'Segnala di nuovo i doppioni':
         'Duplikate wieder anzeigen',
     'Questi fumetti somigliano ad altri che hai già in libreria. Restano nella lista: controllali tu.':

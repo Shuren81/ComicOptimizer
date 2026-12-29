@@ -355,8 +355,8 @@ EN = {
         'No possible duplicates',
     'somiglia a «{nome}»':
         'looks like “{nome}”',
-    'Tieni tutte le copie':
-        'Keep all the copies',
+    'Non sono doppioni / tieni tutte le copie':
+        'Not duplicates / keep all the copies',
     'Segnala di nuovo i doppioni':
         'Mark as duplicates again',
     'Questi fumetti somigliano ad altri che hai già in libreria. Restano nella lista: controllali tu.':

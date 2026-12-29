@@ -355,8 +355,8 @@ FR = {
         'Aucun doublon possible',
     'somiglia a «{nome}»':
         'ressemble à «\xa0{nome}\xa0»',
-    'Tieni tutte le copie':
-        'Garder toutes les copies',
+    'Non sono doppioni / tieni tutte le copie':
+        'Pas des doublons / garder toutes les copies',
     'Segnala di nuovo i doppioni':
         'Signaler à nouveau les doublons',
     'Questi fumetti somigliano ad altri che hai già in libreria. Restano nella lista: controllali tu.':

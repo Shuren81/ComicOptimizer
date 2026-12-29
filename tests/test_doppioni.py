@@ -130,10 +130,10 @@ def test_libreria(app, work):
         assert attendi(app, lambda: fermo() and v.paths == [jpg, webp]), (v.paths, v.simili)
         assert "somiglia a «B.cbz»" in v.list.item(0).toolTip()
         assert not any(t.startswith("Cestina doppioni") for t in voci(jpg, webp)), "mai fra quelli da cestinare"
-        assert "Tieni tutte le copie" not in voci(), "solo su quelli scelti"
+        assert "Non sono doppioni / tieni tutte le copie" not in voci(), "solo su quelli scelti"
 
         # tenute tutte e due: spariscono, anche dopo una ricerca nuova e una rinomina
-        voci(jpg)["Tieni tutte le copie"].trigger()
+        voci(jpg)["Non sono doppioni / tieni tutte le copie"].trigger()
         assert v.paths == [] and doppioni.tenute_insieme(jpg, webp)
         nuovo = os.path.join(lib, "X", "Altro nome.cbz")
         win._do_renames([(jpg, nuovo)], history.new_batch())
@@ -148,7 +148,7 @@ def test_libreria(app, work):
         # doppioni certi: tenuti, una terza copia si segnala, e si può ripensarci
         filtro("Doppioni")
         assert sorted(v.paths) == sorted([uno, due])
-        voci(due)["Tieni tutte le copie"].trigger()
+        voci(due)["Non sono doppioni / tieni tutte le copie"].trigger()
         assert v.paths == [] and not v.dupe_of
         terza = shutil.copy(uno, os.path.join(lib, "0.cbz"))   # il nome più corto: non deve far togliere le altre due
         v.scan()

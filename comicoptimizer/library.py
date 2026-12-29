@@ -1045,7 +1045,7 @@ class LibraryView(QWidget):
             menu.addAction(tr("Cestina doppioni ({n})", n=len(doppi)), lambda: self.cestina_doppioni(doppi))
         copie = self._copie(sel)
         if copie:
-            menu.addAction(tr("Tieni tutte le copie"), lambda: self.tieni_copie(copie))
+            menu.addAction(tr("Non sono doppioni / tieni tutte le copie"), lambda: self.tieni_copie(copie))
         if any(doppioni.e_tenuta(p) for p in sel):
             menu.addAction(tr("Segnala di nuovo i doppioni"), lambda: self.segnala_di_nuovo(sel))
 
@@ -1061,7 +1061,7 @@ class LibraryView(QWidget):
         return [g for g in [*certi.values(), *self.simili] if set(sel) & set(g)]
 
     def tieni_copie(self, gruppi):
-        """«Tieni tutte le copie»: non sono più segnate, e «Cestina doppioni» non le tocca. Una copia nuova sì."""
+        """«Non sono doppioni / tieni tutte le copie»: non sono più segnate, e «Cestina doppioni» non le tocca. Una copia nuova sì."""
         for g in gruppi:
             doppioni.tieni(g)
             log.info(f"Copie da tenere: {g}")
