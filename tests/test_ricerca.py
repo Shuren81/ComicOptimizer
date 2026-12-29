@@ -1019,5 +1019,20 @@ class Sbn(unittest.TestCase):
         self.assertIn("bid=ITICCUX1", chiesti[1])
 
 
+class TestSenzaSigla(unittest.TestCase):
+    def test_tipo_di_volume_nel_titolo(self):
+        for titolo, formato in (("HC", "Hardcover"), ("tpb", "Trade Paperback"), ("Trade Paperback", "Trade Paperback"),
+                                ("SC", "Softcover"), ("OGN", "Original Graphic Novel"), ("GN", ""), ("Graphic Novel", ""),
+                                ("HC/TPB", ""), ("HC / Hardcover", "Hardcover")):
+            r = ricerca.senza_sigla({"Series": "Prova", "Title": titolo})
+            self.assertEqual((r["Series"], r["Title"], r["Format"]), ("Prova", "", formato), titolo)
+        self.assertEqual(ricerca.senza_sigla({"Title": "HC", "Format": "Omnibus"})["Format"], "Omnibus")
+
+    def test_titoli_veri_intatti(self):
+        for titolo in ("HC Andersen", "Book One HC", "Il mondo", "Fate/Zero", "", None):
+            self.assertEqual(ricerca.senza_sigla({"Title": titolo}), {"Title": titolo})
+        self.assertEqual(ricerca.senza_sigla({"Series": "Prova"}), {"Series": "Prova"})
+
+
 if __name__ == "__main__":
     unittest.main()

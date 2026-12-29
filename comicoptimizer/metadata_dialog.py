@@ -71,6 +71,7 @@ from .ricerca import (
     parole,
     passa_filtro,
     richiesta_bytes,
+    senza_sigla,
     numero_dal_nome,
     titolo_da_nome,
     titolo_nel_nome,
@@ -86,7 +87,7 @@ SCHEMA_PREDEFINITO = "<Series> - <Number> - <Title>"
 SCHEMI_MAX = 10
 MANGA_SI = "YesAndRightToLeft"                 # i manga si leggono da destra a sinistra
 COLORE_DIVERSI = "background: #6b4e00;"
-ORDINE_ANTEPRIMA = ("Series", "Number", "Title", "Year", "Count", "Publisher", "Writer", "Penciller",
+ORDINE_ANTEPRIMA = ("Series", "Number", "Title", "Format", "Year", "Count", "Publisher", "Writer", "Penciller",
                     "Characters", "Teams")
 CAMPI_TESTO = tuple(c for c in CAMPI if c != "Manga")
 RUOLI = {tag: ruolo for ruolo, tag in INFO_FIELDS}
@@ -823,7 +824,8 @@ class SearchDialog(QWidget):
         return self.visibili[riga] if 0 <= riga < len(self.visibili) else None
 
     def _testo_anteprima(self, r):
-        righe = [f"{c}: {r['campi'][c]}" for c in ORDINE_ANTEPRIMA if r["campi"].get(c)]
+        campi = senza_sigla(r["campi"])
+        righe = [f"{c}: {campi[c]}" for c in ORDINE_ANTEPRIMA if campi.get(c)]
         righe += r.get("note") or []
         if r.get("dettagli_stato") == "in corso":
             righe.append("\n" + tr("(carico autori, trama e altri dettagli...)") + self._riprovo_fra())
@@ -1212,7 +1214,7 @@ class SearchDialog(QWidget):
             prese.sort(key=lambda u: u != self.copertina_corrente)   # quella che si vede per prima
         self.copertine_scelte = [self.copertine[u] for u in prese if self.copertine[u]]
         self.scelti = {}
-        for campo, valore in r["campi"].items():
+        for campo, valore in senza_sigla(r["campi"]).items():
             if valore:
                 valore = str(valore)
                 if self.fonte()["formatta_titoli"] and campo in ("Series", "Title"):
@@ -1895,7 +1897,13 @@ class MetadataDialog(QDialog):
                 self.stato.setText(tr("Copertine prese: {n}. Si aggiungono salvando.", n=n) if file_status(percorso) in (1, 3)
                                    else tr("Copertine prese: {n}. Si aggiungono con «{pulsante}».", n=n,
                                            pulsante=self.b_converti.text()))
-            for campo, valore in (finestra.scelti or {}).items():
+            scelti = finestra.scelti or {}
+            titolo = {"Title": self._leggi("Title")}
+            if scelti and senza_sigla(titolo) != titolo:      # «HC» rimasto da una ricerca di prima
+                scelti = {**senza_sigla(titolo), **scelti}
+            for campo, valore in scelti.items():
+                if campo == "Format" and self._leggi(campo):
+                    continue                              # il tipo scritto dall'utente resta
                 if campo in self.caselle:
                     self.svuota[campo].setChecked(False)
                     self._caricamento = True

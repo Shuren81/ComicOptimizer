@@ -513,6 +513,30 @@ def test_ricerca(app, work, md):
     s.auto.setChecked(False)
     assert not md.SearchDialog("x 1 (2026)", {}, d).auto.isVisibleTo(d), "un fumetto solo: niente interruttore"
 
+    # «HC» è il tipo di volume, non il titolo: va in Format, nell'anteprima e nei campi applicati
+    sh = md.SearchDialog("ricerca", {}, d)
+    sh.risultati = sh.visibili = [{"etichetta": "X", "copertina": None, "note": [], "dettagli_stato": "ok",
+                                   "campi": {"Series": "Prova", "Number": "1", "Title": "HC"}}]
+    sh._selezionato = lambda: sh.visibili[0]
+    assert "Format: Hardcover" in sh._testo_anteprima(sh.visibili[0]) and "Title" not in sh._testo_anteprima(sh.visibili[0])
+    sh.applica()
+    assert sh.scelti == {"Series": "Prova", "Number": "1", "Format": "Hardcover"}, sh.scelti
+    esegui = md.SearchDialog.exec
+    md.SearchDialog.exec = lambda self: setattr(self, "scelti", dict(sh.scelti)) or 1
+    try:
+        for i, (prima, atteso) in enumerate((
+                ("<Title>HC</Title>", ("", "Hardcover")),                       # sigla rimasta da prima: via
+                ("<Title>Titolo mio</Title><Format>Omnibus</Format>", ("Titolo mio", "Omnibus")))):
+            f = cbz(os.path.join(work, f"sigla {i}.cbz"), f"<ComicInfo>{prima}</ComicInfo>")
+            dh = md.MetadataDialog([f])
+            dh.apri_ricerca()
+            assert (dh._leggi("Title"), dh._leggi("Format")) == atteso, (prima, dh._leggi("Title"), dh._leggi("Format"))
+            dh._conserva()
+            assert dh.pending[f].get("Title", atteso[0]) == atteso[0] and ("Title" in dh.pending[f]) == (i == 0), dh.pending
+            dh.done(0)                                    # reject chiederebbe delle modifiche non salvate
+    finally:
+        md.SearchDialog.exec = esegui
+
     # più fumetti selezionati: uno alla volta. Applica → il prossimo, Salta lo lascia, Chiudi smette
     fs = [cbz(os.path.join(work, f"seq {i}.cbz"), "<ComicInfo></ComicInfo>") for i in (1, 2, 3)]
     d = md.MetadataDialog(fs)

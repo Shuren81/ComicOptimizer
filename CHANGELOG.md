@@ -2,6 +2,12 @@
 
 From 3.14 every entry is in English and in Italian. · Dalla 3.14 ogni voce è in inglese e in italiano.
 
+## [4.6.2] — 2026-12-29
+
+- **Online search, *HC* and *TPB* are no longer titles:** for many American books the sources (mostly ComicVine) give only the type of volume as the title, so files were named `… - #001 - HC.cbz`. Now the type goes into *Format* in full (*Hardcover*, *Trade Paperback*, *Softcover*, *Original Graphic Novel*) and the title stays empty. *GN* and double types such as *HC/TPB* are just removed from the title. Real titles and a *Format* you already filled in are not touched. If a comic already has *HC* as its title, searching for it again fixes it.
+
+- **Ricerca online, *HC* e *TPB* non sono più titoli:** per molti volumi americani le fonti (soprattutto ComicVine) danno come titolo solo il tipo di volume, e i file si chiamavano `… - #001 - HC.cbz`. Ora il tipo va in *Format* per esteso (*Hardcover*, *Trade Paperback*, *Softcover*, *Original Graphic Novel*) e il titolo resta vuoto. *GN* e i tipi doppi come *HC/TPB* si tolgono dal titolo e basta. I titoli veri e un *Format* già scritto non si toccano. Se un fumetto ha già *HC* come titolo, basta rifare la ricerca per sistemarlo.
+
 ## [4.6.1] — 2026-12-29
 
 - **Possible duplicates:** the new *Possible duplicates* filter in the Library finds the same comic saved in different files, for example one in JPG and one already converted to WebP, or made smaller. It compares how a few inside pages look, so extra covers at the front don't matter. The first time it reads every comic of the open library (you can stop and resume), then only the new ones. They are only shown: *Trash duplicates* never touches them. Comics whose info gives a different number, publisher or language are left out; PDFs are not compared. A different scan can be missed, and two editions with the same drawings but no info can look like duplicates.

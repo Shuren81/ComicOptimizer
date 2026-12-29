@@ -202,6 +202,25 @@ def con_spazi(nome):
     return nome if " " in nome.strip() else nome.replace(".", " ")
 
 
+# Il tipo di volume, che le fonti (soprattutto ComicVine) scrivono al posto del titolo. In Format va per esteso: con
+# «TPB», «GN» o «Graphic Novel» Kavita mette il volume fra gli speciali e ne ignora il numero.
+_TIPI_VOLUME = {"hc": "Hardcover", "hardcover": "Hardcover", "tpb": "Trade Paperback", "tp": "Trade Paperback",
+                "tradepaperback": "Trade Paperback", "sc": "Softcover", "softcover": "Softcover",
+                "ogn": "Original Graphic Novel", "originalgraphicnovel": "Original Graphic Novel",
+                "gn": "", "graphicnovel": ""}
+
+
+def senza_sigla(campi):
+    """I campi col tipo di volume in Format, se il titolo è solo quello: "HC" → Title vuoto e Format "Hardcover".
+    Con due tipi ("HC/TPB") non si sa quale sia: Format resta com'è."""
+    pezzi = [re.sub(r"[\s.-]", "", p).lower() for p in str(campi.get("Title") or "").split("/")]
+    if not all(p in _TIPI_VOLUME for p in pezzi):
+        return campi
+    tipi = {_TIPI_VOLUME[p] for p in pezzi}
+    formato = campi.get("Format") or (tipi.pop() if len(tipi) == 1 else "")
+    return {**campi, "Title": "", "Format": formato}
+
+
 def numero_dal_nome(nome, campo=""):
     """Il numero del fumetto nel nome del file, fuori dalle parentesi: "Flash 04 (Panini 2020) 1.0" → "4",
     "Conan_v2_19" → "19" ("v2" è il volume, "1.0" la versione). Il `campo` Number vale se è nel nome
