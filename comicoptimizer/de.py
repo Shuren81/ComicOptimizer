@@ -645,6 +645,8 @@ DE = {
         'Ausgewähltes nehmen',
     '⚠ Se è accesa, le copertine alternative vengono saltate. Spegnila per sceglierle.':
         '⚠ Solange dies an ist, werden alternative Cover übersprungen. Schalte es aus, um sie auszuwählen.',
+    'Ricerca online: «Mettila come copertina principale» parte sempre accesa':
+        'Online-Suche: „Als Hauptcover verwenden“ ist am Anfang immer an',
     'Mettila come copertina principale':
         'Als Hauptcover verwenden',
     'Accesa: la copertina che stai vedendo diventa la prima pagina, poi le altre prese,\npoi quella del fumetto. Spenta: vanno dopo la prima pagina, dalla 2 in poi.':

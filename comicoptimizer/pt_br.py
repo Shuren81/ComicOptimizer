@@ -645,6 +645,8 @@ PT_BR = {
         'Pegar selecionada',
     '⚠ Se è accesa, le copertine alternative vengono saltate. Spegnila per sceglierle.':
         '⚠ Com esta opção ligada, as capas alternativas são ignoradas. Desligue-a para escolhê-las.',
+    'Ricerca online: «Mettila come copertina principale» parte sempre accesa':
+        'Busca online: “Usar como capa principal” sempre começa ligada',
     'Mettila come copertina principale':
         'Usar como capa principal',
     'Accesa: la copertina che stai vedendo diventa la prima pagina, poi le altre prese,\npoi quella del fumetto. Spenta: vanno dopo la prima pagina, dalla 2 in poi.':

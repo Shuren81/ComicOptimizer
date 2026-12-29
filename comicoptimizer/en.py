@@ -645,6 +645,8 @@ EN = {
         'Take selected',
     '⚠ Se è accesa, le copertine alternative vengono saltate. Spegnila per sceglierle.':
         '⚠ While this is on, alternate covers are skipped. Turn it off to choose them.',
+    'Ricerca online: «Mettila come copertina principale» parte sempre accesa':
+        'Online search: “Use as main cover” always starts on',
     'Mettila come copertina principale':
         'Use as main cover',
     'Accesa: la copertina che stai vedendo diventa la prima pagina, poi le altre prese,\npoi quella del fumetto. Spenta: vanno dopo la prima pagina, dalla 2 in poi.':

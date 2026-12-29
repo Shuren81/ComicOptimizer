@@ -478,8 +478,7 @@ class SearchDialog(QWidget):
         self.principale.setToolTip(tr("Accesa: la copertina che stai vedendo diventa la prima pagina, poi le altre prese,\n"
                                       "poi quella del fumetto. Spenta: vanno dopo la prima pagina, dalla 2 in poi."))
         self.principale.setChecked(_settings().value("ricerca/copertina_principale", False, type=bool))
-        self.principale.toggled.connect(lambda acceso: (_settings().setValue("ricerca/copertina_principale", acceso),
-                                                        self._aggiorna_prese()))
+        self.principale.toggled.connect(self._aggiorna_prese)   # vale per questo fumetto: l'opzione non cambia
         destra.addWidget(self.principale)
 
         self.timer = QTimer(self)
@@ -891,7 +890,7 @@ class SearchDialog(QWidget):
             self._scarica_prese()
         self._aggiorna_prese()
 
-    def _aggiorna_prese(self):
+    def _aggiorna_prese(self, *_):
         urls, url = self._indirizzi(), self.copertina_corrente
         for w in (self.b_indietro, self.conta_copertine, self.b_avanti, self.b_tutte):
             w.setVisible(len(urls) > 1)

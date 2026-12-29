@@ -645,6 +645,8 @@ ES = {
         'Tomar seleccionada',
     '⚠ Se è accesa, le copertine alternative vengono saltate. Spegnila per sceglierle.':
         '⚠ Con esta opción activada, las portadas alternativas se omiten. Desactívala para elegirlas.',
+    'Ricerca online: «Mettila come copertina principale» parte sempre accesa':
+        'Búsqueda en línea: «Usar como portada principal» empieza siempre activada',
     'Mettila come copertina principale':
         'Usar como portada principal',
     'Accesa: la copertina che stai vedendo diventa la prima pagina, poi le altre prese,\npoi quella del fumetto. Spenta: vanno dopo la prima pagina, dalla 2 in poi.':

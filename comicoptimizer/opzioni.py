@@ -194,6 +194,9 @@ class Opzioni(QDialog):
         f.addRow(tr("Schema:"), self.rinomina)
         f.addRow("", self._tasti(lambda: self.rinomina, [c for c in CAMPI_TESTO if c != "Summary"]))
 
+        self._casella(f, "Ricerca online: «Mettila come copertina principale» parte sempre accesa",
+                      "ricerca/copertina_principale")
+
         f = self._gruppo(l, "Log")
         self.dettagliato = self._casella(f, "Log dettagliato: registra finestre, pulsanti e menu usati "
                                             "(per capire cosa succedeva prima di un crash)", "log/dettagliato")

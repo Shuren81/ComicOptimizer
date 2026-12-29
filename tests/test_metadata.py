@@ -597,7 +597,11 @@ def test_ricerca(app, work, md):
     assert colori() == (grigio, giallo), "quella che si vede adesso non è presa"
     s3.b_indietro.click()
     s3.b_una.click()
+    assert not md._settings().value("ricerca/copertina_principale", type=bool), "la casella non cambia l'opzione"
     s3.principale.setChecked(False)
+    md._settings().setValue("ricerca/copertina_principale", True)
+    assert md.SearchDialog("ricerca", {}, d).principale.isChecked(), "ogni ricerca parte dall'opzione"
+    md._settings().setValue("ricerca/copertina_principale", False)
     assert colori() == (verde, giallo)
     d._togli_ricerca()
     assert d.centro.currentIndex() == 0 and d.lista.isEnabled() and not s3.isVisible() and not s3.riquadro.isVisible()
