@@ -976,6 +976,12 @@ class Sbn(unittest.TestCase):
         for testo in ("9788891237706", "Flash 04", "Batman 2016 025", "8891237708", "", "ISBN"):
             self.assertEqual(ricerca.isbn_da_testo(testo), "", testo)
 
+    def test_isbn_sbagliato(self):
+        for testo in ("9788891237706", "978-88-912-3770", "97888912377055", "8891237708", "ISBN 12345"):
+            self.assertTrue(ricerca.isbn_sbagliato(testo), testo)
+        for testo in ("9788891237705", "8891237701", "Flash 04", "Batman 2016 025", "300", "2001", "9771234567003", "ISBN", ""):
+            self.assertFalse(ricerca.isbn_sbagliato(testo), testo)
+
     def test_campi_dalle_schede(self):
         campi = lambda **scheda: ricerca._sbn_campi(scheda, "9788891237705")
         c = campi(titolo="Star Courier. Nebula : la rotta / Ada Rossi, storia", collezione="100% Prova ; 12",

@@ -697,6 +697,8 @@ DE = {
         '📚 Lange Serie: etwa {albi} Hefte auf {pagine} ComicsBox-Seiten. Seite {pagina} von {pagine} wird gelesen{puntini}\nEs dauert etwas, weil die Website nur wenige Anfragen auf einmal annimmt, nicht weil sie langsam ist. Beim nächsten Mal ist die Serie sofort da.',
     'Ricerca':
         'Suche',
+    'Questo ISBN sembra sbagliato: controlla le cifre.':
+        'Diese ISBN scheint falsch zu sein: Prüfe die Ziffern.',
     'Inserisci un termine di ricerca.':
         'Gib einen Suchbegriff ein.',
     'Errore imprevisto: {e}':

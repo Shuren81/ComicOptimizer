@@ -697,6 +697,8 @@ EN = {
         '📚 Long series: about {albi} issues across {pagine} ComicsBox pages. Reading page {pagina} of {pagine}{puntini}\nIt takes a while because the site accepts few requests at a time, not because it is slow. Next time it will be ready right away.',
     'Ricerca':
         'Search',
+    'Questo ISBN sembra sbagliato: controlla le cifre.':
+        'This ISBN looks wrong: check the digits.',
     'Inserisci un termine di ricerca.':
         'Enter a search term.',
     'Errore imprevisto: {e}':

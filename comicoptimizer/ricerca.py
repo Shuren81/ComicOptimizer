@@ -1657,6 +1657,13 @@ def isbn_da_testo(testo):
     return ""
 
 
+def isbn_sbagliato(testo):
+    """Il testo voleva essere un ISBN, ma una cifra è sbagliata, manca o è di troppo."""
+    cifre = re.sub(r"[\s\-–]", "", re.sub(r"(?i)^\s*isbn(?:-1[03])?\s*:?", "", testo))
+    con_nome = re.match(r"(?i)\s*isbn", testo) and re.fullmatch(r"[0-9]+[Xx]?", cifre)
+    return bool(con_nome or re.fullmatch(r"97[89][0-9]{9,11}|[0-9]{9}[0-9Xx]", cifre)) and not isbn_da_testo(testo)
+
+
 def _sbn_campi(scheda, isbn):
     intero = " ".join(re.sub(r"[\x80-\x9f]", "", scheda.get("titolo") or "").split())   # segni degli articoli
     titolo, _, resto = re.sub(r"\s*/\s+", " / ", intero).partition(" / ")

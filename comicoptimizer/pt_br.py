@@ -697,6 +697,8 @@ PT_BR = {
         '📚 Série longa: cerca de {albi} edições em {pagine} páginas do ComicsBox. Lendo a página {pagina} de {pagine}{puntini}\nDemora um pouco porque o site aceita poucas solicitações por vez, não porque é lento. Na próxima vez estará pronta na hora.',
     'Ricerca':
         'Busca',
+    'Questo ISBN sembra sbagliato: controlla le cifre.':
+        'Este ISBN parece errado: confira os dígitos.',
     'Inserisci un termine di ricerca.':
         'Digite um termo de busca.',
     'Errore imprevisto: {e}':

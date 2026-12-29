@@ -381,8 +381,13 @@ def test_ricerca(app, work, md):
         {"etichetta": "Libro", "copertina": None, "note": [], "grezzo": {}, "dettagli_stato": "ok",
          "campi": {"Title": "Libro", "Number": "", "GTIN": isbn}}]
     md.salva_chiave("chiave_finta", "")
+    avviso, avvisi = md.QMessageBox.warning, []
     try:
         sb = md.SearchDialog("ricerca", {}, d)
+        md.QMessageBox.warning = lambda _p, _t, testo: avvisi.append(testo)
+        sb.query.setText("978-88-912-3770-6")
+        sb.cerca()
+        assert len(avvisi) == 1 and "ISBN" in avvisi[0] and not chiesti and len(chiamate) == 1, "sbagliato: avviso e basta"
         sb.query.setText("978-88-912-3770-5")
         sb.cerca()
         assert attendi(app, lambda: sb.lista.count() == 1) and chiesti == ["9788891237705"]
@@ -391,6 +396,7 @@ def test_ricerca(app, work, md):
         assert sb.combo_fonte.currentText() == "Finta" and len(chiamate) == 1, "la fonte scelta non cambia"
     finally:
         md.sbn_cerca = vera
+        md.QMessageBox.warning = avviso
         md.salva_chiave("chiave_finta", "segreta")
     isbn = cbz(os.path.join(work, "isbn.cbz"), "<ComicInfo><Series>x</Series></ComicInfo>")
     md.scrivi_cbz(isbn, {"GTIN": "9788891237705"})

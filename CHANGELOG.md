@@ -11,6 +11,7 @@ From 3.14 every entry is in English and in Italian. · Dalla 3.14 ogni voce è i
 - **Options, new *Trash* section:** the two choices about the trash (delete the originals, use the *TRASH* folder) were hidden among the conversion ones.
 - **Every library on its own:** duplicates are looked for only inside each library. Before, the same comic in two libraries was marked as a duplicate, and *Trash duplicates* could remove it from one of them.
 - **Online search, your text stays:** what you type in the search field now stays the same when you change source. If you don't touch it, each source still gets its own suggestion; empty the field and change source to get it back.
+- **Wrong ISBN:** if a digit is wrong or missing, the program now tells you instead of searching for it as plain text.
 - ***Use as main cover* follows an option:** in *Options → Info and rename* you choose whether it starts on or off. The checkbox under the cover counts only for that comic: it no longer remembers the last state.
 - **Fixed:** in very narrow windows an empty strip could be left next to the covers in the Library.
 
@@ -21,6 +22,7 @@ From 3.14 every entry is in English and in Italian. · Dalla 3.14 ogni voce è i
 - **Opzioni, nuovo riquadro *Cestino*:** le due scelte sul cestino (cancellare gli originali, usare la cartella *TRASH*) erano nascoste fra quelle della conversione.
 - **Ogni libreria per conto suo:** i doppioni si cercano solo dentro ogni libreria. Prima lo stesso fumetto in due librerie risultava doppione, e *Cestina doppioni* poteva toglierlo da una delle due.
 - **Ricerca online, il tuo testo resta:** quello che scrivi nel campo di ricerca ora resta uguale quando cambi fonte. Se non lo tocchi, ogni fonte ha ancora la sua proposta; svuota il campo e cambia fonte per riaverla.
+- **ISBN sbagliato:** se una cifra è sbagliata o manca, ora il programma te lo dice invece di cercarlo come testo normale.
 - ***Mettila come copertina principale* segue un'opzione:** in *Opzioni → Info e rinomina* scegli se parte accesa o spenta. La casella sotto la copertina vale solo per quel fumetto: non ricorda più l'ultimo stato.
 - **Corretto:** nelle finestre molto strette poteva restare una striscia vuota accanto alle copertine della Libreria.
 

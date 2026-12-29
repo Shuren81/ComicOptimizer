@@ -63,6 +63,7 @@ from .ricerca import (
     cb_scarica_schede,
     cb_schede,
     isbn_da_testo,
+    isbn_sbagliato,
     numero_e_anno,
     con_spazi,
     ordina_per_parole,
@@ -1021,6 +1022,9 @@ class SearchDialog(QWidget):
             query = autore if isinstance(autore, str) else autore["etichetta"]
         dal_disco = []
         isbn = "" if autore else isbn_da_testo(query)             # con qualunque fonte: lo conosce solo SBN
+        if not autore and isbn_sbagliato(query):
+            QMessageBox.warning(self, tr("Ricerca"), tr("Questo ISBN sembra sbagliato: controlla le cifre."))
+            return
         if not isbn and f["chiave_config"] and not chiave and not f.get("chiave_facoltativa"):
             self._apri_opzioni()                      # la chiave si inserisce lì, poi si cerca
             chiave = self._chiave()
