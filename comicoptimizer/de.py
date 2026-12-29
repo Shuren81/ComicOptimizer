@@ -513,8 +513,8 @@ DE = {
         'Nach den Infos einsortieren',
     'Spostare {n} fumetti?':
         '{n} Comics verschieben?',
-    'Niente da spostare.':
-        'Nichts zu verschieben.',
+    'Niente da spostare: sono già nelle cartelle giuste.':
+        'Nichts zu verschieben: Sie sind schon in den richtigen Ordnern.',
     '{n} fumetti non hanno le info dello schema «{schema}» e restano dove sono:\n{nomi}':
         'Bei {n} Comics fehlen die Infos für das Muster „{schema}“; sie bleiben, wo sie sind:\n{nomi}',
     'Cestina':
@@ -1107,6 +1107,10 @@ DE = {
         'Nicht umbenannt',
     ' (dettagli nel log):':
         ' (Details im Protokoll):',
+    'Ora sono in:':
+        'Sie sind jetzt in:',
+    'Nella Libreria li vedi ancora perché stai guardando anche le sottocartelle, o i risultati di una ricerca o di un filtro.':
+        'Du siehst sie noch in der Bibliothek, weil du auch die Unterordner oder die Ergebnisse einer Suche oder eines Filters anzeigst.',
     'Spostati {n} fumetti.':
         '{n} Comics verschoben.',
     '… e altri {n}':

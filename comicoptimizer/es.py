@@ -513,8 +513,8 @@ ES = {
         'Ordenar según la información',
     'Spostare {n} fumetti?':
         '¿Mover {n} cómics?',
-    'Niente da spostare.':
-        'Nada que mover.',
+    'Niente da spostare: sono già nelle cartelle giuste.':
+        'Nada que mover: ya están en las carpetas correctas.',
     '{n} fumetti non hanno le info dello schema «{schema}» e restano dove sono:\n{nomi}':
         '{n} cómics no tienen la información del patrón «{schema}» y se quedan donde están:\n{nomi}',
     'Cestina':
@@ -1107,6 +1107,10 @@ ES = {
         'No renombrados',
     ' (dettagli nel log):':
         ' (detalles en el registro):',
+    'Ora sono in:':
+        'Ahora están en:',
+    'Nella Libreria li vedi ancora perché stai guardando anche le sottocartelle, o i risultati di una ricerca o di un filtro.':
+        'Todavía los ves en la Biblioteca porque también estás viendo las subcarpetas, o los resultados de una búsqueda o de un filtro.',
     'Spostati {n} fumetti.':
         '{n} cómics movidos.',
     '… e altri {n}':

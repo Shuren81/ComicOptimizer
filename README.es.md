@@ -2,7 +2,7 @@
 
 ![ComicOptimizer](comicoptimizer_banner.png)
 
-### 📚 ComicOptimizer v4.6.2
+### 📚 ComicOptimizer v4.6.3
 
 **La herramienta completa para organizar, reparar y optimizar tu biblioteca de cómics digitales.**
 
@@ -31,7 +31,7 @@ Creado con pasión por **Michele** *"Shuren"* **Bancheri**, ComicOptimizer naci�
 
 ### 🆕 Novedades
 
-**v4.6: la búsqueda dentro de *Información y renombrar*.** La búsqueda en línea ya no se abre en una ventana aparte: ocupa el lugar de los campos, con la lista de cómics siempre a la izquierda y las dos portadas a la derecha. La del archivo es verde y la encontrada, amarilla; si la tomas y activas *Usar como portada principal*, pasa a verde, y la antigua indica a qué página va. *Volver a los campos* cierra solo la búsqueda. Ahora también puedes tomar portadas para PDF, CBR y carpetas: entran en el CBZ nuevo con *Guardar información, convertir y mover ▸*. La Biblioteca y el Taller tienen ahora el mismo ancho, con una portada más por fila. En *Opciones* eliges si *Usar como portada principal* empieza activada o desactivada. Cuando una fuente da como título solo el tipo de volumen (*HC*, *TPB*…), ahora va a *Format* y el título queda vacío.
+**v4.6: la búsqueda dentro de *Información y renombrar*.** La búsqueda en línea ya no se abre en una ventana aparte: ocupa el lugar de los campos, con la lista de cómics siempre a la izquierda y las dos portadas a la derecha. La del archivo es verde y la encontrada, amarilla; si la tomas y activas *Usar como portada principal*, pasa a verde, y la antigua indica a qué página va. *Volver a los campos* cierra solo la búsqueda. Ahora también puedes tomar portadas para PDF, CBR y carpetas: entran en el CBZ nuevo con *Guardar información, convertir y mover ▸*. La Biblioteca y el Taller tienen ahora el mismo ancho, con una portada más por fila. En *Opciones* eliges si *Usar como portada principal* empieza activada o desactivada. Cuando una fuente da como título solo el tipo de volumen (*HC*, *TPB*…), ahora va a *Format* y el título queda vacío. Los tomos recopilatorios (*Vol. 1: …*) ya no reciben el número de un cómic suelto.
 
 **v4.5: portadas alternativas.** En la búsqueda en línea, las flechas ◀ ▶ bajo la portada recorren todas las que ComicVine o Metron tienen del número. *Tomar todas* o *Tomar seleccionada* las añade al CBZ al guardar: después de la primera página, desde la 2, o delante si activas *Usar como portada principal*. La portada del cómic siempre se conserva. En un cómic en WebP también pasan a WebP. Entre las imágenes de ComicVine puede haber también páginas interiores: échales un vistazo antes de tomarlas todas.
 

@@ -513,8 +513,8 @@ FR = {
         "Ranger d'après les infos",
     'Spostare {n} fumetti?':
         'Déplacer {n} BD\xa0?',
-    'Niente da spostare.':
-        'Rien à déplacer.',
+    'Niente da spostare: sono già nelle cartelle giuste.':
+        'Rien à déplacer\xa0: elles sont déjà dans les bons dossiers.',
     '{n} fumetti non hanno le info dello schema «{schema}» e restano dove sono:\n{nomi}':
         "{n} BD n'ont pas les infos du modèle «\xa0{schema}\xa0» et restent où elles sont\xa0:\n{nomi}",
     'Cestina':
@@ -1107,6 +1107,10 @@ FR = {
         'Non renommés',
     ' (dettagli nel log):':
         ' (détails dans le journal)\xa0:',
+    'Ora sono in:':
+        'Elles sont maintenant dans\xa0:',
+    'Nella Libreria li vedi ancora perché stai guardando anche le sottocartelle, o i risultati di una ricerca o di un filtro.':
+        "Vous les voyez encore dans la Bibliothèque parce que vous affichez aussi les sous-dossiers, ou les résultats d'une recherche ou d'un filtre.",
     'Spostati {n} fumetti.':
         '{n} BD déplacées.',
     '… e altri {n}':

@@ -2,6 +2,14 @@
 
 From 3.14 every entry is in English and in Italian. · Dalla 3.14 ogni voce è in inglese e in italiano.
 
+## [4.6.3] — 2026-12-30
+
+- **Online search, collected volumes:** *Absolute Superman Vol. 1: Last Dust of Krypton* has the same series as the single issues, and ComicVine numbers it 1, so it became another `#001` next to the real first issue. Now the number stays only in the title: `Absolute Superman (2025) - Vol. 1 - Last Dust Of Krypton.cbz`. It applies when the title is *Vol. N* followed by a name; plain *Vol. 1* or *Volume 1*, as in many manga, keeps its number. To fix the ones you have, search for them again.
+- **Sort into folders says where:** the final message lists the folders the comics went to, and explains why you may still see them in the Library (subfolders, search or filter). If they are already in the right place, it says so.
+
+- **Ricerca online, volumi che raccolgono più albi:** *Absolute Superman Vol. 1: Last Dust of Krypton* ha la stessa serie degli albi e su ComicVine è il numero 1, quindi diventava un altro `#001` accanto al vero primo albo. Ora il numero resta solo nel titolo: `Absolute Superman (2025) - Vol. 1 - Last Dust Of Krypton.cbz`. Vale quando il titolo è *Vol. N* seguito da un nome; il solo *Vol. 1* o *Volume 1*, come in molti manga, tiene il numero. Per sistemare quelli che hai già, rifai la ricerca.
+- **Ordina in cartelle dice dove:** il messaggio finale elenca le cartelle in cui sono finiti i fumetti, e spiega perché magari li vedi ancora nella Libreria (sottocartelle, ricerca o filtro). Se sono già al posto giusto, lo dice.
+
 ## [4.6.2] — 2026-12-29
 
 - **Online search, *HC* and *TPB* are no longer titles:** for many American books the sources (mostly ComicVine) give only the type of volume as the title, so files were named `… - #001 - HC.cbz`. Now the type goes into *Format* in full (*Hardcover*, *Trade Paperback*, *Softcover*, *Original Graphic Novel*) and the title stays empty. *GN* and double types such as *HC/TPB* are just removed from the title. Real titles and a *Format* you already filled in are not touched. If a comic already has *HC* as its title, searching for it again fixes it.

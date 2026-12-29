@@ -1794,7 +1794,14 @@ class MainWindow(QMainWindow):
             QMessageBox.warning(self, verbo, (tr("Non spostati") if sposta else tr("Non rinominati"))
                                 + tr(" (dettagli nel log):") + "\n" + "\n".join(errors[:8]))
         elif sposta and done:
-            QMessageBox.information(self, tr("Spostamento"), tr("Spostati {n} fumetti.", n=len(done)))
+            cartelle = list(dict.fromkeys(os.path.dirname(n) for _o, n in done))
+            testo = tr("Spostati {n} fumetti.", n=len(done)) + "\n\n" + tr("Ora sono in:") + "\n" + "\n".join(cartelle[:8])
+            if len(cartelle) > 8:
+                testo += "\n" + tr("… e altri {n}", n=len(cartelle) - 8)
+            if not set(self.library.paths).isdisjoint(n for _o, n in done):
+                testo += "\n\n" + tr("Nella Libreria li vedi ancora perché stai guardando anche le sottocartelle, "
+                                     "o i risultati di una ricerca o di un filtro.")
+            QMessageBox.information(self, tr("Spostamento"), testo)
         return done
 
     def trash_file(self, p, togli=True, trash=True):

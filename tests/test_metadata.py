@@ -521,6 +521,11 @@ def test_ricerca(app, work, md):
     assert "Format: Hardcover" in sh._testo_anteprima(sh.visibili[0]) and "Title" not in sh._testo_anteprima(sh.visibili[0])
     sh.applica()
     assert sh.scelti == {"Series": "Prova", "Number": "1", "Format": "Hardcover"}, sh.scelti
+    sh.visibili[0]["campi"] = {"Series": "Prova", "Number": "1", "Title": "Vol. 1: Inizio"}
+    sr = md.SearchDialog("ricerca", {}, d)
+    sr._selezionato = lambda: sh.visibili[0]
+    sr.applica()
+    assert sr.scelti == {"Series": "Prova", "Number": "", "Title": "Vol. 1: Inizio"}, "una raccolta non è l'albo #1"
     esegui = md.SearchDialog.exec
     md.SearchDialog.exec = lambda self: setattr(self, "scelti", dict(sh.scelti)) or 1
     try:

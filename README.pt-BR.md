@@ -2,7 +2,7 @@
 
 ![ComicOptimizer](comicoptimizer_banner.png)
 
-### 📚 ComicOptimizer v4.6.2
+### 📚 ComicOptimizer v4.6.3
 
 **A ferramenta completa para organizar, reparar e otimizar a sua biblioteca de quadrinhos digitais.**
 
@@ -31,7 +31,7 @@ Criado com paixão por **Michele** *"Shuren"* **Bancheri**, o ComicOptimizer nas
 
 ### 🆕 Novidades
 
-**v4.6: a busca dentro de *Informações e renomear*.** A busca online não abre mais em uma janela separada: ela ocupa o lugar dos campos, com a lista de quadrinhos sempre à esquerda e as duas capas à direita. A do arquivo é verde e a encontrada é amarela; se você a pegar e ligar *Usar como capa principal*, ela fica verde, e a antiga mostra para qual página vai. *Voltar aos campos* fecha só a busca. Agora também dá para pegar capas para PDF, CBR e pastas: elas entram no novo CBZ com *Salvar informações, converter e mover ▸*. A Biblioteca e a Oficina agora têm a mesma largura, com uma capa a mais por linha. Nas *Opções* você escolhe se *Usar como capa principal* começa ligada ou desligada. Quando uma fonte traz como título só o tipo de volume (*HC*, *TPB*…), ele agora vai para *Format* e o título fica vazio.
+**v4.6: a busca dentro de *Informações e renomear*.** A busca online não abre mais em uma janela separada: ela ocupa o lugar dos campos, com a lista de quadrinhos sempre à esquerda e as duas capas à direita. A do arquivo é verde e a encontrada é amarela; se você a pegar e ligar *Usar como capa principal*, ela fica verde, e a antiga mostra para qual página vai. *Voltar aos campos* fecha só a busca. Agora também dá para pegar capas para PDF, CBR e pastas: elas entram no novo CBZ com *Salvar informações, converter e mover ▸*. A Biblioteca e a Oficina agora têm a mesma largura, com uma capa a mais por linha. Nas *Opções* você escolhe se *Usar como capa principal* começa ligada ou desligada. Quando uma fonte traz como título só o tipo de volume (*HC*, *TPB*…), ele agora vai para *Format* e o título fica vazio. Os volumes que reúnem várias edições (*Vol. 1: …*) não recebem mais o número de uma edição.
 
 **v4.5: capas alternativas.** Na busca online, as setas ◀ ▶ embaixo da capa percorrem todas as que o ComicVine ou o Metron têm para a edição. *Pegar todas* ou *Pegar selecionada* as adiciona ao CBZ quando você salva: depois da primeira página, da 2 em diante, ou na frente se você ligar *Usar como capa principal*. A capa do quadrinho sempre continua. Em um quadrinho em WebP elas também viram WebP. Entre as imagens do ComicVine pode haver também páginas internas: dê uma olhada antes de pegar todas.
 

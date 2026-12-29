@@ -804,7 +804,8 @@ def test_sposta(app, work):
     nuovo = os.path.join(lib, "DC Comics", "Batman", "Batman 01_1.cbz")
     assert os.path.exists(nuovo) and not os.path.exists(a) and os.path.exists(gia), "mai sovrascrivere"
     assert os.path.exists(senza) and os.path.exists(dentro) and avvisi and "Senza info.cbz" in avvisi[-1]
-    assert "Spostati 1 fumetti." in avvisi, "a fine spostamento lo dice"
+    detto = next(a for a in avvisi if a.startswith("Spostati 1 fumetti."))
+    assert os.path.dirname(nuovo) in detto and "li vedi ancora" not in detto, "a fine spostamento dice dove"
 
     # si annulla dalla cronologia come una rinomina
     metadata_dialog.ConfermaRinomina.exec = lambda self: QDialog.DialogCode.Accepted
@@ -893,6 +894,16 @@ def test_sposta(app, work):
     v.reorder()
     batman2 = os.path.join(lib, "DC Comics", "Batman", "Batman 02.cbz")
     assert os.path.exists(batman2) and not os.path.exists(dentro)
+    # con le sottocartelle si vede ancora nella griglia, uguale a prima: il messaggio lo spiega
+    v.chk_sub.setChecked(True)
+    fuori_posto = os.path.join(lib, "Batman 02.cbz")
+    os.rename(batman2, fuori_posto)
+    v.show_folder(lib)
+    v.reorder([fuori_posto])
+    assert batman2 in v.paths and os.path.dirname(batman2) in avvisi[-1] and "li vedi ancora" in avvisi[-1], avvisi[-1]
+    v.reorder([batman2])
+    assert avvisi[-1] == "Niente da spostare: sono già nelle cartelle giuste.", avvisi[-1]
+    v.chk_sub.setChecked(False)
 
     # Ordina in cartelle ▸ Manga: nell'altra libreria, con il suo schema (<Writer>); si annulla dalla Cronologia
     scritto = con_info(os.path.join(lib, "Akira 01.cbz"),

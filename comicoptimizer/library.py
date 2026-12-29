@@ -1122,7 +1122,7 @@ class LibraryView(QWidget):
                                       tr("Sposta")).exec():
             self.win._do_renames(piano, history.new_batch())
             self.win._refresh_undo()
-        self._avvisa_senza_info(senza_info, "" if piano else tr("Niente da spostare."), info_libreria(root)["schema"])
+        self._avvisa_senza_info(senza_info, "" if piano else tr("Niente da spostare: sono già nelle cartelle giuste."), info_libreria(root)["schema"])
 
     def auto_move(self, paths):
         """A fine lavoro: i CBZ sistemati fuori dalle librerie finiscono in quella aperta, nelle cartelle

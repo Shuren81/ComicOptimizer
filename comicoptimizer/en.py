@@ -513,8 +513,8 @@ EN = {
         'Sort based on info',
     'Spostare {n} fumetti?':
         'Move {n} comics?',
-    'Niente da spostare.':
-        'Nothing to move.',
+    'Niente da spostare: sono già nelle cartelle giuste.':
+        'Nothing to move: they are already in the right folders.',
     '{n} fumetti non hanno le info dello schema «{schema}» e restano dove sono:\n{nomi}':
         "{n} comics don't have the info needed for the “{schema}” pattern and stay where they are:\n{nomi}",
     'Cestina':
@@ -1107,6 +1107,10 @@ EN = {
         'Not renamed',
     ' (dettagli nel log):':
         ' (details in the log):',
+    'Ora sono in:':
+        'They are now in:',
+    'Nella Libreria li vedi ancora perché stai guardando anche le sottocartelle, o i risultati di una ricerca o di un filtro.':
+        'You still see them in the Library because you are also viewing the subfolders, or the results of a search or a filter.',
     'Spostati {n} fumetti.':
         'Moved {n} comics.',
     '… e altri {n}':

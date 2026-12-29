@@ -1213,8 +1213,10 @@ class SearchDialog(QWidget):
         if self.principale.isChecked():
             prese.sort(key=lambda u: u != self.copertina_corrente)   # quella che si vede per prima
         self.copertine_scelte = [self.copertine[u] for u in prese if self.copertine[u]]
-        self.scelti = {}
-        for campo, valore in senza_sigla(r["campi"]).items():
+        campi = senza_sigla(r["campi"])
+        # una raccolta non ha numero: via anche quello già scritto nel file
+        self.scelti = {"Number": ""} if r["campi"].get("Number") and not campi["Number"] else {}
+        for campo, valore in campi.items():
             if valore:
                 valore = str(valore)
                 if self.fonte()["formatta_titoli"] and campo in ("Series", "Title"):

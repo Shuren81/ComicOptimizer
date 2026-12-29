@@ -513,8 +513,8 @@ PT_BR = {
         'Organizar pelas informações',
     'Spostare {n} fumetti?':
         'Mover {n} quadrinhos?',
-    'Niente da spostare.':
-        'Nada para mover.',
+    'Niente da spostare: sono già nelle cartelle giuste.':
+        'Nada para mover: já estão nas pastas certas.',
     '{n} fumetti non hanno le info dello schema «{schema}» e restano dove sono:\n{nomi}':
         '{n} quadrinhos não têm as informações do modelo “{schema}” e ficam onde estão:\n{nomi}',
     'Cestina':
@@ -1107,6 +1107,10 @@ PT_BR = {
         'Não renomeados',
     ' (dettagli nel log):':
         ' (detalhes no log):',
+    'Ora sono in:':
+        'Agora estão em:',
+    'Nella Libreria li vedi ancora perché stai guardando anche le sottocartelle, o i risultati di una ricerca o di un filtro.':
+        'Você ainda os vê na Biblioteca porque está vendo também as subpastas, ou os resultados de uma busca ou de um filtro.',
     'Spostati {n} fumetti.':
         '{n} quadrinhos movidos.',
     '… e altri {n}':

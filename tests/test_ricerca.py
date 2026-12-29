@@ -1028,6 +1028,13 @@ class TestSenzaSigla(unittest.TestCase):
             self.assertEqual((r["Series"], r["Title"], r["Format"]), ("Prova", "", formato), titolo)
         self.assertEqual(ricerca.senza_sigla({"Title": "HC", "Format": "Omnibus"})["Format"], "Omnibus")
 
+    def test_raccolta_senza_numero(self):
+        for titolo, numero, atteso in (("Vol. 1: Last Dust of Krypton", "1", ""), ("Volume 02 - Prova", "2", ""),
+                                       ("Vol. 1", "1", "1"), ("Volume 3", "3", "3"),      # manga: il volume è l'albo
+                                       ("Volume 6 - Il nostro gioco", "27", "27"), ("Volpe 1: x", "1", "1")):
+            r = ricerca.senza_sigla({"Series": "Prova", "Number": numero, "Title": titolo})
+            self.assertEqual((r["Number"], r["Title"]), (atteso, titolo))
+
     def test_titoli_veri_intatti(self):
         for titolo in ("HC Andersen", "Book One HC", "Il mondo", "Fate/Zero", "", None):
             self.assertEqual(ricerca.senza_sigla({"Title": titolo}), {"Title": titolo})

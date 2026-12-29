@@ -212,7 +212,12 @@ _TIPI_VOLUME = {"hc": "Hardcover", "hardcover": "Hardcover", "tpb": "Trade Paper
 
 def senza_sigla(campi):
     """I campi col tipo di volume in Format, se il titolo è solo quello: "HC" → Title vuoto e Format "Hardcover".
-    Con due tipi ("HC/TPB") non si sa quale sia: Format resta com'è."""
+    Con due tipi ("HC/TPB") non si sa quale sia: Format resta com'è.
+    Una raccolta ("Vol. 1: Last Dust of Krypton", numero 1) perde il numero, che è già nel titolo: ha la stessa serie
+    degli albi e diventava un altro #001. Il solo "Vol. 1" resta: nei manga il volume è l'albo."""
+    raccolta = re.match(r"\s*vol(?:ume|\.)?\s*(\d+)\s*[:–—-]\s*\w", str(campi.get("Title") or ""), re.I)
+    if raccolta and pulisci_numero(raccolta[1]) == pulisci_numero(campi.get("Number")):
+        return {**campi, "Number": ""}
     pezzi = [re.sub(r"[\s.-]", "", p).lower() for p in str(campi.get("Title") or "").split("/")]
     if not all(p in _TIPI_VOLUME for p in pezzi):
         return campi
