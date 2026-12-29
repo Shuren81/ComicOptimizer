@@ -286,6 +286,7 @@ class SearchDialog(QWidget):
         self.chiusa = False
         self.inizio = 0
         self.nome_ricerca = ""
+        self.query_proposta = ""
         self._scaricando = False                      # «Scarica le schede di tutti gli albi» in corso
         cb_ferma.clear()
 
@@ -632,11 +633,15 @@ class SearchDialog(QWidget):
             cb_ferma.clear()
         self.aiuto.setText(tr(f["aiuto"]))
         self._stato_chiave()
-        if f.get("memoria") is not None and not self.serie:
-            self.query.setText(senza_zeri(titolo_da_nome(self.nome_file)))
-        else:
-            self.query.setText(senza_zeri(f["query_iniziale"](self.serie_iniziale, self.numero)))
-        self.query_proposta = self.query.text().strip()
+        # quello che hai scritto tu vale per ogni fonte (un link di ComicsBox no: le altre non lo capiscono);
+        # la proposta del programma cambia con la fonte
+        scritto = self.query.text().strip()
+        tuo = scritto and scritto != self.query_proposta and "comicsbox.it/" not in scritto
+        self.query_proposta = senza_zeri(titolo_da_nome(self.nome_file) if f.get("memoria") is not None and not self.serie
+                                         else f["query_iniziale"](self.serie_iniziale, self.numero)).strip()
+        if not tuo:
+            self.query.setText(self.query_proposta)
+        testo = self._testo_cercato(self.query.text().strip())
         self.fonte_disco = f.get("disco")
         self.id_ricerca += 1                          # una ricerca ancora in corso non conta più
         self.timer.stop()
@@ -648,13 +653,13 @@ class SearchDialog(QWidget):
             for r in f["memoria"].values():
                 if r.get("dettagli_stato") != "ok":
                     r["dettagli_stato"] = None        # scheda rimasta a metà: si riprova
-            self.risultati.extend(ordina_per_parole(f["memoria"].values(), self.testo_file, self.numero_file))
+            self.risultati.extend(ordina_per_parole(f["memoria"].values(), testo, self.numero_file))
             self._filtra()
             if not self.fonte_disco:
                 self._primo()
             else:                                     # quelli di un altro fumetto non si selezionano da soli
                 giusto = cb_piu_simile([r for r in self.risultati if "/albo/" in r["grezzo"]["url"]],
-                                       self.testo_file, self.numero_file)
+                                       testo, self.numero_file)
                 if giusto is not None:
                     self.lista.setCurrentRow(next(i for i, r in enumerate(self.visibili) if r is giusto))
                 if self.query_proposta:

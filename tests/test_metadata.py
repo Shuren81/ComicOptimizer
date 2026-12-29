@@ -559,6 +559,26 @@ def test_ricerca(app, work, md):
     d.toccati.clear()
     d.reject()
 
+    # il testo scritto da te resta uguale con ogni fonte; la proposta del programma cambia con la fonte
+    s5 = md.SearchDialog("Batman 012 (2016)", {"Series": "Batman", "Number": "12"}, d)
+    fonti = [s5.combo_fonte.itemText(i) for i in range(s5.combo_fonte.count())]
+
+    def con_ogni_fonte(testo):
+        s5.query.setText(testo)
+        visti = {}
+        for fonte in fonti[1:] + fonti[:1]:
+            s5.combo_fonte.setCurrentText(fonte)
+            visti[fonte] = s5.query.text()
+        return visti
+    assert set(con_ogni_fonte("Dark Knight 3").values()) == {"Dark Knight 3"}
+    proposte = con_ogni_fonte("")                     # svuotato: torna la proposta
+    assert proposte["AniList"] == "Batman" and proposte["ComicVine"].startswith("Batman 12"), proposte
+    s5.combo_fonte.setCurrentText("ComicsBox")
+    s5.query.setText("https://www.comicsbox.it/serie/X")
+    s5.combo_fonte.setCurrentText("AniList")
+    assert s5.query.text() == "Batman", "un link di ComicsBox non serve alle altre"
+    assert md.SearchDialog("Robin 1", {}, d).query.text() == "Robin 1", "il fumetto dopo riparte dalla sua proposta"
+
     # copertine: frecce, «Prendi tutte» e «Prendi selezionata», prima pagina o da pagina 2
     md._settings().setValue("ricerca/copertina_principale", False)
     s3 = md.SearchDialog("ricerca", {}, d)
