@@ -64,7 +64,7 @@ Versões anteriores: [CHANGELOG.md](CHANGELOG.md) (em inglês e italiano).
 ***📚 Biblioteca***
 
 * **A sua coleção dentro do programa:** uma ou mais bibliotecas (por exemplo, quadrinhos nacionais, mangás, quadrinhos americanos), cada uma com o seu nome, a sua pasta e o seu modelo de pastas. Árvore de pastas e miniaturas (também de todas as subpastas juntas) com o número de páginas e um ✓ verde nos quadrinhos que têm as informações, com páginas, Informações e renomear, Ações, Mesclar e Lixeira nos botões ou no menu do botão direito.
-* **Verificação da biblioteca:** duplicados (dentro de cada biblioteca, mesmo em pastas diferentes), arquivos danificados e quadrinhos que não estão em WebP. Na primeira vez ele lê tudo; depois, só os arquivos novos ou alterados. Um filtro mostra os problemas de toda a biblioteca.
+* **Verificação da biblioteca:** duplicados (dentro de cada biblioteca, mesmo em pastas diferentes), arquivos danificados e quadrinhos que não estão em WebP. Na primeira vez ele lê tudo; depois, só os arquivos novos ou alterados. Um filtro mostra os problemas de toda a biblioteca. O filtro *Possíveis duplicados* também encontra o mesmo quadrinho salvo em arquivos diferentes (ex.: JPG e WebP), comparando a aparência de três páginas: ele só os mostra. *Manter todas as cópias* (botão direito) deixa de marcar as cópias que você quer manter.
 * **Pastas em ordem:** quadrinhos movidos arrastando-os para a árvore, ou para pastas criadas a partir das informações (`<Publisher>/<Series>`), também automaticamente depois do trabalho. Nada é sobrescrito, e as movimentações podem ser desfeitas pelo Histórico.
 
 ***🛠️ Padronização universal***
@@ -167,6 +167,7 @@ comicoptimizer/
   config.py               versão, constantes, caminhos (APP_VERSION é alterada aqui)
   logsetup.py             log em arquivo, console e janela do log
   utils.py                lixeira, 7z/unrar, nomes, pastas temporárias, formatação, dependências
+  doppioni.py             possíveis duplicados (JPG e WebP), cópias a manter
   pdf.py                  suporte a PDF (PyMuPDF)
   archives.py             leitura, verificação e extração dos arquivos compactados
   images.py               preparação e conversão das páginas (WebP...)

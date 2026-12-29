@@ -64,7 +64,7 @@ Frühere Versionen: [CHANGELOG.md](CHANGELOG.md) (auf Englisch und Italienisch).
 ***📚 Bibliothek***
 
 * **Deine Sammlung im Programm:** eine oder mehrere Bibliotheken (z. B. deutsche Comics, Manga, US-Comics), jede mit eigenem Namen, Ordner und Ordnermuster. Ordnerbaum und Vorschaubilder (auch von allen Unterordnern zusammen) mit Seitenzahl und einem grünen ✓ auf den Comics, die ihre Infos haben, dazu Seiten, Infos und Umbenennen, Aktionen, Zusammenfügen und Papierkorb über die Schaltflächen oder per Rechtsklick.
-* **Prüfung der Bibliothek:** Duplikate (innerhalb jeder Bibliothek, auch in verschiedenen Ordnern), beschädigte Dateien und Comics, die nicht in WebP sind. Beim ersten Mal wird alles gelesen, danach nur neue oder geänderte Dateien; ein Filter zeigt die Probleme der ganzen Bibliothek.
+* **Prüfung der Bibliothek:** Duplikate (innerhalb jeder Bibliothek, auch in verschiedenen Ordnern), beschädigte Dateien und Comics, die nicht in WebP sind. Beim ersten Mal wird alles gelesen, danach nur neue oder geänderte Dateien; ein Filter zeigt die Probleme der ganzen Bibliothek. Der Filter *Mögliche Duplikate* findet auch denselben Comic in verschiedenen Dateien (z. B. JPG und WebP), indem er das Aussehen von drei Seiten vergleicht: Er zeigt sie nur an. *Alle Kopien behalten* (Rechtsklick) markiert die Kopien, die du behalten willst, nicht mehr.
 * **Aufgeräumte Ordner:** Comics verschiebst du, indem du sie auf den Baum ziehst, oder in Ordner, die aus ihren Infos gebildet werden (`<Publisher>/<Series>`), auf Wunsch auch automatisch nach der Bearbeitung. Nichts wird je überschrieben, und Verschiebungen lassen sich im Verlauf rückgängig machen.
 
 ***🛠️ Einheitliches Format***
@@ -167,6 +167,7 @@ comicoptimizer/
   config.py               Version, Konstanten, Pfade (APP_VERSION wird hier geändert)
   logsetup.py             Protokoll in Datei, Konsole und Protokollfenster
   utils.py                Papierkorb, 7z/unrar, Namen, temporäre Ordner, Formatierung, Abhängigkeiten
+  doppioni.py             mögliche Duplikate (JPG und WebP), zu behaltende Kopien
   pdf.py                  PDF-Unterstützung (PyMuPDF)
   archives.py             Lesen, Prüfen und Entpacken der Archive
   images.py               Vorbereiten und Umwandeln der Seiten (WebP...)

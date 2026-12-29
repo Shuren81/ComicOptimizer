@@ -33,7 +33,7 @@ from .epub import epub_meta, epub_problem
 from .comicinfo import estensione_immagine
 from .config import opzione
 from .images import _prepare_page, quanti_processi, webp_quality
-from . import history
+from . import doppioni, history
 from .logsetup import log
 from .pdf import fitz
 from .utils import (
@@ -127,9 +127,11 @@ class ImportWorker(_Stoppable):
     progress = pyqtSignal(int, int)
     finished = pyqtSignal(list, list)   # [(percorso, pagine)], [(percorso, motivo)] dei saltati
 
-    def __init__(self, raw_paths):
+    def __init__(self, raw_paths, libreria=""):
         super().__init__()
         self.raw_paths = raw_paths
+        self.libreria = libreria                      # quella aperta: ci si cercano i possibili doppioni
+        self.simili = []                              # [(file nuovo, fumetto della libreria che gli somiglia)]
 
     def _lavora(self):
         valid, skipped = [], []
@@ -176,7 +178,24 @@ class ImportWorker(_Stoppable):
             self.cancelled.emit()
             return
         valid.sort(key=lambda x: get_natural_sort_key(x[0]))
+        self._cerca_simili([p for p, _n in valid])
+        if self.aborted:
+            self.cancelled.emit()
+            return
         self.finished.emit(valid, skipped)
+
+    def _cerca_simili(self, paths):
+        """I file nuovi che somigliano a un fumetto della libreria aperta, se lì i possibili doppioni sono già
+        stati cercati."""
+        dentro = lambda p: os.path.normcase(p).startswith(os.path.join(os.path.normcase(self.libreria), ""))
+        doppioni.carica()
+        noti = [p for p in list(doppioni.IMPRONTE) if self.libreria and dentro(p) and os.path.exists(p)]
+        fuori = [p for p in paths if not dentro(p)] if noti else []
+        with ThreadPoolExecutor(self.THREADS) as pool:
+            for n, _ in enumerate(pool.map(lambda p: self._helper_started() and not doppioni.nota(p)
+                                           and doppioni.prendi(p), fuori), 1):
+                self.progress.emit(n, len(fuori))
+        self.simili = doppioni.coppie_simili(noti, fuori) if fuori and not self.aborted else []
 
     THREADS = 8
 
@@ -352,6 +371,7 @@ def classify(paths, checked, log_dupes=True):
     """({percorso: stato}, numero di doppioni, {doppione: file che si tiene}), dai controlli (integro,
     impronta, stato) di ogni file. 5 = danneggiato, 4 = doppione (stesso nome o stesse pagine),
     altrimenti lo stato del file."""
+    doppioni.carica()
     results, groups, by_sig = {}, {}, {}   # stesso nome (fumetto.cbr + fumetto.cbz) / stesso contenuto
     nomi = {cbz_target(p): p for p in paths if not os.path.isdir(p)}
 
@@ -392,7 +412,10 @@ def classify(paths, checked, log_dupes=True):
     for ps in list(groups.values()) + list(by_sig.values()):
         if len(ps) > 1:
             ps = sorted(ps, key=keep_first)
-            for loser in ps[1:]:
+            # «Tieni tutte le copie»: restano quelle scelte, sono doppioni solo le altre
+            tenute = [p for p in ps if doppioni.e_tenuta(p) and any(doppioni.tenute_insieme(p, q) for q in ps if q != p)]
+            ps = (tenute or ps[:1]) + [p for p in ps if p not in (tenute or ps[:1])]
+            for loser in ps[len(tenute) or 1:]:
                 if loser not in results:
                     results[loser] = 4
                     dupe_of[loser] = ps[0]

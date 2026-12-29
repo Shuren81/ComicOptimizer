@@ -345,6 +345,24 @@ DE = {
         'Gewählter Ordner',
     'Da convertire in WebP':
         'In WebP umzuwandeln',
+    'Possibili doppioni':
+        'Mögliche Duplikate',
+    'Possibili doppioni: {v}/{t}':
+        'Mögliche Duplikate: {v}/{t}',
+    'Cerco i possibili doppioni…':
+        'Suche mögliche Duplikate…',
+    'Nessun possibile doppione':
+        'Keine möglichen Duplikate',
+    'somiglia a «{nome}»':
+        'ähnelt „{nome}“',
+    'Tieni tutte le copie':
+        'Alle Kopien behalten',
+    'Segnala di nuovo i doppioni':
+        'Duplikate wieder anzeigen',
+    'Questi fumetti somigliano ad altri che hai già in libreria. Restano nella lista: controllali tu.':
+        'Diese Comics ähneln anderen, die du schon in der Bibliothek hast. Sie bleiben in der Liste: Bitte prüfe sie selbst.',
+    'Cerco in questa libreria lo stesso fumetto salvato in file diversi, per esempio uno in JPG e uno in WebP, confrontando tre pagine di ognuno.<br><br><b>Devo leggere {n} fumetti: con qualche migliaio ci vuole anche mezz\'ora o più.</b> Intanto puoi usare il programma, e fermarlo con «Ferma»: la volta dopo riprende, e poi legge solo quelli nuovi.<br><br>Comincio?':
+        'Sucht in dieser Bibliothek denselben Comic in verschiedenen Dateien, zum Beispiel einmal in JPG und einmal in WebP, indem drei Seiten von jedem verglichen werden.<br><br><b>{n} Comics müssen gelesen werden: Bei ein paar Tausend kann das eine halbe Stunde oder länger dauern.</b> Du kannst das Programm währenddessen benutzen und mit „Anhalten“ stoppen: Beim nächsten Mal geht es weiter, danach werden nur neue gelesen.<br><br>Starten?',
     'Solo CBR':
         'Nur CBR',
     'Doppioni':

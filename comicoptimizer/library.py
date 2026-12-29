@@ -38,7 +38,7 @@ from .config import IS_WIN, opzione
 from .metadata_dialog import SETTINGS, ConfermaRinomina, leggi_dati
 from .style import disegno, set_variant, tinta
 from .utils import _ARCHIVE_EXTS, _trash_file_cross_platform, cammina, get_natural_sort_key, in_trash
-from . import history, workers
+from . import doppioni, history, workers
 from .workers import ThumbWorker, _Stoppable
 from .lingua import tr
 
@@ -148,8 +148,10 @@ STATI = {0: ("da sistemare", "#ff9800"), 1: ("CBZ, non WebP", "#ffc107"), 3: ("c
          4: ("doppione", "#e040fb"), 5: ("danneggiato", "#f44336")}
 FILTRI = (("Cartella scelta", None), ("Da convertire in WebP", {0, 1}), ("Doppioni", {4}), ("Danneggiati", {5}),
           ("Senza info (ComicInfo)", {0, 1, 3}),    # i fumetti sani senza ComicInfo.xml (vedi refresh)
-          ("Solo CBR", None))                       # dalla cartella scelta in giù, anche senza controllo
+          ("Solo CBR", None),                       # dalla cartella scelta in giù, anche senza controllo
+          ("Possibili doppioni", None))             # stesso fumetto in file diversi (vedi cerca_simili)
 CBR = (".cbr", ".rar")
+CHIEDI_SIMILI = 200    # più fumetti di così da leggere: si chiede prima
 
 
 SCHEMA_PREDEFINITO = "<Publisher>/<Series>"
@@ -286,6 +288,7 @@ class LibraryScanWorker(_Stoppable):
         per_libreria = [list_comics(r, recursive=True) for r in self.roots]
         paths = list(dict.fromkeys(p for ps in per_libreria for p in ps))
         adopt_moved(paths)
+        doppioni.segui(paths)
         fresh = [p for p in paths if not _cached(p, self.completo)]
         # controllo completo su un disco a piatti: un file alla volta (leggerne 6 insieme è più lento)
         threads = 1 if self.completo and any(disco_meccanico(r) for r in self.roots) else self.THREADS
@@ -309,6 +312,13 @@ class LibraryScanWorker(_Stoppable):
             # shortcut: i file già in lettura finiscono da soli in background (finiscono nell'indice)
             pool.shutdown(wait=False, cancel_futures=True)
         workers.save_index()
+        # dove i possibili doppioni sono già stati cercati, i file nuovi entrano subito nel confronto
+        nuovi = [p for ps in per_libreria if any(p in doppioni.IMPRONTE for p in ps)
+                 for p in ps if p in nuovi and not doppioni.nota(p)]
+        if nuovi and not self.aborted:
+            with ThreadPoolExecutor(self.THREADS) as pool:
+                list(pool.map(lambda p: self._helper_started() and doppioni.prendi(p), nuovi))
+            doppioni.salva_impronte()
         if self.aborted:
             self.cancelled.emit()
             return
@@ -322,6 +332,43 @@ class LibraryScanWorker(_Stoppable):
         results.update(dict.fromkeys(self.dupe_of, 4))   # una libreria dentro l'altra: resta doppione
         log.info(f"Libreria: {len(self.dupe_of)} doppioni")
         self.finished.emit(results, fresh)
+
+
+class SimiliWorker(_Stoppable):
+    """I possibili doppioni di una libreria. Legge tre pagine dei soli fumetti nuovi o cambiati; uno Stop non perde
+    quelli già letti."""
+    progress = pyqtSignal(int, int)
+    finished = pyqtSignal(list)    # gruppi di percorsi
+    THREADS = 6
+    SAVE_EVERY = 500
+
+    def __init__(self, paths, dupe_of):
+        super().__init__()
+        self.paths, self.dupe_of = paths, dupe_of
+
+    def _leggi(self, p):
+        if self._helper_started():
+            doppioni.prendi(p)
+
+    def _lavora(self):
+        doppioni.segui(self.paths)
+        nuovi = [p for p in self.paths if not doppioni.nota(p)]
+        log.info(f"Possibili doppioni: {len(self.paths)} fumetti, {len(nuovi)} da leggere")
+        with ThreadPoolExecutor(self.THREADS) as pool:
+            for n, _ in enumerate(pool.map(self._leggi, nuovi), 1):
+                self.progress.emit(n, len(nuovi))
+                if n % self.SAVE_EVERY == 0 and not self.aborted:
+                    doppioni.salva_impronte()
+        if nuovi:
+            doppioni.salva_impronte()
+        if self.aborted:
+            self.cancelled.emit()
+            return
+        # i doppioni certi hanno già il loro filtro
+        certo = lambda p, q: self.dupe_of.get(p, p) == self.dupe_of.get(q, q)
+        gruppi = doppioni.gruppi([c for c in doppioni.coppie_simili(self.paths) if not certo(*c)])
+        log.info(f"Possibili doppioni: {len(gruppi)} gruppi")
+        self.finished.emit(gruppi)
 
 
 CAMPI_CARTELLE = ("Publisher", "Series", "Writer", "Penciller", "Year", "StoryArc")
@@ -413,7 +460,8 @@ class LibraryView(QWidget):
         self._contatore = None                        # thread che conta le pagine dei fumetti mostrati
         self.scanned_roots = []                       # librerie dell'ultimo controllo
         self.dupe_of = {}                             # doppione → il file che si tiene
-        self.scanner = None
+        self.simili = []                              # gruppi di possibili doppioni della libreria aperta
+        self.scanner = None                           # controllo, o ricerca dei possibili doppioni
         self._queue = deque()
         self._senza_icona = deque()                   # fumetti già in griglia che aspettano la copertina
         self._timer_icone = QTimer(self)
@@ -445,7 +493,7 @@ class LibraryView(QWidget):
         self.filtro = QComboBox()
         for testo, _stati in FILTRI:
             self.filtro.addItem(tr(testo))
-        self.filtro.currentIndexChanged.connect(lambda: self.refresh(force=True))
+        self.filtro.currentIndexChanged.connect(self._cambia_filtro)
         self.lbl_scan = QLabel()
         self.lbl_scan.setStyleSheet(tinta("color: #00e5ff"))
         self.b_stop = QPushButton(tr("■ Ferma"))
@@ -579,6 +627,7 @@ class LibraryView(QWidget):
         cartella = self.scelta.itemData(i) or ""
         QSettings(*SETTINGS).setValue("libreria/attiva", cartella)
         self.set_root(cartella)
+        self.cerca_simili()
 
     def schema(self):
         return info_libreria(self.root)["schema"] if self.root else SCHEMA_PREDEFINITO
@@ -671,7 +720,7 @@ class LibraryView(QWidget):
         """Rilegge la cartella; ricostruisce la griglia solo se i fumetti sono cambiati o con `force`.
         Senza `force` (dopo un lavoro, una rinomina, il cestino) ricontrolla la libreria: solo i file cambiati."""
         nome_filtro, stati = FILTRI[self.filtro.currentIndex()]
-        solo_cbr = nome_filtro == "Solo CBR"
+        solo_cbr, possibili = nome_filtro == "Solo CBR", nome_filtro == "Possibili doppioni"
         parole = self.cerca.text().lower().split()
         trovato = lambda p: all(w in os.path.basename(p).lower() for w in parole)
         gruppi = {}                                   # doppioni: ogni fumetto accanto a quello che si tiene
@@ -689,6 +738,10 @@ class LibraryView(QWidget):
                           if not parole or any(trovato(p) for p in [k] + v)}   # tutto il gruppo se uno combacia
                 # un doppione può essere anche quello da tenere di un altro: una volta sola, se no si cestina due volte
                 paths = list(dict.fromkeys(p for v in gruppi.values() for p in v))
+        elif possibili:
+            vivi = ([p for p in g if os.path.exists(p) and in_libreria(p, self.root)] for g in self.simili)
+            gruppi = {g[0]: g for g in vivi if len(g) > 1 and (not parole or any(trovato(p) for p in g))}
+            paths = [p for g in gruppi.values() for p in g]
         elif solo_cbr:
             paths = [p for p in list_comics(self.folder, True) if p.lower().endswith(CBR)] if self.folder else []
         elif parole and self.folder == self.root and self.root:   # dalla radice: tutta la libreria
@@ -708,6 +761,7 @@ class LibraryView(QWidget):
         grigia = icona_fissa(self._placeholder)
         self.list.clear()
         self._elementi = {}                            # percorso → elemento, per le miniature
+        simile_a = {p: g for g in gruppi.values() for p in g}
         sfondo = {p: n % 2 for n, v in enumerate(gruppi.values()) for p in v}   # gruppi a colori alterni
         for n, p in enumerate(paths):
             item = QListWidgetItem(os.path.basename(p))
@@ -718,6 +772,8 @@ class LibraryView(QWidget):
             testo = tr(testo) if testo else ""
             if p in self.dupe_of:
                 testo += tr(" di «{nome}»", nome=os.path.basename(self.dupe_of[p]))
+            elif possibili:
+                testo = tr("somiglia a «{nome}»", nome=os.path.basename(next(q for q in simile_a[p] if q != p)))
             if self._ha_info(p) is False:
                 testo += ("\n" if testo else "") + tr("senza info (ComicInfo)")
             item.setToolTip(p + (f"\n{testo}" if testo else ""))
@@ -727,7 +783,7 @@ class LibraryView(QWidget):
             self.list.addItem(item)
             self._elementi[p] = item
         # niente da mostrare (non per un filtro o una ricerca): il disegno e due righe su cosa fare
-        self.griglia.setCurrentWidget(self.vuota if not (paths or stati or parole or solo_cbr) else self.list)
+        self.griglia.setCurrentWidget(self.vuota if not (paths or stati or parole or solo_cbr or possibili) else self.list)
         self._next_thumbs()
         self._timer_icone.start(0)
         self._conta_pagine([p for p in paths if workers.pagine_note(p) is None])
@@ -832,6 +888,47 @@ class LibraryView(QWidget):
         self.lbl_scan.setText(tr("Controllo completo…") if completo else tr("Controllo…"))
         self.scanner.start()
 
+    def _cambia_filtro(self):
+        if not self.scanner:
+            self.lbl_scan.setText("")                 # via «Nessun possibile doppione»
+        self.refresh(force=True)
+        self.cerca_simili()
+
+    def cerca_simili(self):
+        """Filtro «Possibili doppioni»: li cerca nella libreria aperta. Se c'è già un controllo, parte quando finisce."""
+        if FILTRI[self.filtro.currentIndex()][0] != "Possibili doppioni" or not self.root or self.scanner:
+            return
+        paths = list_comics(self.root, True)
+        doppioni.carica()
+        nuovi = sum(p not in doppioni.IMPRONTE for p in paths)
+        if nuovi > CHIEDI_SIMILI and QMessageBox.question(
+                self, tr("Possibili doppioni"),
+                tr("Cerco in questa libreria lo stesso fumetto salvato in file diversi, per esempio uno in JPG e uno in "
+                   "WebP, confrontando tre pagine di ognuno.<br><br><b>Devo leggere {n} fumetti: con qualche migliaio ci "
+                   "vuole anche mezz'ora o più.</b> Intanto puoi usare il programma, e fermarlo con «Ferma»: la volta "
+                   "dopo riprende, e poi legge solo quelli nuovi.<br><br>Comincio?", n=nuovi)
+                ) != QMessageBox.StandardButton.Yes:
+            self.filtro.setCurrentIndex(0)
+            return
+        w = self.scanner = SimiliWorker(paths, dict(self.dupe_of))
+        w.progress.connect(lambda v, t: self.lbl_scan.setText(tr("Possibili doppioni: {v}/{t}", v=v, t=t)))
+        w.finished.connect(lambda gruppi, root=self.root: self._simili_trovati(gruppi, root))
+        w.cancelled.connect(self._scan_ended)
+        self.b_stop.show()
+        self.lbl_scan.setText(tr("Cerco i possibili doppioni…"))
+        w.start()
+
+    def _simili_trovati(self, gruppi, root):
+        self._scan_ended()
+        if root != self.root:                         # intanto si è aperta un'altra libreria: tocca a lei
+            self.cerca_simili()
+            return
+        self.simili = gruppi
+        if FILTRI[self.filtro.currentIndex()][0] == "Possibili doppioni":
+            self.refresh(force=True)
+            if not gruppi:
+                self.lbl_scan.setText(tr("Nessun possibile doppione"))
+
     def _stop_scan(self):
         self.lbl_scan.setText(tr("Fermo il controllo…"))
         self.scanner.abort()
@@ -848,6 +945,7 @@ class LibraryView(QWidget):
         self._scan_ended()
         self.results = results
         self.refresh(force=True)
+        self.cerca_simili()                           # con quel filtro aperto: aggiornati anche loro
         if always_ask or any(results.get(p) in (0, 1, 4, 5) for p in fresh):   # solo problemi nuovi
             self.report()
 
@@ -945,6 +1043,37 @@ class LibraryView(QWidget):
         if doppi:
             menu.addSeparator()
             menu.addAction(tr("Cestina doppioni ({n})", n=len(doppi)), lambda: self.cestina_doppioni(doppi))
+        copie = self._copie(sel)
+        if copie:
+            menu.addAction(tr("Tieni tutte le copie"), lambda: self.tieni_copie(copie))
+        if any(doppioni.e_tenuta(p) for p in sel):
+            menu.addAction(tr("Segnala di nuovo i doppioni"), lambda: self.segnala_di_nuovo(sel))
+
+    def _copie(self, sel):
+        """I gruppi di doppioni, certi o possibili, dei selezionati."""
+        certi = {}
+        for p in self.dupe_of:
+            capo, visti = p, set()
+            while capo in self.dupe_of and capo not in visti:   # un doppione può esserlo di un altro
+                visti.add(capo)
+                capo = self.dupe_of[capo]
+            certi.setdefault(capo, [capo]).append(p)
+        return [g for g in [*certi.values(), *self.simili] if set(sel) & set(g)]
+
+    def tieni_copie(self, gruppi):
+        """«Tieni tutte le copie»: non sono più segnate, e «Cestina doppioni» non le tocca. Una copia nuova sì."""
+        for g in gruppi:
+            doppioni.tieni(g)
+            log.info(f"Copie da tenere: {g}")
+            for p in g:
+                if self.dupe_of.pop(p, None):
+                    self.results[p] = workers._ANALYSIS_CACHE.get(p, (0, 0, 0, 3))[3]
+        self.simili = [g for g in self.simili if g not in gruppi]
+        self.refresh(force=True)
+
+    def segnala_di_nuovo(self, paths):
+        doppioni.segnala_di_nuovo(paths)
+        self.scan()                                   # li ritrova; coi possibili doppioni aperti, anche quelli
 
     def cestina_doppioni(self, doppi):
         self.win.cestina_doppioni(doppi, self.dupe_of)

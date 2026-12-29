@@ -64,7 +64,7 @@ Versiones anteriores: [CHANGELOG.md](CHANGELOG.md) (en inglés e italiano).
 ***📚 Biblioteca***
 
 * **Tu colección en el programa:** una o varias bibliotecas (p. ej. cómics españoles, manga, cómics americanos), cada una con su nombre, su carpeta y su patrón de carpetas. Árbol de carpetas y miniaturas (también de todas las subcarpetas juntas) con el número de páginas y un ✓ verde en los cómics que tienen la información, con páginas, Información y renombrar, Acciones, Unir y Papelera desde los botones o el menú del botón derecho.
-* **Comprobación de la biblioteca:** duplicados (dentro de cada biblioteca, también en carpetas distintas), archivos dañados y cómics que no están en WebP. La primera vez lo lee todo; después, solo los archivos nuevos o modificados. Un filtro muestra los problemas de toda la biblioteca.
+* **Comprobación de la biblioteca:** duplicados (dentro de cada biblioteca, también en carpetas distintas), archivos dañados y cómics que no están en WebP. La primera vez lo lee todo; después, solo los archivos nuevos o modificados. Un filtro muestra los problemas de toda la biblioteca. El filtro *Posibles duplicados* encuentra también el mismo cómic guardado en archivos distintos (p. ej., JPG y WebP) comparando el aspecto de tres páginas: solo los muestra. *Conservar todas las copias* (clic derecho) deja de señalar las copias que quieres conservar.
 * **Carpetas en orden:** los cómics se mueven arrastrándolos al árbol, o a carpetas creadas a partir de su información (`<Publisher>/<Series>`), también de forma automática después de arreglarlos. Nunca se sobrescribe nada, y los movimientos se pueden deshacer desde el Historial.
 
 ***🛠️ Estandarización universal***
@@ -167,6 +167,7 @@ comicoptimizer/
   config.py               versión, constantes, rutas (APP_VERSION se cambia aquí)
   logsetup.py             registro en archivo, consola y ventana del registro
   utils.py                papelera, 7z/unrar, nombres, carpetas temporales, formato, dependencias
+  doppioni.py             posibles duplicados (JPG y WebP), copias que se conservan
   pdf.py                  compatibilidad con PDF (PyMuPDF)
   archives.py             lectura, comprobación y extracción de los archivos comprimidos
   images.py               preparación y conversión de las páginas (WebP...)

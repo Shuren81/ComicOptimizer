@@ -64,7 +64,7 @@ Earlier versions: [CHANGELOG.md](CHANGELOG.md).
 ***📚 Library***
 
 * **Your collection in the program:** one or more libraries (e.g. Italian comics, manga, American comics), each with its own name, folder and folder pattern. Folder tree and thumbnails (also of all the subfolders together) with the page count and a green ✓ on the comics that have their info, with pages, Info and rename, Actions, Merge and Trash from the buttons or the right-click menu.
-* **Library check:** duplicates (inside each library, even in different folders), damaged files and comics not in WebP. The first time it reads everything, then only new or changed files; a filter shows the problems of the whole library.
+* **Library check:** duplicates (inside each library, even in different folders), damaged files and comics not in WebP. The first time it reads everything, then only new or changed files; a filter shows the problems of the whole library. The *Possible duplicates* filter also finds the same comic saved in different files (e.g. JPG and WebP) by comparing how three pages look: it only shows them. *Keep all the copies* (right-click) stops marking the copies you want to keep.
 * **Tidy folders:** comics moved by dragging them onto the tree, or into folders built from their info (`<Publisher>/<Series>`), automatically too after fixing them. Never any overwriting; moves can be undone from the History.
 
 ***🛠️ Universal standardization***
@@ -167,6 +167,7 @@ comicoptimizer/
   config.py               version, constants, paths (APP_VERSION is changed here)
   logsetup.py             log to file, console and log window
   utils.py                trash, 7z/unrar, names, temporary folders, formatting, dependencies
+  doppioni.py             possible duplicates (JPG and WebP), copies to keep
   pdf.py                  PDF support (PyMuPDF)
   archives.py             reading, checking and extracting archives
   images.py               preparing and converting pages (WebP...)

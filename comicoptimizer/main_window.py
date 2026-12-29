@@ -43,7 +43,7 @@ from .archives import get_archive_file_list
 from .card import ComicCard
 from .cbz import file_status
 from .config import APP_VERSION, CARD_H, CARD_MARGIN, CARD_SPACING, CARD_W, COLS_MAX
-from . import aggiorna, history, segnalazione
+from . import aggiorna, doppioni, history, segnalazione
 from .dialogs import GITHUB, Benvenuto, HistoryDialog, LogWindow, MergeDialog, StopDialog
 from .metadata_dialog import ConfermaRinomina, MetadataDialog, in_background, info_per_conversione
 from .editor import AdvancedEditor
@@ -1781,6 +1781,7 @@ class MainWindow(QMainWindow):
                 w.setEnabled(True)
             if spente and attivo:
                 attivo.setFocus()
+        doppioni.rinominati(done)
         # la cartella di partenza rimasta vuota va nel cestino (mai la libreria né le cartelle sopra)
         for vuota in cartelle_vuote([os.path.dirname(o) for o, n in done if os.path.dirname(o) != os.path.dirname(n)],
                                     librerie() + [self.library.root]):
@@ -2229,14 +2230,28 @@ class MainWindow(QMainWindow):
         self.views.setCurrentWidget(w)
         self.refresh_grid()
 
+    def _avvisa_simili(self, simili):
+        """File appena aggiunti che somigliano a fumetti già in libreria (es. riscaricati dopo la conversione)."""
+        if not simili:
+            return
+        for p, q in simili:
+            log.info(f"Forse già in libreria: '{p}' somiglia a '{q}'")
+        righe = [f"{os.path.basename(p)}\n    → {q}" for p, q in simili[:8]]
+        if len(simili) > 8:
+            righe.append(tr("… e altri {n}", n=len(simili) - 8))
+        QMessageBox.information(self, tr("Possibili doppioni"), tr(
+            "Questi fumetti somigliano ad altri che hai già in libreria. Restano nella lista: controllali tu.")
+            + "\n\n" + "\n".join(righe))
+
     def import_paths(self, urls, info=True):
         """Fumetti e cartelle nella lista di lavoro (trascinati o dalla Libreria). Con `info` False niente
         Info e rinomina dopo: solo da convertire o unire."""
         self.views.setCurrentWidget(self.work_tab)   # le card arrivano con import_files
         self.set_working(True, "Scansione...")
-        iw = ImportWorker(urls)
+        iw = ImportWorker(urls, self.library.root)
         iw.progress.connect(lambda v, t: self.set_working(True, tr("Importazione: {v}/{t}", v=v, t=t), v, t))
         iw.finished.connect(lambda p, s: (self._discard_thread(iw), self._show_skipped(s), self.import_files(p),
+                                          self._avvisa_simili(iw.simili),
                                           # tutta la lista, non solo gli ultimi: file trascinati uno alla volta
                                           # finiscono nello stesso giro di «Salva dati, converti e sposta»
                                           self.info_dopo_import(list(self.cards) if info and any(q in self.cards

@@ -345,6 +345,24 @@ PT_BR = {
         'Pasta escolhida',
     'Da convertire in WebP':
         'A converter para WebP',
+    'Possibili doppioni':
+        'Possíveis duplicados',
+    'Possibili doppioni: {v}/{t}':
+        'Possíveis duplicados: {v}/{t}',
+    'Cerco i possibili doppioni…':
+        'Procurando possíveis duplicados…',
+    'Nessun possibile doppione':
+        'Nenhum possível duplicado',
+    'somiglia a «{nome}»':
+        'parece com “{nome}”',
+    'Tieni tutte le copie':
+        'Manter todas as cópias',
+    'Segnala di nuovo i doppioni':
+        'Marcar os duplicados de novo',
+    'Questi fumetti somigliano ad altri che hai già in libreria. Restano nella lista: controllali tu.':
+        'Estes quadrinhos se parecem com outros que você já tem na biblioteca. Eles ficam na lista: vale a pena conferir.',
+    'Cerco in questa libreria lo stesso fumetto salvato in file diversi, per esempio uno in JPG e uno in WebP, confrontando tre pagine di ognuno.<br><br><b>Devo leggere {n} fumetti: con qualche migliaio ci vuole anche mezz\'ora o più.</b> Intanto puoi usare il programma, e fermarlo con «Ferma»: la volta dopo riprende, e poi legge solo quelli nuovi.<br><br>Comincio?':
+        'Procura nesta biblioteca o mesmo quadrinho salvo em arquivos diferentes, por exemplo um em JPG e um em WebP, comparando três páginas de cada um.<br><br><b>É preciso ler {n} quadrinhos: com alguns milhares pode levar meia hora ou mais.</b> Enquanto isso você pode usar o programa e parar com “Parar”: na próxima vez ele continua, e depois lê só os novos.<br><br>Começar?',
     'Solo CBR':
         'Somente CBR',
     'Doppioni':

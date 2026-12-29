@@ -64,7 +64,7 @@ Versions précédentes : [CHANGELOG.md](CHANGELOG.md) (en anglais et en italien)
 ***📚 Bibliothèque***
 
 * **Votre collection dans le programme :** une ou plusieurs bibliothèques (par ex. BD franco-belges, mangas, comics américains), chacune avec son nom, son dossier et son modèle de dossiers. Arborescence des dossiers et miniatures (aussi de tous les sous-dossiers ensemble) avec le nombre de pages et un ✓ vert sur les BD qui ont leurs infos, avec pages, Infos et renommage, Actions, Fusionner et Corbeille depuis les boutons ou le clic droit.
-* **Vérification de la bibliothèque :** doublons (au sein de chaque bibliothèque, même dans des dossiers différents), fichiers abîmés et BD qui ne sont pas en WebP. La première fois, tout est lu ; ensuite, seulement les fichiers nouveaux ou modifiés. Un filtre montre les problèmes de toute la bibliothèque.
+* **Vérification de la bibliothèque :** doublons (au sein de chaque bibliothèque, même dans des dossiers différents), fichiers abîmés et BD qui ne sont pas en WebP. La première fois, tout est lu ; ensuite, seulement les fichiers nouveaux ou modifiés. Un filtre montre les problèmes de toute la bibliothèque. Le filtre *Doublons possibles* trouve aussi la même BD enregistrée dans des fichiers différents (par ex. JPG et WebP) en comparant l'aspect de trois pages : il ne fait que les montrer. *Garder toutes les copies* (clic droit) ne signale plus les copies que vous voulez garder.
 * **Dossiers en ordre :** les BD se déplacent en les faisant glisser sur l'arborescence, ou dans des dossiers construits à partir de leurs infos (`<Publisher>/<Series>`), automatiquement aussi après le traitement. Rien n'est jamais écrasé, et les déplacements s'annulent depuis l'Historique.
 
 ***🛠️ Standardisation universelle***
@@ -167,6 +167,7 @@ comicoptimizer/
   config.py               version, constantes, chemins (APP_VERSION se change ici)
   logsetup.py             journal dans un fichier, console et fenêtre du journal
   utils.py                corbeille, 7z/unrar, noms, dossiers temporaires, mise en forme, dépendances
+  doppioni.py             doublons possibles (JPG et WebP), copies à garder
   pdf.py                  prise en charge des PDF (PyMuPDF)
   archives.py             lecture, vérification et extraction des archives
   images.py               préparation et conversion des pages (WebP...)
