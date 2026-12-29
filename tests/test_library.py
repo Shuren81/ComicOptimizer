@@ -914,6 +914,22 @@ def test_sposta(app, work):
     win.close()
 
 
+def test_doppioni_per_libreria(app, lib):
+    """Ogni libreria è indipendente: i doppioni si cercano solo al suo interno."""
+    from comicoptimizer import library
+    una, due = os.path.join(lib, "una"), os.path.join(lib, "due")
+    a = cbz(os.path.join(una, "A.cbz"), [(1, 2, 3)])
+    copia = cbz(os.path.join(una, "sotto", "Altro nome.cbz"), [(1, 2, 3)])
+    cbz(os.path.join(due, "A.cbz"), [(1, 2, 3)])
+    for radici, attesi in (([una, due], {copia: a}), ([due], {}), ([una, os.path.join(una, "sotto")], {copia: a})):
+        esito = []
+        w = library.LibraryScanWorker(radici)
+        w.finished.connect(lambda res, _nuovi: esito.append(res))
+        w.run()
+        assert w.dupe_of == attesi, (radici, w.dupe_of)
+        assert [p for p, s in esito[0].items() if s == 4] == list(attesi)
+
+
 def test_doppioni_senza_cestino(app, lib):
     """Disco di rete: i doppioni si cancellano per sempre solo dopo la conferma, e solo se la copia che resta è buona."""
     from PyQt6.QtWidgets import QMessageBox
@@ -1063,7 +1079,7 @@ def main():
         history.HISTORY_PATH = os.path.join(work, "rinomine.jsonl")
         from comicoptimizer import main_window   # niente nel cestino vero: si cancella e basta
         main_window._trash_file_cross_platform = lambda p: (shutil.rmtree(p) if os.path.isdir(p) else os.remove(p)) or True
-        for prova in (test_vista, test_controllo, test_doppioni_e_indice, test_doppioni_senza_cestino, test_doppioni_in_trash, test_icona_fissa, test_thread_finito, test_cartelle_vuote,
+        for prova in (test_vista, test_controllo, test_doppioni_e_indice, test_doppioni_per_libreria, test_doppioni_senza_cestino, test_doppioni_in_trash, test_icona_fissa, test_thread_finito, test_cartelle_vuote,
                       test_sposta):
             cartella = os.path.join(work, prova.__name__)
             os.makedirs(cartella)

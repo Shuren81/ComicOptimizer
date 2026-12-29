@@ -275,6 +275,7 @@ class LibraryScanWorker(_Stoppable):
         super().__init__()
         self.roots = [roots] if isinstance(roots, str) else list(roots)
         self.completo = completo                      # False: rapido, senza leggere le pagine
+        self.dupe_of = {}                             # doppione → il file che si tiene
 
     def _check(self, p):
         if not self._helper_started():
@@ -282,7 +283,8 @@ class LibraryScanWorker(_Stoppable):
         return workers._integrity_and_signature(p, self.completo)
 
     def _lavora(self):
-        paths = [p for r in self.roots for p in list_comics(r, recursive=True)]
+        per_libreria = [list_comics(r, recursive=True) for r in self.roots]
+        paths = list(dict.fromkeys(p for ps in per_libreria for p in ps))
         adopt_moved(paths)
         fresh = [p for p in paths if not _cached(p, self.completo)]
         # controllo completo su un disco a piatti: un file alla volta (leggerne 6 insieme è più lento)
@@ -311,8 +313,14 @@ class LibraryScanWorker(_Stoppable):
             self.cancelled.emit()
             return
         # 7: niente riga per doppione a ogni controllo (dopo ogni lavoro), solo il totale
-        results, n, self.dupe_of = workers.classify([p for p in paths if p in checked], checked, log_dupes=False)
-        log.info(f"Libreria: {n} doppioni")
+        # ogni libreria per conto suo: lo stesso fumetto in due librerie non è un doppione
+        results = {}
+        for ps in per_libreria:
+            res, _n, dupe_of = workers.classify([p for p in ps if p in checked], checked, log_dupes=False)
+            results.update(res)
+            self.dupe_of.update(dupe_of)
+        results.update(dict.fromkeys(self.dupe_of, 4))   # una libreria dentro l'altra: resta doppione
+        log.info(f"Libreria: {len(self.dupe_of)} doppioni")
         self.finished.emit(results, fresh)
 
 

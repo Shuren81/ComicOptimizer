@@ -64,7 +64,7 @@ Versões anteriores: [CHANGELOG.md](CHANGELOG.md) (em inglês e italiano).
 ***📚 Biblioteca***
 
 * **A sua coleção dentro do programa:** uma ou mais bibliotecas (por exemplo, quadrinhos nacionais, mangás, quadrinhos americanos), cada uma com o seu nome, a sua pasta e o seu modelo de pastas. Árvore de pastas e miniaturas (também de todas as subpastas juntas) com o número de páginas e um ✓ verde nos quadrinhos que têm as informações, com páginas, Informações e renomear, Ações, Mesclar e Lixeira nos botões ou no menu do botão direito.
-* **Verificação da biblioteca:** duplicados (mesmo em pastas diferentes), arquivos danificados e quadrinhos que não estão em WebP. Na primeira vez ele lê tudo; depois, só os arquivos novos ou alterados. Um filtro mostra os problemas de toda a biblioteca.
+* **Verificação da biblioteca:** duplicados (dentro de cada biblioteca, mesmo em pastas diferentes), arquivos danificados e quadrinhos que não estão em WebP. Na primeira vez ele lê tudo; depois, só os arquivos novos ou alterados. Um filtro mostra os problemas de toda a biblioteca.
 * **Pastas em ordem:** quadrinhos movidos arrastando-os para a árvore, ou para pastas criadas a partir das informações (`<Publisher>/<Series>`), também automaticamente depois do trabalho. Nada é sobrescrito, e as movimentações podem ser desfeitas pelo Histórico.
 
 ***🛠️ Padronização universal***

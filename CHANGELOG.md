@@ -6,11 +6,13 @@ From 3.14 every entry is in English and in Italian. · Dalla 3.14 ogni voce è i
 
 - **Trash duplicates asks less:** it no longer asks every time whether to use the trash or the *TRASH* folder. You confirm once and the duplicates go to the trash. Where there is no trash (NAS, network drives) they go to the *TRASH* folder if you enabled it in *Options*; otherwise the program asks what to do.
 - **Options, new *Trash* section:** the two choices about the trash (delete the originals, use the *TRASH* folder) were hidden among the conversion ones.
+- **Every library on its own:** duplicates are looked for only inside each library. Before, the same comic in two libraries was marked as a duplicate, and *Trash duplicates* could remove it from one of them.
 - ***Use as main cover* follows an option:** in *Options → Info and rename* you choose whether it starts on or off. The checkbox under the cover counts only for that comic: it no longer remembers the last state.
 - **Fixed:** in very narrow windows an empty strip could be left next to the covers in the Library.
 
 - **Cestina doppioni chiede meno:** non chiede più ogni volta se usare il cestino o la cartella *TRASH*. Confermi una volta e i doppioni vanno nel cestino. Dove il cestino non c'è (NAS, dischi di rete) vanno nella cartella *TRASH*, se l'hai abilitata nelle *Opzioni*; se no il programma chiede cosa fare.
 - **Opzioni, nuovo riquadro *Cestino*:** le due scelte sul cestino (cancellare gli originali, usare la cartella *TRASH*) erano nascoste fra quelle della conversione.
+- **Ogni libreria per conto suo:** i doppioni si cercano solo dentro ogni libreria. Prima lo stesso fumetto in due librerie risultava doppione, e *Cestina doppioni* poteva toglierlo da una delle due.
 - ***Mettila come copertina principale* segue un'opzione:** in *Opzioni → Info e rinomina* scegli se parte accesa o spenta. La casella sotto la copertina vale solo per quel fumetto: non ricorda più l'ultimo stato.
 - **Corretto:** nelle finestre molto strette poteva restare una striscia vuota accanto alle copertine della Libreria.
 

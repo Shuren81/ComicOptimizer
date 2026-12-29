@@ -64,7 +64,7 @@ Frühere Versionen: [CHANGELOG.md](CHANGELOG.md) (auf Englisch und Italienisch).
 ***📚 Bibliothek***
 
 * **Deine Sammlung im Programm:** eine oder mehrere Bibliotheken (z. B. deutsche Comics, Manga, US-Comics), jede mit eigenem Namen, Ordner und Ordnermuster. Ordnerbaum und Vorschaubilder (auch von allen Unterordnern zusammen) mit Seitenzahl und einem grünen ✓ auf den Comics, die ihre Infos haben, dazu Seiten, Infos und Umbenennen, Aktionen, Zusammenfügen und Papierkorb über die Schaltflächen oder per Rechtsklick.
-* **Prüfung der Bibliothek:** Duplikate (auch in verschiedenen Ordnern), beschädigte Dateien und Comics, die nicht in WebP sind. Beim ersten Mal wird alles gelesen, danach nur neue oder geänderte Dateien; ein Filter zeigt die Probleme der ganzen Bibliothek.
+* **Prüfung der Bibliothek:** Duplikate (innerhalb jeder Bibliothek, auch in verschiedenen Ordnern), beschädigte Dateien und Comics, die nicht in WebP sind. Beim ersten Mal wird alles gelesen, danach nur neue oder geänderte Dateien; ein Filter zeigt die Probleme der ganzen Bibliothek.
 * **Aufgeräumte Ordner:** Comics verschiebst du, indem du sie auf den Baum ziehst, oder in Ordner, die aus ihren Infos gebildet werden (`<Publisher>/<Series>`), auf Wunsch auch automatisch nach der Bearbeitung. Nichts wird je überschrieben, und Verschiebungen lassen sich im Verlauf rückgängig machen.
 
 ***🛠️ Einheitliches Format***
