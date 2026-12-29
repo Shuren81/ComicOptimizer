@@ -556,6 +556,8 @@ def test_ricerca(app, work, md):
     d.apri_ricerca()
     assert [v[1] for v in viste] == [[fs[0]], [fs[1]], [fs[2]]], viste
     assert viste[0][0] == "Ricerca online — 1 di 3: seq 1", viste[0][0]
+    assert d.selezione == fs and len(d.lista.selectedItems()) == 3, "alla fine di nuovo tutti selezionati"
+    assert "Series" in d.diversi and d.caselle["Series"].text() == ""
     d._conserva()
     assert d.pending == {fs[0]: {"Series": "Uno"}}, d.pending
     d.pending.clear()

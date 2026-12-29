@@ -1910,6 +1910,12 @@ class MetadataDialog(QDialog):
                     self._scrivi(campo, valore)
                     self._caricamento = False
                     self._toccato(campo)
+        if len(coda) > 1:                             # di nuovo tutti selezionati, pronti da salvare e rinominare
+            self.lista.blockSignals(True)
+            for i, p in enumerate(self.paths):
+                self.lista.item(i).setSelected(p in coda)
+            self.lista.blockSignals(False)
+            self._nuova_selezione()
 
     # --- salvataggio ---
 

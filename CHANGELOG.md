@@ -5,8 +5,10 @@ From 3.14 every entry is in English and in Italian. · Dalla 3.14 ogni voce è i
 ## [4.6.2] — 2026-12-29
 
 - **Online search, *HC* and *TPB* are no longer titles:** for many American books the sources (mostly ComicVine) give only the type of volume as the title, so files were named `… - #001 - HC.cbz`. Now the type goes into *Format* in full (*Hardcover*, *Trade Paperback*, *Softcover*, *Original Graphic Novel*) and the title stays empty. *GN* and double types such as *HC/TPB* are just removed from the title. Real titles and a *Format* you already filled in are not touched. If a comic already has *HC* as its title, searching for it again fixes it.
+- **Online search on several comics:** when it ends, all the comics you had selected are selected again, ready to save and rename. Before, only the last one was.
 
 - **Ricerca online, *HC* e *TPB* non sono più titoli:** per molti volumi americani le fonti (soprattutto ComicVine) danno come titolo solo il tipo di volume, e i file si chiamavano `… - #001 - HC.cbz`. Ora il tipo va in *Format* per esteso (*Hardcover*, *Trade Paperback*, *Softcover*, *Original Graphic Novel*) e il titolo resta vuoto. *GN* e i tipi doppi come *HC/TPB* si tolgono dal titolo e basta. I titoli veri e un *Format* già scritto non si toccano. Se un fumetto ha già *HC* come titolo, basta rifare la ricerca per sistemarlo.
+- **Ricerca online su più fumetti:** alla fine sono di nuovo selezionati tutti i fumetti di prima, pronti da salvare e rinominare. Prima restava selezionato solo l'ultimo.
 
 ## [4.6.1] — 2026-12-29
 
