@@ -49,7 +49,8 @@ def _on_unexpected_error(etype, value, tb):
 
 def _messaggio_qt(tipo, _contesto, testo):
     """Gli avvisi di Qt (oggetti distrutti, stili, finestre…) nel log: spesso precedono un crash."""
-    if "propagateSizeHints" not in testo:          # rumore innocuo di Wayland
+    # rumore innocuo di Wayland (TextInputv3: a ogni finestra, metà del log)
+    if "propagateSizeHints" not in testo and "QWaylandTextInputv3" not in testo:
         log.warning(f"Qt: {testo}")
 
 

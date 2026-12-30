@@ -236,6 +236,31 @@ def test_errore_imprevisto(work):
         workers._integrity_and_signature, workers.classify = vera, vera_classe
 
 
+def test_ferma_libreria_grande(work):
+    """«Ferma» (o la chiusura) con migliaia di fumetti in attesa: finisce subito, l'indice si scrive una volta sola."""
+    from comicoptimizer import library, workers
+    for i in range(1000):
+        open(os.path.join(work, f"{i:04d}.cbz"), "w").close()
+    vera, salva, scritture, fatti, fermati = workers._integrity_and_signature, workers.save_index, [], [], []
+    try:
+        workers._integrity_and_signature = lambda p, completo=False: (True, None, 1)
+        workers.save_index = lambda: scritture.append(1)
+        w = library.LibraryScanWorker(work)
+
+        def avanza(n, _t):
+            fatti.append(n)
+            if n == 1:
+                time.sleep(0.5)                       # intanto gli altri finiscono: prima erano centinaia in un colpo
+            elif n == 30:
+                w.abort()
+        w.progress.connect(avanza)
+        w.cancelled.connect(lambda: fermati.append(1))
+        w.run()
+        assert fermati == [1] and len(fatti) <= 30 + w.THREADS * 4 and scritture == [1], (fermati, len(fatti), scritture)
+    finally:
+        workers._integrity_and_signature, workers.save_index = vera, salva
+
+
 def test_chiusura_e_spostamenti(work):
     """Con gli originali a metà il programma non si chiude; mentre sposta, le finestre non rispondono."""
     import comicoptimizer.main_window as mw
@@ -299,7 +324,7 @@ if __name__ == "__main__":
         utils.find_tool = real_find
         test_lazy_processing(work)
         test_import_and_analysis_stop(work)
-        for prova in (test_errore_imprevisto, test_chiusura_e_spostamenti):
+        for prova in (test_errore_imprevisto, test_ferma_libreria_grande, test_chiusura_e_spostamenti):
             os.makedirs(os.path.join(work, prova.__name__))
             prova(os.path.join(work, prova.__name__))
         test_window_stop(work)

@@ -211,6 +211,8 @@ def test_log_dettagliato(app):
     QTest.mouseClick(b, Qt.MouseButton.LeftButton)
     d.hide()
     _messaggio_qt(None, None, "QObject: oggetto distrutto")
+    _messaggio_qt(None, None, "virtual void QtWaylandClient::QWaylandTextInputv3::disableSurface(wl_surface*) Trying")
+    assert not any("TextInputv3" in r for r in righe), righe
     assert "Pulsante: «Salva»" in righe, righe
     assert "Finestra chiusa: QDialog «Prova»" in righe, righe
     assert "Qt: QObject: oggetto distrutto" in righe, righe

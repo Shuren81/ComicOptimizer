@@ -1248,7 +1248,8 @@ def _archive_task(p, tmp, on_page, recupera=False):
         for fp in extracted:
             try:
                 with Image.open(fp) as im:
-                    im.size
+                    # da un archivio rovinato la pagina può essere tagliata a metà: si legge tutta
+                    im.load() if ok == "recuperato" else im.size
             except Exception:
                 unreadable.append(os.path.basename(fp))
         if unreadable:
@@ -1261,8 +1262,10 @@ def _archive_task(p, tmp, on_page, recupera=False):
         if ok == "recuperato":
             # un RAR troncato spesso non dà l'elenco delle pagine (expected 0): solo quante ne sono uscite
             # si mostra nel riepilogo: tradotto (il log lo scrive com'è)
-            task['recuperato'] = (tr("{n}/{attese} pagine", n=len(extracted), attese=expected) if expected >= len(extracted)
-                                  else tr("{n} pagine", n=len(extracted)))
+            # la pagina troncata resta nel fumetto ma non conta fra le recuperate
+            buone = len(extracted) - len(unreadable)
+            task['recuperato'] = (tr("{n}/{attese} pagine", n=buone, attese=expected) if expected >= len(extracted)
+                                  else tr("{n} pagine", n=buone))
             task['pagine_attese'] = expected if expected >= len(extracted) else None   # None: non si sa
             log.warning(f"  ⚠ Recuperato da un archivio rovinato: {task['recuperato']}")
         if p.lower().endswith('.epub') and not comicinfo:

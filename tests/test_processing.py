@@ -322,6 +322,19 @@ def main(work):
     pw.run()
     with zipfile.ZipFile(rotto) as z:
         assert z.namelist() == ["0001.png", "0002.png"], z.namelist()
+    # una pagina tagliata a metà resta nel fumetto, ma non conta fra le recuperate
+    tagliato, dati = os.path.join(rd, "Tagliato.cbz"), io.BytesIO()
+    Image.effect_noise((200, 300), 80).convert("RGB").save(dati, "JPEG")
+    dati = dati.getvalue()
+    with zipfile.ZipFile(tagliato, "w") as z:
+        for n, pagina in enumerate((dati, dati[:len(dati) // 2], dati), 1):
+            z.writestr(f"{n:03d}.jpg", pagina)
+        terza = z.infolist()[2]
+    with open(tagliato, "r+b") as f:
+        f.seek(terza.header_offset + 30 + len(terza.filename) + 500)
+        f.write(b"\0" * 64)
+    task = workers.prepare_comic(tagliato, recupera=True)
+    assert task[0]["recuperato"] == "1/3 pagine" and len(task[0]["images"]) == 2, task
 
     # «Converti in scala di grigi»: tutte le pagine grigie, stesse pagine, ComicInfo conservato;
     # il riepilogo ha una riga per fumetto (per «Salva rapporto…»)

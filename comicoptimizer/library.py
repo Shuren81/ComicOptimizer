@@ -8,6 +8,7 @@ import os
 import time
 from collections import Counter, deque
 from concurrent.futures import FIRST_COMPLETED, ThreadPoolExecutor, wait
+from itertools import islice, takewhile
 
 from PyQt6.QtCore import QDir, QEvent, QMimeData, QModelIndex, QPoint, QRect, QSettings, QSize, QStandardPaths, Qt, QTimer, QUrl, pyqtSignal
 from PyQt6.QtGui import QBrush, QColor, QDesktopServices, QFont, QIcon, QImage, QPainter, QPen, QPixmap, QPolygon
@@ -131,11 +132,11 @@ def icona_fissa(pix, info=False, pagine=0):
     return QIcon(tela)
 
 
-def list_comics(folder, recursive=False):
-    """Fumetti (archivi, PDF, EPUB) della cartella, in ordine naturale.
+def list_comics(folder, recursive=False, fermo=lambda: False):
+    """Fumetti (archivi, PDF, EPUB) della cartella, in ordine naturale. `fermo`: True interrompe la ricerca.
     shortcut: le cartelle di sole immagini non compaiono, da aggiungere se servissero nella libreria"""
     if recursive:
-        found = [p for p in cammina(folder) if p.lower().endswith(_ARCHIVE_EXTS)]
+        found = [p for p in takewhile(lambda _p: not fermo(), cammina(folder)) if p.lower().endswith(_ARCHIVE_EXTS)]
     else:
         try:
             found = [e.path for e in os.scandir(folder) if e.is_file() and e.name.lower().endswith(_ARCHIVE_EXTS)]
@@ -299,11 +300,11 @@ def adopt_moved(paths):
 
 class LibraryScanWorker(_Stoppable):
     """Controlla tutta la libreria: integrità, doppioni, WebP. Rilegge solo i file nuovi o cambiati
-    (gli altri vengono dall'indice su disco), che salva ogni SAVE_EVERY file: uno Stop non perde niente."""
+    (gli altri vengono dall'indice su disco), che salva ogni SALVA_OGNI secondi: uno Stop non perde niente."""
     progress = pyqtSignal(int, int)
     finished = pyqtSignal(dict, list)    # {percorso: stato}, percorsi ricontrollati in questo giro
     THREADS = 6
-    SAVE_EVERY = 200
+    SALVA_OGNI = 60    # secondi, non fumetti: l'indice si riscrive intero, e con 85.000 ci vogliono secondi
 
     def __init__(self, roots, completo=False):
         super().__init__()
@@ -317,11 +318,14 @@ class LibraryScanWorker(_Stoppable):
         return workers._integrity_and_signature(p, self.completo)
 
     def _lavora(self):
-        per_libreria = [list_comics(r, recursive=True) for r in self.roots]
+        per_libreria = [list_comics(r, True, lambda: self.aborted) for r in self.roots]
+        if self.aborted:
+            self.cancelled.emit()
+            return
         paths = list(dict.fromkeys(p for ps in per_libreria for p in ps))
         adopt_moved(paths)
         doppioni.segui(paths)
-        fresh = [p for p in paths if not _cached(p, self.completo)]
+        fresh = [p for p in paths if self.aborted or not _cached(p, self.completo)]
         # controllo completo su un disco a piatti: un file alla volta (leggerne 6 insieme è più lento)
         threads = 1 if self.completo and any(disco_meccanico(r) for r in self.roots) else self.THREADS
         log.info(f"Libreria: {len(paths)} fumetti, {len(fresh)} da controllare "
@@ -329,25 +333,30 @@ class LibraryScanWorker(_Stoppable):
         nuovi = set(fresh)
         checked = {p: workers._ANALYSIS_CACHE[p][1:4] for p in paths if p not in nuovi}
         pool = ThreadPoolExecutor(threads)
-        pending = {pool.submit(self._check, p): p for p in fresh}
-        n = 0
+        coda, pending = iter(fresh), {}
+        n, salvato = 0, time.monotonic()
         try:
-            while pending and not self.aborted:       # lo Stop si vede entro un attimo, non a fine file
+            while not self.aborted:                   # lo Stop si vede entro un attimo, non a fine file
+                # pochi alla volta: con decine di migliaia in attesa ogni wait() li ripassa tutti
+                pending.update((pool.submit(self._check, p), p) for p in islice(coda, threads * 4 - len(pending)))
+                if not pending:
+                    break
                 done, _ = wait(pending, timeout=0.2, return_when=FIRST_COMPLETED)
                 for f in done:
                     workers.esito_controllo(f, pending.pop(f), checked)
                     n += 1
                     self.progress.emit(n, len(fresh))
-                    if n % self.SAVE_EVERY == 0:
-                        workers.save_index()
+                if time.monotonic() - salvato > self.SALVA_OGNI:
+                    workers.save_index()
+                    salvato = time.monotonic()
         finally:
             # shortcut: i file già in lettura finiscono da soli in background (finiscono nell'indice)
             pool.shutdown(wait=False, cancel_futures=True)
         workers.save_index()
         # dove i possibili doppioni sono già stati cercati, i file nuovi entrano subito nel confronto
-        nuovi = [p for ps in per_libreria if any(p in doppioni.IMPRONTE for p in ps)
-                 for p in ps if p in nuovi and not doppioni.nota(p)]
-        if nuovi and not self.aborted:
+        nuovi = [] if self.aborted else [p for ps in per_libreria if any(p in doppioni.IMPRONTE for p in ps)
+                                         for p in ps if p in nuovi and not doppioni.nota(p)]
+        if nuovi:
             with ThreadPoolExecutor(self.THREADS) as pool:
                 list(pool.map(lambda p: self._helper_started() and doppioni.prendi(p), nuovi))
             doppioni.salva_impronte()
