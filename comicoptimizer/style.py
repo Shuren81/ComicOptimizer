@@ -104,10 +104,9 @@ def tema_scelto(oggi=None):
 
 
 def capodanno(oggi=None):
-    """L'immagine di Capodanno nel benvenuto: dal 28 dicembre al 6 gennaio, se il tema non è quello classico.
+    """L'immagine di Capodanno nel benvenuto: dal 28 dicembre al 6 gennaio, con qualunque tema.
     Solo quest'anno: sull'immagine c'è scritto 2027 (tools/make_avvio.py)."""
-    oggi = oggi or date.today()
-    return tema_scelto(oggi)[1] and date(2026, 12, 28) <= oggi <= date(2027, 1, 6)
+    return date(2026, 12, 28) <= (oggi or date.today()) <= date(2027, 1, 6)
 
 
 def imposta_tema():
