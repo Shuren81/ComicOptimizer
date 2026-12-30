@@ -2,7 +2,7 @@
 
 ![ComicOptimizer](comicoptimizer_banner.png)
 
-### 📚 ComicOptimizer v4.6.3
+### 📚 ComicOptimizer v4.7.0
 
 **La soluzione definitiva per la gestione, riparazione e ottimizzazione della tua libreria di fumetti digitali.**
 
@@ -30,6 +30,8 @@ Sviluppato con passione da **Michele** *"Shuren"* **Bancheri**, ComicOptimizer n
 <img src="docs/schermate/it/info.png" alt="Info e rinomina" width="49%"> <img src="docs/schermate/it/lavoro.png" alt="Lista di lavoro" width="49%">
 
 ### 🆕 Novità
+
+**v4.7: una cartella per i volumi unici.** Con `<Series> (<Publisher>)` ogni volume unico aveva una cartella tutta sua. Ora in *Opzioni → Librerie* puoi riempire *Volumi unici*, per esempio `Volumi unici (<Publisher>)`: ci vanno i fumetti senza numero e soli nella loro serie, sia con *Ordina in cartelle* sia con lo spostamento automatico. Quando arriva il secondo della stessa serie, va in una cartella sua. Se resta vuoto non cambia niente.
 
 **v4.6: la ricerca dentro *Info e rinomina*.** La ricerca online non si apre più in una finestra a parte: prende il posto dei campi, con l'elenco dei fumetti sempre a sinistra e le due copertine a destra. Quella del file è verde e quella trovata gialla; se la prendi e accendi *Mettila come copertina principale* diventa verde, e la vecchia dice a che pagina va. *Torna ai campi* chiude solo la ricerca. Le copertine ora si prendono anche per PDF, CBR e cartelle: entrano nel CBZ nuovo con *Salva dati, converti e sposta ▸*. Libreria e Officina ora sono larghe uguali, con una copertina in più per riga. Nelle *Opzioni* scegli se *Mettila come copertina principale* parte accesa o spenta. Quando una fonte dà come titolo solo il tipo di volume (*HC*, *TPB*…), ora va in *Format* e il titolo resta vuoto. I volumi che raccolgono più albi (*Vol. 1: …*) non prendono più il numero di un albo.
 

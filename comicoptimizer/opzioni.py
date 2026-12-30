@@ -81,10 +81,11 @@ class Opzioni(QDialog):
         self.quante.setToolTip(tr("Es. una per i fumetti italiani, una per i manga, una per gli americani"))
         f.addRow(tr("Quante:"), self.quante)
         self.righe = []                               # (riga, nome, cartella, schema) di ogni libreria
+        self.unici = []                               # lo schema dei volumi unici di ogni libreria
         self.suwayomi = []                            # la casella Suwayomi di ogni libreria
         for i in range(MAX_LIBRERIE):
             cartella = cartelle[i] if i < len(cartelle) else ""
-            info = info_libreria(cartella) if cartella else {"nome": "", "schema": SCHEMA_PREDEFINITO}
+            info = info_libreria(cartella) if cartella else {"nome": "", "schema": SCHEMA_PREDEFINITO, "unici": ""}
             riga = QWidget()
             g = QGridLayout(riga)
             g.setContentsMargins(0, 4, 0, 4)
@@ -107,11 +108,19 @@ class Opzioni(QDialog):
             g.addWidget(b, 0, 3)
             g.addWidget(QLabel(tr("Cartelle:")), 1, 1, Qt.AlignmentFlag.AlignRight)
             g.addWidget(schema, 1, 2, 1, 2)
+            unici = QLineEdit(info["unici"])
+            unici.setPlaceholderText(tr("Facoltativo, es. {esempio}", esempio=tr("Volumi unici") + " (<Publisher>)"))
+            unici.setToolTip(tr("Una cartella per i fumetti senza numero e soli nella loro serie, così non ne "
+                                "nasce una per ognuno.\nVuoto: vanno nelle cartelle come gli altri."))
+            unici.cursorPositionChanged.connect(lambda *_a, e=unici: self._attiva(e))
+            g.addWidget(QLabel(tr("Volumi unici:")), 2, 1, Qt.AlignmentFlag.AlignRight)
+            g.addWidget(unici, 2, 2, 1, 2)
+            self.unici.append(unici)
             suwa = QCheckBox(tr("Suwayomi: la serie è la cartella sopra il capitolo"))
             suwa.setChecked(bool(info.get("suwayomi")))
             suwa.setToolTip(tr("Per la cartella dei download di Suwayomi (<sorgente>/<serie>/Chapter 12.cbz): "
                                "i capitoli prendono la serie dal nome della cartella"))
-            g.addWidget(suwa, 2, 2, 1, 2)
+            g.addWidget(suwa, 3, 2, 1, 2)
             self.suwayomi.append(suwa)
             g.setColumnStretch(2, 1)
             f.addRow(riga)
@@ -377,23 +386,25 @@ class Opzioni(QDialog):
             set_variant(b, "success" if f"<{campo}>" in edit().text() else "")
 
     def accept(self):
-        scelte = [(n.text().strip(), d.text().strip(), s.text().strip() or SCHEMA_PREDEFINITO, sw.isChecked())
-                  for (_r, n, d, s), sw in zip(self.righe[:self.quante.value()], self.suwayomi) if d.text().strip()]
-        manca = [d for _n, d, _s, _sw in scelte if not os.path.isdir(d)]
+        scelte = [(n.text().strip(), d.text().strip(), s.text().strip() or SCHEMA_PREDEFINITO,
+                   u.text().strip(), sw.isChecked())
+                  for (_r, n, d, s), u, sw in zip(self.righe[:self.quante.value()], self.unici, self.suwayomi)
+                  if d.text().strip()]
+        manca = [d for _n, d, *_r in scelte if not os.path.isdir(d)]
         if self.epub_fissa.isChecked() and not os.path.isdir(self.epub_cartella.text().strip()):
             manca.append(self.epub_cartella.text().strip() or tr("(cartella degli EPUB vuota)"))
         if manca:
             QMessageBox.warning(self, tr("Opzioni"), tr("Queste cartelle non esistono:") + "\n" + "\n".join(manca))
             return
         try:
-            for nome, cartella, schema, suwa in scelte:   # nome, schema e Suwayomi viaggiano con la cartella
+            for nome, cartella, schema, unici, suwa in scelte:   # nome, schemi e Suwayomi viaggiano con la cartella
                 salva_info(cartella, nome=nome or os.path.basename(os.path.normpath(cartella)), schema=schema,
-                           suwayomi=suwa)
+                           unici=unici, suwayomi=suwa)
         except OSError as e:
             QMessageBox.warning(self, tr("Opzioni"), tr("Non riesco a scrivere nella cartella della libreria:\n{e}", e=e))
             return
         cfg = QSettings(*SETTINGS)
-        cfg.setValue("librerie", [d for _n, d, _s, _sw in scelte])
+        cfg.setValue("librerie", [d for _n, d, *_r in scelte])
         cfg.setValue("metadati/schema_predefinito", self.rinomina.text().strip())
         cfg.setValue("lavoro/processi", self.processi.value())
         cfg.setValue("epub/cartella", self.epub_cartella.text().strip())

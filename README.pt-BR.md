@@ -2,7 +2,7 @@
 
 ![ComicOptimizer](comicoptimizer_banner.png)
 
-### 📚 ComicOptimizer v4.6.3
+### 📚 ComicOptimizer v4.7.0
 
 **A ferramenta completa para organizar, reparar e otimizar a sua biblioteca de quadrinhos digitais.**
 
@@ -30,6 +30,8 @@ Criado com paixão por **Michele** *"Shuren"* **Bancheri**, o ComicOptimizer nas
 <img src="docs/schermate/pt_BR/info.png" alt="Informações e renomear" width="49%"> <img src="docs/schermate/pt_BR/lavoro.png" alt="Lista de trabalho" width="49%">
 
 ### 🆕 Novidades
+
+**v4.7: uma pasta para os volumes únicos.** Com `<Series> (<Publisher>)` cada volume único tinha uma pasta só para ele. Agora em *Configurações → Bibliotecas* você pode preencher *Volumes únicos*, por exemplo `Volumes únicos (<Publisher>)`: vão para lá os quadrinhos sem número e sozinhos na sua série, tanto ao organizar em pastas quanto na movimentação automática. Quando chega o segundo da mesma série, ele vai para uma pasta própria. Vazio, nada muda.
 
 **v4.6: a busca dentro de *Informações e renomear*.** A busca online não abre mais em uma janela separada: ela ocupa o lugar dos campos, com a lista de quadrinhos sempre à esquerda e as duas capas à direita. A do arquivo é verde e a encontrada é amarela; se você a pegar e ligar *Usar como capa principal*, ela fica verde, e a antiga mostra para qual página vai. *Voltar aos campos* fecha só a busca. Agora também dá para pegar capas para PDF, CBR e pastas: elas entram no novo CBZ com *Salvar informações, converter e mover ▸*. A Biblioteca e a Oficina agora têm a mesma largura, com uma capa a mais por linha. Nas *Opções* você escolhe se *Usar como capa principal* começa ligada ou desligada. Quando uma fonte traz como título só o tipo de volume (*HC*, *TPB*…), ele agora vai para *Format* e o título fica vazio. Os volumes que reúnem várias edições (*Vol. 1: …*) não recebem mais o número de uma edição.
 

@@ -2,7 +2,7 @@
 
 ![ComicOptimizer](comicoptimizer_banner.png)
 
-### 📚 ComicOptimizer v4.6.3
+### 📚 ComicOptimizer v4.7.0
 
 **The complete tool to manage, repair and optimize your digital comic library.**
 
@@ -30,6 +30,8 @@ Built with passion by **Michele** *"Shuren"* **Bancheri**, ComicOptimizer was bo
 <img src="docs/schermate/en/info.png" alt="Info and rename" width="49%"> <img src="docs/schermate/en/lavoro.png" alt="Work list" width="49%">
 
 ### 🆕 What's new
+
+**v4.7: one folder for one-shots.** With `<Series> (<Publisher>)` every one-shot got a folder to itself. In *Options → Libraries* you can now fill in *One-shots*, e.g. `One-shots (<Publisher>)`: comics with no number that are alone in their series go there, both with *Sort into folders* and with automatic moves. When a second one of the same series arrives, it gets its own folder. Left empty, nothing changes.
 
 **v4.6: search inside *Info and rename*.** The online search no longer opens in a separate window: it takes the place of the fields, with the list of comics still on the left and the two covers on the right. The file's cover is green and the one found is yellow; if you take it and turn on *Use as main cover* it becomes green, and the old one says which page it moves to. *Back to the fields* closes only the search. Covers can now also be taken for PDFs, CBRs and folders: they go into the new CBZ with *Save info, convert and move ▸*. The Library and the Workshop now have the same width, with one more cover per row. In *Options* you choose whether *Use as main cover* starts on or off. When a source gives only the type of volume as the title (*HC*, *TPB*…), it now goes into *Format* and the title stays empty. Collected volumes (*Vol. 1: …*) no longer get the number of an issue.
 

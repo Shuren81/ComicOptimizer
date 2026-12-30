@@ -2,6 +2,12 @@
 
 From 3.14 every entry is in English and in Italian. · Dalla 3.14 ogni voce è in inglese e in italiano.
 
+## [4.7.0] — 2026-12-30
+
+- **One folder for one-shots:** with a schema like `<Series> (<Publisher>)`, every one-shot ended up alone in its own folder. Each library now has a second, optional schema in *Options → Libraries → One-shots*, e.g. `One-shots (<Publisher>)`. Comics with no number that are alone in their series go there, with *Sort into folders* and with automatic moves. If the series has other comics, it keeps its own folder. When a second one arrives it goes to the series folder; sort the first one again and it follows. Empty, everything works as before.
+
+- **Una cartella per i volumi unici:** con uno schema come `<Series> (<Publisher>)` ogni volume unico finiva da solo in una cartella sua. Ora ogni libreria ha un secondo schema, facoltativo, in *Opzioni → Librerie → Volumi unici*, per esempio `Volumi unici (<Publisher>)`. Ci vanno i fumetti senza numero e soli nella loro serie, con *Ordina in cartelle* e con lo spostamento automatico. Se la serie ha altri fumetti, resta nella sua cartella. Quando arriva il secondo, va nella cartella della serie; riordina il primo e lo segue. Vuoto, tutto funziona come prima.
+
 ## [4.6.3] — 2026-12-30
 
 - **Online search, collected volumes:** *Absolute Superman Vol. 1: Last Dust of Krypton* has the same series as the single issues, and ComicVine numbers it 1, so it became another `#001` next to the real first issue. Now the number stays only in the title: `Absolute Superman (2025) - Vol. 1 - Last Dust Of Krypton.cbz`. It applies when the title is *Vol. N* followed by a name; plain *Vol. 1* or *Volume 1*, as in many manga, keeps its number. To fix the ones you have, search for them again.

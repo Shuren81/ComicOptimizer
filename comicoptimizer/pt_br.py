@@ -195,6 +195,14 @@ PT_BR = {
         'Escolher…',
     "Cartelle per Ordina in cartelle e lo spostamento automatico: campi del ComicInfo.xml tra < >, sottocartelle separate da /.\nI campi vuoti spariscono; un fumetto senza nessuno di quei campi resta dov'è.":
         'Pastas para Organizar em pastas e para a movimentação automática: campos do ComicInfo.xml entre < >, subpastas separadas por /.\nOs campos vazios desaparecem; um quadrinho sem nenhum desses campos fica onde está.',
+    'Facoltativo, es. {esempio}':
+        'Opcional, ex.: {esempio}',
+    'Volumi unici':
+        'Volumes únicos',
+    'Una cartella per i fumetti senza numero e soli nella loro serie, così non ne nasce una per ognuno.\nVuoto: vanno nelle cartelle come gli altri.':
+        'Uma pasta para os quadrinhos sem número e sozinhos na sua série, para não criar uma pasta para cada um.\nVazio: vão para as pastas como os outros.',
+    'Volumi unici:':
+        'Volumes únicos:',
     'Cartelle:':
         'Pastas:',
     '«Salva dati, converti e sposta» mette i fumetti nella libreria aperta':

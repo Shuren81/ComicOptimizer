@@ -195,6 +195,14 @@ FR = {
         'Choisir…',
     "Cartelle per Ordina in cartelle e lo spostamento automatico: campi del ComicInfo.xml tra < >, sottocartelle separate da /.\nI campi vuoti spariscono; un fumetto senza nessuno di quei campi resta dov'è.":
         'Dossiers pour Ranger dans des dossiers et le déplacement automatique\xa0: champs du ComicInfo.xml entre < >, sous-dossiers séparés par /.\nLes champs vides disparaissent\xa0; une BD sans aucun de ces champs reste où elle est.',
+    'Facoltativo, es. {esempio}':
+        'Facultatif, ex. {esempio}',
+    'Volumi unici':
+        'Volumes uniques',
+    'Una cartella per i fumetti senza numero e soli nella loro serie, così non ne nasce una per ognuno.\nVuoto: vanno nelle cartelle come gli altri.':
+        'Un dossier pour les BD sans numéro et seules dans leur série, pour ne pas créer un dossier par BD.\nVide\xa0: elles vont dans les dossiers comme les autres.',
+    'Volumi unici:':
+        'Volumes uniques\xa0:',
     'Cartelle:':
         'Dossiers\xa0:',
     '«Salva dati, converti e sposta» mette i fumetti nella libreria aperta':

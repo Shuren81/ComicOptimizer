@@ -731,6 +731,9 @@ def test_sposta(app, work):
     o.righe[1][1].setText("Manga")
     o.righe[1][2].setText(manga)
     o.righe[1][3].setText("<Writer>")
+    o._attiva(o.unici[1])
+    o.unici[1].setText("Unici ")
+    o.inverti("Publisher", o.unici[1])
     o.auto.setChecked(True)
     from comicoptimizer.images import webp_quality
     assert o.qualita.currentData() == 85, "di serie il livello Medio, quello di prima"
@@ -738,6 +741,8 @@ def test_sposta(app, work):
     o.accept()
     assert impostazione("auto") and library.librerie() == [lib, manga]
     assert library.info_libreria(manga)["nome"] == "Manga" and os.path.exists(os.path.join(manga, library.INFO_FILE))
+    assert library.info_libreria(manga)["unici"] == "Unici <Publisher>" and library.info_libreria(lib)["unici"] == ""
+    library.salva_info(manga, unici="")                # le prove dopo contano sullo schema normale
     assert v.schema() == "<Publisher>/<Series>"
     assert webp_quality() == 75 and OpzioniLibreria(v).qualita.currentIndex() == 0
     v._riempi_scelta()
@@ -925,6 +930,41 @@ def test_sposta(app, work):
     win.close()
 
 
+def test_volumi_unici(app, lib):
+    """Senza numero e solo nella serie: nella cartella dei volumi unici. Una serie resta una serie."""
+    from comicoptimizer.library import piano_spostamenti
+    lib = os.path.join(lib, "unici")
+
+    def f(dove, serie="", numero="", editore="Panini"):
+        p = cbz(os.path.join(lib, dove), [(1, 2, 3)])
+        with zipfile.ZipFile(p, "a") as z:
+            z.writestr("ComicInfo.xml", f"<ComicInfo><Series>{serie}</Series><Number>{numero}</Number>"
+                                        f"<Publisher>{editore}</Publisher></ComicInfo>")
+        return p
+
+    def dove(*paths, unici="Volumi unici (<Publisher>)"):
+        piano, senza = piano_spostamenti(lib, "<Series> (<Publisher>)", paths, unici)
+        return [os.path.relpath(os.path.dirname(n), lib) for _v, n in piano], senza
+    UNICI = "Volumi unici (Panini)"
+    omega = f("Omega (Panini)/Omega (2020).cbz", "Omega")
+    assert dove(omega) == ([UNICI], []), "solo nella sua cartella: esce"
+    assert dove(omega, unici="") == ([], []), "senza lo schema tutto come prima"
+    assert dove(f("x/Horror 5.cbz", "Horror", "5"))[0] == ["Horror (Panini)"], "col numero è una serie"
+    crisi = [f(f"Crisi/Crisi {n}.cbz", "Crisi") for n in "AB"]
+    assert dove(*crisi)[0] == ["Crisi (Panini)"] * 2 and dove(crisi[0])[0] == ["Crisi (Panini)"], "due della stessa serie"
+    f("Zero (Panini)/Altro nome.cbz")
+    assert dove(f("x/Zero.cbz", "Zero"))[0] == ["Zero (Panini)"], "la cartella della serie ha già fumetti"
+    blu = f(UNICI + "/Blu.cbz", "Blu")
+    f(UNICI + "/Blu Notte.cbz", "Blu Notte")
+    assert dove(blu) == ([], []), "già al suo posto; «Blu Notte» è un'altra serie"
+    assert dove(f("x/Blu 2.cbz", "Blu"))[0] == ["Blu (Panini)"], "arriva il secondo: è una serie"
+    assert dove(blu)[0] == [], "il secondo non è ancora nella cartella della serie"
+    f("Blu (Panini)/Blu 2.cbz", "Blu")
+    assert dove(blu)[0] == ["Blu (Panini)"], "e il primo lo segue, riordinandolo"
+    vuoto = cbz(os.path.join(lib, "x", "Senza info.cbz"), [(1, 2, 3)])
+    assert dove(vuoto) == ([], [vuoto]), "senza info resta dov'è"
+
+
 def test_doppioni_per_libreria(app, lib):
     """Ogni libreria è indipendente: i doppioni si cercano solo al suo interno."""
     from comicoptimizer import library
@@ -1090,7 +1130,7 @@ def main():
         history.HISTORY_PATH = os.path.join(work, "rinomine.jsonl")
         from comicoptimizer import main_window   # niente nel cestino vero: si cancella e basta
         main_window._trash_file_cross_platform = lambda p: (shutil.rmtree(p) if os.path.isdir(p) else os.remove(p)) or True
-        for prova in (test_vista, test_controllo, test_doppioni_e_indice, test_doppioni_per_libreria, test_doppioni_senza_cestino, test_doppioni_in_trash, test_icona_fissa, test_thread_finito, test_cartelle_vuote,
+        for prova in (test_vista, test_controllo, test_doppioni_e_indice, test_volumi_unici, test_doppioni_per_libreria, test_doppioni_senza_cestino, test_doppioni_in_trash, test_icona_fissa, test_thread_finito, test_cartelle_vuote,
                       test_sposta):
             cartella = os.path.join(work, prova.__name__)
             os.makedirs(cartella)

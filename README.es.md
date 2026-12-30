@@ -2,7 +2,7 @@
 
 ![ComicOptimizer](comicoptimizer_banner.png)
 
-### 📚 ComicOptimizer v4.6.3
+### 📚 ComicOptimizer v4.7.0
 
 **La herramienta completa para organizar, reparar y optimizar tu biblioteca de cómics digitales.**
 
@@ -30,6 +30,8 @@ Creado con pasión por **Michele** *"Shuren"* **Bancheri**, ComicOptimizer naci�
 <img src="docs/schermate/es/info.png" alt="Información y renombrar" width="49%"> <img src="docs/schermate/es/lavoro.png" alt="Lista de trabajo" width="49%">
 
 ### 🆕 Novedades
+
+**v4.7: una carpeta para los tomos únicos.** Con `<Series> (<Publisher>)` cada tomo único tenía una carpeta para él solo. Ahora en *Opciones → Bibliotecas* puedes rellenar *Tomos únicos*, por ejemplo `Tomos únicos (<Publisher>)`: allí van los cómics sin número y solos en su serie, tanto al ordenar en carpetas como con el movimiento automático. Cuando llega el segundo de la misma serie, va a una carpeta propia. Vacío, no cambia nada.
 
 **v4.6: la búsqueda dentro de *Información y renombrar*.** La búsqueda en línea ya no se abre en una ventana aparte: ocupa el lugar de los campos, con la lista de cómics siempre a la izquierda y las dos portadas a la derecha. La del archivo es verde y la encontrada, amarilla; si la tomas y activas *Usar como portada principal*, pasa a verde, y la antigua indica a qué página va. *Volver a los campos* cierra solo la búsqueda. Ahora también puedes tomar portadas para PDF, CBR y carpetas: entran en el CBZ nuevo con *Guardar información, convertir y mover ▸*. La Biblioteca y el Taller tienen ahora el mismo ancho, con una portada más por fila. En *Opciones* eliges si *Usar como portada principal* empieza activada o desactivada. Cuando una fuente da como título solo el tipo de volumen (*HC*, *TPB*…), ahora va a *Format* y el título queda vacío. Los tomos recopilatorios (*Vol. 1: …*) ya no reciben el número de un cómic suelto.
 

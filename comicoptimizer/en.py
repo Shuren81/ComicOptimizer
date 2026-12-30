@@ -195,6 +195,14 @@ EN = {
         'Choose…',
     "Cartelle per Ordina in cartelle e lo spostamento automatico: campi del ComicInfo.xml tra < >, sottocartelle separate da /.\nI campi vuoti spariscono; un fumetto senza nessuno di quei campi resta dov'è.":
         'Folders for Sort into folders and automatic moves: ComicInfo.xml fields in < >, subfolders separated by /.\nEmpty fields are omitted; a comic with none of those fields stays where it is.',
+    'Facoltativo, es. {esempio}':
+        'Optional, e.g. {esempio}',
+    'Volumi unici':
+        'One-shots',
+    'Una cartella per i fumetti senza numero e soli nella loro serie, così non ne nasce una per ognuno.\nVuoto: vanno nelle cartelle come gli altri.':
+        "One folder for comics with no number that are alone in their series, so they don't get a folder each.\nEmpty: they go into folders like the others.",
+    'Volumi unici:':
+        'One-shots:',
     'Cartelle:':
         'Folders:',
     '«Salva dati, converti e sposta» mette i fumetti nella libreria aperta':

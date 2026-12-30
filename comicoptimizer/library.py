@@ -1,11 +1,12 @@
 """Scheda Libreria: albero delle cartelle della libreria e miniature dei suoi fumetti.
 Le azioni (pagine, info e rinomina, sistema, cestino) sono quelle della finestra principale."""
 import ctypes
+import functools
 import hashlib
 import json
 import os
 import time
-from collections import deque
+from collections import Counter, deque
 from concurrent.futures import FIRST_COMPLETED, ThreadPoolExecutor, wait
 
 from PyQt6.QtCore import QDir, QEvent, QMimeData, QModelIndex, QPoint, QRect, QSettings, QSize, QStandardPaths, Qt, QTimer, QUrl, pyqtSignal
@@ -194,11 +195,42 @@ def cartelle_vuote(cartelle, radici):
     return [c for c in vuote if not any(c.startswith(v + os.sep) for v in vuote)]
 
 
-def piano_spostamenti(root, schema, paths):
-    """([(vecchio, nuovo)], [senza info]). Un nome già usato prende un suffisso: mai sovrascrivere."""
+def volumi_unici(root, schema, unici, dati):
+    """I fumetti di `dati` ({percorso: info}) senza numero e soli nella loro serie: vanno nella cartella `unici`.
+    Gli altri della serie si cercano tra quelli da spostare, nella cartella della serie, in quella dei volumi
+    unici e, per chi è già in libreria, in quella dove sta."""
+    def serie(d):
+        return d["Series"].casefold(), d["Publisher"].casefold()
+
+    elenco = functools.cache(list_comics)
+    quanti = Counter(serie(d) for d in dati.values())
+    pezzi = schema.split("/")
+    fino = next((i for i, pezzo in enumerate(pezzi, 1) if "<Series>" in pezzo), 0)    # la cartella della serie
+    trovati = set()
+    for p, d in dati.items():
+        if not d["Series"] or d["Number"] or quanti[serie(d)] > 1:
+            continue
+        def altri(cartella, sotto=False):
+            return [f for f in elenco(cartella, sotto) if _chiave(f) != _chiave(p)]
+        if fino and altri(os.path.join(root, cartella_da_schema("/".join(pezzi[:fino]), d)), True):
+            continue
+        # shortcut: si aprono solo i file con la serie nel nome, da leggere tutti se qualcuno la toglie dai nomi
+        nome = nome_da_schema("<Series>", d, 1).casefold()
+        vicine = {os.path.join(root, cartella_da_schema(unici, d))} | ({os.path.dirname(p)} if in_libreria(p, root) else set())
+        if not any(nome in os.path.basename(f).casefold() and serie(leggi_dati(f)) == serie(d)
+                   for c in vicine for f in altri(c)):
+            trovati.add(p)
+    return trovati
+
+
+def piano_spostamenti(root, schema, paths, unici=""):
+    """([(vecchio, nuovo)], [senza info]). Un nome già usato prende un suffisso: mai sovrascrivere.
+    `unici`: lo schema delle cartelle per i volumi unici; vuoto, vanno come gli altri."""
     piano, senza_info, riservati = [], [], set()
+    dati = {p: leggi_dati(p) for p in paths}
+    soli = volumi_unici(root, schema, unici, dati) if unici else ()
     for p in paths:
-        cartella = cartella_da_schema(schema, leggi_dati(p))
+        cartella = cartella_da_schema(unici if p in soli else schema, dati[p])
         if not cartella:
             senza_info.append(p)
             continue
@@ -389,10 +421,10 @@ def librerie():
 
 
 def info_libreria(cartella):
-    """{'nome', 'schema'} dal file nascosto della libreria (o i valori di partenza)."""
+    """{'nome', 'schema', 'unici'} dal file nascosto della libreria (o i valori di partenza)."""
     vecchio = (QSettings(*SETTINGS).value("libreria/schema", "") or "").strip()   # opzione della 3.5
     info = {"nome": os.path.basename(os.path.normpath(cartella)),
-            "schema": vecchio or SCHEMA_PREDEFINITO}
+            "schema": vecchio or SCHEMA_PREDEFINITO, "unici": ""}
     try:
         with open(os.path.join(cartella, INFO_FILE), encoding="utf-8") as f:
             info.update(json.load(f))
@@ -1117,7 +1149,7 @@ class LibraryView(QWidget):
         if not os.path.isdir(root):                   # disco della libreria non collegato
             QMessageBox.warning(self, tr("Libreria"), tr("La cartella della libreria non c'è: {cartella}", cartella=root))
             return
-        piano, senza_info = piano_spostamenti(root, info_libreria(root)["schema"], sel)
+        piano, senza_info = piano_spostamenti(root, info_libreria(root)["schema"], sel, info_libreria(root)["unici"])
         if piano and ConfermaRinomina(piano, self, tr("Riordina dalle info"), tr("Spostare {n} fumetti?", n=len(piano)),
                                       tr("Sposta")).exec():
             self.win._do_renames(piano, history.new_batch())
@@ -1131,7 +1163,7 @@ class LibraryView(QWidget):
             return {}
         fuori = [p for p in paths if os.path.exists(p)
                  and not any(in_libreria(p, r) for r in librerie() + [self.root])]
-        piano, senza_info = piano_spostamenti(self.root, self.schema(), fuori)
+        piano, senza_info = piano_spostamenti(self.root, self.schema(), fuori, info_libreria(self.root)["unici"])
         if piano:
             log.info(f"Libreria: {len(piano)} fumetti spostati nella libreria")
             self.win._do_renames(piano, history.new_batch())

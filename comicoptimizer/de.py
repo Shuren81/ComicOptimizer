@@ -195,6 +195,14 @@ DE = {
         'Auswählen…',
     "Cartelle per Ordina in cartelle e lo spostamento automatico: campi del ComicInfo.xml tra < >, sottocartelle separate da /.\nI campi vuoti spariscono; un fumetto senza nessuno di quei campi resta dov'è.":
         'Ordner für „In Ordner sortieren“ und das automatische Verschieben: Felder der ComicInfo.xml zwischen < >, Unterordner durch / getrennt.\nLeere Felder entfallen; ein Comic ohne eines dieser Felder bleibt, wo er ist.',
+    'Facoltativo, es. {esempio}':
+        'Optional, z. B. {esempio}',
+    'Volumi unici':
+        'Einzelbände',
+    'Una cartella per i fumetti senza numero e soli nella loro serie, così non ne nasce una per ognuno.\nVuoto: vanno nelle cartelle come gli altri.':
+        'Ein Ordner für Comics ohne Nummer, die in ihrer Serie allein sind, damit nicht jeder einen eigenen Ordner bekommt.\nLeer: Sie kommen wie die anderen in die Ordner.',
+    'Volumi unici:':
+        'Einzelbände:',
     'Cartelle:':
         'Ordner:',
     '«Salva dati, converti e sposta» mette i fumetti nella libreria aperta':
