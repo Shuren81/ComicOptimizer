@@ -64,16 +64,16 @@ def fuoco(x, y, r, colore):
 
 def capodanno():
     """(dietro, al centro, davanti): fuochi e città, l'orologio a mezzanotte con il brindisi, cappellino e coriandoli.
-    Senza l'anno: vale per ogni Capodanno."""
+    L'anno è scritto qui e le date in style.capodanno: si cambiano insieme."""
     random.seed(31)
     fuochi = "".join(fuoco(*f) for f in ((120, 236, 92, COLORI[1]), (706, 236, 84, COLORI[0]), (300, 178, 50, COLORI[2]),
                                          (596, 196, 46, COLORI[4]), (1130, 196, 70, COLORI[2]), (836, 184, 52, COLORI[1])))
     citta, x = [], 0
     while x < 1200:
-        largo, alto = random.randint(44, 84), random.randint(60, 150)
+        largo, alto = random.randint(44, 84), random.randint(105, 185)
         citta.append(f'<path d="M{x} 630v-{alto}h{largo}v{alto}z" fill="#0a0614" stroke="#3a1c60"/>')
         citta += [f'<path d="M{fx} {fy}h7v9h-7z" fill="{random.choice(("#ffd400", "#ffb52e", "#1fe5ff"))}" opacity=".75"/>'
-                  for fx in range(x + 9, x + largo - 10, 15) for fy in range(640 - alto, 620, 18) if random.random() < .42]
+                  for fx in range(x + 9, x + largo - 10, 15) for fy in range(640 - alto, 545, 18) if random.random() < .5]
         x += largo
     tacche = "".join(f'<path d="M0 -{104 if i % 3 else 98}V-116" transform="rotate({i * 30})" stroke="{"#1fe5ff" if i % 3 else "#fff"}" '
                      f'stroke-width="{5 if i % 3 else 9}" stroke-linecap="round"/>' for i in range(12))
@@ -93,8 +93,10 @@ def capodanno():
                 'stroke="#fff" stroke-width="4"/></g>')
     coriandoli = "".join(
         f'<path d="M0 0h{random.randint(6, 13)}v{random.randint(4, 7)}H0z" fill="{random.choice(COLORI)}" opacity=".9" '
-        f'transform="translate({random.randint(10, 1185)} {random.randint(168, 600)}) rotate({random.randint(0, 180)})"/>' for _ in range(85))
-    return svg(fuochi + "".join(citta)), svg(coriandoli + orologio + calici), svg(cappello)
+        f'transform="translate({random.randint(10, 1185)} {random.randint(168, 530)}) rotate({random.randint(0, 180)})"/>' for _ in range(85))
+    auguri = ('<text x="600" y="600" text-anchor="middle" font-family="DejaVu Sans" font-weight="bold" font-size="46" letter-spacing="3" '
+              'fill="#fff6d0" style="filter:drop-shadow(0 0 5px #ffd400) drop-shadow(0 0 14px #ff2a93)">Happy 2027 to everyone!</text>')
+    return svg(fuochi + "".join(citta)), svg(coriandoli + orologio + calici), svg(cappello + auguri)
 
 
 def main(out, festa=False):

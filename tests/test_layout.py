@@ -289,7 +289,7 @@ def test_tema():
                            ("auto", [(True, True), (True, True), (True, False), (False, False)])):
         cfg.setValue("aspetto/tema", scelta)
         assert [style.capodanno(g) for g in (date(2026, 12, 27), date(2026, 12, 28), date(2027, 1, 6), date(2027, 1, 7),
-                                             date(2027, 7, 28))] == [False, attesi[0][1], attesi[0][1], False, False], scelta
+                                             date(2027, 12, 31))] == [False, attesi[0][1], attesi[0][1], False, False], scelta
         assert [style.tema_scelto(g) for g in (natale, epifania, gennaio, luglio)] == attesi, scelta
     assert style.tema_scelto(date(2027, 2, 28))[0] and not style.tema_scelto(date(2027, 3, 1))[0]
     cfg.remove("aspetto/tema")                        # mai scelto: automatico
