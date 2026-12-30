@@ -449,7 +449,7 @@ class Benvenuto(QDialog):
             "Codice sorgente, novità e segnalazioni: <a href='{github}'>github.com/Shuren81/ComicOptimizer</a><br>"
             "Licenza <a href='https://www.gnu.org/licenses/gpl-3.0.html'>GNU GPL versione 3</a>: puoi usarlo, "
             "studiarlo, modificarlo e ridistribuirlo, con la stessa licenza. È offerto così com'è, senza garanzie."
-            "<br><br>Se ti è utile, puoi sostenerlo con una donazione: aiuta a tenerlo vivo e aggiornato. Grazie!",
+            "<br><br><b>Se ti è utile, puoi sostenerlo con una donazione: aiuta a tenerlo vivo e aggiornato. Grazie!</b>",
             versione=config.APP_VERSION, github=GITHUB))
         testo.setWordWrap(True)
         testo.setOpenExternalLinks(True)
