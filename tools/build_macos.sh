@@ -59,6 +59,7 @@ rm -rf build dist
     --add-data "comicoptimizer_banner_natale.png:." \
     --add-data "comicoptimizer_drop_natale.png:." \
     --add-data "comicoptimizer_avvio.png:." \
+    --add-data "comicoptimizer_avvio_capodanno.png:." \
     --add-binary "bin/7z:bin" \
     --add-data "bin/7-Zip-License.txt:bin" \
     --collect-submodules send2trash \

@@ -103,6 +103,12 @@ def tema_scelto(oggi=None):
     return inverno, inverno and (oggi.month == 12 or (oggi.month == 1 and oggi.day <= 6))
 
 
+def capodanno(oggi=None):
+    """L'immagine di Capodanno nel benvenuto: dal 28 dicembre al 6 gennaio, se il tema non è quello classico."""
+    oggi = oggi or date.today()
+    return tema_scelto(oggi)[1] and (oggi.month == 1 or oggi.day >= 28)
+
+
 def imposta_tema():
     global _inverno, _natale
     _inverno, _natale = tema_scelto()

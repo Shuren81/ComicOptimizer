@@ -240,11 +240,16 @@ def banner_and_empty_grid(work):
     testi = " ".join(x.text() for x in b.findChildren(QLabel))
     assert any(not x.pixmap().isNull() for x in b.findChildren(QLabel)), "manca comicoptimizer_avvio.png"
     assert "github.com/Shuren81/ComicOptimizer" in testi and "GPL" in testi
+    from comicoptimizer import dialogs
+    with mock.patch.object(dialogs, "capodanno", lambda: True):
+        festa = Benvenuto()
+    assert any(not x.pixmap().isNull() for x in festa.findChildren(QLabel)), "manca comicoptimizer_avvio_capodanno.png"
+    festa.close()
     assert {"PayPal", "☕ Ko-fi", "❤ GitHub Sponsors"} <= {x.text() for x in b.findChildren(QPushButton)}
     assert b.mostra.isChecked() and config.opzione("avvio/benvenuto", True)
     assert b.mostra.isHidden(), "le prime 5 aperture senza la casella"
     b.close()
-    for _ in range(3):
+    for _ in range(2):                                # con quella di Capodanno, quattro aperture
         Benvenuto().close()
     b = Benvenuto()
     assert b.mostra.isHidden(), "quinta apertura: ancora senza"
@@ -283,6 +288,8 @@ def test_tema():
                            ("inverno", [(True, True), (True, True), (True, False), (True, False)]),
                            ("auto", [(True, True), (True, True), (True, False), (False, False)])):
         cfg.setValue("aspetto/tema", scelta)
+        assert [style.capodanno(g) for g in (date(2026, 12, 27), date(2026, 12, 28), date(2027, 1, 6), date(2027, 1, 7),
+                                             date(2027, 7, 28))] == [False, attesi[0][1], attesi[0][1], False, False], scelta
         assert [style.tema_scelto(g) for g in (natale, epifania, gennaio, luglio)] == attesi, scelta
     assert style.tema_scelto(date(2027, 2, 28))[0] and not style.tema_scelto(date(2027, 3, 1))[0]
     cfg.remove("aspetto/tema")                        # mai scelto: automatico

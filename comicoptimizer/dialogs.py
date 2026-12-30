@@ -28,7 +28,7 @@ from PyQt6.QtWidgets import (
 
 from . import config
 from .logsetup import _qt_log_handler, log
-from .style import set_variant, tinta
+from .style import capodanno, set_variant, tinta
 from . import history
 from .comicinfo import leggi_radice
 from .utils import clean_filename, dialogo_file, split_name
@@ -437,7 +437,7 @@ class Benvenuto(QDialog):
         self.setAttribute(Qt.WidgetAttribute.WA_DeleteOnClose)
         self.setWindowTitle(tr("Benvenuto in ComicOptimizer"))
         layout = QVBoxLayout(self)
-        immagine = QPixmap(os.path.join(config.RES_DIR, "comicoptimizer_avvio.png"))
+        immagine = QPixmap(os.path.join(config.RES_DIR, f"comicoptimizer_avvio{'_capodanno' if capodanno() else ''}.png"))
         if not immagine.isNull():
             schermo = (parent.screen() if parent else QApplication.primaryScreen()).availableGeometry()
             figura = QLabel()

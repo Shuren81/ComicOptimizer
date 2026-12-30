@@ -53,6 +53,7 @@ Run $py -m PyInstaller main.py `
     --add-data "comicoptimizer_banner_natale.png;." `
     --add-data "comicoptimizer_drop_natale.png;." `
     --add-data "comicoptimizer_avvio.png;." `
+    --add-data "comicoptimizer_avvio_capodanno.png;." `
     --add-binary "bin\7z.exe;bin" `
     --add-binary "bin\7z.dll;bin" `
     --add-data "bin\7-Zip-License.txt;bin" `

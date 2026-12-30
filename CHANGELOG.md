@@ -5,8 +5,10 @@ From 3.14 every entry is in English and in Italian. · Dalla 3.14 ogni voce è i
 ## [4.7.0] — 2026-12-30
 
 - **One folder for one-shots:** with a schema like `<Series> (<Publisher>)`, every one-shot ended up alone in its own folder. Each library now has a second, optional schema in *Options → Libraries → One-shots*, e.g. `One-shots (<Publisher>)`. Comics with no number that are alone in their series go there, with *Sort into folders* and with automatic moves. If the series has other comics, it keeps its own folder. When a second one arrives it goes to the series folder; sort the first one again and it follows. Empty, everything works as before.
+- **New Year welcome window:** from 28 December to 6 January, with fireworks and a toast; then the usual one comes back by itself. With the classic theme it doesn't change.
 
 - **Una cartella per i volumi unici:** con uno schema come `<Series> (<Publisher>)` ogni volume unico finiva da solo in una cartella sua. Ora ogni libreria ha un secondo schema, facoltativo, in *Opzioni → Librerie → Volumi unici*, per esempio `Volumi unici (<Publisher>)`. Ci vanno i fumetti senza numero e soli nella loro serie, con *Ordina in cartelle* e con lo spostamento automatico. Se la serie ha altri fumetti, resta nella sua cartella. Quando arriva il secondo, va nella cartella della serie; riordina il primo e lo segue. Vuoto, tutto funziona come prima.
+- **Finestra di benvenuto di Capodanno:** dal 28 dicembre al 6 gennaio, con fuochi d'artificio e brindisi; poi torna da sola quella di sempre. Con il tema classico non cambia.
 
 ## [4.6.3] — 2026-12-30
 
