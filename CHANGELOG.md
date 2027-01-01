@@ -2,6 +2,14 @@
 
 From 3.14 every entry is in English and in Italian. · Dalla 3.14 ogni voce è in inglese e in italiano.
 
+## [4.7.2] — 2027-01-01
+
+- **JPEG 2000 pages (`.jp2`):** comics with pages in this rare format had no cover, and converting them said there were no images. Now they open like the others: cover, *Pages*, repair and conversion. Almost no comic reader opens `.jp2`, so *Convert to WebP* always converts these pages, even when the WebP is larger; *Repair* leaves them as they are.
+- **AVIF pages:** the cover and the pages in *Pages* stayed empty. Now you can see them.
+
+- **Pagine JPEG 2000 (`.jp2`):** i fumetti con le pagine in questo formato raro non avevano la copertina, e convertendoli il programma diceva che non c'erano immagini. Ora si aprono come gli altri: copertina, *Pagine*, riparazione e conversione. Quasi nessun lettore di fumetti apre i `.jp2`, quindi *Converti WebP* converte sempre queste pagine, anche quando il WebP pesa di più; *Ripara* le lascia come sono.
+- **Pagine AVIF:** la copertina e le pagine in *Pagine* restavano vuote. Ora si vedono.
+
 ## [4.7.1] — 2027-01-01
 
 - **Windows and network drives, files in use:** sometimes a conversion failed with *The process cannot access the file because it is being used by another process*, because something else (an antivirus, the network drive) was still holding the new file. Now the program keeps trying for about ten seconds.

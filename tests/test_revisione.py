@@ -154,6 +154,66 @@ def test_nomi_strani(work):
         assert copertine, nome
 
 
+def test_jpeg2000(app, work):
+    """Pagine .jp2 (e .avif), che Qt non legge: copertina, Pagine, Ripara e WebP, anche quando il WebP pesa di più."""
+    import io
+    from PyQt6.QtGui import QImage
+    from comicoptimizer import editor, images, workers
+    from comicoptimizer.utils import is_page_file
+
+    def byte(formato, **altro):
+        uscita = io.BytesIO()
+        Image.effect_noise((400, 600), 80).convert("RGB").save(uscita, formato, **altro)
+        return uscita.getvalue()
+    leggera = byte("JPEG2000", quality_mode="rates", quality_layers=[200], irreversible=True)
+    senza_ridotte = byte("JPEG2000", num_resolutions=1)
+    for dati in (leggera, senza_ridotte, byte("AVIF")):
+        assert QImage.fromData(dati).isNull()          # se un giorno Qt le legge, per_qt non serve più
+        assert QImage.fromData(images.per_qt(dati)).width() == 400
+        assert QImage.fromData(images.per_qt(dati, 175)).height() in range(70, 176)
+    png = byte("PNG")
+    assert images.per_qt(png) is png and images.per_qt(b"rotta") == b"rotta"
+
+    def crea(nome):
+        p = os.path.join(work, nome)
+        with zipfile.ZipFile(p, "w") as z:
+            z.writestr("01.jp2", leggera)
+            z.writestr("02.jp2", senza_ridotte)
+        return p
+    copertine = []
+    t = workers.ThumbWorker(crea("copertina.cbz"))
+    t.done.connect(lambda _p, d: copertine.append(d))
+    t.run()
+    assert QImage.fromData(copertine[0]).width() == 400
+
+    pagine = []
+    for nome, dati in (("1.jp2", leggera), ("2.jp2", senza_ridotte)):
+        pagine.append(os.path.join(work, nome))
+        with open(pagine[-1], "wb") as f:
+            f.write(dati)
+    dlg = editor.AdvancedEditor("x.cbz", work, pagine)
+    while dlg._da_caricare:
+        dlg._carica_miniature()
+    assert all(not w.img.pixmap().isNull() and w.img.pixmap().width() <= 140 for w in dlg.page_widgets)
+    assert editor.PagePreview(pagine, 0)._pix.width() == 400
+    dlg.deleteLater()
+
+    vero_cestino, workers._trash_file_cross_platform = workers._trash_file_cross_platform, lambda p: False
+    for webp, attesa in ((False, ".jp2"), (True, ".webp"), ("jpg", ".jpg")):
+        p = crea(f"lavoro{attesa}.cbz")
+        pw = workers.ProcessingWorker(workers.prepare_comic(p), to_webp=webp)
+        esito = []
+        pw.job_done.connect(esito.append)
+        pw.run()
+        assert esito[0]["done"] == 1, esito
+        with zipfile.ZipFile(p) as z:
+            nomi = [n for n in z.namelist() if is_page_file(n)]
+            assert len(nomi) == 2 and all(n.endswith(attesa) for n in nomi), (webp, nomi)
+            if webp is True:                           # il caso che conta: il WebP pesa di più, ma si tiene
+                assert z.getinfo(nomi[0]).file_size > len(leggera)
+    workers._trash_file_cross_platform = vero_cestino
+
+
 def test_pagine_in_parallelo(app, work):
     """Scala di grigi (anche come opzione, riparando) ed EPUB: più pagine insieme, ma in ordine e come una alla volta."""
     import io
@@ -277,6 +337,8 @@ if __name__ == "__main__":
             os.mkdir(d := os.path.join(cartella, prova.__name__))
             prova(d)
             print("ok:", prova.__name__)
+        os.mkdir(d := os.path.join(cartella, "jp2"))
+        test_jpeg2000(app, d)
         os.mkdir(d := os.path.join(cartella, "parallelo"))
         test_pagine_in_parallelo(app, d)
         os.mkdir(d := os.path.join(cartella, "percorsi"))

@@ -264,7 +264,7 @@ def dialogo_file(apri, *argomenti):
 
 # Estensioni delle pagine: UNA sola lista usata ovunque (prima erano due liste
 # diverse e le GIF/BMP/TIFF venivano impacchettate ma non contate).
-_PAGE_EXTS = ('.jpg', '.jpeg', '.png', '.webp', '.gif', '.bmp', '.tif', '.tiff', '.avif')
+_PAGE_EXTS = ('.jpg', '.jpeg', '.png', '.webp', '.gif', '.bmp', '.tif', '.tiff', '.avif', '.jp2')
 
 def get_natural_sort_key(s):
     # isascii: «²» per isdigit() è una cifra, ma int() non la legge

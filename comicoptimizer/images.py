@@ -1,5 +1,6 @@
 """Preparazione e conversione delle singole pagine (WebP, JPEG...)."""
 
+import io
 import os
 import shutil
 
@@ -25,6 +26,29 @@ def dritta(img):
         return ImageOps.exif_transpose(img) if img.getexif().get(0x0112, 1) != 1 else img
     except Exception:                                 # EXIF rovinato: la pagina resta com'è
         return img
+
+
+def per_qt(dati, lato=0):
+    """I byte di una pagina da mostrare: JPEG 2000 e AVIF, che Qt non legge, diventano JPEG; il resto resta com'è.
+    `lato`: basta una miniatura così grande (il JPEG 2000 si legge già rimpicciolito: molto più veloce)."""
+    def leggi(riduci):
+        with Image.open(io.BytesIO(dati)) as img:
+            if img.format not in ("JPEG2000", "AVIF"):
+                return dati
+            if riduci and img.format == "JPEG2000":
+                img.reduce = riduci
+            rgb = _to_saveable_rgb(dritta(img))
+            if lato:
+                rgb.thumbnail((lato, lato))
+            uscita = io.BytesIO()
+            rgb.save(uscita, "JPEG", quality=90)
+        return uscita.getvalue()
+    for riduci in (3, 0) if lato else (0,):           # non tutti i file hanno le versioni ridotte
+        try:
+            return leggi(riduci)
+        except Exception:                             # rovinata, o non è un'immagine: se ne accorge chi la mostra
+            pass
+    return dati
 
 
 def _to_saveable_rgb(img):
@@ -141,6 +165,7 @@ def _prepare_page(job):
             if not jpg and max(img.size) > WEBP_MAX_SIDE and not max_side:
                 shutil.copy2(src, keep)
                 return keep, "troppo grande per WebP"
+            formato = img.format
             img.load()
             rgb = _to_saveable_rgb(dritta(img))
             if grigio:
@@ -154,7 +179,8 @@ def _prepare_page(job):
                 rgb.save(dst, "WEBP", quality=quality, method=4)
         # convertita pesa di più (pagina già molto compressa): resta com'era, il fumetto non deve crescere.
         # Non se è stata rimpicciolita apposta ("Leggi su"). Il CBZ risulta comunque convertito (commento)
-        if not ridotta and grigi != 2 and (gia_jpg or not jpg) and os.path.getsize(dst) > os.path.getsize(src):
+        # Le JPEG 2000 si convertono sempre: quasi nessun lettore di fumetti le apre
+        if not ridotta and grigi != 2 and (gia_jpg or not jpg) and formato != "JPEG2000" and os.path.getsize(dst) > os.path.getsize(src):
             os.remove(dst)
             shutil.copy2(src, keep)
             return keep, None if jpg else "più leggera nel formato originale"

@@ -2,7 +2,7 @@
 
 ![ComicOptimizer](comicoptimizer_banner.png)
 
-### 📚 ComicOptimizer v4.7.1
+### 📚 ComicOptimizer v4.7.2
 
 **La soluzione definitiva per la gestione, riparazione e ottimizzazione della tua libreria di fumetti digitali.**
 
@@ -72,7 +72,7 @@ Le versioni precedenti: [CHANGELOG.md](CHANGELOG.md).
 ***🛠️ Standardizzazione Universale***
 
 * **Conversione Totale:** Importa .pdf, .cbr, .rar, .zip, .cb7, .7z ed .epub (a fumetti) e trasformali istantaneamente nello standard .cbz. I file protetti da password o con DRM, e gli EPUB di solo testo, vengono segnalati in un messaggio invece di sparire.
-* **Ottimizzazione WebP:** Riduci drasticamente il peso della tua collezione senza sacrificare la qualità visiva. Nelle Opzioni scegli la qualità e il dispositivo su cui leggi: le pagine più grandi del suo schermo vengono rimpicciolite.
+* **Ottimizzazione WebP:** Riduci drasticamente il peso della tua collezione senza sacrificare la qualità visiva. Nelle Opzioni scegli la qualità e il dispositivo su cui leggi: le pagine più grandi del suo schermo vengono rimpicciolite. Converte anche le pagine in JPEG 2000 (`.jp2`), che quasi nessun lettore apre.
 * **Sanificazione Archivi:** Eliminazione automatica di file "spazzatura" come .DS_Store, __MACOSX o file temporanei.
 
 ### 🧠 Intelligenza e Controllo

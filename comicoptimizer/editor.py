@@ -24,11 +24,23 @@ from PyQt6.QtWidgets import (
 )
 
 from .dialogs import NoWheelSpinBox, fit_dialog_to_screen
-from .images import _to_saveable_rgb, dritta, webp_quality
+from .images import _to_saveable_rgb, dritta, per_qt, webp_quality
 from .logsetup import log
 from .style import set_variant, tinta
 from .utils import dialogo_file
 from .lingua import tr
+
+
+def _pagina(p, lato=0):
+    """La pagina da mostrare, anche nei formati che Qt non legge (vedi per_qt)."""
+    pix = QPixmap(p)
+    if pix.isNull():
+        try:
+            with open(p, "rb") as f:
+                pix.loadFromData(per_qt(f.read(), lato))
+        except OSError as e:
+            log.warning(f"Pagina non leggibile '{p}': {e}")
+    return pix
 
 
 class PagePreview(QDialog):
@@ -68,7 +80,7 @@ class PagePreview(QDialog):
 
     def show_page(self):
         p = self.paths[self.index]
-        self._pix = QPixmap(p)
+        self._pix = _pagina(p)
         self.info.setText(f"{self.index + 1} / {len(self.paths)}  —  {os.path.basename(p)}")
         self.btn_prev.setEnabled(self.index > 0)
         self.btn_next.setEnabled(self.index < len(self.paths) - 1)
@@ -185,7 +197,12 @@ class AdvancedEditor(QDialog):
             size = reader.size()
             if size.isValid():                        # decodifica già rimpicciolita: molto più veloce
                 reader.setScaledSize(size.scaled(QSize(140, 175), Qt.AspectRatioMode.KeepAspectRatio))
-            w.img.setPixmap(QPixmap.fromImage(reader.read()))
+            pix = QPixmap.fromImage(reader.read())
+            if pix.isNull():
+                pix = _pagina(w.path, 175)
+                if not pix.isNull():
+                    pix = pix.scaled(140, 175, Qt.AspectRatioMode.KeepAspectRatio)
+            w.img.setPixmap(pix)
         del self._da_caricare[:4]
         totale = len(self.page_widgets)
         self.attesa_testo.setText(tr("Carico le pagine… {i}/{n}", i=totale - len(self._da_caricare), n=totale))
@@ -237,7 +254,7 @@ class AdvancedEditor(QDialog):
         img.setFixedSize(140, 175)
         img.setAlignment(Qt.AlignmentFlag.AlignCenter)
         if is_new:                                    # le pagine del fumetto arrivano da _carica_miniature
-            img.setPixmap(QPixmap(p).scaled(140, 175, Qt.AspectRatioMode.KeepAspectRatio))
+            img.setPixmap(_pagina(p).scaled(140, 175, Qt.AspectRatioMode.KeepAspectRatio))
         l.addWidget(img, alignment=Qt.AlignmentFlag.AlignCenter)
 
         # Banda colorata con il nome del file
@@ -329,7 +346,7 @@ class AdvancedEditor(QDialog):
 
     def add_ext(self):
         """Accetta tutte le estensioni immagine comuni."""
-        exts = tr("Immagini") + " (*.jpg *.jpeg *.png *.webp *.bmp *.gif *.tiff *.tif *.avif)"
+        exts = tr("Immagini") + " (*.jpg *.jpeg *.png *.webp *.bmp *.gif *.tiff *.tif *.avif *.jp2)"
         fs, _ = dialogo_file(QFileDialog.getOpenFileNames, self, tr("Aggiungi immagini"), "", exts)
         for f in fs:
             # numero davanti: due immagini con lo stesso nome (o 01.png e 01.jpg) restano distinte

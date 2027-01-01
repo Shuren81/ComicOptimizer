@@ -2,7 +2,7 @@
 
 ![ComicOptimizer](comicoptimizer_banner.png)
 
-### 📚 ComicOptimizer v4.7.1
+### 📚 ComicOptimizer v4.7.2
 
 **La herramienta completa para organizar, reparar y optimizar tu biblioteca de cómics digitales.**
 
@@ -72,7 +72,7 @@ Versiones anteriores: [CHANGELOG.md](CHANGELOG.md) (en inglés e italiano).
 ***🛠️ Estandarización universal***
 
 * **Conversión total:** importa archivos .pdf, .cbr, .rar, .zip, .cb7, .7z y .epub (de cómics) y conviértelos al estándar .cbz. Los archivos con contraseña o DRM, y los EPUB de solo texto, se indican en un mensaje en vez de desaparecer.
-* **Optimización WebP:** reduce drásticamente el tamaño de tu colección sin sacrificar la calidad visual. En Opciones eliges la calidad y el dispositivo en el que lees: las páginas más grandes que su pantalla se reducen.
+* **Optimización WebP:** reduce drásticamente el tamaño de tu colección sin sacrificar la calidad visual. En Opciones eliges la calidad y el dispositivo en el que lees: las páginas más grandes que su pantalla se reducen. Convierte también las páginas en JPEG 2000 (`.jp2`), que casi ningún lector abre.
 * **Limpieza de archivos:** los archivos «basura» como .DS_Store, __MACOSX o los temporales se eliminan automáticamente.
 
 ### 🧠 Inteligencia y control

@@ -32,7 +32,7 @@ from .cbz import CBZ_MARK, build_comicinfo, file_status, gia_convertito, read_co
 from .epub import epub_meta, epub_problem
 from .comicinfo import estensione_immagine
 from .config import opzione
-from .images import _prepare_page, quanti_processi, webp_quality
+from .images import _prepare_page, per_qt, quanti_processi, webp_quality
 from . import doppioni, history
 from .logsetup import log
 from .pdf import fitz
@@ -1040,7 +1040,7 @@ class ThumbWorker(QThread):
         if os.path.isdir(self.path):
             try:
                 with open(imgs[0], 'rb') as fh:
-                    self.done.emit(self.path, fh.read())
+                    self.done.emit(self.path, per_qt(fh.read()))
             except Exception as e:
                 log.warning(f"ThumbWorker lettura '{imgs[0]}': {e}")
             return
@@ -1116,7 +1116,7 @@ class ThumbWorker(QThread):
                             with open(full, 'rb') as fh:
                                 data = fh.read()
                             if data:
-                                self.done.emit(self.path, data)
+                                self.done.emit(self.path, per_qt(data))
                                 return
                         except Exception as e:
                             log.warning(f"ThumbWorker lettura bytes '{full}': {e}")
