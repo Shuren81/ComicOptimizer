@@ -136,6 +136,8 @@ def _prepare_page(job):
     """
     src, dst_base, to_webp, quality, max_side, redo, grigi = (*job, 0, False, 0)[:7]
     src_ext = os.path.splitext(src)[1].lower() or ".jpg"
+    if src_ext in (".jfif", ".jpe"):                  # sono JPG: col nome solito li aprono tutti i lettori
+        src_ext = ".jpg"
     keep = dst_base + src_ext
     grigio = bool(grigi) and _da_ingrigire(src, grigi)
 

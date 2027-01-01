@@ -27,7 +27,7 @@ from .dialogs import NoWheelSpinBox, fit_dialog_to_screen
 from .images import _to_saveable_rgb, dritta, per_qt, webp_quality
 from .logsetup import log
 from .style import set_variant, tinta
-from .utils import dialogo_file
+from .utils import PAGE_EXTS, dialogo_file
 from .lingua import tr
 
 
@@ -346,7 +346,7 @@ class AdvancedEditor(QDialog):
 
     def add_ext(self):
         """Accetta tutte le estensioni immagine comuni."""
-        exts = tr("Immagini") + " (*.jpg *.jpeg *.png *.webp *.bmp *.gif *.tiff *.tif *.avif *.jp2)"
+        exts = tr("Immagini") + f" ({' '.join('*' + e for e in PAGE_EXTS)})"
         fs, _ = dialogo_file(QFileDialog.getOpenFileNames, self, tr("Aggiungi immagini"), "", exts)
         for f in fs:
             # numero davanti: due immagini con lo stesso nome (o 01.png e 01.jpg) restano distinte

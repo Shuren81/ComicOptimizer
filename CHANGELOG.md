@@ -6,9 +6,11 @@ From 3.14 every entry is in English and in Italian. · Dalla 3.14 ogni voce è i
 
 - **JPEG 2000 pages (`.jp2`):** comics with pages in this rare format had no cover, and converting them said there were no images. Now they open like the others: cover, *Pages*, repair and conversion. Almost no comic reader opens `.jp2`, so *Convert to WebP* always converts these pages, even when the WebP is larger; *Repair* leaves them as they are.
 - **AVIF pages:** the cover and the pages in *Pages* stayed empty. Now you can see them.
+- **Other names:** pages ending in `.jfif` or `.jpe` (normal JPGs; Windows sometimes saves pictures this way) and in `.j2k`, `.jpx`, `.jpf` or `.j2c` (JPEG 2000) are recognized too. In the new CBZ, `.jfif` and `.jpe` become `.jpg`.
 
 - **Pagine JPEG 2000 (`.jp2`):** i fumetti con le pagine in questo formato raro non avevano la copertina, e convertendoli il programma diceva che non c'erano immagini. Ora si aprono come gli altri: copertina, *Pagine*, riparazione e conversione. Quasi nessun lettore di fumetti apre i `.jp2`, quindi *Converti WebP* converte sempre queste pagine, anche quando il WebP pesa di più; *Ripara* le lascia come sono.
 - **Pagine AVIF:** la copertina e le pagine in *Pagine* restavano vuote. Ora si vedono.
+- **Altri nomi:** si riconoscono anche le pagine che finiscono in `.jfif` o `.jpe` (normali JPG; a volte Windows salva così le immagini) e in `.j2k`, `.jpx`, `.jpf` o `.j2c` (JPEG 2000). Nel CBZ nuovo `.jfif` e `.jpe` diventano `.jpg`.
 
 ## [4.7.1] — 2027-01-01
 

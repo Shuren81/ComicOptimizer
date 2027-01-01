@@ -264,7 +264,8 @@ def dialogo_file(apri, *argomenti):
 
 # Estensioni delle pagine: UNA sola lista usata ovunque (prima erano due liste
 # diverse e le GIF/BMP/TIFF venivano impacchettate ma non contate).
-_PAGE_EXTS = ('.jpg', '.jpeg', '.png', '.webp', '.gif', '.bmp', '.tif', '.tiff', '.avif', '.jp2')
+PAGE_EXTS = ('.jpg', '.jpeg', '.jfif', '.jpe', '.png', '.webp', '.gif', '.bmp', '.tif', '.tiff', '.avif',
+             '.jp2', '.j2k', '.jpx', '.jpf', '.j2c')   # JPEG 2000
 
 def get_natural_sort_key(s):
     # isascii: «²» per isdigit() è una cifra, ma int() non la legge
@@ -277,7 +278,7 @@ def is_junk_file(path):
     return name.startswith("._") or name.lower() in _JUNK_NAMES or "__macosx" in path.lower()
 
 def is_page_file(name):
-    return name.lower().endswith(_PAGE_EXTS) and not is_junk_file(name)
+    return name.lower().endswith(PAGE_EXTS) and not is_junk_file(name)
 
 def is_comicinfo(name):
     return os.path.basename(name).lower() == "comicinfo.xml"

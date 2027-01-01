@@ -199,6 +199,16 @@ def test_jpeg2000(app, work):
     dlg.deleteLater()
 
     vero_cestino, workers._trash_file_cross_platform = workers._trash_file_cross_platform, lambda p: False
+    # gli altri nomi: le .jfif e .jpe sono JPG e Ripara le chiama così, le JPEG 2000 restano come sono
+    p = os.path.join(work, "nomi.cbz")
+    with zipfile.ZipFile(p, "w") as z:
+        for i, est in enumerate((".jfif", ".JPE", ".j2k", ".jpx", ".jpf", ".j2c")):
+            z.writestr(f"{i}{est}", byte("JPEG") if i < 2 else leggera)
+    workers.ProcessingWorker(workers.prepare_comic(p), to_webp=False).run()
+    with zipfile.ZipFile(p) as z:
+        assert sorted(os.path.splitext(n)[1] for n in z.namelist() if is_page_file(n)) == \
+            [".j2c", ".j2k", ".jpf", ".jpg", ".jpg", ".jpx"], z.namelist()
+
     for webp, attesa in ((False, ".jp2"), (True, ".webp"), ("jpg", ".jpg")):
         p = crea(f"lavoro{attesa}.cbz")
         pw = workers.ProcessingWorker(workers.prepare_comic(p), to_webp=webp)
