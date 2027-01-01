@@ -1021,6 +1021,8 @@ PT_BR = {
         'Páginas: {w0}×{h0} → <b>{w1}×{h1} px</b> (a maior)',
     'Pagine lasciate nel formato originale: {n} (dettagli nel log)':
         'Páginas mantidas no formato original: {n} (detalhes no log)',
+    'Originali rimasti sul disco, perché non si possono cestinare o cancellare: {n} (dettagli nel log)':
+        "Originais que continuam no disco, porque não podem ser enviados para a lixeira nem excluídos: {n} (detalhes no log)",
     'Tempo: {t}':
         'Tempo: {t}',
     "<b>Recuperati da file rovinati</b> (pagine mancanti o troncate, l'originale è nel cestino):":

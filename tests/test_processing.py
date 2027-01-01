@@ -200,16 +200,63 @@ def main(work):
     d = os.path.join(work, "senza_cestino")
     os.makedirs(d)
     src = cbz(os.path.join(d, "P.zip"), [R])
-    run([src])
-    assert os.path.exists(src) and os.path.exists(os.path.join(d, "P.cbz"))
+    s = run([src])
+    assert os.path.exists(src) and os.path.exists(os.path.join(d, "P.cbz")) and s["rimasti"] == 1, s["rimasti"]
     # riparazione "sul posto" di un .cbz: il vecchio file resta come .bak
     inplace = cbz(os.path.join(d, "Q.cbz"), [G])
     old = open(inplace, "rb").read()
-    run([inplace])
+    assert run([inplace])["rimasti"] == 1
     assert os.path.exists(inplace) and open(inplace + ".bak", "rb").read() == old
     run([inplace])                                     # di nuovo: non sovrascrive il .bak
     assert os.path.exists(inplace + ".bak.1")
     trash_ok[0] = True
+
+    # --- Windows e dischi di rete: il file nuovo occupato per un attimo, originali di sola lettura o vietati
+    d = os.path.join(work, "occupato")
+    os.makedirs(d)
+    veri = os.replace, os.remove, utils.IS_WIN
+    occupato, vietati = [2], []
+
+    def replace_win(a, b):
+        if a.endswith(".cbz.tmp") and occupato[0]:
+            occupato[0] -= 1
+            raise PermissionError(13, "used by another process", a)
+        if os.path.exists(b) and not os.stat(b).st_mode & 0o200:
+            raise PermissionError(13, "Access is denied", b)
+        veri[0](a, b)
+
+    def remove_win(p, **k):
+        if p in vietati or not os.stat(p, **k).st_mode & 0o200:
+            raise PermissionError(13, "Access is denied", p)
+        veri[1](p, **k)
+
+    def solo_lettura(nome):
+        p = cbz(os.path.join(d, nome), [R])
+        os.chmod(p, 0o444)
+        return p
+    try:
+        os.replace, os.remove, utils.IS_WIN = replace_win, remove_win, True
+        workers.opzione = lambda k, d: True if k == "lavoro/cancella_originali" else d
+        src = solo_lettura("A.cbr")
+        s = run([src])
+        assert s["done"] == 1 and not s["errors"] and not occupato[0], s["errors"]
+        assert os.listdir(d) == ["A.cbz"] and s["rimasti"] == 0, os.listdir(d)
+        posto = solo_lettura("B.cbz")                  # sostituito sul posto
+        s = run([posto])
+        assert s["done"] == 1 and file_status(posto) == 1, s["errors"]
+        src = solo_lettura("C.cbr")
+        vietati.append(src)                            # lo vieta il disco di rete: resta, com'era, e si dice
+        s = run([src])
+        assert s["done"] == 1 and s["rimasti"] == 1 and os.stat(src).st_mode & 0o777 == 0o444
+        occupato[0] = 10 ** 6                          # occupato per sempre: ci si arrende, l'originale resta
+        try:
+            utils.riprova(os.replace, src + ".cbz.tmp", src, secondi=0.3)
+            raise AssertionError("doveva arrendersi")
+        except PermissionError:
+            pass
+    finally:
+        os.replace, os.remove, utils.IS_WIN = veri
+        workers.opzione = vera_opzione
 
     # --- analisi: ricontrolla solo i file cambiati; cartella e CBZ omonimi non sono doppioni
     calls = []

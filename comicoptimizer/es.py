@@ -1021,6 +1021,8 @@ ES = {
         'Páginas: {w0}×{h0} → <b>{w1}×{h1} px</b> (la más grande)',
     'Pagine lasciate nel formato originale: {n} (dettagli nel log)':
         'Páginas que se han dejado en su formato original: {n} (detalles en el registro)',
+    'Originali rimasti sul disco, perché non si possono cestinare o cancellare: {n} (dettagli nel log)':
+        "Originales que siguen en el disco, porque no se pueden enviar a la papelera ni eliminar: {n} (detalles en el registro)",
     'Tempo: {t}':
         'Tiempo: {t}',
     "<b>Recuperati da file rovinati</b> (pagine mancanti o troncate, l'originale è nel cestino):":

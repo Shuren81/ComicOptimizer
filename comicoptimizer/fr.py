@@ -1021,6 +1021,8 @@ FR = {
         'Pages\xa0: {w0}×{h0} → <b>{w1}×{h1} px</b> (la plus grande)',
     'Pagine lasciate nel formato originale: {n} (dettagli nel log)':
         "Pages laissées dans leur format d'origine\xa0: {n} (détails dans le journal)",
+    'Originali rimasti sul disco, perché non si possono cestinare o cancellare: {n} (dettagli nel log)':
+        "Originaux restés sur le disque, car impossibles à mettre à la corbeille ou à supprimer\xa0: {n} (détails dans le journal)",
     'Tempo: {t}':
         'Durée\xa0: {t}',
     "<b>Recuperati da file rovinati</b> (pagine mancanti o troncate, l'originale è nel cestino):":

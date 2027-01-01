@@ -56,7 +56,9 @@ from .utils import (
     list_page_files,
     make_temp_dir,
     path_size,
+    riprova,
     run_tool,
+    scrivibile,
     tools_stopped,
 )
 from .lingua import tr
@@ -607,6 +609,7 @@ class ProcessingWorker(QThread):
             'gia_fatti': 0,                    # già convertiti con questi parametri: saltati
             'size_before': 0, 'size_after': 0,
             'page_size': None,                 # (prima, dopo) della pagina più grande, per il riepilogo
+            'rimasti': 0,                      # originali che non si sono potuti cestinare o cancellare
             'aborted': False, 'start': time.time(),
         }
         pool = None
@@ -852,7 +855,7 @@ class ProcessingWorker(QThread):
                     z.comment = f"{CBZ_MARK} {firma}".encode()
 
                 verify_cbz(tmp_zip, len(pages))
-                self._commit(srcs, final_p, tmp_zip, task.get('tieni_originale'))
+                summary['rimasti'] += self._commit(srcs, final_p, tmp_zip, task.get('tieni_originale'))
                 remember(final_p)
 
                 size_after = os.path.getsize(final_p)
@@ -944,12 +947,14 @@ class ProcessingWorker(QThread):
 
     def _commit(self, srcs, final_p, tmp_zip, tieni_originale=False):
         """Il nuovo CBZ è già verificato: ora si possono toccare i file originali.
-        `tieni_originale` (riga di comando: --output-dir, pagine perse): gli originali restano dove sono."""
+        `tieni_originale` (riga di comando: --output-dir, pagine perse): gli originali restano dove sono.
+        Ritorna quanti originali sono rimasti perché non si sono potuti togliere."""
         if tieni_originale:
             if os.path.exists(final_p):               # il nome libero l'ha già scelto _task_loop
                 raise RuntimeError(tr("«{nome}» esiste già", nome=final_p))
-            os.replace(tmp_zip, final_p)
-            return
+            riprova(os.replace, tmp_zip, final_p)
+            return 0
+        rimasti = 0
         # con «cancella gli originali» il file vecchio lo sostituisce os.replace, in un colpo solo
         tolto = os.path.exists(final_p) and not opzione("lavoro/cancella_originali", False)
         if tolto:
@@ -957,11 +962,13 @@ class ProcessingWorker(QThread):
             # oppure, se il cestino non c'è, messo da parte con un nome .bak (mai perso)
             if not _togli_originale(final_p):
                 bak = _free_name(final_p + ".bak")
-                os.replace(final_p, bak)
+                riprova(os.replace, final_p, bak)
+                rimasti += 1
                 log.warning(f"  Cestino non disponibile: il vecchio file è conservato come "
                             f"'{os.path.basename(bak)}'")
         try:
-            os.replace(tmp_zip, final_p)
+            with scrivibile(final_p):
+                riprova(os.replace, tmp_zip, final_p)
         except OSError as e:                          # es. un antivirus su Windows tiene aperto il .tmp
             if not tolto:
                 raise                                 # il vecchio file è ancora al suo posto
@@ -975,8 +982,10 @@ class ProcessingWorker(QThread):
                 log.info(f"  Originale tolto: '{os.path.basename(orig_p)}'")
             else:
                 # mai cancellazioni definitive: l'originale resta dov'è
+                rimasti += 1
                 log.warning(f"  Cestino non disponibile: originale lasciato al suo posto "
                             f"'{os.path.basename(orig_p)}'")
+        return rimasti
 
 class _NonSostituito(RuntimeError):
     """Il vecchio file è già stato tolto e il nuovo è rimasto col nome .tmp: non va cancellato."""
@@ -987,7 +996,8 @@ def _togli_originale(path):
     if not opzione("lavoro/cancella_originali", False):
         return _trash_file_cross_platform(path) or in_trash(path)
     try:
-        shutil.rmtree(path) if os.path.isdir(path) else os.remove(path)
+        with scrivibile(path):                        # poco: se è il disco di rete a vietarlo, aspettare non serve
+            riprova(shutil.rmtree if os.path.isdir(path) else os.remove, path, secondi=2)
         return True
     except OSError as e:
         log.warning(f"  Originale non cancellato '{path}': {e}")

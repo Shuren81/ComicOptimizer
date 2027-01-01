@@ -1058,6 +1058,9 @@ class MainWindow(QMainWindow):
                 lines.append(tr("Pagine: {w0}×{h0} → <b>{w1}×{h1} px</b> (la più grande)", w0=w0, h0=h0, w1=w1, h1=h1))
         if s['pages_kept']:
             lines.append(tr("Pagine lasciate nel formato originale: {n} (dettagli nel log)", n=s['pages_kept']))
+        if s.get('rimasti'):
+            lines.append(tr("Originali rimasti sul disco, perché non si possono cestinare o cancellare: {n} "
+                            "(dettagli nel log)", n=s['rimasti']))
         lines.append(tr("Tempo: {t}", t=fmt_duration(s['elapsed'])))
         if s.get('recuperati'):
             lines.append("<br>" + tr("<b>Recuperati da file rovinati</b> (pagine mancanti o troncate, "

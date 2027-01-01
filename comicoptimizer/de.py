@@ -1021,6 +1021,8 @@ DE = {
         'Seiten: {w0}×{h0} → <b>{w1}×{h1} px</b> (die größte)',
     'Pagine lasciate nel formato originale: {n} (dettagli nel log)':
         'Im Originalformat belassene Seiten: {n} (Details im Protokoll)',
+    'Originali rimasti sul disco, perché non si possono cestinare o cancellare: {n} (dettagli nel log)':
+        "Originale, die auf dem Datenträger geblieben sind, weil sie weder in den Papierkorb verschoben noch gelöscht werden können: {n} (Details im Protokoll)",
     'Tempo: {t}':
         'Zeit: {t}',
     "<b>Recuperati da file rovinati</b> (pagine mancanti o troncate, l'originale è nel cestino):":

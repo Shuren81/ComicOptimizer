@@ -1021,6 +1021,8 @@ EN = {
         'Pages: {w0}×{h0} → <b>{w1}×{h1} px</b> (the largest)',
     'Pagine lasciate nel formato originale: {n} (dettagli nel log)':
         'Pages left in their original format: {n} (details in the log)',
+    'Originali rimasti sul disco, perché non si possono cestinare o cancellare: {n} (dettagli nel log)':
+        "Originals still on the disk, because they can't be trashed or deleted: {n} (details in the log)",
     'Tempo: {t}':
         'Time: {t}',
     "<b>Recuperati da file rovinati</b> (pagine mancanti o troncate, l'originale è nel cestino):":

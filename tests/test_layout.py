@@ -170,6 +170,9 @@ def banner_and_empty_grid(work):
     mw.QMessageBox.exec = lambda self: testi.append(self.text()) or 0
     w._on_job_done({**summary, 'mode': 'pagine'})
     assert "salvati con le pagine modificate" in testi[-1], "«Salva» in Pagine non dice «riparati»"
+    assert "Originali rimasti" not in testi[-1]
+    w._on_job_done({**summary, 'rimasti': 3})
+    assert "Originali rimasti sul disco" in testi[-1] and ": 3 " in testi[-1], testi[-1]
     for t in list(w.active_threads):
         t.wait(5000)
     w._closing = True

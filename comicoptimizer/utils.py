@@ -5,11 +5,14 @@ import os
 import re
 import shutil
 import signal
+import stat
 import subprocess
 import sys
 import tempfile
 import threading
 import time
+
+from contextlib import contextmanager
 
 from . import config
 from .config import IS_MAC, IS_WIN, RES_DIR, TMP_PREFIX
@@ -29,6 +32,35 @@ def _senza_cestino(path):
     except Exception as e:
         log.warning(f"Tipo di disco non riconosciuto per '{path}': {e}")
         return True                                   # nel dubbio non si cestina: il file resta
+
+
+# --- FILE OCCUPATI O DI SOLA LETTURA (Windows) ---
+
+def riprova(azione, *argomenti, secondi=10):
+    """Su Windows l'antivirus o il disco di rete tengono aperti per un attimo i file appena scritti: si insiste."""
+    scade = time.monotonic() + secondi
+    while True:
+        try:
+            return azione(*argomenti)
+        except PermissionError:
+            if not IS_WIN or time.monotonic() > scade:
+                raise
+            time.sleep(0.25)
+
+
+@contextmanager
+def scrivibile(path):
+    """Windows non cancella e non sostituisce un file di sola lettura: qui dentro si può. Se non riesce, torna com'era."""
+    modo = os.stat(path).st_mode if IS_WIN and os.path.isfile(path) else stat.S_IWRITE
+    protetto = not modo & stat.S_IWRITE
+    if protetto:
+        os.chmod(path, modo | stat.S_IWRITE)
+    try:
+        yield
+    except OSError:
+        if protetto:
+            os.chmod(path, modo)
+        raise
 
 
 # --- CESTINO (cross-platform) ---

@@ -8,7 +8,7 @@ import xml.etree.ElementTree as ET
 import zipfile
 
 from .logsetup import log
-from .utils import get_natural_sort_key, is_page_file
+from .utils import get_natural_sort_key, is_page_file, riprova
 
 LINGUE = {
         "italiano": "it", "italian": "it", "ita": "it",
@@ -220,7 +220,7 @@ def scrivi_cbz(percorso, valori, avanzamento=None, copertine=(), principale=Fals
             with zipfile.ZipFile(copia) as z:
                 if z.testzip():
                     raise zipfile.BadZipFile(f"copia rovinata: {z.testzip()}")
-            os.replace(copia, percorso)
+            riprova(os.replace, copia, percorso)
         except BaseException:
             os.remove(copia)
             raise

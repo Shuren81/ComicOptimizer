@@ -15,6 +15,7 @@ from .config import IS_FROZEN, IS_MAC, IS_WIN
 from .logsetup import log
 from .ricerca import USER_AGENT, contesto_ssl, richiesta_json
 from .lingua import tr
+from .utils import riprova
 
 API_RELEASES = "https://api.github.com/repos/Shuren81/ComicOptimizer/releases"
 
@@ -157,16 +158,6 @@ def avvia(exe, *argomenti, avanzi=False):
     return subprocess.Popen([exe, *argomenti], env=ambiente, cwd=os.path.dirname(exe))
 
 
-def _riprova(azione, *argomenti):
-    """L'antivirus tiene aperti per un attimo i file appena usati: si insiste per una decina di secondi."""
-    for _ in range(40):
-        try:
-            return azione(*argomenti)
-        except PermissionError:
-            time.sleep(0.25)
-    return azione(*argomenti)
-
-
 def _togli(percorso):
     if os.path.isdir(percorso):
         shutil.rmtree(percorso)
@@ -177,9 +168,9 @@ def _togli(percorso):
 def _rimetti(cartella, nomi):
     """Torna la versione di prima: via i file nuovi, al loro posto quelli messi da parte."""
     for nome in nomi:
-        _riprova(_togli, os.path.join(cartella, nome))
+        riprova(_togli, os.path.join(cartella, nome))
         if os.path.exists(os.path.join(cartella, VECCHIA, nome)):
-            _riprova(os.rename, os.path.join(cartella, VECCHIA, nome), os.path.join(cartella, nome))
+            riprova(os.rename, os.path.join(cartella, VECCHIA, nome), os.path.join(cartella, nome))
 
 
 def sostituisci(nuova, cartella, attesa=120):
@@ -202,7 +193,7 @@ def sostituisci(nuova, cartella, attesa=120):
         for nome in os.listdir(nuova):
             da, a = os.path.join(nuova, nome), os.path.join(cartella, nome)
             if os.path.exists(a):
-                _riprova(os.rename, a, os.path.join(vecchia, nome))
+                riprova(os.rename, a, os.path.join(vecchia, nome))
             fatti.append(nome)                        # prima della copia: a metà va tolta anche lei
             (shutil.copytree if os.path.isdir(da) else shutil.copy2)(da, a)
     except BaseException:

@@ -2,6 +2,16 @@
 
 From 3.14 every entry is in English and in Italian. · Dalla 3.14 ogni voce è in inglese e in italiano.
 
+## [4.7.1] — 2027-01-01
+
+- **Windows and network drives, files in use:** sometimes a conversion failed with *The process cannot access the file because it is being used by another process*, because something else (an antivirus, the network drive) was still holding the new file. Now the program keeps trying for about ten seconds.
+- **Originals that wouldn't go away:** with *delete the originals* turned on, read-only files on Windows stayed on the disk. Now they are deleted like the others.
+- **The final message tells you:** if some originals could not be trashed or deleted, for example because the network drive doesn't allow it, it says how many are still there. Before, it was only in the log.
+
+- **Windows e dischi di rete, file occupati:** a volte una conversione falliva con *Impossibile accedere al file. Il file è utilizzato da un altro processo*, perché qualcos'altro (un antivirus, il disco di rete) teneva ancora aperto il file nuovo. Ora il programma insiste per una decina di secondi.
+- **Originali che non se ne andavano:** con *cancella gli originali* acceso, su Windows i file di sola lettura restavano sul disco. Ora si cancellano come gli altri.
+- **Il messaggio finale lo dice:** se alcuni originali non si possono cestinare o cancellare, per esempio perché il disco di rete non lo permette, dice quanti sono rimasti. Prima era scritto solo nel log.
+
 ## [4.7.0] — 2026-12-30
 
 - **One folder for one-shots:** with a schema like `<Series> (<Publisher>)`, every one-shot ended up alone in its own folder. Each library now has a second, optional schema in *Options → Libraries → One-shots*, e.g. `One-shots (<Publisher>)`. Comics with no number that are alone in their series go there, with *Sort into folders* and with automatic moves. If the series has other comics, it keeps its own folder. When a second one arrives it goes to the series folder; sort the first one again and it follows. Empty, everything works as before.
