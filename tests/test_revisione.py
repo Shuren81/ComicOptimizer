@@ -169,7 +169,8 @@ def test_jpeg2000(app, work):
     senza_ridotte = byte("JPEG2000", num_resolutions=1)
     xl = byte("JXL", quality=20)
     for dati in (leggera, senza_ridotte, xl, byte("AVIF")):
-        assert QImage.fromData(dati).isNull()          # se un giorno Qt le legge, per_qt non serve più
+        if sys.platform != "darwin":                   # su Mac Qt le legge col sistema
+            assert QImage.fromData(dati).isNull()      # se un giorno Qt le legge, per_qt non serve più
         assert QImage.fromData(images.per_qt(dati)).width() == 400
         assert QImage.fromData(images.per_qt(dati, 175)).height() in range(70, 176)
     png = byte("PNG")
