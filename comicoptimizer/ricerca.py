@@ -757,7 +757,7 @@ cb_ferma = threading.Event()    # chiudere la finestra (o i pulsanti per fermare
 cb_attesa = {}                  # {"fino": monotonic, "url"}: la finestra mostra «riprovo fra 30 s»
 
 
-def cb_scarica(url, insisti=None):
+def cb_scarica(url, insisti=None, attese=(15, 30)):
     # ComicsBox risponde 429 già dopo poche ricerche ravvicinate: una richiesta alla volta,
     # mai due volte la stessa pagina (anche fra un avvio e l'altro) e attesa prima di arrendersi.
     # Con `insisti` (o la casella) non ci si arrende: 30 s, 45 s, 30 s… finché risponde o si ferma
@@ -765,7 +765,7 @@ def cb_scarica(url, insisti=None):
         if url not in cb_pagine and (salvata := _cb_cache(url)) is not None:
             cb_pagine[url] = salvata
         if url not in cb_pagine:
-            attese_insisti, attese = itertools.cycle(CB_ATTESE_INSISTI), iter((15, 30))
+            attese_insisti, attese = itertools.cycle(CB_ATTESE_INSISTI), iter(attese)
             while True:
                 if cb_ferma.is_set():
                     raise ErroreRicerca(tr("Download fermato."), 429)
@@ -1246,7 +1246,33 @@ def _cb_quanti(zuppa):
     return numeri.group(1) if numeri else ""
 
 
-def cb_dettagli(_chiave, risultato):
+# «formato» di ComicsBox → i nomi inglesi del campo Format (YACReader, ComicRack). «italiano» (Bonelli) non ne ha uno;
+# il cofanetto resta fuori: con «Box Set» Kavita lo mette fra gli speciali e ne ignora il numero
+_CB_FORMATI = {"brossurat": "Softcover", "cartonat": "Hardcover", "spillat": "Single Issue", "tascabil": "Digest"}
+
+
+def _cb_formato(zuppa):
+    """«cartonato, 17x26 cm» → «Hardcover»; vuoto se non si riconosce."""
+    formato = re.search(r"formato:(.*?)(?:nazione:|tipologia:|$)", cb_testo(zuppa, "#info_dettagli1"), re.S)
+    testo = formato.group(1).lower() if formato else ""
+    return next((inglese for radice, inglese in _CB_FORMATI.items() if radice in testo), "")
+
+
+def _cb_pagina_serie(albo, scarica):
+    """La pagina della serie di un albo: una richiesta sola per serie, poi resta sul disco. È facoltativa: se il sito
+    rifiuta non si aspetta, e si resta senza."""
+    url = f"{CB_SITO}serie/{albo.rstrip('/').rsplit('/', 1)[-1].rsplit('_', 1)[0]}"
+    salvata = cb_salvata(url)
+    if salvata or not scarica or "/albo/" not in albo:
+        return salvata or ""
+    try:
+        return cb_scarica(url, insisti=False, attese=())
+    except ErroreRicerca as e:
+        log.warning(f"ComicsBox: pagina della serie non letta {url}: {e}")
+        return ""
+
+
+def cb_dettagli(_chiave, risultato, scarica=True):
     """Apre la scheda scelta solo quando la selezioni, per non consumare il limite di richieste."""
     url = risultato["grezzo"]["url"]
     zuppa = BeautifulSoup(cb_salvata(url) or cb_scarica(url), "html.parser")
@@ -1254,9 +1280,8 @@ def cb_dettagli(_chiave, risultato):
     if "/albo/" in url or "albo.php" in url:
         risultato["copertina"] = cb_copertina(zuppa, "#container_cover_cb img")
         campi = cb_campi_albo(zuppa)
-        # solo se la pagina della serie è già sul disco: le richieste a ComicsBox sono contate
-        serie = cb_salvata(f"{CB_SITO}serie/{url.rstrip('/').rsplit('/', 1)[-1].rsplit('_', 1)[0]}")
-        campi["Count"] = _cb_quanti(BeautifulSoup(serie, "html.parser")) if serie else ""
+        serie = BeautifulSoup(_cb_pagina_serie(url, scarica), "html.parser")
+        campi.update(Count=_cb_quanti(serie), Format=_cb_formato(serie))
         # Con il link davanti una trama tutta maiuscola non verrebbe più riconosciuta come tale
         trama = togli_maiuscole("Summary", campi["Summary"])
         campi["Summary"] = f"{url}\n\n{trama}" if trama else url
@@ -1268,7 +1293,7 @@ def cb_dettagli(_chiave, risultato):
     if inizio_serie:
         risultato["note"].append(tr("Serie iniziata nel {anno}", anno=inizio_serie.group(1)))
     titolo = zuppa.title.get_text(strip=True).split(" :: ")[0] if zuppa.title else ""
-    return {"Series": titolo, "Count": _cb_quanti(zuppa), "Summary": url}
+    return {"Series": titolo, "Count": _cb_quanti(zuppa), "Format": _cb_formato(zuppa), "Summary": url}
 
 
 # ---------------------------------------------------------------- Grand Comics Database
@@ -1761,7 +1786,7 @@ def _sbn_dal_disco(risultato):
         return
     url = albo["grezzo"]["url"]
     if cb_salvata(url):                               # mai sul sito: solo se la scheda è già qui
-        albo["campi"].update({c: v for c, v in cb_dettagli("", albo).items() if v})
+        albo["campi"].update({c: v for c, v in cb_dettagli("", albo, scarica=False).items() if v})
         risultato["copertina"] = albo["copertina"]
     campi.update({c: v for c, v in albo["campi"].items() if v and (c in ("Series", "Number") or not campi.get(c))})
     risultato["note"].append(tr("Serie e numero da ComicsBox: {url}", url=url))

@@ -532,18 +532,41 @@ class TestGcdMetron(unittest.TestCase):
             self.assertEqual((campi["Count"], campi["Writer"]), (quanti, "Tom King"))
 
     @unittest.skipIf(ricerca.BeautifulSoup is None, "manca beautifulsoup4")
+    @unittest.skipIf(ricerca.BeautifulSoup is None, "manca beautifulsoup4")
+    def test_comicsbox_formato_in_inglese(self):
+        for formato, atteso in (("brossurato", "Softcover"), ("Cartonato, 17x26 cm", "Hardcover"), ("spillato gigante", "Single Issue"),
+                                ("tascabile, 13x17,5", "Digest"), ("box-cofanetto", ""), ("italiano", ""), ("", "")):
+            pagina = f"<div id='info_dettagli1'>numeri rilasciati: 1-10 formato: {formato} nazione: Italia tipologia: cartonato</div>"
+            self.assertEqual(ricerca._cb_formato(ricerca.BeautifulSoup(pagina, "html.parser")), atteso, formato)
+
     def test_comicsbox_count_dell_albo(self):
-        """Dalla pagina della serie, solo se è già sul disco: mai una richiesta in più."""
-        albo = {"etichetta": "", "campi": {}, "note": [], "grezzo": {"url": ricerca.CB_SITO + "albo/ABS_BAT_001"}}
-        pagine = {ricerca.CB_SITO + "albo/ABS_BAT_001": "<div id='intestazione'><h1>Absolute Batman #1</h1></div>"}
-        with mock.patch.object(ricerca, "cb_salvata", side_effect=pagine.get), \
-                mock.patch.object(ricerca, "cb_scarica", side_effect=AssertionError("richiesta in più")):
-            self.assertEqual(ricerca.cb_dettagli("", dict(albo))["Count"], "")
-            pagine[ricerca.CB_SITO + "serie/ABS_BAT"] = "<div id='info_dettagli1'>numeri rilasciati: 1 - 14</div>"
-            self.assertEqual(ricerca.cb_dettagli("", dict(albo))["Count"], "14")
-            pagine[ricerca.CB_SITO + "serie/ABS_BAT"] = \
-                "<div id='info_dettagli1'>numeri rilasciati: 1-in corso numeri catalogati: 21 formato: 17X26</div>"
-            self.assertEqual(ricerca.cb_dettagli("", dict(albo))["Count"], "")
+        """Dalla pagina della serie, solo se è finita; se il sito rifiuta restano gli altri dati, senza aspettare."""
+        albo = {"etichetta": "", "campi": {}, "note": [], "grezzo": {"url": ricerca.CB_SITO + "albo/EX_IMP_001"}}
+        pagina = "<div id='intestazione'><h1>Ex Machina #1</h1></div>"
+        serie = "<div id='info_dettagli1'>anno inizio serie: 2006 numeri rilasciati: %s numeri catalogati: 10 formato: brossurato nazione: Italia</div>"
+        rifiuto = ricerca.ErroreRicerca("HTTP 429", codice=429)
+        for risposta, quanti in ((serie % "1-10", "10"), (serie % "1-in corso", ""), (rifiuto, "")):
+            chiesti = []
+            def sito(url):
+                chiesti.append(url)
+                if isinstance(risposta, Exception):
+                    raise risposta
+                return risposta
+            with mock.patch.object(ricerca, "cb_salvata", side_effect=lambda u: pagina if "/albo/" in u else None), \
+                    mock.patch.object(ricerca, "_cb_cache", return_value=None), \
+                    mock.patch.object(ricerca, "cb_pagine", {}), \
+                    mock.patch.object(ricerca, "_cb_richiesta", side_effect=sito), \
+                    mock.patch.object(ricerca.cb_ferma, "wait", side_effect=AssertionError("non si aspetta")):
+                ricerca.cb_insisti.set()                  # nemmeno con «Insisti» acceso
+                try:
+                    campi = ricerca.cb_dettagli("", dict(albo))
+                finally:
+                    ricerca.cb_insisti.clear()
+                self.assertEqual((campi["Series"], campi["Count"], campi["Format"]),
+                                 ("Ex Machina", quanti, "" if risposta is rifiuto else "Softcover"))
+                self.assertEqual(chiesti, [ricerca.CB_SITO + "serie/EX_IMP"])
+                ricerca.cb_dettagli("", dict(albo), scarica=False)   # da SBN: mai sul sito
+                self.assertEqual(len(chiesti), 1)
 
 
 class TestMangaTradotti(unittest.TestCase):
