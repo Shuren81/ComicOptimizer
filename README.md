@@ -31,7 +31,7 @@ Built with passion by **Michele** *"Shuren"* **Bancheri**, ComicOptimizer was bo
 
 ### 🆕 What's new
 
-**v4.8: your own values, and series with their year.** In *Options* the quality and the long side of the pages now have *Custom value*, next to the ready-made choices. Online search also fills in *Count* (how many issues, only for series that have ended) and, from ComicVine, *Volume* (the year the series started): with the new `+Volume` button, `<Publisher>/<Series> (<Volume>)` keeps series with the same name apart. Messages with a list of files are easier to read, `.cbt` files and JPEG XL pages (`.jxl`) open too, and the window opens maximized if you closed it that way.
+**v4.8: your own values, and series with their year.** In *Options* the quality and the long side of the pages now have *Custom value*, next to the ready-made choices. Online search also fills in *Count* (how many issues, only for series that have ended) and, from ComicVine and ComicsBox, *Volume* (the year the series started): with the new `+Volume` button, `<Publisher>/<Series> (<Volume>)` keeps series with the same name apart. Messages with a list of files are easier to read, `.cbt` files and JPEG XL pages (`.jxl`) open too, and the window opens maximized if you closed it that way.
 
 **v4.7: one folder for one-shots.** With `<Series> (<Publisher>)` every one-shot got a folder to itself. In *Options → Libraries* you can now fill in *One-shots*, e.g. `One-shots (<Publisher>)`: comics with no number that are alone in their series go there, both with *Sort into folders* and with automatic moves. When a second one of the same series arrives, it gets its own folder. Left empty, nothing changes. And until 6 January the welcome window celebrates New Year. 🎆
 

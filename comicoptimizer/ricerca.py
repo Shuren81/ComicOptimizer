@@ -1258,6 +1258,12 @@ def _cb_formato(zuppa):
     return next((inglese for radice, inglese in _CB_FORMATI.items() if radice in testo), "")
 
 
+def _cb_dati_serie(zuppa):
+    """Quello che la pagina di una serie dice di tutti i suoi albi. Volume è l'anno d'inizio, come da ComicVine."""
+    inizio = re.search(r"anno inizio serie:\s*(\d{4})", cb_testo(zuppa, "#info_dettagli1"))
+    return {"Volume": inizio.group(1) if inizio else "", "Count": _cb_quanti(zuppa), "Format": _cb_formato(zuppa)}
+
+
 def _cb_pagina_serie(albo, scarica):
     """La pagina della serie di un albo: una richiesta sola per serie, poi resta sul disco. È facoltativa: se il sito
     rifiuta non si aspetta, e si resta senza."""
@@ -1280,20 +1286,18 @@ def cb_dettagli(_chiave, risultato, scarica=True):
     if "/albo/" in url or "albo.php" in url:
         risultato["copertina"] = cb_copertina(zuppa, "#container_cover_cb img")
         campi = cb_campi_albo(zuppa)
-        serie = BeautifulSoup(_cb_pagina_serie(url, scarica), "html.parser")
-        campi.update(Count=_cb_quanti(serie), Format=_cb_formato(serie))
+        campi.update(_cb_dati_serie(BeautifulSoup(_cb_pagina_serie(url, scarica), "html.parser")))
         # Con il link davanti una trama tutta maiuscola non verrebbe più riconosciuta come tale
         trama = togli_maiuscole("Summary", campi["Summary"])
         campi["Summary"] = f"{url}\n\n{trama}" if trama else url
         return campi
 
     risultato["copertina"] = cb_copertina(zuppa, "#container_cover_serie img")
-    informazioni = cb_testo(zuppa, "#info_dettagli1")
-    inizio_serie = re.search(r"anno inizio serie:\s*(\d{4})", informazioni)
-    if inizio_serie:
-        risultato["note"].append(tr("Serie iniziata nel {anno}", anno=inizio_serie.group(1)))
+    dati = _cb_dati_serie(zuppa)
+    if dati["Volume"]:
+        risultato["note"].append(tr("Serie iniziata nel {anno}", anno=dati["Volume"]))
     titolo = zuppa.title.get_text(strip=True).split(" :: ")[0] if zuppa.title else ""
-    return {"Series": titolo, "Count": _cb_quanti(zuppa), "Format": _cb_formato(zuppa), "Summary": url}
+    return {"Series": titolo, **dati, "Summary": url}
 
 
 # ---------------------------------------------------------------- Grand Comics Database

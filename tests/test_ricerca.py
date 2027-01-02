@@ -562,8 +562,8 @@ class TestGcdMetron(unittest.TestCase):
                     campi = ricerca.cb_dettagli("", dict(albo))
                 finally:
                     ricerca.cb_insisti.clear()
-                self.assertEqual((campi["Series"], campi["Count"], campi["Format"]),
-                                 ("Ex Machina", quanti, "" if risposta is rifiuto else "Softcover"))
+                self.assertEqual((campi["Series"], campi["Count"], campi["Format"], campi["Volume"]),
+                                 ("Ex Machina", quanti, *(("", "") if risposta is rifiuto else ("Softcover", "2006"))))
                 self.assertEqual(chiesti, [ricerca.CB_SITO + "serie/EX_IMP"])
                 ricerca.cb_dettagli("", dict(albo), scarica=False)   # da SBN: mai sul sito
                 self.assertEqual(len(chiesti), 1)
