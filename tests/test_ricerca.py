@@ -431,7 +431,7 @@ class TestGcdMetron(unittest.TestCase):
             self.assertNotIn("country=", chiamate[-1])
         self.assertEqual([r["grezzo"]["url"] for r in risultati], ["http://g/100"])
         self.assertEqual(risultati[0]["campi"]["Title"], "La storia di Dylan Dog")
-        self.assertEqual(risultati[0]["campi"]["Count"], "400")
+        self.assertEqual(risultati[0]["campi"]["Count"], "")      # in corso: niente
         albo = {"series_name": "Dylan Dog (1986 series)", "number": "100 (170)", "key_date": "1995-01-00",
                 "indicia_publisher": "Sergio Bonelli Editore", "cover_url": "http://g/c.jpg?verify=1", "story_set": [
                     {"type": "cover", "pencils": "Angelo Stano (signed)"},
@@ -443,6 +443,15 @@ class TestGcdMetron(unittest.TestCase):
                          ("Dylan Dog", "1995", "Tiziano Sclavi", "Angelo Stano", "Dylan Dog, Groucho"))
         self.assertEqual(risultati[0]["copertina"], "http://g/c.jpg?verify=1")
         self.assertEqual((campi["Publisher"], campi["Number"]), ("Sergio Bonelli Editore", "100"))
+
+    def test_gcd_count_solo_se_finita(self):
+        serie = {"id": 1, "name": "Watchmen", "country": "us", "year_began": 1986, "issue_count": 4}
+        albi = {"issue_descriptors": ["1", "1 [2nd Printing]", "2", "3", "[nn]"], "active_issues": list("abcde")}
+        for fine, quanti in ((1987, "3"), (None, "")):            # le ristampe non contano
+            sito = lambda url, *_a: albi if "series/1/" in url else {"results": [{**serie, "year_ended": fine}]}
+            with mock.patch.object(ricerca, "richiesta_json", side_effect=sito), \
+                    mock.patch.object(ricerca, "_cb_cache", return_value=None):
+                self.assertEqual(ricerca.gcd_cerca("", "Watchmen 2")[0]["campi"]["Count"], quanti)
 
     def test_gcd_limite_richieste(self):
         rifiuto = ricerca.ErroreRicerca("HTTP 429:\nRequest was throttled. Expected available in 1500 seconds.", codice=429)
@@ -516,7 +525,8 @@ class TestGcdMetron(unittest.TestCase):
                          ("I Am Gotham, Part One", "Tom King", "David Finch", "I Am Gotham"))
         self.assertEqual(risultati[0]["alternative"], ["http://m/v.jpg"])
         albo["series"] = {"id": 5}                    # i numeri della serie: seconda richiesta, facoltativa
-        for serie, quanti in (({"issue_count": 85}, "85"), (ricerca.ErroreRicerca("HTTP 429", codice=429), "")):
+        for serie, quanti in (({"issue_count": 85, "status": "Completed"}, "85"), ({"issue_count": 9, "status": "Ongoing"}, ""),
+                              (ricerca.ErroreRicerca("HTTP 429", codice=429), "")):
             with mock.patch.object(ricerca, "richiesta_json", side_effect=[albo, serie]):
                 campi = ricerca.mt_dettagli("io:segreta", risultati[0])
             self.assertEqual((campi["Count"], campi["Writer"]), (quanti, "Tom King"))
@@ -533,7 +543,7 @@ class TestGcdMetron(unittest.TestCase):
             self.assertEqual(ricerca.cb_dettagli("", dict(albo))["Count"], "14")
             pagine[ricerca.CB_SITO + "serie/ABS_BAT"] = \
                 "<div id='info_dettagli1'>numeri rilasciati: 1-in corso numeri catalogati: 21 formato: 17X26</div>"
-            self.assertEqual(ricerca.cb_dettagli("", dict(albo))["Count"], "21")
+            self.assertEqual(ricerca.cb_dettagli("", dict(albo))["Count"], "")
 
 
 class TestMangaTradotti(unittest.TestCase):
@@ -592,6 +602,9 @@ class TestMangaTradotti(unittest.TestCase):
                              ("One Piece", "101", "Titel", "2022", "Carlsen Manga!", "Eiichiro Oda"))
             self.assertEqual(ricerca.mp_dettagli("", r), {"Summary": "Ruffy…"})
             self.assertEqual(len(ricerca.mp_cerca("", "One Piece")), 1)   # l'eBook è un doppione
+            for stato, quanti in ((1, ""), (2, "113")):           # in corso: 113 sono i volumi usciti finora
+                edizioni[1]["status"] = stato
+                self.assertEqual(ricerca.mp_cerca("", "One Piece")[0]["campi"]["Count"], quanti)
 
 
 class TestAniList(unittest.TestCase):

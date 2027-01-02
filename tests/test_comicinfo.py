@@ -118,12 +118,12 @@ class TestScrittura(unittest.TestCase):
         with mock.patch.object(ricerca, "richiesta_json", return_value={"status_code": 1, "results": albo}):
             ricerca.cv_dettagli("finta", risultato)
         self.assertEqual(risultato["alternative"], ["http://c/a.jpg"])
-        # dalla collana: Volume (anno d'inizio, come testo) e Count
+        # dalla collana il Volume (anno d'inizio); il Count no: ComicVine non dice se la serie è finita
         albo["volume"] = {"api_detail_url": "http://c/collana"}
         collana = {"start_year": "2025", "count_of_issues": 9, "publisher": {"name": "Image"}}
         with mock.patch.object(ricerca, "richiesta_json", side_effect=[{"status_code": 1, "results": r} for r in (albo, collana)]):
             campi = ricerca.cv_dettagli("finta", risultato)
-        self.assertEqual((campi["Volume"], campi["Count"], campi["Publisher"]), ("2025", "9", "Image"))
+        self.assertEqual((campi["Volume"], campi.get("Count"), campi["Publisher"]), ("2025", None, "Image"))
 
     def test_sola_lettura_su_windows(self):
         from comicoptimizer import utils

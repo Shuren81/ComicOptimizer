@@ -423,14 +423,14 @@ def cv_opere(chiave, autore):
     persona = _cv_json(chiave, f"person/4040-{autore['grezzo']['id']}", field_list="volume_credits,issues") or {}
     suoi = {a["id"] for a in persona.get("issues") or []}
     serie = _cv_per_id(chiave, "volumes", dict.fromkeys(v["id"] for v in persona.get("volume_credits") or []),
-                       "id,name,start_year,count_of_issues,publisher,image")
+                       "id,name,start_year,publisher,image")
     risultati = []
     for v in serie:
         editore = (v.get("publisher") or {}).get("name") or ""
         fra_parentesi = ", ".join(filter(None, (editore, v.get("start_year"))))
         risultati.append({"etichetta": (v.get("name") or "") + (f" ({fra_parentesi})" if fra_parentesi else ""),
                           "copertina": (v.get("image") or {}).get("medium_url"),
-                          "campi": {"Series": v.get("name") or "", "Publisher": editore, **_cv_serie(v)},
+                          "campi": {"Series": v.get("name") or "", "Publisher": editore, "Volume": str(v.get("start_year") or "")},
                           "grezzo": {"serie": v["id"], "suoi": suoi}})
     return sorted(risultati, key=lambda r: get_natural_sort_key(r["etichetta"]))
 
@@ -450,11 +450,6 @@ def pulisci_descrizione_cv(testo):
     testo = re.split(r"(?i)<h[2-4][^>]*>\s*list of covers", testo or "")[0]
     testo = re.sub(r"(?is)<table.*?</table>", "", testo)
     return pulisci_html(testo)
-
-
-def _cv_serie(collana):
-    """Volume e Count dalla collana di ComicVine: l'anno in cui comincia e quanti numeri ha finora."""
-    return {"Volume": str(collana.get("start_year") or ""), "Count": str(collana.get("count_of_issues") or "")}
 
 
 def cv_dettagli(chiave, risultato):
@@ -488,17 +483,19 @@ def cv_dettagli(chiave, risultato):
             "Teams": ", ".join(unici([t.get("name") for t in albo.get("team_credits") or []])[:15]),
     }
 
-    # Editore, Volume e Count stanno nella collana: richiesta facoltativa, se fallisce si va avanti senza
+    # Editore e Volume (l'anno d'inizio) stanno nella collana. Niente Count: `count_of_issues` è quanti numeri ci
+    # sono oggi, e ComicVine non dice se la serie è finita. Richiesta facoltativa, se fallisce si va avanti senza
     url_volume = (albo.get("volume") or {}).get("api_detail_url")
     if url_volume:
         try:
             d2 = richiesta_json(
-                    f"{url_volume}?api_key={urllib.parse.quote(chiave)}&format=json&field_list=publisher,start_year,count_of_issues",
+                    f"{url_volume}?api_key={urllib.parse.quote(chiave)}&format=json&field_list=publisher,start_year",
                     timeout=45,
             )
             controlla_stato_cv(d2)
             collana = d2.get("results") or {}
-            campi.update(_cv_serie(collana), Publisher=(collana.get("publisher") or {}).get("name") or "")
+            campi.update(Volume=str(collana.get("start_year") or ""),
+                         Publisher=(collana.get("publisher") or {}).get("name") or "")
         except ErroreRicerca:
             pass
     return campi
@@ -1244,9 +1241,8 @@ def cb_campi_albo(zuppa):
 
 
 def _cb_quanti(zuppa):
-    """Quanti numeri ha la serie, dalla sua pagina: «1 - 14», o per quelle «1-in corso» i numeri catalogati finora."""
-    testo = cb_testo(zuppa, "#info_dettagli1")
-    numeri = re.search(r"numeri rilasciati:\s*\d+\s*-\s*(\d+)", testo) or re.search(r"numeri catalogati:\s*(\d+)", testo)
+    """Quanti numeri ha la serie, dalla sua pagina: «1 - 14»; niente se è «1-in corso»."""
+    numeri = re.search(r"numeri rilasciati:\s*\d+\s*-\s*(\d+)", cb_testo(zuppa, "#info_dettagli1"))
     return numeri.group(1) if numeri else ""
 
 
@@ -1354,9 +1350,9 @@ def gcd_cerca(chiave, query):
         editore = (s.get("publisher") or {}).get("name") or ""
         luogo = ", ".join(x for x in (editore, str(s.get("year_began") or "?"), (s.get("country") or "").upper()) if x)
         serie.append({"etichetta": f"{s['name']} ({luogo})", "copertina": None, "note": [],
-                      "campi": {"Series": s["name"], "Year": str(s.get("year_began") or ""), "Publisher": editore,
-                                "Count": str(s.get("issue_count") or "")},
-                      "grezzo": {"id": s["id"], "luogo": luogo, "albi": s.get("issue_count") or 0}})
+                      "campi": {"Series": s["name"], "Year": str(s.get("year_began") or ""), "Publisher": editore},
+                      "grezzo": {"id": s["id"], "luogo": luogo, "albi": s.get("issue_count") or 0,
+                                 "finita": bool(s.get("year_ended"))}})
 
     def adatta(r):
         """Fra serie con lo stesso nome: con l'anno, l'ultima cominciata prima; se no quelle abbastanza lunghe da
@@ -1372,13 +1368,16 @@ def gcd_cerca(chiave, query):
     albi = []
     for r in serie[:GCD_SERIE_APERTE]:
         elenco = _gcd_json(f"{GCD_API}series/{r['grezzo']['id']}/?format=json", chiave)
+        # solo per le serie finite, e senza le ristampe («1 [2nd Printing]»), che `issue_count` conta
+        numeri = {d.split(" ")[0] for d in elenco.get("issue_descriptors") or [] if d[:1].isdigit()}
+        quanti = str(len(numeri)) if numeri and r["grezzo"]["finita"] else ""
         for descrittore, url in zip(elenco.get("issue_descriptors") or [], elenco.get("active_issues") or []):
             n = descrittore.split(" ")[0]
             if pulisci_numero(n) == numero:
                 nome = r["campi"]["Series"]
                 albi.append({"etichetta": f"{nome} #{descrittore} ({r['grezzo']['luogo']})", "copertina": None, "note": [],
                              "campi": {"Series": nome, "Number": n, "Publisher": r["campi"]["Publisher"],
-                                       "Count": r["campi"]["Count"], "Title": descrittore.partition(" - ")[2].split(" [")[0]},
+                                       "Count": quanti, "Title": descrittore.partition(" - ")[2].split(" [")[0]},
                              "grezzo": {"url": url}})
                 break
     return albi or serie
@@ -1495,8 +1494,9 @@ def mt_dettagli(chiave, risultato):
     quanti = ""                                       # sta nella serie: richiesta facoltativa, come per ComicVine
     if (albo.get("series") or {}).get("id"):
         try:
-            quanti = str(richiesta_json(f"{METRON_API}series/{albo['series']['id']}/",
-                                        _mt_intestazioni(chiave)).get("issue_count") or "")
+            serie = richiesta_json(f"{METRON_API}series/{albo['series']['id']}/", _mt_intestazioni(chiave))
+            if serie.get("status") in ("Completed", "Cancelled"):   # in corso: cambierebbe a ogni albo nuovo
+                quanti = str(serie.get("issue_count") or "")
         except ErroreRicerca:
             pass
     return {
@@ -1597,6 +1597,7 @@ def md_opere(_chiave, autore):
 MP_API = "https://api.manga-passion.de/"
 MP_PER_PAGINA = 100       # il massimo che il sito dà in una volta
 MP_EBOOK = 5              # il formato delle edizioni digitali
+MP_FINITA = 2             # «status» di un'edizione conclusa; 1: in corso
 
 
 def _mp_autori(edizione, ruolo):
@@ -1639,7 +1640,7 @@ def _mp_serie(edizioni):
         dettagli = ", ".join(x for x in (editore, f"{volumi} vol." if volumi else "") if x)
         serie.append({"etichetta": f"{titolo} ({dettagli})" if dettagli else titolo, "copertina": e.get("cover"), "note": [],
                       "campi": {"Series": titolo, "Publisher": editore, "LanguageISO": "de",
-                                "Count": str(volumi) if volumi else "",
+                                "Count": str(volumi) if volumi and e.get("status") == MP_FINITA else "",
                                 "Writer": _mp_autori(e, 0), "Penciller": _mp_autori(e, 1)},
                       "grezzo": {"id": e["id"]}})
     return serie
