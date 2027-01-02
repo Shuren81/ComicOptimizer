@@ -87,6 +87,50 @@ Le versioni precedenti: [CHANGELOG.md](CHANGELOG.md).
 * **Integrazione di Sistema:** Duplicati e originali sostituiti finiscono nel cestino di sistema (send2trash, con gio trash come riserva su Linux).
 * **Sei lingue:** italiano, inglese, portoghese brasiliano, spagnolo, francese e tedesco; si sceglie al primo avvio e si cambia nelle Opzioni.
 
+### 🔎 Ricerca online: cosa arriva da ogni fonte
+
+<details>
+<summary>Apri le tabelle</summary>
+
+| Campo | ComicVine | ComicsBox | Metron | GCD | MyAnimeList | AniList | MangaDex | Manga Passion |
+| --- | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: |
+| Series | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ |
+| Year | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ ¹ |
+| Number, Title | ✓ | ✓ | ✓ | ✓ | – | – | – | ✓ ¹ |
+| Volume | anno d'inizio | anno d'inizio | 1, 2, 3… | – | – | – | – | – |
+| Count | – | se finita | se finita | se finita | se noto | se noto | se noto | se finita |
+| Publisher | ✓ | ✓ | ✓ | ✓ | – | – | – | ✓ |
+| Writer, Penciller | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ |
+| Characters | ✓ | – | ✓ | ✓ | – | ✓ | – | – |
+| Teams | ✓ | – | ✓ | – | – | – | – | – |
+| StoryArc | – | dal titolo | ✓ | – | – | – | – | – |
+| Format | – ² | ✓ in inglese | – ² | – ² | – ² | – ² | – ² | – ² |
+| Summary | ✓ | ✓ + link | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ ¹ |
+| LanguageISO | – | – | – | – | – | – | – | tedesco |
+| Copertine alternative | ✓ | – | ✓ | – | – | – | – | – |
+
+¹ Number, Title, Year e Summary solo scegliendo un volume, non la serie.<br>
+² Se il titolo è solo «HC», «TPB» o simili, diventa *Format*.
+
+| Fonte | Accesso | Passaggi |
+| --- | --- | --- |
+| ComicVine | chiave gratuita | ricerca, scheda dell'albo, poi la serie (editore e anno d'inizio) |
+| ComicsBox | libero | legge le pagine del sito: ricerca, albo, poi la serie (Volume, Count, Format) |
+| Metron | account gratuito | ricerca, scheda dell'albo, poi la serie (Count) |
+| Grand Comics Database | libero (30 richieste all'ora), o account gratuito | ricerca della serie, elenco dei suoi albi (Count, senza ristampe), scheda e copertina |
+| MyAnimeList | Client ID gratuito | una sola richiesta |
+| AniList, MangaDex | libero | una sola richiesta |
+| Manga Passion | libero | ricerca dell'edizione, elenco dei volumi, trama del volume |
+
+* **Count** si riempie solo quando la fonte dice quanti numeri ha la serie alla fine. ComicVine non dice se una serie è finita, quindi da lì niente Count.
+* **Volume:** ComicVine dà l'anno dell'edizione originale, ComicsBox quello dell'edizione italiana, Metron un numero progressivo. Se lo usi nei nomi delle cartelle, per ogni serie conviene usare sempre la stessa fonte.
+* **ComicsBox:** almeno 4 secondi fra una richiesta e l'altra. Le pagine restano sul disco, e la ricerca guarda prima lì.
+* **MyAnimeList, AniList e MangaDex** conoscono la serie, non i singoli volumi: il numero resta quello del tuo file.
+* **Lingua:** Grand Comics Database cerca prima le edizioni del paese della tua lingua; MangaDex dà titolo e trama nella tua lingua, quando ci sono.
+* **ISBN:** se scrivi un ISBN si usa SBN (il catalogo delle biblioteche italiane), qualunque fonte sia scelta. Dà Series, Number, Title, Year, Publisher, autori, lingua e GTIN, senza copertina né trama. Quello che manca si prende dalle pagine di ComicsBox già sul disco, se l'albo c'è.
+
+</details>
+
 ### 📥 Download
 
 La versione per Windows si scarica dalla pagina [Releases](https://github.com/Shuren81/ComicOptimizer/releases).
