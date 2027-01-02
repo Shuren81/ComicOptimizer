@@ -167,7 +167,8 @@ def test_jpeg2000(app, work):
         return uscita.getvalue()
     leggera = byte("JPEG2000", quality_mode="rates", quality_layers=[200], irreversible=True)
     senza_ridotte = byte("JPEG2000", num_resolutions=1)
-    for dati in (leggera, senza_ridotte, byte("AVIF")):
+    xl = byte("JXL", quality=20)
+    for dati in (leggera, senza_ridotte, xl, byte("AVIF")):
         assert QImage.fromData(dati).isNull()          # se un giorno Qt le legge, per_qt non serve più
         assert QImage.fromData(images.per_qt(dati)).width() == 400
         assert QImage.fromData(images.per_qt(dati, 175)).height() in range(70, 176)
@@ -209,6 +210,17 @@ def test_jpeg2000(app, work):
         assert sorted(os.path.splitext(n)[1] for n in z.namelist() if is_page_file(n)) == \
             [".j2c", ".j2k", ".jpf", ".jpg", ".jpg", ".jpx"], z.namelist()
 
+    # JPEG XL: convertita anche se il WebP pesa di più, come le JPEG 2000
+    p = os.path.join(work, "xl.cbz")
+    with zipfile.ZipFile(p, "w") as z:
+        z.writestr("01.jxl", xl)
+        z.writestr("02.JXL", xl)
+    workers.ProcessingWorker(workers.prepare_comic(p), to_webp=True).run()
+    with zipfile.ZipFile(p) as z:
+        nomi = [n for n in z.namelist() if is_page_file(n)]
+        assert len(nomi) == 2 and all(n.endswith(".webp") for n in nomi), nomi
+        assert z.getinfo(nomi[0]).file_size > len(xl)
+
     for webp, attesa in ((False, ".jp2"), (True, ".webp"), ("jpg", ".jpg")):
         p = crea(f"lavoro{attesa}.cbz")
         pw = workers.ProcessingWorker(workers.prepare_comic(p), to_webp=webp)
@@ -222,6 +234,44 @@ def test_jpeg2000(app, work):
             if webp is True:                           # il caso che conta: il WebP pesa di più, ma si tiene
                 assert z.getinfo(nomi[0]).file_size > len(leggera)
     workers._trash_file_cross_platform = vero_cestino
+
+
+def test_avvisi(app, work):
+    """Gli elenchi negli avvisi: nome in grassetto, al massimo 8 e quanti altri, testo dell'utente mai come HTML."""
+    from PyQt6.QtCore import Qt
+    from PyQt6.QtWidgets import QMessageBox
+    from comicoptimizer import main_window as mw, metadata_dialog as md
+    from comicoptimizer.utils import avviso, elenco
+    assert elenco(["Saga (2012) n. 1.cbz", ("(senza) <b>.cbz", ": male\npeggio")]) == (
+        "- <b>Saga </b>(2012) n. 1.cbz<br>- <b>(senza) &lt;b&gt;.cbz</b>: male<br>peggio")
+    testo = avviso("Manca «<Series>»:", [f"{i}.cbz" for i in range(11)])
+    assert testo.startswith("Manca «&lt;Series&gt;»:<br><br>- <b>0.cbz</b>") and testo.endswith("<br>… e altri 3")
+    assert testo.count("- <b>") == 8 and Qt.mightBeRichText(testo) and "altri" not in elenco(["a"] * 8)
+
+    lib = os.path.join(work, "Comics")
+    dove = lambda *c: os.path.join(lib, *c)
+    assert mw.elenco_cartelle([dove("Saga"), dove("Saga"), dove("Image", "A & B"), lib, work], [lib, ""]) == (
+        f"{lib}<br>- <b>Saga</b><br>- <b>{os.path.join('Image', 'A &amp; B')}</b><br><br>{work}")
+    molte = mw.elenco_cartelle([dove(str(i)) for i in range(10)], [lib])
+    assert molte.count("- <b>") == 8 and molte.endswith("<br>… e altre 2 cartelle")
+
+    # Rinomina senza le info: una spiegazione sola, poi i file
+    percorsi = []
+    for i in range(10):
+        percorsi.append(os.path.join(work, f"File {i}.cbz"))
+        with zipfile.ZipFile(percorsi[-1], "w") as z:
+            z.writestr("1.png", b"x")
+    avvisi, vero = [], QMessageBox.warning
+    QMessageBox.warning = staticmethod(lambda *a: avvisi.append(a[2]))
+    d = md.MetadataDialog(percorsi)
+    try:
+        d.lista.selectAll()
+        d.schema.setEditText("<Series>")
+        d.rinomina()
+    finally:
+        QMessageBox.warning = vero
+        d.deleteLater()
+    assert len(avvisi) == 1 and avvisi[0].count("Mancano le info") == 1 and avvisi[0].endswith("… e altri 2"), avvisi
 
 
 def test_pagine_in_parallelo(app, work):
@@ -349,6 +399,8 @@ if __name__ == "__main__":
             print("ok:", prova.__name__)
         os.mkdir(d := os.path.join(cartella, "jp2"))
         test_jpeg2000(app, d)
+        os.mkdir(d := os.path.join(cartella, "avvisi"))
+        test_avvisi(app, d)
         os.mkdir(d := os.path.join(cartella, "parallelo"))
         test_pagine_in_parallelo(app, d)
         os.mkdir(d := os.path.join(cartella, "percorsi"))

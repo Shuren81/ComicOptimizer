@@ -27,7 +27,7 @@ from PyQt6.QtWidgets import (
 )
 
 from .comicinfo import togli_tag_schema
-from .config import MINIATURE, WEBP_LATI, WEBP_LIVELLI, WEBP_QUALITY, opzione
+from .config import MINIATURE, WEBP_LATI, WEBP_LIVELLI, WEBP_MAX_SIDE, WEBP_QUALITY, opzione
 from .lingua import LINGUE, attiva, tr
 from .library import (CAMPI_CARTELLE, MAX_LIBRERIE, SCHEMA_PREDEFINITO, info_libreria, librerie,
                       salva_info)
@@ -58,6 +58,7 @@ class Opzioni(QDialog):
         self._scorri.setHorizontalScrollBarPolicy(Qt.ScrollBarPolicy.ScrollBarAlwaysOff)
         self.schede.addTab(self._scorri, tr("Generali"))
         l = QVBoxLayout(generali)
+        self.liberi = {}                              # lista a discesa → casella del valore a scelta
         self.bottoni = {}                             # (campo di schema) → tasto: verde se c'è
 
         f = self._gruppo(l, "Lingua / Language")      # in tutte e due le lingue: si trova anche sbagliando
@@ -151,8 +152,8 @@ class Opzioni(QDialog):
 
         f = self._gruppo(l, "Conversione in WebP e JPG")
         self.qualita = self._scelta(f, "Qualità:", [(tr("{livello} — qualità {q}", livello=tr(t), q=q), q) for t, q in WEBP_LIVELLI],
-                                    "webp/qualita", WEBP_QUALITY)
-        self.lato = self._scelta(f, "Leggi su:", WEBP_LATI, "webp/lato", 0)
+                                    "webp/qualita", WEBP_QUALITY, libero=(1, 100, ""))
+        self.lato = self._scelta(f, "Leggi su:", WEBP_LATI, "webp/lato", 0, libero=(100, WEBP_MAX_SIDE, " px"))
         aiuto = QLabel(tr("Le pagine più grandi dello schermo su cui leggi vengono rimpicciolite (proporzioni "
                           "intatte): stessa nitidezza a schermo intero, file molto più leggeri. Scegli il "
                           "dispositivo più grande che usi; se ingrandisci spesso le pagine, quello sopra. "
@@ -192,7 +193,7 @@ class Opzioni(QDialog):
         # spenta: «Esporta EPUB» chiede ogni volta dove salvare (la cartella qui è l'ultima usata)
         self.epub_fissa.toggled.connect(lambda acceso: (self.epub_cartella.setEnabled(acceso), b_epub.setEnabled(acceso)))
         self.epub_fissa.toggled.emit(self.epub_fissa.isChecked())
-        self._scelta(f, "Riduci le pagine:", WEBP_LATI, "epub/lato", 0)
+        self._scelta(f, "Riduci le pagine:", WEBP_LATI, "epub/lato", 0, libero=(100, WEBP_MAX_SIDE, " px"))
         self._casella(f, "Pagine in scala di grigi (lettori in bianco e nero: file più leggeri)", "epub/grigi")
         self._casella(f, "Una sottocartella per serie (Komga raggruppa le serie per cartella)", "epub/per_serie")
 
@@ -303,13 +304,31 @@ class Opzioni(QDialog):
         f.addRow(c)
         return c
 
-    def _scelta(self, f, etichetta, voci, chiave, predefinito):
+    def _scelta(self, f, etichetta, voci, chiave, predefinito, libero=None):
+        """`libero` (minimo, massimo, unità): in fondo alla lista c'è anche un valore da scrivere."""
         c = QComboBox()
         for testo, valore in voci:
             c.addItem(tr(testo), valore)
-        c.setCurrentIndex(max(0, c.findData(opzione(chiave, predefinito))))
+        scelto = opzione(chiave, predefinito)
+        c.setCurrentIndex(max(0, c.findData(scelto)))
         c.setProperty("chiave", chiave)
-        f.addRow(tr(etichetta), c)
+        riga = c
+        if libero:
+            numero = self.liberi[c] = QSpinBox()
+            numero.setRange(*libero[:2])
+            numero.setSuffix(libero[2])
+            c.addItem(tr("Valore a scelta"), None)
+            if c.findData(scelto) < 0:
+                c.setCurrentIndex(c.count() - 1)
+            numero.setValue(scelto or WEBP_LATI[1][1])
+            # si parte dall'ultima voce scelta, e si ritocca quella
+            c.currentIndexChanged.connect(lambda _i: c.currentData() and numero.setValue(c.currentData()))
+            c.currentIndexChanged.connect(lambda _i: numero.setVisible(c.currentData() is None))
+            numero.setVisible(c.currentData() is None)
+            riga = QHBoxLayout()
+            riga.addWidget(c, 1)
+            riga.addWidget(numero)
+        f.addRow(tr(etichetta), riga)
         return c
 
     def showEvent(self, e):
@@ -412,7 +431,7 @@ class Opzioni(QDialog):
             if c.property("chiave"):                  # le caselle Suwayomi vanno con la libreria, qui sopra
                 cfg.setValue(c.property("chiave"), c.isChecked())
         for c in self.findChildren(QComboBox):
-            cfg.setValue(c.property("chiave"), c.currentData())
+            cfg.setValue(c.property("chiave"), self.liberi[c].value() if c.currentData() is None else c.currentData())
         for nome, campi in self.chiavi.items():
             testi = [c.text().strip() for c in campi]
             valore = ":".join(testi) if testi[0] else testi[-1]

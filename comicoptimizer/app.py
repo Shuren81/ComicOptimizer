@@ -184,7 +184,7 @@ def main():
 
     try:
         win = MainWindow()
-        win.show()
+        win.showMaximized() if config.opzione("finestra/massimizzata", False) else win.show()   # com'era alla chiusura
 
         def dopo_la_finestra():                       # poi i programmi mancanti, poi il benvenuto
             if os.environ.pop(aggiorna.VARIABILE_AVANZI, None):   # la finestra c'è: la versione di prima non serve più

@@ -118,6 +118,24 @@ class TestScrittura(unittest.TestCase):
         with mock.patch.object(ricerca, "richiesta_json", return_value={"status_code": 1, "results": albo}):
             ricerca.cv_dettagli("finta", risultato)
         self.assertEqual(risultato["alternative"], ["http://c/a.jpg"])
+        # dalla collana: Volume (anno d'inizio, come testo) e Count
+        albo["volume"] = {"api_detail_url": "http://c/collana"}
+        collana = {"start_year": "2025", "count_of_issues": 9, "publisher": {"name": "Image"}}
+        with mock.patch.object(ricerca, "richiesta_json", side_effect=[{"status_code": 1, "results": r} for r in (albo, collana)]):
+            campi = ricerca.cv_dettagli("finta", risultato)
+        self.assertEqual((campi["Volume"], campi["Count"], campi["Publisher"]), ("2025", "9", "Image"))
+
+    def test_sola_lettura_su_windows(self):
+        from comicoptimizer import utils
+        from PIL import Image
+        uscita = io.BytesIO()
+        Image.new("RGB", (30, 45)).save(uscita, "JPEG")
+        for copertine in ((), [uscita.getvalue()]):
+            self.crea()
+            os.chmod(self.percorso, 0o444)
+            with mock.patch.object(utils, "IS_WIN", True):
+                comicinfo.scrivi_cbz(self.percorso, {"Series": "Saga"}, copertine=copertine)
+            self.assertEqual(comicinfo.leggi_radice(self.percorso).findtext("Series"), "Saga")
 
     def test_conserva_immagini_e_tag_non_gestiti(self):
         self.crea("<ComicInfo><Series>Vecchia</Series><Notes>tienimi</Notes></ComicInfo>")

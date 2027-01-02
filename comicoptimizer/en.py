@@ -523,8 +523,8 @@ EN = {
         'Move {n} comics?',
     'Niente da spostare: sono già nelle cartelle giuste.':
         'Nothing to move: they are already in the right folders.',
-    '{n} fumetti non hanno le info dello schema «{schema}» e restano dove sono:\n{nomi}':
-        "{n} comics don't have the info needed for the “{schema}” pattern and stay where they are:\n{nomi}",
+    '{n} fumetti non hanno le info dello schema «{schema}» e restano dove sono:':
+        "{n} comics don't have the info needed for the “{schema}” pattern and stay where they are:",
     'Cestina':
         'Trash',
     'Spostare {n} file nel cestino?':
@@ -829,8 +829,6 @@ EN = {
         'Saved {n} files.',
     ' Le info di {n} file non CBZ si scrivono con «Salva dati, converti e sposta ▸».':
         ' The info of {n} non-CBZ files can only be saved with “Save info, convert and move ▸”.',
-    '{nome}: il nome risultante è vuoto.':
-        '{nome}: the resulting name is empty.',
     'Inserisci uno schema di rinomina.':
         'Enter a rename pattern.',
     'I nomi sono già quelli richiesti.':
@@ -933,8 +931,8 @@ EN = {
         'DROP FILES HERE',
     'PDF · EPUB · cartelle di immagini':
         'PDF · EPUB · image folders',
-    'Formati: CBZ, CBR, CB7, ZIP, RAR, 7Z, PDF, EPUB a fumetti e cartelle di immagini':
-        'Formats: CBZ, CBR, CB7, ZIP, RAR, 7Z, PDF, comic EPUBs and image folders',
+    'Formati: CBZ, CBR, CB7, ZIP, RAR, 7Z, CBT, PDF, EPUB a fumetti e cartelle di immagini':
+        'Formats: CBZ, CBR, CB7, ZIP, RAR, 7Z, CBT, PDF, comic EPUBs and image folders',
     'Novità v{versione}':
         "What's new in v{versione}",
     'Info e donazioni':
@@ -1117,6 +1115,14 @@ EN = {
         'Not renamed',
     ' (dettagli nel log):':
         ' (details in the log):',
+    'Mancano le info per comporre il nome di questi fumetti, che restano come sono.\nScrivi le info usate dallo schema e riprova.':
+        "These comics don't have the info needed to build their name, so they stay as they are.\nFill in the info used by the pattern and try again.",
+    'Non salvati:':
+        'Not saved:',
+    '… e altre {n} cartelle':
+        '… and {n} more folders',
+    'Valore a scelta':
+        'Custom value',
     'Ora sono in:':
         'They are now in:',
     'Nella Libreria li vedi ancora perché stai guardando anche le sottocartelle, o i risultati di una ricerca o di un filtro.':

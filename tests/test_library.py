@@ -499,7 +499,7 @@ def test_controllo(app, lib):
     assert cestinati == [b], cestinati
     # log e avviso: quale file è andato nel cestino e quale resta
     assert any("Doppione nel cestino" in r and b in r and a in r for r in righe), righe
-    assert avvisi and "1 doppioni spostati nel cestino" in avvisi[0] and os.path.basename(b) in avvisi[0], avvisi
+    assert avvisi and "1 doppioni spostati nel cestino" in avvisi[0] and os.path.basename(b) in avvisi[0].replace("</b>", ""), avvisi
     # catena: d è doppione di b, che è doppione di a. b compare una volta sola (si cestinava due volte)
     d = shutil.copy(a, os.path.join(os.path.dirname(a), "Batman 01 (Digital).cbz"))
     v.results, v.dupe_of = {**res, d: 4}, {b: a, d: b}
@@ -745,6 +745,28 @@ def test_sposta(app, work):
     library.salva_info(manga, unici="")                # le prove dopo contano sullo schema normale
     assert v.schema() == "<Publisher>/<Series>"
     assert webp_quality() == 75 and OpzioniLibreria(v).qualita.currentIndex() == 0
+    # valore a scelta: parte dalla voce di prima, si salva, e riaprendo si ritrova; i livelli pronti restano
+    o = OpzioniLibreria(v)
+    o.show()
+    numero, lato = o.liberi[o.qualita], o.liberi[o.lato]
+    assert not numero.isVisible() and not lato.isVisible()
+    o.qualita.setCurrentIndex(o.qualita.count() - 1)
+    o.lato.setCurrentIndex(o.lato.count() - 1)
+    assert numero.isVisible() and numero.value() == 75 and lato.isVisible()
+    numero.setValue(88)
+    lato.setValue(1500)
+    o.accept()
+    assert webp_quality() == 88 and opzione("webp/lato", 0) == 1500
+    o = OpzioniLibreria(v)
+    assert o.liberi[o.qualita].value() == 88 and o.qualita.currentData() is None and o.liberi[o.lato].value() == 1500
+    o.qualita.setCurrentIndex(0)
+    o.lato.setCurrentIndex(0)
+    o.accept()
+    assert webp_quality() == 75 and opzione("webp/lato", 1) == 0
+    # +Volume fra i campi delle cartelle: l'anno della serie fra parentesi, che sparisce se manca
+    assert any(c == "Volume" for _e, c in OpzioniLibreria(v).bottoni)
+    assert library.cartella_da_schema("<Series> (<Volume>)", {"Series": "Saga", "Volume": "2012"}) == "Saga (2012)"
+    assert library.cartella_da_schema("<Series> (<Volume>)", {"Series": "Saga"}) == "Saga"
     v._riempi_scelta()
     assert [v.scelta.itemText(i) for i in range(v.scelta.count())] == ["Comics", "Manga"]
     v.scelta.setCurrentIndex(1)
@@ -810,7 +832,7 @@ def test_sposta(app, work):
     assert os.path.exists(nuovo) and not os.path.exists(a) and os.path.exists(gia), "mai sovrascrivere"
     assert os.path.exists(senza) and os.path.exists(dentro) and avvisi and "Senza info.cbz" in avvisi[-1]
     detto = next(a for a in avvisi if a.startswith("Spostati 1 fumetti."))
-    assert os.path.dirname(nuovo) in detto and "li vedi ancora" not in detto, "a fine spostamento dice dove"
+    assert f"{lib}<br>- <b>{os.path.join('DC Comics', 'Batman')}</b>" in detto and "li vedi ancora" not in detto, "a fine spostamento dice dove"
 
     # si annulla dalla cronologia come una rinomina
     metadata_dialog.ConfermaRinomina.exec = lambda self: QDialog.DialogCode.Accepted
@@ -905,7 +927,7 @@ def test_sposta(app, work):
     os.rename(batman2, fuori_posto)
     v.show_folder(lib)
     v.reorder([fuori_posto])
-    assert batman2 in v.paths and os.path.dirname(batman2) in avvisi[-1] and "li vedi ancora" in avvisi[-1], avvisi[-1]
+    assert batman2 in v.paths and f"- <b>{os.path.join('DC Comics', 'Batman')}</b>" in avvisi[-1] and "li vedi ancora" in avvisi[-1], avvisi[-1]
     v.reorder([batman2])
     assert avvisi[-1] == "Niente da spostare: sono già nelle cartelle giuste.", avvisi[-1]
     v.chk_sub.setChecked(False)

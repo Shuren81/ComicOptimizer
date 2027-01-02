@@ -39,7 +39,7 @@ from .comicinfo import nome_da_schema
 from .config import IS_WIN, opzione
 from .metadata_dialog import SETTINGS, ConfermaRinomina, leggi_dati
 from .style import disegno, set_variant, tinta
-from .utils import _ARCHIVE_EXTS, _trash_file_cross_platform, cammina, get_natural_sort_key, in_trash
+from .utils import _ARCHIVE_EXTS, _trash_file_cross_platform, avviso, cammina, get_natural_sort_key, in_trash
 from . import doppioni, history, workers
 from .workers import ThumbWorker, _Stoppable
 from .lingua import tr
@@ -412,7 +412,7 @@ class SimiliWorker(_Stoppable):
         self.finished.emit(gruppi)
 
 
-CAMPI_CARTELLE = ("Publisher", "Series", "Writer", "Penciller", "Year", "StoryArc")
+CAMPI_CARTELLE = ("Publisher", "Series", "Volume", "Writer", "Penciller", "Year", "StoryArc")
 
 
 MAX_LIBRERIE = 6
@@ -1182,10 +1182,9 @@ class LibraryView(QWidget):
 
     def _avvisa_senza_info(self, senza_info, altrimenti="", schema=None):
         if senza_info:
-            nomi = "\n".join(os.path.basename(p) for p in senza_info[:8])
-            QMessageBox.information(self, tr("Libreria"), tr("{n} fumetti non hanno le info dello schema "
-                                                             "«{schema}» e restano dove sono:\n{nomi}",
-                                                             n=len(senza_info), schema=schema or self.schema(), nomi=nomi))
+            QMessageBox.information(self, tr("Libreria"), avviso(tr(
+                "{n} fumetti non hanno le info dello schema «{schema}» e restano dove sono:",
+                n=len(senza_info), schema=schema or self.schema()), [os.path.basename(p) for p in senza_info]))
         elif altrimenti:
             QMessageBox.information(self, tr("Libreria"), altrimenti)
 

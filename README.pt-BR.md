@@ -2,7 +2,7 @@
 
 ![ComicOptimizer](comicoptimizer_banner.png)
 
-### 📚 ComicOptimizer v4.7.3
+### 📚 ComicOptimizer v4.8.0
 
 **A ferramenta completa para organizar, reparar e otimizar a sua biblioteca de quadrinhos digitais.**
 
@@ -30,6 +30,8 @@ Criado com paixão por **Michele** *"Shuren"* **Bancheri**, o ComicOptimizer nas
 <img src="docs/schermate/pt_BR/info.png" alt="Informações e renomear" width="49%"> <img src="docs/schermate/pt_BR/lavoro.png" alt="Lista de trabalho" width="49%">
 
 ### 🆕 Novidades
+
+**v4.8: valores personalizados, e as séries com o seu ano.** Em *Configurações*, a qualidade e o lado maior das páginas agora têm também *Valor personalizado*, ao lado das opções prontas. A busca on-line preenche também *Count* (quantos números a série tem) e, com o ComicVine, *Volume* (o ano em que ela começou): com o novo botão `+Volume`, `<Publisher>/<Series> (<Volume>)` mantém separadas as séries com o mesmo nome. Os avisos com uma lista de arquivos ficaram mais fáceis de ler, os arquivos `.cbt` e as páginas em JPEG XL (`.jxl`) também abrem, e a janela reabre maximizada se você a fechou assim.
 
 **v4.7: uma pasta para os volumes únicos.** Com `<Series> (<Publisher>)` cada volume único tinha uma pasta só para ele. Agora em *Configurações → Bibliotecas* você pode preencher *Volumes únicos*, por exemplo `Volumes únicos (<Publisher>)`: vão para lá os quadrinhos sem número e sozinhos na sua série, tanto ao organizar em pastas quanto na movimentação automática. Quando chega o segundo da mesma série, ele vai para uma pasta própria. Vazio, nada muda. E até 6 de janeiro a janela de boas-vindas comemora o Ano-Novo. 🎆
 
@@ -71,8 +73,8 @@ Versões anteriores: [CHANGELOG.md](CHANGELOG.md) (em inglês e italiano).
 
 ***🛠️ Padronização universal***
 
-* **Conversão total:** importe arquivos .pdf, .cbr, .rar, .zip, .cb7, .7z e .epub (de quadrinhos) e transforme-os no padrão .cbz. Os arquivos com senha ou DRM, e os EPUB só de texto, são indicados em uma mensagem em vez de sumirem.
-* **Otimização WebP:** reduza drasticamente o tamanho da coleção sem sacrificar a qualidade visual. Em Configurações, escolha a qualidade e o dispositivo em que você lê: as páginas maiores que a tela dele são reduzidas. Converte também as páginas em JPEG 2000 (`.jp2`), que quase nenhum leitor abre.
+* **Conversão total:** importe arquivos .pdf, .cbr, .rar, .zip, .cb7, .7z, .cbt e .epub (de quadrinhos) e transforme-os no padrão .cbz. Os arquivos com senha ou DRM, e os EPUB só de texto, são indicados em uma mensagem em vez de sumirem.
+* **Otimização WebP:** reduza drasticamente o tamanho da coleção sem sacrificar a qualidade visual. Em Configurações, escolha a qualidade e o dispositivo em que você lê: as páginas maiores que a tela dele são reduzidas. Converte também as páginas em JPEG 2000 (`.jp2`) e JPEG XL (`.jxl`), que quase nenhum leitor abre.
 * **Limpeza dos arquivos:** arquivos inúteis como .DS_Store, __MACOSX ou temporários são removidos automaticamente.
 
 ### 🧠 Inteligência e controle
@@ -132,7 +134,7 @@ Para abrir o programa bastam o PyQt6 e o Pillow, a partir da pasta do projeto:
 pip install -r requirements.txt
 ```
 
-(ou só `pip install PyQt6 Pillow`). A cada abertura o programa verifica o resto: se faltarem o 7-Zip ou o unrar (para ler os arquivos compactados e os RAR) ou as bibliotecas Python `pymupdf`, `send2trash` e `beautifulsoup4`, ele se oferece para instalá-los (no Linux com apt, dnf ou pacman, pedindo a sua senha); caso contrário, explica como fazer. Também dá para fazer isso em *Configurações → Programas externos*. Manualmente, no Ubuntu/Mint:
+(ou só `pip install PyQt6 Pillow`). A cada abertura o programa verifica o resto: se faltarem o 7-Zip ou o unrar (para ler os arquivos compactados e os RAR) ou as bibliotecas Python `pymupdf`, `send2trash`, `beautifulsoup4` e `pillow-jxl-plugin`, ele se oferece para instalá-los (no Linux com apt, dnf ou pacman, pedindo a sua senha); caso contrário, explica como fazer. Também dá para fazer isso em *Configurações → Programas externos*. Manualmente, no Ubuntu/Mint:
 
 ```bash
 sudo apt install p7zip-full unrar      # Debian: unar em vez de unrar

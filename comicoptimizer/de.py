@@ -523,8 +523,8 @@ DE = {
         '{n} Comics verschieben?',
     'Niente da spostare: sono già nelle cartelle giuste.':
         'Nichts zu verschieben: Sie sind schon in den richtigen Ordnern.',
-    '{n} fumetti non hanno le info dello schema «{schema}» e restano dove sono:\n{nomi}':
-        'Bei {n} Comics fehlen die Infos für das Muster „{schema}“; sie bleiben, wo sie sind:\n{nomi}',
+    '{n} fumetti non hanno le info dello schema «{schema}» e restano dove sono:':
+        'Bei {n} Comics fehlen die Infos für das Muster „{schema}“; sie bleiben, wo sie sind:',
     'Cestina':
         'In den Papierkorb',
     'Spostare {n} file nel cestino?':
@@ -829,8 +829,6 @@ DE = {
         '{n} Dateien gespeichert.',
     ' Le info di {n} file non CBZ si scrivono con «Salva dati, converti e sposta ▸».':
         ' Die Infos von {n} Nicht-CBZ-Dateien werden mit „Infos speichern, umwandeln und verschieben ▸“ geschrieben.',
-    '{nome}: il nome risultante è vuoto.':
-        '{nome}: Der resultierende Name ist leer.',
     'Inserisci uno schema di rinomina.':
         'Gib ein Muster zum Umbenennen ein.',
     'I nomi sono già quelli richiesti.':
@@ -933,8 +931,8 @@ DE = {
         'DATEIEN HIERHER ZIEHEN',
     'PDF · EPUB · cartelle di immagini':
         'PDF · EPUB · Bilderordner',
-    'Formati: CBZ, CBR, CB7, ZIP, RAR, 7Z, PDF, EPUB a fumetti e cartelle di immagini':
-        'Formate: CBZ, CBR, CB7, ZIP, RAR, 7Z, PDF, Comic-EPUB und Bilderordner',
+    'Formati: CBZ, CBR, CB7, ZIP, RAR, 7Z, CBT, PDF, EPUB a fumetti e cartelle di immagini':
+        'Formate: CBZ, CBR, CB7, ZIP, RAR, 7Z, CBT, PDF, Comic-EPUB und Bilderordner',
     'Novità v{versione}':
         'Neu in v{versione}',
     'Info e donazioni':
@@ -1117,6 +1115,14 @@ DE = {
         'Nicht umbenannt',
     ' (dettagli nel log):':
         ' (Details im Protokoll):',
+    'Mancano le info per comporre il nome di questi fumetti, che restano come sono.\nScrivi le info usate dallo schema e riprova.':
+        'Diesen Comics fehlen die Infos für den Namen; sie bleiben, wie sie sind.\nTrage die Infos ein, die das Muster verwendet, und versuche es erneut.',
+    'Non salvati:':
+        'Nicht gespeichert:',
+    '… e altre {n} cartelle':
+        '… und {n} weitere Ordner',
+    'Valore a scelta':
+        'Eigener Wert',
     'Ora sono in:':
         'Sie sind jetzt in:',
     'Nella Libreria li vedi ancora perché stai guardando anche le sottocartelle, o i risultati di una ricerca o di un filtro.':

@@ -423,14 +423,14 @@ def cv_opere(chiave, autore):
     persona = _cv_json(chiave, f"person/4040-{autore['grezzo']['id']}", field_list="volume_credits,issues") or {}
     suoi = {a["id"] for a in persona.get("issues") or []}
     serie = _cv_per_id(chiave, "volumes", dict.fromkeys(v["id"] for v in persona.get("volume_credits") or []),
-                       "id,name,start_year,publisher,image")
+                       "id,name,start_year,count_of_issues,publisher,image")
     risultati = []
     for v in serie:
         editore = (v.get("publisher") or {}).get("name") or ""
         fra_parentesi = ", ".join(filter(None, (editore, v.get("start_year"))))
         risultati.append({"etichetta": (v.get("name") or "") + (f" ({fra_parentesi})" if fra_parentesi else ""),
                           "copertina": (v.get("image") or {}).get("medium_url"),
-                          "campi": {"Series": v.get("name") or "", "Publisher": editore},
+                          "campi": {"Series": v.get("name") or "", "Publisher": editore, **_cv_serie(v)},
                           "grezzo": {"serie": v["id"], "suoi": suoi}})
     return sorted(risultati, key=lambda r: get_natural_sort_key(r["etichetta"]))
 
@@ -450,6 +450,11 @@ def pulisci_descrizione_cv(testo):
     testo = re.split(r"(?i)<h[2-4][^>]*>\s*list of covers", testo or "")[0]
     testo = re.sub(r"(?is)<table.*?</table>", "", testo)
     return pulisci_html(testo)
+
+
+def _cv_serie(collana):
+    """Volume e Count dalla collana di ComicVine: l'anno in cui comincia e quanti numeri ha finora."""
+    return {"Volume": str(collana.get("start_year") or ""), "Count": str(collana.get("count_of_issues") or "")}
 
 
 def cv_dettagli(chiave, risultato):
@@ -483,16 +488,17 @@ def cv_dettagli(chiave, risultato):
             "Teams": ", ".join(unici([t.get("name") for t in albo.get("team_credits") or []])[:15]),
     }
 
-    # L'editore sta nella collana: richiesta facoltativa, se fallisce si va avanti senza
+    # Editore, Volume e Count stanno nella collana: richiesta facoltativa, se fallisce si va avanti senza
     url_volume = (albo.get("volume") or {}).get("api_detail_url")
     if url_volume:
         try:
             d2 = richiesta_json(
-                    f"{url_volume}?api_key={urllib.parse.quote(chiave)}&format=json&field_list=publisher",
+                    f"{url_volume}?api_key={urllib.parse.quote(chiave)}&format=json&field_list=publisher,start_year,count_of_issues",
                     timeout=45,
             )
             controlla_stato_cv(d2)
-            campi["Publisher"] = ((d2.get("results") or {}).get("publisher") or {}).get("name") or ""
+            collana = d2.get("results") or {}
+            campi.update(_cv_serie(collana), Publisher=(collana.get("publisher") or {}).get("name") or "")
         except ErroreRicerca:
             pass
     return campi
@@ -1237,6 +1243,13 @@ def cb_campi_albo(zuppa):
     }
 
 
+def _cb_quanti(zuppa):
+    """Quanti numeri ha la serie, dalla sua pagina: «1 - 14», o per quelle «1-in corso» i numeri catalogati finora."""
+    testo = cb_testo(zuppa, "#info_dettagli1")
+    numeri = re.search(r"numeri rilasciati:\s*\d+\s*-\s*(\d+)", testo) or re.search(r"numeri catalogati:\s*(\d+)", testo)
+    return numeri.group(1) if numeri else ""
+
+
 def cb_dettagli(_chiave, risultato):
     """Apre la scheda scelta solo quando la selezioni, per non consumare il limite di richieste."""
     url = risultato["grezzo"]["url"]
@@ -1245,6 +1258,9 @@ def cb_dettagli(_chiave, risultato):
     if "/albo/" in url or "albo.php" in url:
         risultato["copertina"] = cb_copertina(zuppa, "#container_cover_cb img")
         campi = cb_campi_albo(zuppa)
+        # solo se la pagina della serie è già sul disco: le richieste a ComicsBox sono contate
+        serie = cb_salvata(f"{CB_SITO}serie/{url.rstrip('/').rsplit('/', 1)[-1].rsplit('_', 1)[0]}")
+        campi["Count"] = _cb_quanti(BeautifulSoup(serie, "html.parser")) if serie else ""
         # Con il link davanti una trama tutta maiuscola non verrebbe più riconosciuta come tale
         trama = togli_maiuscole("Summary", campi["Summary"])
         campi["Summary"] = f"{url}\n\n{trama}" if trama else url
@@ -1255,9 +1271,8 @@ def cb_dettagli(_chiave, risultato):
     inizio_serie = re.search(r"anno inizio serie:\s*(\d{4})", informazioni)
     if inizio_serie:
         risultato["note"].append(tr("Serie iniziata nel {anno}", anno=inizio_serie.group(1)))
-    numeri = re.search(r"numeri rilasciati:\s*\d+\s*-\s*(\d+)", informazioni)
     titolo = zuppa.title.get_text(strip=True).split(" :: ")[0] if zuppa.title else ""
-    return {"Series": titolo, "Count": numeri.group(1) if numeri else "", "Summary": url}
+    return {"Series": titolo, "Count": _cb_quanti(zuppa), "Summary": url}
 
 
 # ---------------------------------------------------------------- Grand Comics Database
@@ -1339,7 +1354,8 @@ def gcd_cerca(chiave, query):
         editore = (s.get("publisher") or {}).get("name") or ""
         luogo = ", ".join(x for x in (editore, str(s.get("year_began") or "?"), (s.get("country") or "").upper()) if x)
         serie.append({"etichetta": f"{s['name']} ({luogo})", "copertina": None, "note": [],
-                      "campi": {"Series": s["name"], "Year": str(s.get("year_began") or ""), "Publisher": editore},
+                      "campi": {"Series": s["name"], "Year": str(s.get("year_began") or ""), "Publisher": editore,
+                                "Count": str(s.get("issue_count") or "")},
                       "grezzo": {"id": s["id"], "luogo": luogo, "albi": s.get("issue_count") or 0}})
 
     def adatta(r):
@@ -1362,7 +1378,7 @@ def gcd_cerca(chiave, query):
                 nome = r["campi"]["Series"]
                 albi.append({"etichetta": f"{nome} #{descrittore} ({r['grezzo']['luogo']})", "copertina": None, "note": [],
                              "campi": {"Series": nome, "Number": n, "Publisher": r["campi"]["Publisher"],
-                                       "Title": descrittore.partition(" - ")[2].split(" [")[0]},
+                                       "Count": r["campi"]["Count"], "Title": descrittore.partition(" - ")[2].split(" [")[0]},
                              "grezzo": {"url": url}})
                 break
     return albi or serie
@@ -1476,7 +1492,15 @@ def mt_dettagli(chiave, risultato):
             ruoli["Writer"].append(credito.get("creator") or "")
         if "pencil" in nomi_ruoli or "artist" in nomi_ruoli:
             ruoli["Penciller"].append(credito.get("creator") or "")
+    quanti = ""                                       # sta nella serie: richiesta facoltativa, come per ComicVine
+    if (albo.get("series") or {}).get("id"):
+        try:
+            quanti = str(richiesta_json(f"{METRON_API}series/{albo['series']['id']}/",
+                                        _mt_intestazioni(chiave)).get("issue_count") or "")
+        except ErroreRicerca:
+            pass
     return {
+            "Count": quanti,
             "Title": albo.get("title") or ", ".join(albo.get("name") or []),
             "Publisher": (albo.get("publisher") or {}).get("name") or "",
             "Summary": albo.get("desc") or "",

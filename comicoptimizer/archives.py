@@ -1,4 +1,4 @@
-"""Lettura, controllo ed estrazione degli archivi (CBZ, CBR, CB7, ZIP, RAR, 7Z, PDF, EPUB)."""
+"""Lettura, controllo ed estrazione degli archivi (CBZ, CBR, CB7, ZIP, RAR, 7Z, CBT, PDF, EPUB)."""
 
 import json
 import os

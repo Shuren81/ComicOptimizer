@@ -523,8 +523,8 @@ FR = {
         'Déplacer {n} BD\xa0?',
     'Niente da spostare: sono già nelle cartelle giuste.':
         'Rien à déplacer\xa0: elles sont déjà dans les bons dossiers.',
-    '{n} fumetti non hanno le info dello schema «{schema}» e restano dove sono:\n{nomi}':
-        "{n} BD n'ont pas les infos du modèle «\xa0{schema}\xa0» et restent où elles sont\xa0:\n{nomi}",
+    '{n} fumetti non hanno le info dello schema «{schema}» e restano dove sono:':
+        "{n} BD n'ont pas les infos du modèle «\xa0{schema}\xa0» et restent où elles sont\xa0:",
     'Cestina':
         'Mettre à la corbeille',
     'Spostare {n} file nel cestino?':
@@ -829,8 +829,6 @@ FR = {
         '{n} fichiers enregistrés.',
     ' Le info di {n} file non CBZ si scrivono con «Salva dati, converti e sposta ▸».':
         " Les infos de {n} fichiers non CBZ s'écrivent avec «\xa0Enregistrer les infos, convertir et déplacer ▸\xa0».",
-    '{nome}: il nome risultante è vuoto.':
-        '{nome}\xa0: le nom obtenu est vide.',
     'Inserisci uno schema di rinomina.':
         'Saisissez un modèle de renommage.',
     'I nomi sono già quelli richiesti.':
@@ -933,8 +931,8 @@ FR = {
         'DÉPOSEZ LES FICHIERS ICI',
     'PDF · EPUB · cartelle di immagini':
         "PDF · EPUB · dossiers d'images",
-    'Formati: CBZ, CBR, CB7, ZIP, RAR, 7Z, PDF, EPUB a fumetti e cartelle di immagini':
-        "Formats\xa0: CBZ, CBR, CB7, ZIP, RAR, 7Z, PDF, EPUB de BD et dossiers d'images",
+    'Formati: CBZ, CBR, CB7, ZIP, RAR, 7Z, CBT, PDF, EPUB a fumetti e cartelle di immagini':
+        "Formats\xa0: CBZ, CBR, CB7, ZIP, RAR, 7Z, CBT, PDF, EPUB de BD et dossiers d'images",
     'Novità v{versione}':
         'Nouveautés v{versione}',
     'Info e donazioni':
@@ -1117,6 +1115,14 @@ FR = {
         'Non renommés',
     ' (dettagli nel log):':
         ' (détails dans le journal)\xa0:',
+    'Mancano le info per comporre il nome di questi fumetti, che restano come sono.\nScrivi le info usate dallo schema e riprova.':
+        'Il manque les infos pour composer le nom de ces BD, qui restent telles quelles.\nRemplissez les infos utilisées par le modèle et réessayez.',
+    'Non salvati:':
+        'Non enregistrés\xa0:',
+    '… e altre {n} cartelle':
+        '… et {n} autres dossiers',
+    'Valore a scelta':
+        'Valeur personnalisée',
     'Ora sono in:':
         'Elles sont maintenant dans\xa0:',
     'Nella Libreria li vedi ancora perché stai guardando anche le sottocartelle, o i risultati di una ricerca o di un filtro.':

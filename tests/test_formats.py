@@ -57,6 +57,25 @@ def seven_zip(work, name, src, password=None, headers=False):
     return out
 
 
+def test_cbt(work, trash):
+    """Un .cbt è un TAR: si importa, si controlla e diventa CBZ come gli altri."""
+    import tarfile
+    from comicoptimizer.archives import check_integrity
+    src = os.path.join(work, "srct")
+    for i, colore in enumerate(((0, 0, 250), (0, 250, 0), (250, 0, 0))):
+        png(os.path.join(src, "Capitolo è", f"{i}.png"), colore)
+    p = os.path.join(work, "Serie 1.cbt")
+    with tarfile.open(p, "w") as t:
+        t.add(src, "x")
+    ok, saltati = import_paths([work])
+    assert p in ok and not saltati and ok[p] == 3, (ok, saltati)
+    assert check_integrity(p)
+    esito = convert([p], trash)
+    assert esito["done"] == 1 and os.path.exists(os.path.join(trash, "Serie 1.cbt")), esito
+    with zipfile.ZipFile(os.path.join(work, "Serie 1.cbz")) as z:
+        assert sum(n.endswith(".png") for n in z.namelist()) == 3 and z.testzip() is None
+
+
 def test_cb7(work, trash):
     from comicoptimizer.archives import get_archive_file_list
     from comicoptimizer.cbz import file_status
@@ -400,6 +419,8 @@ if __name__ == "__main__":
         trash = os.path.join(work, "_cestino")
         os.makedirs(trash)
         test_no_password_prompt(work)
+        os.makedirs(os.path.join(work, "cbt"))
+        test_cbt(os.path.join(work, "cbt"), trash)
         test_cb7(work, trash)
         test_epub(work, trash)
         test_rar_senza_unrar(work, trash)

@@ -1,6 +1,7 @@
 """Funzioni di utilità: cestino, 7z/unrar, nomi, cartelle temporanee, formattazione."""
 
 import faulthandler
+import html
 import os
 import re
 import shutil
@@ -265,7 +266,8 @@ def dialogo_file(apri, *argomenti):
 # Estensioni delle pagine: UNA sola lista usata ovunque (prima erano due liste
 # diverse e le GIF/BMP/TIFF venivano impacchettate ma non contate).
 PAGE_EXTS = ('.jpg', '.jpeg', '.jfif', '.jpe', '.png', '.webp', '.gif', '.bmp', '.tif', '.tiff', '.avif',
-             '.jp2', '.j2k', '.jpx', '.jpf', '.j2c')   # JPEG 2000
+             '.jp2', '.j2k', '.jpx', '.jpf', '.j2c',   # JPEG 2000
+             '.jxl')   # JPEG XL
 
 def get_natural_sort_key(s):
     # isascii: «²» per isdigit() è una cifra, ma int() non la legge
@@ -441,6 +443,24 @@ def fmt_size(n):
             return f"{n:.0f} {unit}" if unit in ("B", "KB") else f"{n:.1f} {unit}".replace(".", tr(","))
         n /= 1024
 
+def elenco(voci, altri="… e altri {n}"):
+    """L'elenco di file di un avviso, in HTML: «- », il nome in grassetto fino alla prima parentesi, al massimo 8.
+    Ogni voce è un nome, o (nome, quello che gli va dopo)."""
+    righe = []
+    for voce in voci[:8]:
+        nome, dopo = (voce, "") if isinstance(voce, str) else voce
+        titolo = re.match(r".[^(]*", nome, re.S).group() if nome else ""
+        righe.append(f"- <b>{html.escape(titolo)}</b>" + html.escape(nome[len(titolo):] + dopo).replace("\n", "<br>"))
+    if len(voci) > 8:
+        righe.append(html.escape(tr(altri, n=len(voci) - 8)))
+    return "<br>".join(righe)
+
+
+def avviso(testo, voci, **altro):
+    """Il testo (normale) di un avviso, una riga vuota e l'`elenco`."""
+    return html.escape(testo).replace("\n", "<br>") + "<br><br>" + elenco(voci, **altro)
+
+
 def fmt_duration(sec):
     sec = int(sec)
     if sec < 60:
@@ -453,7 +473,7 @@ def fmt_duration(sec):
 
 # --- WORKERS ---
 
-_ARCHIVE_EXTS = ('.cbz', '.cbr', '.zip', '.rar', '.pdf', '.cb7', '.7z', '.epub')
+_ARCHIVE_EXTS = ('.cbz', '.cbr', '.zip', '.rar', '.pdf', '.cb7', '.7z', '.cbt', '.epub')   # .cbt: un TAR, lo legge 7z
 
 
 
@@ -472,7 +492,7 @@ def comando_riavvio():
 PACCHETTI = {"apt": {"7z": "p7zip-full", "unrar": "unrar"},
              "dnf": {"7z": "7zip", "unrar": "unar"},   # Fedora 44: p7zip tolto; unrar solo con RPM Fusion
              "pacman": {"7z": "7zip", "unrar": "unrar"}}
-LIBRERIE = {"pymupdf": "pymupdf", "send2trash": "send2trash", "bs4": "beautifulsoup4"}
+LIBRERIE = {"pymupdf": "pymupdf", "send2trash": "send2trash", "bs4": "beautifulsoup4", "pillow_jxl": "pillow-jxl-plugin"}
 
 
 def dipendenze_mancanti():

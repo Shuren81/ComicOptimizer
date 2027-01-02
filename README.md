@@ -2,7 +2,7 @@
 
 ![ComicOptimizer](comicoptimizer_banner.png)
 
-### 📚 ComicOptimizer v4.7.3
+### 📚 ComicOptimizer v4.8.0
 
 **The complete tool to manage, repair and optimize your digital comic library.**
 
@@ -30,6 +30,8 @@ Built with passion by **Michele** *"Shuren"* **Bancheri**, ComicOptimizer was bo
 <img src="docs/schermate/en/info.png" alt="Info and rename" width="49%"> <img src="docs/schermate/en/lavoro.png" alt="Work list" width="49%">
 
 ### 🆕 What's new
+
+**v4.8: your own values, and series with their year.** In *Options* the quality and the long side of the pages now have *Custom value*, next to the ready-made choices. Online search also fills in *Count* (how many issues the series has) and, from ComicVine, *Volume* (the year the series started): with the new `+Volume` button, `<Publisher>/<Series> (<Volume>)` keeps series with the same name apart. Messages with a list of files are easier to read, `.cbt` files and JPEG XL pages (`.jxl`) open too, and the window opens maximized if you closed it that way.
 
 **v4.7: one folder for one-shots.** With `<Series> (<Publisher>)` every one-shot got a folder to itself. In *Options → Libraries* you can now fill in *One-shots*, e.g. `One-shots (<Publisher>)`: comics with no number that are alone in their series go there, both with *Sort into folders* and with automatic moves. When a second one of the same series arrives, it gets its own folder. Left empty, nothing changes. And until 6 January the welcome window celebrates New Year. 🎆
 
@@ -71,8 +73,8 @@ Earlier versions: [CHANGELOG.md](CHANGELOG.md).
 
 ***🛠️ Universal standardization***
 
-* **Full conversion:** import .pdf, .cbr, .rar, .zip, .cb7, .7z and (comic) .epub files and turn them into the .cbz standard. Password-protected or DRM files, and text-only EPUBs, are reported in a message instead of disappearing.
-* **WebP optimization:** drastically cut the size of your collection without sacrificing visual quality. In Options choose the quality and the device you read on: pages bigger than its screen are scaled down. Pages in JPEG 2000 (`.jp2`), which almost no reader opens, are converted too.
+* **Full conversion:** import .pdf, .cbr, .rar, .zip, .cb7, .7z, .cbt and (comic) .epub files and turn them into the .cbz standard. Password-protected or DRM files, and text-only EPUBs, are reported in a message instead of disappearing.
+* **WebP optimization:** drastically cut the size of your collection without sacrificing visual quality. In Options choose the quality and the device you read on: pages bigger than its screen are scaled down. Pages in JPEG 2000 (`.jp2`) and JPEG XL (`.jxl`), which almost no reader opens, are converted too.
 * **Archive cleanup:** "junk" files like .DS_Store, __MACOSX or temporary files are removed automatically.
 
 ### 🧠 Intelligence and control
@@ -132,7 +134,7 @@ Only PyQt6 and Pillow are needed to start the program, from the project folder:
 pip install -r requirements.txt
 ```
 
-(or just `pip install PyQt6 Pillow`). At every start the program checks the rest: if 7-Zip or unrar (to read archives and RAR files) or the Python libraries `pymupdf`, `send2trash` and `beautifulsoup4` are missing, it offers to install them (on Linux with apt, dnf or pacman, asking for your password), otherwise it explains how. You can also do it from *Options → External programs*. By hand on Ubuntu/Mint:
+(or just `pip install PyQt6 Pillow`). At every start the program checks the rest: if 7-Zip or unrar (to read archives and RAR files) or the Python libraries `pymupdf`, `send2trash`, `beautifulsoup4` and `pillow-jxl-plugin` are missing, it offers to install them (on Linux with apt, dnf or pacman, asking for your password), otherwise it explains how. You can also do it from *Options → External programs*. By hand on Ubuntu/Mint:
 
 ```bash
 sudo apt install p7zip-full unrar      # Debian: unar instead of unrar

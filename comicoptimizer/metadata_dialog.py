@@ -78,7 +78,7 @@ from .ricerca import (
     sbn_cerca,
 )
 from .style import set_variant, tinta
-from .utils import get_natural_sort_key, split_name
+from .utils import avviso, get_natural_sort_key, split_name
 from .workers import ThumbWorker
 
 from .config import SETTINGS, opzione  # noqa: E402  (SETTINGS qui la importano gli altri moduli)
@@ -2010,8 +2010,9 @@ class MetadataDialog(QDialog):
                     self.percorso_copertina = None    # rileggere: ora la copertina è quella nuova
         if problemi:
             log.error(f"Info non salvate: {problemi}")
-            QMessageBox.warning(self, tr("Salva metadati"), tr("Salvati {n} file.", n=len(cbz) - len(problemi)) + "\n\n" + "\n".join(
-                f"{os.path.basename(p)}: {e}" for p, e in problemi.items()))
+            QMessageBox.warning(self, tr("Salva metadati"), avviso(
+                tr("Salvati {n} file.", n=len(cbz) - len(problemi)) + "\n\n" + tr("Non salvati:"),
+                [(os.path.basename(p), f": {e}") for p, e in problemi.items()]))
         self.stato.setText(tr("Salvati {n} file.", n=len(cbz) - len(problemi)))
         if conversioni:
             # un file non CBZ prende le info solo convertendolo: si scrivono con «Salva dati, converti e sposta ▸»
@@ -2039,12 +2040,12 @@ class MetadataDialog(QDialog):
         _settings().setValue("metadati/schemi_recenti", recenti)
 
     def _piano(self, schema):
-        """([(vecchio, nuovo)], errori). Un nome già usato prende un suffisso: mai sovrascrivere."""
-        piano, errori, riservati = [], [], set()
+        """([(vecchio, nuovo)], file col nome risultante vuoto). Un nome già usato prende un suffisso: mai sovrascrivere."""
+        piano, senza_nome, riservati = [], [], set()
         for p in self.selezione:
             nome = nome_da_schema(schema, self._valori_nome(p), self.cifre.value())
             if not nome:
-                errori.append(tr("{nome}: il nome risultante è vuoto.", nome=os.path.basename(p)))
+                senza_nome.append(os.path.basename(p))
                 continue
             cartella = os.path.dirname(p)
             estensione = split_name(p)[1]
@@ -2058,7 +2059,13 @@ class MetadataDialog(QDialog):
                 i += 1
             riservati.add(os.path.normcase(candidato))
             piano.append((p, candidato))
-        return piano, errori
+        return piano, senza_nome
+
+    def _avvisa_senza_nome(self, nomi):
+        if nomi:
+            QMessageBox.warning(self, tr("Rinomina"), avviso(tr(
+                "Mancano le info per comporre il nome di questi fumetti, che restano come sono.\n"
+                "Scrivi le info usate dallo schema e riprova."), nomi))
 
     def rinomina(self):
         if not self.selezione:
@@ -2071,11 +2078,10 @@ class MetadataDialog(QDialog):
         self._ricorda_schema(schema)
         self.schema.setEditText(schema)
         self._conserva()
-        piano, errori = self._piano(schema)
+        piano, senza_nome = self._piano(schema)
         if not piano:
-            if errori:
-                QMessageBox.warning(self, tr("Rinomina"), "\n".join(errori))
-            else:
+            self._avvisa_senza_nome(senza_nome)
+            if not senza_nome:
                 self.stato.setText(tr("I nomi sono già quelli richiesti."))
             return
         if len(piano) > 1 and not ConfermaRinomina(piano, self).exec():
@@ -2095,8 +2101,7 @@ class MetadataDialog(QDialog):
                 self.copertine_nuove[nuovo] = self.copertine_nuove.pop(vecchio)
         self.selezione = [dict(fatti).get(p, p) for p in self.selezione]
         self.stato.setText(tr("Rinominati {n} file.", n=len(fatti)))
-        if errori:
-            QMessageBox.warning(self, tr("Rinomina"), "\n".join(errori))
+        self._avvisa_senza_nome(senza_nome)
         self._aggiorna_anteprime()
 
     # --- chiusura ---

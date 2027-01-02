@@ -523,8 +523,8 @@ PT_BR = {
         'Mover {n} quadrinhos?',
     'Niente da spostare: sono già nelle cartelle giuste.':
         'Nada para mover: já estão nas pastas certas.',
-    '{n} fumetti non hanno le info dello schema «{schema}» e restano dove sono:\n{nomi}':
-        '{n} quadrinhos não têm as informações do modelo “{schema}” e ficam onde estão:\n{nomi}',
+    '{n} fumetti non hanno le info dello schema «{schema}» e restano dove sono:':
+        '{n} quadrinhos não têm as informações do modelo “{schema}” e ficam onde estão:',
     'Cestina':
         'Mover para a lixeira',
     'Spostare {n} file nel cestino?':
@@ -829,8 +829,6 @@ PT_BR = {
         '{n} arquivos salvos.',
     ' Le info di {n} file non CBZ si scrivono con «Salva dati, converti e sposta ▸».':
         ' As informações de {n} arquivos que não são CBZ são salvas com “Salvar informações, converter e mover ▸”.',
-    '{nome}: il nome risultante è vuoto.':
-        '{nome}: o nome resultante está vazio.',
     'Inserisci uno schema di rinomina.':
         'Digite um modelo de renomeação.',
     'I nomi sono già quelli richiesti.':
@@ -933,8 +931,8 @@ PT_BR = {
         'ARRASTE OS ARQUIVOS PARA CÁ',
     'PDF · EPUB · cartelle di immagini':
         'PDF · EPUB · pastas de imagens',
-    'Formati: CBZ, CBR, CB7, ZIP, RAR, 7Z, PDF, EPUB a fumetti e cartelle di immagini':
-        'Formatos: CBZ, CBR, CB7, ZIP, RAR, 7Z, PDF, EPUB de quadrinhos e pastas de imagens',
+    'Formati: CBZ, CBR, CB7, ZIP, RAR, 7Z, CBT, PDF, EPUB a fumetti e cartelle di immagini':
+        'Formatos: CBZ, CBR, CB7, ZIP, RAR, 7Z, CBT, PDF, EPUB de quadrinhos e pastas de imagens',
     'Novità v{versione}':
         'Novidades v{versione}',
     'Info e donazioni':
@@ -1117,6 +1115,14 @@ PT_BR = {
         'Não renomeados',
     ' (dettagli nel log):':
         ' (detalhes no log):',
+    'Mancano le info per comporre il nome di questi fumetti, che restano come sono.\nScrivi le info usate dallo schema e riprova.':
+        'Faltam as informações para montar o nome destes quadrinhos, que ficam como estão.\nPreencha as informações usadas pelo modelo e tente de novo.',
+    'Non salvati:':
+        'Não salvos:',
+    '… e altre {n} cartelle':
+        '… e mais {n} pastas',
+    'Valore a scelta':
+        'Valor personalizado',
     'Ora sono in:':
         'Agora estão em:',
     'Nella Libreria li vedi ancora perché stai guardando anche le sottocartelle, o i risultati di una ricerca o di un filtro.':

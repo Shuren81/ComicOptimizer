@@ -17,7 +17,7 @@ Repair and convert comics without opening the window: for servers, NAS and cron 
 It uses the same engine as the window, with the same safety rules.
 
 What it reads:
-  CBZ, CBR, ZIP, RAR, CB7, 7Z, PDF and EPUB files, and folders of images
+  CBZ, CBR, ZIP, RAR, CB7, 7Z, CBT, PDF and EPUB files, and folders of images
   (a folder that contains only images is one comic). Folders are read with
   all their subfolders.
 

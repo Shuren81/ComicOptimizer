@@ -2,7 +2,7 @@
 
 ![ComicOptimizer](comicoptimizer_banner.png)
 
-### 📚 ComicOptimizer v4.7.3
+### 📚 ComicOptimizer v4.8.0
 
 **La soluzione definitiva per la gestione, riparazione e ottimizzazione della tua libreria di fumetti digitali.**
 
@@ -30,6 +30,8 @@ Sviluppato con passione da **Michele** *"Shuren"* **Bancheri**, ComicOptimizer n
 <img src="docs/schermate/it/info.png" alt="Info e rinomina" width="49%"> <img src="docs/schermate/it/lavoro.png" alt="Lista di lavoro" width="49%">
 
 ### 🆕 Novità
+
+**v4.8: valori a scelta, e le serie col loro anno.** Nelle *Opzioni* la qualità e il lato lungo delle pagine hanno anche *Valore a scelta*, accanto alle voci già pronte. La ricerca online riempie anche *Count* (quanti numeri ha la serie) e, da ComicVine, *Volume* (l'anno in cui è cominciata): col nuovo tasto `+Volume`, `<Publisher>/<Series> (<Volume>)` tiene separate le serie con lo stesso nome. Gli avvisi con un elenco di file si leggono meglio, si aprono anche i file `.cbt` e le pagine JPEG XL (`.jxl`), e la finestra si riapre massimizzata se l'hai chiusa così.
 
 **v4.7: una cartella per i volumi unici.** Con `<Series> (<Publisher>)` ogni volume unico aveva una cartella tutta sua. Ora in *Opzioni → Librerie* puoi riempire *Volumi unici*, per esempio `Volumi unici (<Publisher>)`: ci vanno i fumetti senza numero e soli nella loro serie, sia con *Ordina in cartelle* sia con lo spostamento automatico. Quando arriva il secondo della stessa serie, va in una cartella sua. Se resta vuoto non cambia niente. E fino al 6 gennaio la finestra di benvenuto festeggia il Capodanno. 🎆
 
@@ -71,8 +73,8 @@ Le versioni precedenti: [CHANGELOG.md](CHANGELOG.md).
 
 ***🛠️ Standardizzazione Universale***
 
-* **Conversione Totale:** Importa .pdf, .cbr, .rar, .zip, .cb7, .7z ed .epub (a fumetti) e trasformali istantaneamente nello standard .cbz. I file protetti da password o con DRM, e gli EPUB di solo testo, vengono segnalati in un messaggio invece di sparire.
-* **Ottimizzazione WebP:** Riduci drasticamente il peso della tua collezione senza sacrificare la qualità visiva. Nelle Opzioni scegli la qualità e il dispositivo su cui leggi: le pagine più grandi del suo schermo vengono rimpicciolite. Converte anche le pagine in JPEG 2000 (`.jp2`), che quasi nessun lettore apre.
+* **Conversione Totale:** Importa .pdf, .cbr, .rar, .zip, .cb7, .7z, .cbt ed .epub (a fumetti) e trasformali istantaneamente nello standard .cbz. I file protetti da password o con DRM, e gli EPUB di solo testo, vengono segnalati in un messaggio invece di sparire.
+* **Ottimizzazione WebP:** Riduci drasticamente il peso della tua collezione senza sacrificare la qualità visiva. Nelle Opzioni scegli la qualità e il dispositivo su cui leggi: le pagine più grandi del suo schermo vengono rimpicciolite. Converte anche le pagine in JPEG 2000 (`.jp2`) e JPEG XL (`.jxl`), che quasi nessun lettore apre.
 * **Sanificazione Archivi:** Eliminazione automatica di file "spazzatura" come .DS_Store, __MACOSX o file temporanei.
 
 ### 🧠 Intelligenza e Controllo
@@ -132,7 +134,7 @@ Per far partire il programma servono solo PyQt6 e Pillow, dalla cartella del pro
 pip install -r requirements.txt
 ```
 
-(oppure solo `pip install PyQt6 Pillow`). A ogni avvio il programma controlla il resto: se mancano 7-Zip o unrar (per leggere gli archivi e i RAR) o le librerie Python `pymupdf`, `send2trash` e `beautifulsoup4`, propone di installarli (su Linux con apt, dnf o pacman, chiedendo la password), altrimenti spiega come fare. Si può anche da *Opzioni → Programmi esterni*. A mano su Ubuntu/Mint:
+(oppure solo `pip install PyQt6 Pillow`). A ogni avvio il programma controlla il resto: se mancano 7-Zip o unrar (per leggere gli archivi e i RAR) o le librerie Python `pymupdf`, `send2trash`, `beautifulsoup4` e `pillow-jxl-plugin`, propone di installarli (su Linux con apt, dnf o pacman, chiedendo la password), altrimenti spiega come fare. Si può anche da *Opzioni → Programmi esterni*. A mano su Ubuntu/Mint:
 
 ```bash
 sudo apt install p7zip-full unrar      # Debian: unar al posto di unrar

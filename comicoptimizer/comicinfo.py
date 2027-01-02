@@ -8,7 +8,7 @@ import xml.etree.ElementTree as ET
 import zipfile
 
 from .logsetup import log
-from .utils import get_natural_sort_key, is_page_file, riprova
+from .utils import get_natural_sort_key, is_page_file, riprova, scrivibile
 
 LINGUE = {
         "italiano": "it", "italian": "it", "ita": "it",
@@ -206,26 +206,27 @@ def _copertina_webp(dati):
 def scrivi_cbz(percorso, valori, avanzamento=None, copertine=(), principale=False):
     """Scrive le info nel ComicInfo.xml del CBZ. `copertine` (byte di immagini) si aggiungono dopo la prima
     pagina, o davanti a tutte con `principale`: la vecchia copertina resta, subito dopo."""
-    if copertine:
-        # diversi MB in coda: interrotti a metà il CBZ non si aprirebbe più. Si lavora su una copia, verificata
-        percorso = os.path.realpath(percorso)
-        from .cbz import cbz_status, scelto_jpg       # qui: cbz importa questo modulo
-        if cbz_status(percorso) == 3 and not scelto_jpg(percorso):    # fumetto in WebP: anche le copertine
-            copertine = [_copertina_webp(c) for c in copertine]
-        maniglia, copia = tempfile.mkstemp(".tmp", "copertine_", os.path.dirname(percorso))
-        os.close(maniglia)
-        try:
-            shutil.copy2(percorso, copia)
-            _scrivi_in_coda(copia, valori, avanzamento, copertine, principale)
-            with zipfile.ZipFile(copia) as z:
-                if z.testzip():
-                    raise zipfile.BadZipFile(f"copia rovinata: {z.testzip()}")
-            riprova(os.replace, copia, percorso)
-        except BaseException:
-            os.remove(copia)
-            raise
-    else:
-        _scrivi_in_coda(percorso, valori, avanzamento)
+    with scrivibile(percorso):                        # Windows: un CBZ di sola lettura si rinomina, ma non si scrive
+        if copertine:
+            # diversi MB in coda: interrotti a metà il CBZ non si aprirebbe più. Si lavora su una copia, verificata
+            percorso = os.path.realpath(percorso)
+            from .cbz import cbz_status, scelto_jpg       # qui: cbz importa questo modulo
+            if cbz_status(percorso) == 3 and not scelto_jpg(percorso):    # fumetto in WebP: anche le copertine
+                copertine = [_copertina_webp(c) for c in copertine]
+            maniglia, copia = tempfile.mkstemp(".tmp", "copertine_", os.path.dirname(percorso))
+            os.close(maniglia)
+            try:
+                shutil.copy2(percorso, copia)
+                _scrivi_in_coda(copia, valori, avanzamento, copertine, principale)
+                with zipfile.ZipFile(copia) as z:
+                    if z.testzip():
+                        raise zipfile.BadZipFile(f"copia rovinata: {z.testzip()}")
+                riprova(os.replace, copia, percorso)
+            except BaseException:
+                os.remove(copia)
+                raise
+        else:
+            riprova(_scrivi_in_coda, percorso, valori, avanzamento)
 
 
 def _scrivi_in_coda(percorso, valori, avanzamento=None, copertine=(), principale=False):

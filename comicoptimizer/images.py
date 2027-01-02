@@ -8,6 +8,12 @@ from PIL import Image, ImageChops, ImageOps
 
 from .config import WEBP_MAX_SIDE, WEBP_QUALITY, opzione
 
+try:
+    import pillow_jxl
+    pillow_jxl.Decoder                                # basta importarla: insegna a Pillow il JPEG XL
+except ImportError:                                   # dai sorgenti può mancare: utils.LIBRERIE la propone
+    pass
+
 
 def webp_quality():
     """Qualità WebP scelta nelle Opzioni (Medio se mai scelta)."""
@@ -29,11 +35,11 @@ def dritta(img):
 
 
 def per_qt(dati, lato=0):
-    """I byte di una pagina da mostrare: JPEG 2000 e AVIF, che Qt non legge, diventano JPEG; il resto resta com'è.
+    """I byte di una pagina da mostrare: JPEG 2000, JPEG XL e AVIF, che Qt non legge, diventano JPEG; il resto resta com'è.
     `lato`: basta una miniatura così grande (il JPEG 2000 si legge già rimpicciolito: molto più veloce)."""
     def leggi(riduci):
         with Image.open(io.BytesIO(dati)) as img:
-            if img.format not in ("JPEG2000", "AVIF"):
+            if img.format not in ("JPEG2000", "JXL", "AVIF"):
                 return dati
             if riduci and img.format == "JPEG2000":
                 img.reduce = riduci
@@ -181,8 +187,8 @@ def _prepare_page(job):
                 rgb.save(dst, "WEBP", quality=quality, method=4)
         # convertita pesa di più (pagina già molto compressa): resta com'era, il fumetto non deve crescere.
         # Non se è stata rimpicciolita apposta ("Leggi su"). Il CBZ risulta comunque convertito (commento)
-        # Le JPEG 2000 si convertono sempre: quasi nessun lettore di fumetti le apre
-        if not ridotta and grigi != 2 and (gia_jpg or not jpg) and formato != "JPEG2000" and os.path.getsize(dst) > os.path.getsize(src):
+        # Le JPEG 2000 e XL si convertono sempre: quasi nessun lettore di fumetti le apre
+        if not ridotta and grigi != 2 and (gia_jpg or not jpg) and formato not in ("JPEG2000", "JXL") and os.path.getsize(dst) > os.path.getsize(src):
             os.remove(dst)
             shutil.copy2(src, keep)
             return keep, None if jpg else "più leggera nel formato originale"

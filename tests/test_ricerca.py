@@ -431,6 +431,7 @@ class TestGcdMetron(unittest.TestCase):
             self.assertNotIn("country=", chiamate[-1])
         self.assertEqual([r["grezzo"]["url"] for r in risultati], ["http://g/100"])
         self.assertEqual(risultati[0]["campi"]["Title"], "La storia di Dylan Dog")
+        self.assertEqual(risultati[0]["campi"]["Count"], "400")
         albo = {"series_name": "Dylan Dog (1986 series)", "number": "100 (170)", "key_date": "1995-01-00",
                 "indicia_publisher": "Sergio Bonelli Editore", "cover_url": "http://g/c.jpg?verify=1", "story_set": [
                     {"type": "cover", "pencils": "Angelo Stano (signed)"},
@@ -514,6 +515,25 @@ class TestGcdMetron(unittest.TestCase):
         self.assertEqual((campi["Title"], campi["Writer"], campi["Penciller"], campi["StoryArc"]),
                          ("I Am Gotham, Part One", "Tom King", "David Finch", "I Am Gotham"))
         self.assertEqual(risultati[0]["alternative"], ["http://m/v.jpg"])
+        albo["series"] = {"id": 5}                    # i numeri della serie: seconda richiesta, facoltativa
+        for serie, quanti in (({"issue_count": 85}, "85"), (ricerca.ErroreRicerca("HTTP 429", codice=429), "")):
+            with mock.patch.object(ricerca, "richiesta_json", side_effect=[albo, serie]):
+                campi = ricerca.mt_dettagli("io:segreta", risultati[0])
+            self.assertEqual((campi["Count"], campi["Writer"]), (quanti, "Tom King"))
+
+    @unittest.skipIf(ricerca.BeautifulSoup is None, "manca beautifulsoup4")
+    def test_comicsbox_count_dell_albo(self):
+        """Dalla pagina della serie, solo se è già sul disco: mai una richiesta in più."""
+        albo = {"etichetta": "", "campi": {}, "note": [], "grezzo": {"url": ricerca.CB_SITO + "albo/ABS_BAT_001"}}
+        pagine = {ricerca.CB_SITO + "albo/ABS_BAT_001": "<div id='intestazione'><h1>Absolute Batman #1</h1></div>"}
+        with mock.patch.object(ricerca, "cb_salvata", side_effect=pagine.get), \
+                mock.patch.object(ricerca, "cb_scarica", side_effect=AssertionError("richiesta in più")):
+            self.assertEqual(ricerca.cb_dettagli("", dict(albo))["Count"], "")
+            pagine[ricerca.CB_SITO + "serie/ABS_BAT"] = "<div id='info_dettagli1'>numeri rilasciati: 1 - 14</div>"
+            self.assertEqual(ricerca.cb_dettagli("", dict(albo))["Count"], "14")
+            pagine[ricerca.CB_SITO + "serie/ABS_BAT"] = \
+                "<div id='info_dettagli1'>numeri rilasciati: 1-in corso numeri catalogati: 21 formato: 17X26</div>"
+            self.assertEqual(ricerca.cb_dettagli("", dict(albo))["Count"], "21")
 
 
 class TestMangaTradotti(unittest.TestCase):

@@ -1,6 +1,7 @@
 """Finestra principale."""
 
 import faulthandler
+import html
 import logging
 import os
 import random
@@ -56,7 +57,9 @@ from . import utils
 from .style import _VisibilityWatcher, disegno, set_variant, tinta
 from .utils import (
     _trash_file_cross_platform,
+    avviso,
     dialogo_file,
+    elenco,
     find_comicinfo,
     fmt_duration,
     fmt_size,
@@ -80,6 +83,20 @@ from .workers import (
 from .lingua import tr
 
 # --- SELEZIONE CON IL MOUSE ---
+
+def elenco_cartelle(cartelle, radici):
+    """Dove sono finiti i fumetti, in HTML: una parte per libreria, con le sue cartelle da lì in giù (8 in tutto)."""
+    cartelle, dove = list(dict.fromkeys(cartelle)), {}
+    for c in cartelle[:8]:
+        radice = max((r for r in radici if r and in_libreria(os.path.join(c, "x"), r)), key=len, default=c)
+        dentro = os.path.relpath(c, radice)
+        dove.setdefault(radice, []).extend([dentro] if dentro != "." else [])
+    righe = ["<br>".join([html.escape(radice)] + [f"- <b>{html.escape(d)}</b>" for d in dentro])
+             for radice, dentro in dove.items()]
+    if len(cartelle) > 8:
+        righe[-1] += "<br>" + html.escape(tr("… e altre {n} cartelle", n=len(cartelle) - 8))
+    return "<br><br>".join(righe)
+
 
 class _DragSelector(QObject):
     """
@@ -335,6 +352,7 @@ class MainWindow(QMainWindow):
                 QMessageBox.information(self, tr("Lavoro in corso"),
                                         tr("Sto finendo di salvare un fumetto: riprova a chiudere fra poco."))
                 return
+        QSettings(*config.SETTINGS).setValue("finestra/massimizzata", self.isMaximized())   # app.py la riapre così
         self.library.stop()
         if self._tray:
             self._tray.hide()
@@ -447,6 +465,10 @@ class MainWindow(QMainWindow):
             # all'apertura la posizione è ancora (0, 0): se la spostassimo noi, il sistema non sceglierebbe
             # più il monitor. shortcut: 1 s di attesa, se un sistema la posizionasse più tardi andrebbe allungato
             QTimer.singleShot(1000, lambda: setattr(self, "_posizionata", True))
+
+    def _riapri(self):
+        """Dalla barra delle applicazioni o dalla notifica: massimizzata, se lo era."""
+        self.showMaximized() if self.isMaximized() else self.showNormal()
 
     def _togli_limiti(self):
         """Massimizzata: niente larghezza fissa né altezza massima, la griglia usa tutto lo spazio."""
@@ -816,7 +838,7 @@ class MainWindow(QMainWindow):
         self.empty_lbl = _EmptyArea(
             "<div style='font-size: 26px; font-weight: 800;'>" + tr("TRASCINA QUI I FILE") + "</div>"
             "<div style='font-size: 14px; margin-top: 8px;'>"
-            "CBZ · CBR · CB7 · ZIP · RAR · 7Z<br>" + tr("PDF · EPUB · cartelle di immagini") + "</div>",
+            "CBZ · CBR · CB7 · ZIP · RAR · 7Z · CBT<br>" + tr("PDF · EPUB · cartelle di immagini") + "</div>",
             disegno("drop"))
         self.grid_stack = QStackedWidget()
         self.grid_stack.setObjectName("grid_stack")
@@ -1145,9 +1167,9 @@ class MainWindow(QMainWindow):
                     ic = self.style().standardIcon(QStyle.StandardPixmap.SP_DialogApplyButton)
                 self._tray = QSystemTrayIcon(ic, self)
                 self._tray.setToolTip("ComicOptimizer")
-                self._tray.activated.connect(lambda *_: (self.showNormal(), self.raise_(),
+                self._tray.activated.connect(lambda *_: (self._riapri(), self.raise_(),
                                                          self.activateWindow()))
-                self._tray.messageClicked.connect(lambda: (self.showNormal(), self.raise_(),
+                self._tray.messageClicked.connect(lambda: (self._riapri(), self.raise_(),
                                                            self.activateWindow()))
             self._tray.show()
             mi = (QSystemTrayIcon.MessageIcon.Information if ok
@@ -1422,9 +1444,9 @@ class MainWindow(QMainWindow):
         """Un solo messaggio con i file non importati e il motivo."""
         if not skipped:
             return
-        lines = "\n".join(f"• {os.path.basename(p)}: {why}" for p, why in skipped[:12])
-        more = "\n" + tr("… e altri {n} (vedi log)", n=len(skipped) - 12) if len(skipped) > 12 else ""
-        QMessageBox.warning(self, tr("Importazione"), tr("{n} file non importati:", n=len(skipped)) + f"\n\n{lines}{more}")
+        QMessageBox.warning(self, tr("Importazione"), avviso(
+            tr("{n} file non importati:", n=len(skipped)),
+            [(os.path.basename(p), f": {why}") for p, why in skipped], altri="… e altri {n} (vedi log)"))
 
     def _confirm_folder(self, folder):
         """Cartella con più sottocartelle: diventa davvero UN fumetto? (una libreria trascinata
@@ -1726,9 +1748,8 @@ class MainWindow(QMainWindow):
             history.record_undo(batch["id"], old)
         if missing:
             QMessageBox.warning(self, tr("Annulla rinomina"),
-                                tr("{n} file non ci sono più con il nome nuovo (spostati, convertiti "
-                                   "o rinominati fuori dall'app) e sono stati saltati:", n=len(missing))
-                                + "\n" + "\n".join(missing[:8]))
+                                avviso(tr("{n} file non ci sono più con il nome nuovo (spostati, convertiti "
+                                          "o rinominati fuori dall'app) e sono stati saltati:", n=len(missing)), missing))
         self._refresh_undo()
         return len(done)
 
@@ -1777,7 +1798,7 @@ class MainWindow(QMainWindow):
                         except OSError as e2:
                             log.warning(f"Copia a metà non tolta '{new}': {e2}")
                     log.error(f"Rinomina fallita: '{os.path.basename(old)}': {e}")
-                    errors.append(f"{os.path.basename(old)}: {e}")
+                    errors.append((os.path.basename(old), f": {e}"))
                     continue
                 if os.path.basename(old) == os.path.basename(new):
                     log.info(f"Spostato in '{os.path.dirname(new)}': '{os.path.basename(new)}'")
@@ -1810,16 +1831,14 @@ class MainWindow(QMainWindow):
         self.reset_ui()
         self.refresh_grid()
         if errors:
-            QMessageBox.warning(self, verbo, (tr("Non spostati") if sposta else tr("Non rinominati"))
-                                + tr(" (dettagli nel log):") + "\n" + "\n".join(errors[:8]))
+            QMessageBox.warning(self, verbo, avviso((tr("Non spostati") if sposta else tr("Non rinominati"))
+                                                    + tr(" (dettagli nel log):"), errors))
         elif sposta and done:
-            cartelle = list(dict.fromkeys(os.path.dirname(n) for _o, n in done))
-            testo = tr("Spostati {n} fumetti.", n=len(done)) + "\n\n" + tr("Ora sono in:") + "\n" + "\n".join(cartelle[:8])
-            if len(cartelle) > 8:
-                testo += "\n" + tr("… e altri {n}", n=len(cartelle) - 8)
+            testo = (html.escape(tr("Spostati {n} fumetti.", n=len(done)) + "\n\n" + tr("Ora sono in:")).replace("\n", "<br>")
+                     + "<br>" + elenco_cartelle([os.path.dirname(n) for _o, n in done], librerie() + [self.library.root]))
             if not set(self.library.paths).isdisjoint(n for _o, n in done):
-                testo += "\n\n" + tr("Nella Libreria li vedi ancora perché stai guardando anche le sottocartelle, "
-                                     "o i risultati di una ricerca o di un filtro.")
+                testo += "<br><br>" + html.escape(tr("Nella Libreria li vedi ancora perché stai guardando anche le "
+                                                     "sottocartelle, o i risultati di una ricerca o di un filtro."))
             QMessageBox.information(self, tr("Spostamento"), testo)
         return done
 
@@ -1840,20 +1859,18 @@ class MainWindow(QMainWindow):
         failed = [p for p in paths if not self.trash_file(p, togli=False, trash=avvisa)]
         self.togli([p for p in paths if p not in failed])
         if failed and avvisa:
-            names = "\n".join(os.path.basename(p) for p in failed[:8])
-            more = "\n" + tr("… e altri {n}", n=len(failed) - 8) if len(failed) > 8 else ""
             QMessageBox.warning(
                 self, tr("Cestino"),
-                tr("{n} file non spostati nel cestino: il disco non ne ha uno "
+                avviso(tr("{n} file non spostati nel cestino: il disco non ne ha uno "
                    "(es. disco di rete) o il file non è accessibile.\n"
-                   "Sono rimasti al loro posto, niente è stato cancellato.", n=len(failed)) + f"\n\n{names}{more}")
+                   "Sono rimasti al loro posto, niente è stato cancellato.", n=len(failed)), [os.path.basename(p) for p in failed]))
         self.reset_ui()
         return [p for p in paths if p not in failed]
 
     def _scegli(self, icona, testo, paths, *scelte):
         """Una domanda sui doppioni coi suoi pulsanti; restituisce quello scelto, "" con Annulla (o Esc)."""
         box = QMessageBox(icona, tr("Cestina doppioni"), testo, parent=self)
-        box.setInformativeText("\n".join(paths[:8]) + ("\n" + tr("… e altri {n}", n=len(paths) - 8) if len(paths) > 8 else ""))
+        box.setInformativeText(elenco([(os.path.basename(p), f" — {os.path.dirname(p)}") for p in paths]))
         pulsanti = {box.addButton(s, QMessageBox.ButtonRole.ActionRole): s for s in scelte}
         annulla = box.addButton(tr("Annulla"), QMessageBox.ButtonRole.RejectRole)
         box.setDefaultButton(annulla)
@@ -1875,11 +1892,9 @@ class MainWindow(QMainWindow):
             for p in spostati:
                 log.info(f"Doppione nel cestino: '{p}'" + (f" (resta '{tenuti[p]}')" if p in tenuti else ""))
             if spostati:
-                nomi = "\n".join(os.path.basename(p) for p in spostati[:8])
-                altri = "\n" + tr("… e altri {n}", n=len(spostati) - 8) if len(spostati) > 8 else ""
-                QMessageBox.information(self, tr("Cestina doppioni"),
-                                        tr("{n} doppioni spostati nel cestino: se serve si recuperano da lì.",
-                                           n=len(spostati)) + f"\n\n{nomi}{altri}")
+                QMessageBox.information(self, tr("Cestina doppioni"), avviso(
+                    tr("{n} doppioni spostati nel cestino: se serve si recuperano da lì.", n=len(spostati)),
+                    [os.path.basename(p) for p in spostati]))
             fatti = set(spostati)
             doppi = [p for p in doppi if p not in fatti]
             scelta = doppi and trash if config.opzione("lavoro/trash", False) else doppi and self._scegli(QMessageBox.Icon.Warning, tr(
@@ -1917,8 +1932,8 @@ class MainWindow(QMainWindow):
             self.reset_ui()
             esito = tr("{n} doppioni cancellati per sempre.", n=len(cancellati))
             if lasciati:
-                esito += "\n\n" + tr("{n} lasciati al loro posto (tutti nel log):", n=len(lasciati)) + "\n"
-                esito += "\n".join(f"{os.path.basename(p)}: {motivo}" for p, motivo in lasciati[:8])
+                esito = avviso(esito + "\n\n" + tr("{n} lasciati al loro posto (tutti nel log):", n=len(lasciati)),
+                               [(os.path.basename(p), f": {motivo}") for p, motivo in lasciati])
             QMessageBox.information(self, tr("Cestina doppioni"), esito)
         w.finished.connect(fine)
         w.cancelled.connect(lambda: (self._discard_thread(w), self.reset_ui()))   # errore imprevisto
@@ -1989,8 +2004,7 @@ class MainWindow(QMainWindow):
             box = QMessageBox(QMessageBox.Icon.Question, tr("Esporta EPUB"),
                               tr("{n} fumetti non hanno serie, volume o titolo: sul lettore il titolo "
                                  "sarà il nome del file.", n=len(senza)), parent=self)
-            box.setInformativeText("\n".join(os.path.basename(p) for p in senza[:8])
-                                   + ("\n…" if len(senza) > 8 else ""))
+            box.setInformativeText(elenco([os.path.basename(p) for p in senza]))
             b_info = box.addButton(tr("Scrivi le info…"), QMessageBox.ButtonRole.AcceptRole)
             b_nome = box.addButton(tr("Usa il nome del file"), QMessageBox.ButtonRole.ActionRole)
             box.addButton(tr("Annulla"), QMessageBox.ButtonRole.RejectRole)
@@ -2044,7 +2058,7 @@ class MainWindow(QMainWindow):
             fatti, errori = esito or ([], [str(errore)])
             testo = tr("{n} EPUB salvati in:\n{cartella}", n=len(fatti), cartella=cartella)
             if errori:
-                testo += "\n\n" + tr("Non riusciti (dettagli nel log):") + "\n" + "\n".join(errori[:10])
+                testo = avviso(testo + "\n\n" + tr("Non riusciti (dettagli nel log):"), errori)
             box = QMessageBox(QMessageBox.Icon.Information, tr("Esporta EPUB"), testo, parent=self)
             b_apri = box.addButton(tr("Apri la cartella"), QMessageBox.ButtonRole.AcceptRole)
             box.addButton(tr("Chiudi"), QMessageBox.ButtonRole.RejectRole)
@@ -2201,7 +2215,7 @@ class MainWindow(QMainWindow):
         if empty != self._was_empty:   # la frase cambia solo quando la lista si svuota/riempie
             self._was_empty = empty
             self.hint_lbl.setText(tr(random.choice(_EMPTY_HINTS) if empty else _HINT_CARDS))
-            self.hint_lbl.setToolTip(tr("Formati: CBZ, CBR, CB7, ZIP, RAR, 7Z, PDF, EPUB a fumetti e cartelle di immagini")
+            self.hint_lbl.setToolTip(tr("Formati: CBZ, CBR, CB7, ZIP, RAR, 7Z, CBT, PDF, EPUB a fumetti e cartelle di immagini")
                                      if empty else tr(_HINT_CARDS_TIP))
         if self.last_clicked not in self.cards.values():
             self.last_clicked = None   # card rimossa: lo Shift+click ripartirebbe da lei
@@ -2262,12 +2276,9 @@ class MainWindow(QMainWindow):
             return
         for p, q in simili:
             log.info(f"Forse già in libreria: '{p}' somiglia a '{q}'")
-        righe = [f"{os.path.basename(p)}\n    → {q}" for p, q in simili[:8]]
-        if len(simili) > 8:
-            righe.append(tr("… e altri {n}", n=len(simili) - 8))
-        QMessageBox.information(self, tr("Possibili doppioni"), tr(
-            "Questi fumetti somigliano ad altri che hai già in libreria. Restano nella lista: controllali tu.")
-            + "\n\n" + "\n".join(righe))
+        QMessageBox.information(self, tr("Possibili doppioni"), avviso(tr(
+            "Questi fumetti somigliano ad altri che hai già in libreria. Restano nella lista: controllali tu."),
+            [(os.path.basename(p), f"\n→ {q}") for p, q in simili]))
 
     def import_paths(self, urls, info=True):
         """Fumetti e cartelle nella lista di lavoro (trascinati o dalla Libreria). Con `info` False niente

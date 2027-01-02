@@ -13,6 +13,7 @@ from ctypes import wintypes
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 
 work = tempfile.mkdtemp()
+os.environ["XDG_CONFIG_HOME"] = os.path.join(work, "cfg")   # chiudendo, la finestra ricorda se era massimizzata
 cfg = os.path.join(work, "screen.json")
 json.dump({"screens": [{"name": "s", "x": 0, "y": 0, "width": 2000, "height": 1100,
                         "logicalDpi": 96, "logicalBaseDpi": 96, "dpr": 1}]}, open(cfg, "w"))
@@ -64,5 +65,23 @@ w.showNormal()
 QTest.qWait(300)
 assert not w.isMaximized() and w._grid_cols == 8 and w.width() == normal_w
 assert w.minimumWidth() == w.maximumWidth()
+
+# chiusa massimizzata: la prossima volta si riapre così (app.py), e dalla notifica non si rimpicciolisce
+from comicoptimizer.config import opzione
+for grande in (True, False):
+    w.showMaximized() if grande else w.showNormal()
+    QTest.qWait(100)
+    w._riapri()
+    assert w.isMaximized() == grande
+    w.chk_keep_log.setChecked(True)               # il log non è di questa prova
+    w.close()
+    assert opzione("finestra/massimizzata", not grande) == grande
+    w = mw.MainWindow()
+w.showMaximized()                                 # già alla prima apertura: niente larghezza fissa
+QTest.qWait(300)
+assert w.isMaximized() and w.width() > normal_w and w.minimumWidth() == 0, (w.isMaximized(), w.width(), w.minimumWidth())
+w.showNormal()
+QTest.qWait(300)
+assert w.width() == normal_w, (w.width(), normal_w)
 w._closing = True
 print("TUTTO OK")

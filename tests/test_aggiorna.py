@@ -272,6 +272,7 @@ if __name__ == "__main__":
         with tempfile.TemporaryDirectory() as w:
             prova(w)
     os.environ.setdefault("QT_QPA_PLATFORM", "offscreen")
+    os.environ["XDG_CONFIG_HOME"] = tempfile.mkdtemp()     # chiudendo, la finestra scrive nelle impostazioni
     from PyQt6.QtWidgets import QApplication
     app = QApplication([])                            # una sola, viva per tutte e due le prove con le finestre
     with tempfile.TemporaryDirectory() as w:

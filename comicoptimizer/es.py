@@ -523,8 +523,8 @@ ES = {
         '¿Mover {n} cómics?',
     'Niente da spostare: sono già nelle cartelle giuste.':
         'Nada que mover: ya están en las carpetas correctas.',
-    '{n} fumetti non hanno le info dello schema «{schema}» e restano dove sono:\n{nomi}':
-        '{n} cómics no tienen la información del patrón «{schema}» y se quedan donde están:\n{nomi}',
+    '{n} fumetti non hanno le info dello schema «{schema}» e restano dove sono:':
+        '{n} cómics no tienen la información del patrón «{schema}» y se quedan donde están:',
     'Cestina':
         'Mover a la papelera',
     'Spostare {n} file nel cestino?':
@@ -829,8 +829,6 @@ ES = {
         '{n} archivos guardados.',
     ' Le info di {n} file non CBZ si scrivono con «Salva dati, converti e sposta ▸».':
         ' La información de {n} archivos que no son CBZ se escribe con «Guardar información, convertir y mover ▸».',
-    '{nome}: il nome risultante è vuoto.':
-        '{nome}: el nombre resultante está vacío.',
     'Inserisci uno schema di rinomina.':
         'Introduce un patrón para renombrar.',
     'I nomi sono già quelli richiesti.':
@@ -933,8 +931,8 @@ ES = {
         'ARRASTRA AQUÍ LOS ARCHIVOS',
     'PDF · EPUB · cartelle di immagini':
         'PDF · EPUB · carpetas de imágenes',
-    'Formati: CBZ, CBR, CB7, ZIP, RAR, 7Z, PDF, EPUB a fumetti e cartelle di immagini':
-        'Formatos: CBZ, CBR, CB7, ZIP, RAR, 7Z, PDF, EPUB de cómics y carpetas de imágenes',
+    'Formati: CBZ, CBR, CB7, ZIP, RAR, 7Z, CBT, PDF, EPUB a fumetti e cartelle di immagini':
+        'Formatos: CBZ, CBR, CB7, ZIP, RAR, 7Z, CBT, PDF, EPUB de cómics y carpetas de imágenes',
     'Novità v{versione}':
         'Novedades v{versione}',
     'Info e donazioni':
@@ -1117,6 +1115,14 @@ ES = {
         'No renombrados',
     ' (dettagli nel log):':
         ' (detalles en el registro):',
+    'Mancano le info per comporre il nome di questi fumetti, che restano come sono.\nScrivi le info usate dallo schema e riprova.':
+        'Falta la información para formar el nombre de estos cómics, que se quedan como están.\nEscribe la información que usa el patrón e inténtalo de nuevo.',
+    'Non salvati:':
+        'No guardados:',
+    '… e altre {n} cartelle':
+        '… y {n} carpetas más',
+    'Valore a scelta':
+        'Valor personalizado',
     'Ora sono in:':
         'Ahora están en:',
     'Nella Libreria li vedi ancora perché stai guardando anche le sottocartelle, o i risultati di una ricerca o di un filtro.':

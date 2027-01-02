@@ -2,7 +2,7 @@
 
 ![ComicOptimizer](comicoptimizer_banner.png)
 
-### 📚 ComicOptimizer v4.7.3
+### 📚 ComicOptimizer v4.8.0
 
 **L'outil complet pour gérer, réparer et optimiser votre bibliothèque de BD numériques.**
 
@@ -30,6 +30,8 @@ Développé avec passion par **Michele** *"Shuren"* **Bancheri**, ComicOptimizer
 <img src="docs/schermate/fr/info.png" alt="Infos et renommage" width="49%"> <img src="docs/schermate/fr/lavoro.png" alt="Liste de travail" width="49%">
 
 ### 🆕 Nouveautés
+
+**v4.8 : des valeurs au choix, et les séries avec leur année.** Dans les *Options*, la qualité et le grand côté des pages ont maintenant aussi *Valeur personnalisée*, à côté des choix tout prêts. La recherche en ligne remplit aussi *Count* (combien de numéros compte la série) et, depuis ComicVine, *Volume* (l'année où elle a commencé) : avec le nouveau bouton `+Volume`, `<Publisher>/<Series> (<Volume>)` sépare les séries qui portent le même nom. Les messages avec une liste de fichiers se lisent mieux, les fichiers `.cbt` et les pages JPEG XL (`.jxl`) s'ouvrent aussi, et la fenêtre se rouvre agrandie si vous l'avez fermée ainsi.
 
 **v4.7 : un dossier pour les volumes uniques.** Avec `<Series> (<Publisher>)`, chaque volume unique avait un dossier pour lui seul. Dans *Options → Bibliothèques*, vous pouvez maintenant remplir *Volumes uniques*, par exemple `Volumes uniques (<Publisher>)` : les BD sans numéro et seules dans leur série y vont, avec le rangement en dossiers comme avec le déplacement automatique. Quand la deuxième de la même série arrive, elle va dans son propre dossier. Vide, rien ne change. Et jusqu'au 6 janvier, la fenêtre de bienvenue fête le Nouvel An. 🎆
 
@@ -71,8 +73,8 @@ Versions précédentes : [CHANGELOG.md](CHANGELOG.md) (en anglais et en italien)
 
 ***🛠️ Standardisation universelle***
 
-* **Conversion totale :** importez des fichiers .pdf, .cbr, .rar, .zip, .cb7, .7z et .epub (de BD) et transformez-les au standard .cbz. Les fichiers protégés par mot de passe ou par DRM, et les EPUB de texte seul, sont signalés dans un message au lieu de disparaître.
-* **Optimisation WebP :** réduisez fortement le poids de votre collection sans sacrifier la qualité visuelle. Dans les Options, choisissez la qualité et l'appareil sur lequel vous lisez : les pages plus grandes que son écran sont réduites. Les pages en JPEG 2000 (`.jp2`), que presque aucun lecteur n'ouvre, sont converties aussi.
+* **Conversion totale :** importez des fichiers .pdf, .cbr, .rar, .zip, .cb7, .7z, .cbt et .epub (de BD) et transformez-les au standard .cbz. Les fichiers protégés par mot de passe ou par DRM, et les EPUB de texte seul, sont signalés dans un message au lieu de disparaître.
+* **Optimisation WebP :** réduisez fortement le poids de votre collection sans sacrifier la qualité visuelle. Dans les Options, choisissez la qualité et l'appareil sur lequel vous lisez : les pages plus grandes que son écran sont réduites. Les pages en JPEG 2000 (`.jp2`) et JPEG XL (`.jxl`), que presque aucun lecteur n'ouvre, sont converties aussi.
 * **Nettoyage des archives :** les fichiers inutiles comme .DS_Store, __MACOSX ou les fichiers temporaires sont supprimés automatiquement.
 
 ### 🧠 Intelligence et contrôle
@@ -132,7 +134,7 @@ Pour démarrer le programme, il suffit de PyQt6 et de Pillow, depuis le dossier 
 pip install -r requirements.txt
 ```
 
-(ou simplement `pip install PyQt6 Pillow`). À chaque démarrage, le programme vérifie le reste : s'il manque 7-Zip ou unrar (pour lire les archives et les RAR) ou les bibliothèques Python `pymupdf`, `send2trash` et `beautifulsoup4`, il propose de les installer (sous Linux avec apt, dnf ou pacman, en demandant votre mot de passe), sinon il explique comment faire. C'est aussi possible depuis *Options → Programmes externes*. À la main, sous Ubuntu/Mint :
+(ou simplement `pip install PyQt6 Pillow`). À chaque démarrage, le programme vérifie le reste : s'il manque 7-Zip ou unrar (pour lire les archives et les RAR) ou les bibliothèques Python `pymupdf`, `send2trash`, `beautifulsoup4` et `pillow-jxl-plugin`, il propose de les installer (sous Linux avec apt, dnf ou pacman, en demandant votre mot de passe), sinon il explique comment faire. C'est aussi possible depuis *Options → Programmes externes*. À la main, sous Ubuntu/Mint :
 
 ```bash
 sudo apt install p7zip-full unrar      # Debian : unar à la place de unrar

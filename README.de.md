@@ -2,7 +2,7 @@
 
 ![ComicOptimizer](comicoptimizer_banner.png)
 
-### 📚 ComicOptimizer v4.7.3
+### 📚 ComicOptimizer v4.8.0
 
 **Das komplette Werkzeug, um deine digitale Comic-Bibliothek zu verwalten, zu reparieren und zu optimieren.**
 
@@ -30,6 +30,8 @@ Mit Leidenschaft entwickelt von **Michele** *"Shuren"* **Bancheri**: ComicOptimi
 <img src="docs/schermate/de/info.png" alt="Infos und Umbenennen" width="49%"> <img src="docs/schermate/de/lavoro.png" alt="Arbeitsliste" width="49%">
 
 ### 🆕 Neuigkeiten
+
+**v4.8: eigene Werte, und Serien mit ihrem Jahr.** In den *Optionen* gibt es bei der Qualität und der langen Seite jetzt neben den fertigen Stufen auch *Eigener Wert*. Die Online-Suche füllt auch *Count* (wie viele Hefte die Serie hat) und mit ComicVine *Volume* (das Startjahr der Serie): Mit der neuen Schaltfläche `+Volume` hält `<Publisher>/<Series> (<Volume>)` gleichnamige Serien auseinander. Meldungen mit Dateilisten sind besser lesbar, auch `.cbt`-Dateien und Seiten in JPEG XL (`.jxl`) lassen sich öffnen, und das Fenster öffnet sich maximiert, wenn du es so geschlossen hast.
 
 **v4.7: ein Ordner für Einzelbände.** Mit `<Series> (<Publisher>)` bekam jeder Einzelband einen eigenen Ordner. Unter *Optionen → Bibliotheken* kannst du jetzt *Einzelbände* ausfüllen, zum Beispiel `Einzelbände (<Publisher>)`: Dorthin kommen Comics ohne Nummer, die in ihrer Serie allein sind, beim Einsortieren in Ordner und beim automatischen Verschieben. Kommt der zweite Comic derselben Serie, geht er in einen eigenen Ordner. Leer ändert sich nichts. Und bis zum 6. Januar feiert das Willkommensfenster Neujahr. 🎆
 
@@ -71,8 +73,8 @@ Frühere Versionen: [CHANGELOG.md](CHANGELOG.md) (auf Englisch und Italienisch).
 
 ***🛠️ Einheitliches Format***
 
-* **Vollständige Umwandlung:** Importiere .pdf-, .cbr-, .rar-, .zip-, .cb7-, .7z- und (Comic-).epub-Dateien und mach daraus den Standard .cbz. Dateien mit Passwort oder DRM und reine Text-EPUBs werden in einer Meldung genannt, statt zu verschwinden.
-* **WebP-Optimierung:** Verkleinere deine Sammlung drastisch, ohne auf Bildqualität zu verzichten. In den Optionen wählst du die Qualität und das Gerät, auf dem du liest: Seiten, die größer als sein Bildschirm sind, werden verkleinert. Auch Seiten in JPEG 2000 (`.jp2`), die fast kein Reader öffnet, werden umgewandelt.
+* **Vollständige Umwandlung:** Importiere .pdf-, .cbr-, .rar-, .zip-, .cb7-, .7z-, .cbt- und (Comic-).epub-Dateien und mach daraus den Standard .cbz. Dateien mit Passwort oder DRM und reine Text-EPUBs werden in einer Meldung genannt, statt zu verschwinden.
+* **WebP-Optimierung:** Verkleinere deine Sammlung drastisch, ohne auf Bildqualität zu verzichten. In den Optionen wählst du die Qualität und das Gerät, auf dem du liest: Seiten, die größer als sein Bildschirm sind, werden verkleinert. Auch Seiten in JPEG 2000 (`.jp2`) und JPEG XL (`.jxl`), die fast kein Reader öffnet, werden umgewandelt.
 * **Aufräumen der Archive:** „Müll“ wie .DS_Store, __MACOSX oder temporäre Dateien wird automatisch entfernt.
 
 ### 🧠 Intelligenz und Kontrolle
@@ -132,7 +134,7 @@ Zum Starten des Programms genügen PyQt6 und Pillow, im Projektordner:
 pip install -r requirements.txt
 ```
 
-(oder nur `pip install PyQt6 Pillow`). Bei jedem Start prüft das Programm den Rest: Fehlen 7-Zip oder unrar (zum Lesen der Archive und RAR-Dateien) oder die Python-Bibliotheken `pymupdf`, `send2trash` und `beautifulsoup4`, bietet es an, sie zu installieren (unter Linux mit apt, dnf oder pacman, mit Abfrage deines Passworts); sonst erklärt es, wie es geht. Das geht auch über *Optionen → Externe Programme*. Von Hand unter Ubuntu/Mint:
+(oder nur `pip install PyQt6 Pillow`). Bei jedem Start prüft das Programm den Rest: Fehlen 7-Zip oder unrar (zum Lesen der Archive und RAR-Dateien) oder die Python-Bibliotheken `pymupdf`, `send2trash`, `beautifulsoup4` und `pillow-jxl-plugin`, bietet es an, sie zu installieren (unter Linux mit apt, dnf oder pacman, mit Abfrage deines Passworts); sonst erklärt es, wie es geht. Das geht auch über *Optionen → Externe Programme*. Von Hand unter Ubuntu/Mint:
 
 ```bash
 sudo apt install p7zip-full unrar      # Debian: unar statt unrar

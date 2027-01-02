@@ -2,7 +2,7 @@
 
 ![ComicOptimizer](comicoptimizer_banner.png)
 
-### 📚 ComicOptimizer v4.7.3
+### 📚 ComicOptimizer v4.8.0
 
 **La herramienta completa para organizar, reparar y optimizar tu biblioteca de cómics digitales.**
 
@@ -30,6 +30,8 @@ Creado con pasión por **Michele** *"Shuren"* **Bancheri**, ComicOptimizer naci�
 <img src="docs/schermate/es/info.png" alt="Información y renombrar" width="49%"> <img src="docs/schermate/es/lavoro.png" alt="Lista de trabajo" width="49%">
 
 ### 🆕 Novedades
+
+**v4.8: valores personalizados, y las series con su año.** En *Opciones*, la calidad y el lado largo de las páginas tienen ahora también *Valor personalizado*, junto a las opciones ya preparadas. La búsqueda en línea rellena también *Count* (cuántos números tiene la serie) y, desde ComicVine, *Volume* (el año en que empezó): con el nuevo botón `+Volume`, `<Publisher>/<Series> (<Volume>)` mantiene separadas las series con el mismo nombre. Los avisos con una lista de archivos se leen mejor, también se abren los archivos `.cbt` y las páginas JPEG XL (`.jxl`), y la ventana se vuelve a abrir maximizada si la cerraste así.
 
 **v4.7: una carpeta para los tomos únicos.** Con `<Series> (<Publisher>)` cada tomo único tenía una carpeta para él solo. Ahora en *Opciones → Bibliotecas* puedes rellenar *Tomos únicos*, por ejemplo `Tomos únicos (<Publisher>)`: allí van los cómics sin número y solos en su serie, tanto al ordenar en carpetas como con el movimiento automático. Cuando llega el segundo de la misma serie, va a una carpeta propia. Vacío, no cambia nada. Y hasta el 6 de enero la ventana de bienvenida celebra el Año Nuevo. 🎆
 
@@ -71,8 +73,8 @@ Versiones anteriores: [CHANGELOG.md](CHANGELOG.md) (en inglés e italiano).
 
 ***🛠️ Estandarización universal***
 
-* **Conversión total:** importa archivos .pdf, .cbr, .rar, .zip, .cb7, .7z y .epub (de cómics) y conviértelos al estándar .cbz. Los archivos con contraseña o DRM, y los EPUB de solo texto, se indican en un mensaje en vez de desaparecer.
-* **Optimización WebP:** reduce drásticamente el tamaño de tu colección sin sacrificar la calidad visual. En Opciones eliges la calidad y el dispositivo en el que lees: las páginas más grandes que su pantalla se reducen. Convierte también las páginas en JPEG 2000 (`.jp2`), que casi ningún lector abre.
+* **Conversión total:** importa archivos .pdf, .cbr, .rar, .zip, .cb7, .7z, .cbt y .epub (de cómics) y conviértelos al estándar .cbz. Los archivos con contraseña o DRM, y los EPUB de solo texto, se indican en un mensaje en vez de desaparecer.
+* **Optimización WebP:** reduce drásticamente el tamaño de tu colección sin sacrificar la calidad visual. En Opciones eliges la calidad y el dispositivo en el que lees: las páginas más grandes que su pantalla se reducen. Convierte también las páginas en JPEG 2000 (`.jp2`) y JPEG XL (`.jxl`), que casi ningún lector abre.
 * **Limpieza de archivos:** los archivos «basura» como .DS_Store, __MACOSX o los temporales se eliminan automáticamente.
 
 ### 🧠 Inteligencia y control
@@ -132,7 +134,7 @@ Para abrir el programa solo hacen falta PyQt6 y Pillow, desde la carpeta del pro
 pip install -r requirements.txt
 ```
 
-(o solo `pip install PyQt6 Pillow`). En cada inicio el programa comprueba el resto: si faltan 7-Zip o unrar (para leer los archivos comprimidos y los RAR) o las bibliotecas de Python `pymupdf`, `send2trash` y `beautifulsoup4`, propone instalarlos (en Linux con apt, dnf o pacman, pidiendo tu contraseña); si no, explica cómo hacerlo. También se puede desde *Opciones → Programas externos*. A mano, en Ubuntu/Mint:
+(o solo `pip install PyQt6 Pillow`). En cada inicio el programa comprueba el resto: si faltan 7-Zip o unrar (para leer los archivos comprimidos y los RAR) o las bibliotecas de Python `pymupdf`, `send2trash`, `beautifulsoup4` y `pillow-jxl-plugin`, propone instalarlos (en Linux con apt, dnf o pacman, pidiendo tu contraseña); si no, explica cómo hacerlo. También se puede desde *Opciones → Programas externos*. A mano, en Ubuntu/Mint:
 
 ```bash
 sudo apt install p7zip-full unrar      # Debian: unar en lugar de unrar

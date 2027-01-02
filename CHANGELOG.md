@@ -2,11 +2,25 @@
 
 From 3.14 every entry is in English and in Italian. · Dalla 3.14 ogni voce è in inglese e in italiano.
 
-## [4.7.3] — 2027-01-02
+## [4.8.0] — 2027-01-02
 
+- **Custom values:** in *Options*, the quality and the long side (*Read on*, and *Scale pages down* for EPUBs) have a last entry, *Custom value*, where you type the number you want. The ready-made choices stay.
+- **Series year and number of issues:** ComicVine now also fills in *Volume* (the year the series started) and *Count* (how many issues it has so far). *Count* comes from Grand Comics Database, Metron and ComicsBox too; for a single ComicsBox issue only if the page of its series was already opened, so as not to use up the requests.
+- **`+Volume` button for the folders:** in *Options → Libraries*. `<Publisher>/<Series> (<Volume>)` gives `Image/Assorted Crisis Events (2025)`, and series with the same name no longer share a folder. Without a *Volume* the brackets disappear.
+- **Messages that are easier to read:** in every message with a list of files each one has its own line, with the name in bold, and after eight it says how many more there are. *Rename* explains once what is missing, instead of repeating it for every file; after a move you see the library once and then the folders.
+- **`.cbt` files and JPEG XL pages (`.jxl`):** they open, are repaired and converted like the others. Almost no comic reader opens `.jxl`, so *Convert to WebP* always converts these pages.
+- **Maximized window:** if you close it maximized, it opens maximized.
 - **Windows, maximize button:** it was greyed out and the window could not be maximized. Now the button and a double click on the title bar work.
+- **Windows, read-only files:** *Save metadata* failed with *Permission denied* on comics marked as read-only, even though renaming them worked. Now the info is saved.
 
+- **Valori a scelta:** nelle *Opzioni* la qualità e il lato lungo (*Leggi su*, e *Riduci le pagine* per gli EPUB) hanno in fondo *Valore a scelta*, dove scrivi il numero che vuoi. Le voci già pronte restano.
+- **Anno della serie e quanti numeri ha:** ComicVine ora riempie anche *Volume* (l'anno in cui comincia la serie) e *Count* (quanti numeri ha finora). *Count* arriva anche da Grand Comics Database, Metron e ComicsBox; per un singolo albo di ComicsBox solo se la pagina della sua serie è già stata aperta, per non consumare le richieste.
+- **Tasto `+Volume` per le cartelle:** in *Opzioni → Librerie*. `<Publisher>/<Series> (<Volume>)` dà `Image/Assorted Crisis Events (2025)`, e le serie con lo stesso nome non finiscono più nella stessa cartella. Senza *Volume* le parentesi spariscono.
+- **Avvisi che si leggono meglio:** in tutti gli avvisi con un elenco di file ognuno ha la sua riga, col nome in grassetto, e dopo otto dice quanti altri ce ne sono. *Rinomina* spiega una volta sola cosa manca, invece di ripeterlo per ogni file; dopo uno spostamento si vede la libreria una volta e poi le cartelle.
+- **File `.cbt` e pagine JPEG XL (`.jxl`):** si aprono, si riparano e si convertono come gli altri. Quasi nessun lettore di fumetti apre i `.jxl`, quindi *Converti WebP* converte sempre queste pagine.
+- **Finestra massimizzata:** se la chiudi massimizzata, si riapre massimizzata.
 - **Windows, tasto Massimizza:** era spento e la finestra non si poteva ingrandire. Ora funzionano il tasto e il doppio clic sulla barra del titolo.
+- **Windows, file di sola lettura:** *Salva metadati* falliva con *Permission denied* sui fumetti segnati come di sola lettura, anche se rinominarli funzionava. Ora le info si salvano.
 
 ## [4.7.2] — 2027-01-01
 
