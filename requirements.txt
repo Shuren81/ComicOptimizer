@@ -4,7 +4,7 @@
 PyQt6>=6.4.0
 PyQt6-Qt6>=6.4.0
 PyQt6-sip>=13.4.0
-Pillow>=9.0.0
+Pillow>=9.0.0,<13.1 # dalla 13.1 pillow-jxl-plugin 1.3.8 non legge più i .jxl
 PyMuPDF>=1.21.0,<2.0 # per il supporto PDF (import pymupdf); la 2.0 carica all'avvio
                      # pymupdf.layout, i cui dati PyInstaller non include: l'exe non parte
 send2trash>=1.8.0    # cestino cross-platform

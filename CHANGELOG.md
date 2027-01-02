@@ -2,6 +2,12 @@
 
 From 3.14 every entry is in English and in Italian. · Dalla 3.14 ogni voce è in inglese e in italiano.
 
+## [4.8.1] — 2027-01-02
+
+- **JPEG XL pages (`.jxl`) on Windows and Mac:** in 4.8.0 they did not open, because of a library that had just been updated. Now they do. On Linux (AppImage) they already worked.
+
+- **Pagine JPEG XL (`.jxl`) su Windows e Mac:** nella 4.8.0 non si aprivano, per colpa di una libreria appena aggiornata. Ora si aprono. Su Linux (AppImage) funzionavano già.
+
 ## [4.8.0] — 2027-01-02
 
 - **Custom values:** in *Options*, the quality and the long side (*Read on*, and *Scale pages down* for EPUBs) have a last entry, *Custom value*, where you type the number you want. The ready-made choices stay.
