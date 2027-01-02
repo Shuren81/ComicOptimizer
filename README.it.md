@@ -2,7 +2,7 @@
 
 ![ComicOptimizer](comicoptimizer_banner.png)
 
-### 📚 ComicOptimizer v4.7.2
+### 📚 ComicOptimizer v4.7.3
 
 **La soluzione definitiva per la gestione, riparazione e ottimizzazione della tua libreria di fumetti digitali.**
 

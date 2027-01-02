@@ -2,11 +2,13 @@
 
     venv/bin/python tests/test_maximize.py
 """
+import ctypes
 import json
 import os
 import sys
 import tempfile
 import zipfile
+from ctypes import wintypes
 
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 
@@ -35,6 +37,14 @@ w.import_files(paths)
 QTest.qWait(100)
 normal_w = w.width()
 assert w._grid_cols == 8 and w.minimumWidth() == w.maximumWidth() == normal_w
+
+# Windows: al comando «Massimizza» i limiti spariscono prima che la finestra si ingrandisca
+msg = wintypes.MSG()
+msg.message, msg.wParam = 0x0112, 0xF032          # doppio clic sulla barra del titolo
+assert w.nativeEvent(b"windows_generic_MSG", ctypes.addressof(msg)) == (False, 0)
+assert w.minimumWidth() == 0 and w.maximumWidth() == w.maximumHeight() == 16777215
+w.refresh_grid()
+QTest.qWait(100)
 
 # massimizzata: più colonne, banner più largo, niente larghezza fissa
 w.showMaximized()

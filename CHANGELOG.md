@@ -2,6 +2,12 @@
 
 From 3.14 every entry is in English and in Italian. · Dalla 3.14 ogni voce è in inglese e in italiano.
 
+## [4.7.3] — 2027-01-02
+
+- **Windows, maximize button:** it was greyed out and the window could not be maximized. Now the button and a double click on the title bar work.
+
+- **Windows, tasto Massimizza:** era spento e la finestra non si poteva ingrandire. Ora funzionano il tasto e il doppio clic sulla barra del titolo.
+
 ## [4.7.2] — 2027-01-01
 
 - **JPEG 2000 pages (`.jp2`):** comics with pages in this rare format had no cover, and converting them said there were no images. Now they open like the others: cover, *Pages*, repair and conversion. Almost no comic reader opens `.jp2`, so *Convert to WebP* always converts these pages, even when the WebP is larger; *Repair* leaves them as they are.

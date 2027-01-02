@@ -10,6 +10,7 @@ import sys
 import threading
 import time
 from collections import deque
+from ctypes import wintypes
 
 from PyQt6.QtCore import QEvent, QObject, QRect, QSettings, QStandardPaths, Qt, QTimer, QUrl
 from PyQt6.QtGui import QCursor, QDesktopServices, QKeySequence, QPainter, QPixmap
@@ -209,6 +210,10 @@ class MainWindow(QMainWindow):
         super().__init__()
         self.setWindowTitle(f"ComicOptimizer v{APP_VERSION}")
         self.setAcceptDrops(True)
+        if sys.platform == "win32":   # con larghezza fissa Qt spegne «Massimizza» se non lo si chiede
+            self.setWindowFlags(Qt.WindowType.Window | Qt.WindowType.CustomizeWindowHint
+                                | Qt.WindowType.WindowTitleHint | Qt.WindowType.WindowSystemMenuHint
+                                | Qt.WindowType.WindowMinMaxButtonsHint | Qt.WindowType.WindowCloseButtonHint)
         self.cards           = {}
         self.last_clicked    = None
         self._threads_lock   = threading.Lock()
@@ -443,13 +448,24 @@ class MainWindow(QMainWindow):
             # più il monitor. shortcut: 1 s di attesa, se un sistema la posizionasse più tardi andrebbe allungato
             QTimer.singleShot(1000, lambda: setattr(self, "_posizionata", True))
 
+    def _togli_limiti(self):
+        """Massimizzata: niente larghezza fissa né altezza massima, la griglia usa tutto lo spazio."""
+        self.setMinimumWidth(0)
+        self.setMaximumSize(16777215, 16777215)
+
+    def nativeEvent(self, tipo, messaggio):
+        # Windows ingrandisce rispettando i limiti in vigore: vanno tolti prima che lo faccia
+        if tipo == b"windows_generic_MSG":
+            msg = wintypes.MSG.from_address(int(messaggio))
+            if msg.message == 0x0112 and (msg.wParam or 0) & 0xFFF0 == 0xF030:   # WM_SYSCOMMAND, SC_MAXIMIZE
+                self._togli_limiti()
+        return False, 0
+
     def changeEvent(self, e):
         super().changeEvent(e)
         if e.type() == QEvent.Type.WindowStateChange:
             if self.isMaximized():
-                # massimizzata: niente larghezza fissa, la griglia usa tutto lo spazio
-                self.setMinimumWidth(0)
-                self.setMaximumWidth(16777215)
+                self._togli_limiti()
             QTimer.singleShot(0, self.refresh_grid)   # ripristinata: torna la larghezza calcolata
 
     def resizeEvent(self, e):
